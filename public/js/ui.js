@@ -43,8 +43,8 @@ document.getElementById('nextFightBtn').onclick = () => showTower(currentOppInde
 document.getElementById('rematchBtn').onclick = () => startMatch(gameMode, currentOppIndex);
 document.getElementById('backMenuBtn').onclick = goMenu;
 document.getElementById('barMenuBtn').onclick = goMenu;
-menuMuteBtn.onclick = () => { const mutedNow = SFX.toggleMute(); if (mutedNow) VOICE.stop(); syncMuteUI(); };
-barMuteBtn.onclick = () => { const mutedNow = SFX.toggleMute(); if (mutedNow) VOICE.stop(); syncMuteUI(); };
+menuMuteBtn.onclick = () => { const mutedNow = SFX.toggleMute(); if (mutedNow) VOICE.stop(); MUSIC.sync(); syncMuteUI(); };
+barMuteBtn.onclick = () => { const mutedNow = SFX.toggleMute(); if (mutedNow) VOICE.stop(); MUSIC.sync(); syncMuteUI(); };
 
 window.addEventListener('keydown', (e) => {
   if (document.activeElement && document.activeElement.tagName === 'INPUT') return;

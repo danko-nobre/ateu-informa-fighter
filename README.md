@@ -76,6 +76,7 @@ public/
 │   ├── pedro/            taunt, banido, super
 │   │   └── rants/        xingamentos (calma, vtnc, seu_cretino, anime, dce, livro, merda)
 │   ├── grande_lider/     intro, taunt_camisa, wo_sectario
+│   ├── music/            pixelated_pursuit (música de fundo)
 │   └── <personagem>/     intro.mp3 (tijolo, f50, capitao_burnout)
 ├── sprites/
 │   ├── fighters/         <personagem>.png (sprite sheets 256 px por célula)

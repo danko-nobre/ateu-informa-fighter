@@ -66,12 +66,19 @@ const VOICE = (() => {
       .catch(() => {});
   });
 
+  // Background music (music.js, loaded after this file) gets quieter while a
+  // voice line plays, and back to normal once none is playing.
+  function duckMusic(on) { if (typeof MUSIC !== 'undefined') MUSIC.duck(on); }
+  function voiceEnded() { if (!currentSrc && !currentEl) duckMusic(false); }
+
   // Fallback while a clip is still loading or if Web Audio is unavailable.
   function playFallback(key) {
     if (typeof Audio === 'undefined' || !VOICE_SRCS[key]) return;
     const a = new Audio(VOICE_SRCS[key]);
     a.volume = 0.95;
+    a.onended = () => { if (currentEl === a) currentEl = null; voiceEnded(); };
     currentEl = a;
+    duckMusic(true);
     a.play().catch(() => {});
   }
 
@@ -93,9 +100,10 @@ const VOICE = (() => {
       src.connect(vol);
       vol.connect(dryGain);
       vol.connect(delayNode);
-      src.onended = () => { if (currentSrc === src) currentSrc = null; };
+      src.onended = () => { if (currentSrc === src) currentSrc = null; voiceEnded(); };
       src.start();
       currentSrc = src;
+      duckMusic(true);
     },
     stop() {
       if (currentSrc) {
@@ -106,6 +114,7 @@ const VOICE = (() => {
         try { currentEl.pause(); } catch (_) {}
         currentEl = null;
       }
+      duckMusic(false);
     }
   };
 })();
