@@ -98,7 +98,10 @@ test('only the announcer has echo', async ({ page }) => {
     VOICE.stop();
     return Object.keys(result).filter(k => result[k]).sort();
   });
-  expect(echoed).toEqual(['ko_derrota', 'ko_pedro', 'round_um']);
+  expect(echoed).toEqual([
+    'intro_capitao_burnout', 'intro_f50', 'intro_grande_lider', 'intro_tijolo',
+    'ko_derrota', 'ko_pedro', 'round_um'
+  ]);
 });
 
 test("Pedro's rant plays to the end during a fight", async ({ page }) => {

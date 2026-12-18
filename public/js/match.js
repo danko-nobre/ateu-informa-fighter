@@ -62,8 +62,8 @@ function startRound() {
   if (roundNum === 1) {
     if (opp.id === 'grande_lider') VOICE.play('intro_grande_lider');
     else if (opp.id === 'tijolo') VOICE.play('intro_tijolo');
-    else if (opp.id === 'f50') VOICE.play('f50');
-    else if (opp.id === 'capitao_burnout') VOICE.play('burnout');
+    else if (opp.id === 'f50') VOICE.play('intro_f50');
+    else if (opp.id === 'capitao_burnout') VOICE.play('intro_capitao_burnout');
     else VOICE.play('round_um');
   }
   if (roundNum === 1) {

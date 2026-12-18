@@ -1,14 +1,17 @@
 // ============================================================================
 // ANNOUNCER VOICE CLIPS
 // ============================================================================
-const VOICE_SRCS = {"intro_grande_lider": "/audio/grande_lider/intro.mp3?v=19", "intro_tijolo": "/audio/tijolo/intro.mp3?v=19", "round_um": "/audio/announcer/round_um.mp3?v=19", "f50": "/audio/f50/intro.mp3?v=19", "burnout": "/audio/capitao_burnout/intro.mp3?v=19", "wo_sectario": "/audio/grande_lider/wo_sectario.mp3?v=19", "taunt_camisa": "/audio/grande_lider/taunt_camisa.mp3?v=19", "super_pedro": "/audio/pedro/super.mp3?v=19", "ko_pedro": "/audio/announcer/ko_pedro.mp3?v=19", "ko_derrota": "/audio/announcer/ko_derrota.mp3?v=19", "pedro_calma": "/audio/pedro/rants/calma.mp3?v=19", "pedro_vtnc": "/audio/pedro/rants/vtnc.mp3?v=19", "pedro_seu_cretino": "/audio/pedro/rants/seu_cretino.mp3?v=19", "pedro_anime": "/audio/pedro/rants/anime.mp3?v=19", "pedro_dce": "/audio/pedro/rants/dce.mp3?v=19", "pedro_livro": "/audio/pedro/rants/livro.mp3?v=19", "pedro_merda": "/audio/pedro/rants/merda.mp3?v=19", "pedro_taunt": "/audio/pedro/taunt.mp3?v=19", "pedro_banido": "/audio/pedro/banido.mp3?v=19"};
+const VOICE_SRCS = {"intro_grande_lider": "/audio/announcer/intro_grande_lider.mp3?v=19", "intro_tijolo": "/audio/announcer/intro_tijolo.mp3?v=19", "round_um": "/audio/announcer/round_um.mp3?v=19", "intro_f50": "/audio/announcer/intro_f50.mp3?v=19", "intro_capitao_burnout": "/audio/announcer/intro_capitao_burnout.mp3?v=19", "wo_sectario": "/audio/grande_lider/wo_sectario.mp3?v=19", "taunt_camisa": "/audio/grande_lider/taunt_camisa.mp3?v=19", "super_pedro": "/audio/pedro/super.mp3?v=19", "ko_pedro": "/audio/announcer/ko_pedro.mp3?v=19", "ko_derrota": "/audio/announcer/ko_derrota.mp3?v=19", "pedro_calma": "/audio/pedro/rants/calma.mp3?v=19", "pedro_vtnc": "/audio/pedro/rants/vtnc.mp3?v=19", "pedro_seu_cretino": "/audio/pedro/rants/seu_cretino.mp3?v=19", "pedro_anime": "/audio/pedro/rants/anime.mp3?v=19", "pedro_dce": "/audio/pedro/rants/dce.mp3?v=19", "pedro_livro": "/audio/pedro/rants/livro.mp3?v=19", "pedro_merda": "/audio/pedro/rants/merda.mp3?v=19", "pedro_taunt": "/audio/pedro/taunt.mp3?v=19", "pedro_banido": "/audio/pedro/banido.mp3?v=19"};
 const VOICE = (() => {
   const buffers = {};
   let currentSrc = null, currentEl = null;
   let vctx = null, dryGain = null, wetGain = null, delayNode = null, fbGain = null;
 
   // Only the announcer gets the classic arcade echo; character lines play dry.
-  const ANNOUNCER = new Set(['round_um', 'ko_pedro', 'ko_derrota']);
+  const ANNOUNCER = new Set([
+    'round_um', 'ko_pedro', 'ko_derrota',
+    'intro_tijolo', 'intro_f50', 'intro_capitao_burnout', 'intro_grande_lider'
+  ]);
 
   function ensureEchoBus() {
     if (vctx) {

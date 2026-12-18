@@ -72,12 +72,12 @@ Tudo que o navegador carrega fica em `public/`:
 ```
 public/
 ├── audio/
-│   ├── announcer/        round_um, ko_pedro, ko_derrota
+│   ├── announcer/        round_um, ko_pedro, ko_derrota, intro_<oponente> (tijolo, f50,
+│   │                     capitao_burnout, grande_lider)
 │   ├── pedro/            taunt, banido, super
 │   │   └── rants/        xingamentos (calma, vtnc, seu_cretino, anime, dce, livro, merda)
-│   ├── grande_lider/     intro, taunt_camisa, wo_sectario
-│   ├── music/            pixelated_pursuit (música de fundo)
-│   └── <personagem>/     intro.mp3 (tijolo, f50, capitao_burnout)
+│   ├── grande_lider/     taunt_camisa, wo_sectario
+│   └── music/            pixelated_pursuit (música de fundo)
 ├── sprites/
 │   ├── fighters/         <personagem>.png (sprite sheets 256 px por célula)
 │   └── fx/               atlas.png
