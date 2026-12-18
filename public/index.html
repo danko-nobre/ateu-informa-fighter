@@ -355,9 +355,8 @@ const SFX = (() => {
 // ============================================================================
 const VOICE_SRCS = {"intro_grande_lider": "/audio/intro_grande_lider.mp3?v=19", "intro_tijolo": "/audio/intro_tijolo.mp3?v=19", "round_um": "/audio/round_um.mp3?v=19", "f50": "/audio/f50.mp3?v=19", "burnout": "/audio/burnout.mp3?v=19", "wo_sectario": "/audio/wo_sectario.mp3?v=19", "taunt_camisa": "/audio/taunt_camisa.mp3?v=19", "super_pedro": "/audio/super_pedro.mp3?v=19", "ko_pedro": "/audio/ko_pedro.mp3?v=19", "ko_derrota": "/audio/ko_derrota.mp3?v=19", "pedro_calma": "/audio/pedro_calma.mp3?v=19", "pedro_vtnc": "/audio/pedro_vtnc.mp3?v=19", "pedro_seu_cretino": "/audio/pedro_seu_cretino.mp3?v=19", "pedro_anime": "/audio/pedro_anime.mp3?v=19", "pedro_dce": "/audio/pedro_dce.mp3?v=19", "pedro_livro": "/audio/pedro_livro.mp3?v=19", "pedro_merda": "/audio/pedro_merda.mp3?v=19", "pedro_taunt": "/audio/pedro_taunt.mp3?v=19", "pedro_banido": "/audio/pedro_banido.mp3?v=19"};
 const VOICE = (() => {
-  const audios = {};
-  const hooked = {};
-  let current = null;
+  const buffers = {};
+  let currentSrc = null, currentEl = null;
   let vctx = null, dryGain = null, wetGain = null, delayNode = null, fbGain = null;
 
   // Classic Street Fighter II / CPS-2 Arcade Announcer Echo presets!
@@ -401,44 +400,63 @@ const VOICE = (() => {
     }
   }
 
+  // Clips are fetched and decoded into AudioBuffers up front, so playback starts
+  // instantly instead of waiting on an <audio> element. Decoding uses an
+  // OfflineAudioContext because a live AudioContext can only start after a user
+  // gesture; AudioBuffers work in any context.
+  const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+  const decoder = OAC ? new OAC(1, 1, 44100) : null;
   Object.entries(VOICE_SRCS).forEach(([k, src]) => {
-    if (typeof Audio !== 'undefined') {
-      const a = new Audio(src);
-      a.preload = 'auto';
-      a.crossOrigin = 'anonymous';
-      audios[k] = a;
-    }
+    if (!decoder) return;
+    fetch(src)
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(data => new Promise((resolve, reject) => {
+        const p = decoder.decodeAudioData(data, resolve, reject);
+        if (p && p.then) p.then(resolve, reject);
+      }))
+      .then(buf => { buffers[k] = buf; })
+      .catch(() => {});
   });
+
+  // Fallback while a clip is still loading or if Web Audio is unavailable.
+  function playFallback(key) {
+    if (typeof Audio === 'undefined' || !VOICE_SRCS[key]) return;
+    const a = new Audio(VOICE_SRCS[key]);
+    a.volume = 0.95;
+    currentEl = a;
+    a.play().catch(() => {});
+  }
 
   return {
     play(key) {
-      if (SFX.muted || !audios[key]) return;
+      if (SFX.muted || !VOICE_SRCS[key]) return;
       this.stop();
-      const a = audios[key];
       const c = ensureEchoBus();
-      if (c && !hooked[key]) {
-        try {
-          const srcNode = c.createMediaElementSource(a);
-          srcNode.connect(dryGain);
-          srcNode.connect(delayNode);
-          hooked[key] = true;
-        } catch (_) {}
-      }
-      if (c && wetGain && fbGain && delayNode) {
-        const isHeavy = HEAVY_ECHO.has(key);
-        delayNode.delayTime.setValueAtTime(isHeavy ? 0.19 : 0.15, c.currentTime);
-        fbGain.gain.setValueAtTime(isHeavy ? 0.44 : 0.25, c.currentTime);
-        wetGain.gain.setValueAtTime(isHeavy ? 0.50 : 0.22, c.currentTime);
-      }
-      current = a;
-      current.currentTime = 0;
-      current.volume = 0.95;
-      current.play().catch(() => {});
+      const buf = buffers[key];
+      if (!c || !buf) { playFallback(key); return; }
+      const isHeavy = HEAVY_ECHO.has(key);
+      delayNode.delayTime.setValueAtTime(isHeavy ? 0.19 : 0.15, c.currentTime);
+      fbGain.gain.setValueAtTime(isHeavy ? 0.44 : 0.25, c.currentTime);
+      wetGain.gain.setValueAtTime(isHeavy ? 0.50 : 0.22, c.currentTime);
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const vol = c.createGain();
+      vol.gain.value = 0.95;
+      src.connect(vol);
+      vol.connect(dryGain);
+      vol.connect(delayNode);
+      src.onended = () => { if (currentSrc === src) currentSrc = null; };
+      src.start();
+      currentSrc = src;
     },
     stop() {
-      if (current) {
-        try { current.pause(); current.currentTime = 0; } catch (_) {}
-        current = null;
+      if (currentSrc) {
+        try { currentSrc.stop(); } catch (_) {}
+        currentSrc = null;
+      }
+      if (currentEl) {
+        try { currentEl.pause(); } catch (_) {}
+        currentEl = null;
       }
     }
   };
