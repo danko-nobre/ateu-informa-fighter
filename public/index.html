@@ -1725,7 +1725,7 @@ function render() {
 
   afterimages.forEach(ai => {
     const img = SPRITES[ai.sheetKey], meta = SPRITE_META[ai.sheetKey];
-    if (!img || !img.complete) return;
+    if (!img || !img.complete || !img.naturalWidth) return;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.globalAlpha = (ai.life / ai.maxLife) * 0.32;
@@ -1753,7 +1753,7 @@ function render() {
 
   if (cameoLider) {
     const glImg = SPRITES['grande_lider'];
-    if (glImg && glImg.complete) {
+    if (glImg && glImg.complete && glImg.naturalWidth) {
       ctx.save();
       ctx.imageSmoothingEnabled = false;
       ctx.translate(Math.round(cameoLider.x), Math.round(cameoLider.y));
@@ -1921,7 +1921,7 @@ function render() {
   // Render Stampede (Grande Líder's JOGAR O GADO!)
   stampede.forEach(st => {
     const img = SPRITES[st.sheetKey], meta = SPRITE_META[st.sheetKey];
-    if (!img || !img.complete) return;
+    if (!img || !img.complete || !img.naturalWidth) return;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.translate(Math.round(st.x), Math.round(st.y - Math.abs(Math.sin(tick * 0.4 + st.x * 0.05)) * 18));
@@ -1998,7 +1998,7 @@ function render() {
     // Giant Zoomed Character Sprite sliding in!
     const sk = sc.fighter.isPlayer ? 'pedro' : sc.fighter.opp.id;
     const img = SPRITES[sk], meta = SPRITE_META[sk];
-    if (img && img.complete) {
+    if (img && img.complete && img.naturalWidth) {
       ctx.save();
       ctx.imageSmoothingEnabled = false;
       const slide = Math.min(1, prog * 3.5);
