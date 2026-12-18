@@ -24,6 +24,14 @@ npm start
 # Acesse http://localhost:8080
 ```
 
+### CSS (Tailwind)
+O CSS é gerado a partir das classes usadas em `public/index.html`. Depois de mudar classes, rode:
+```bash
+npm install        # só na primeira vez
+npm run build:css  # gera public/tailwind.css (commitar o resultado)
+```
+O CI falha se `public/tailwind.css` estiver desatualizado.
+
 ## Deploy automático na `main` (GitHub Actions → Cloud Run)
 O workflow [`.github/workflows/ci-deploy.yml`](.github/workflows/ci-deploy.yml) valida sintaxe e assets em todo Pull Request e faz deploy automático no Google Cloud Run em todo push/merge na `main` assim que os secrets do GCP estiverem configurados em **Settings → Secrets and variables → Actions**:
 - `GCP_WORKLOAD_IDENTITY_PROVIDER` (ou `GCP_SA_KEY`)

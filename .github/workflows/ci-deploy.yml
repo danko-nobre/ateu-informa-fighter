@@ -39,6 +39,12 @@ jobs:
           '
           node --check /tmp/game_check.js
 
+      - name: Verify public/tailwind.css is up to date
+        run: |
+          npm ci
+          npm run build:css
+          git diff --exit-code public/tailwind.css || (echo "public/tailwind.css is stale: run 'npm run build:css' and commit it" && exit 1)
+
       - name: Verify required sprites and audio assets
         run: |
           for f in \

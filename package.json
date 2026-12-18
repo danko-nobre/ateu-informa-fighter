@@ -2,11 +2,15 @@
   "name": "ateu-informa-fighter",
   "version": "0.7.0",
   "private": true,
-  "description": "Ateu Informa Fighter II \u2014 Jogo de luta meme estilo Street Fighter II",
+  "description": "Ateu Informa Fighter II — Jogo de luta meme estilo Street Fighter II",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build:css": "tailwindcss -i styles/tailwind.css -o public/tailwind.css --minify"
   },
   "engines": {
     "node": ">=22.0.0"
+  },
+  "devDependencies": {
+    "tailwindcss": "^3.4.19"
   }
 }
