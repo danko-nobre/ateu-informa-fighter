@@ -1,0 +1,30 @@
+# Ateu Informa Fighter II
+
+Jogo de luta 2D pixel art 16-bit estilo *Street Fighter II* / *Marvel vs. Capcom* com **Pedro Ivo** enfrentando webcomunistas, sub-chefes e chefões na Torre Arcade.
+
+**Jogue ao vivo:** https://ateu-informa-fighter.cloud.run
+
+## Personagens & Torre Arcade
+1. **Tijolo da Revolução** — Praça Vermelha + invocação do Caça F-50 e Super da Cacatua Gigante (*"VESTE A CAMISADE!!!!"*)
+2. **Caça F-50** — Mísseis F-50 + Super *Bombardeio BASED* floodando o chat ao vivo
+3. **Krupskaiaboladona** — Megafone + *Nota de Repúdio*
+4. **Stalin_Kawaii_2007** — Teclado RGB + *Ratio + L*
+5. **Capitão Burnout** — Evento especial de derrota por **W.O.** quando o Grande Líder invade gritando *"SECTÁRIO!!"*
+6. **Grande Líder** *(Sub-Chefe)* — Acusações aleatórias, provocação sem camisa + 2 Supers (*Jogar o Gado* e *Rachar Tudo*)
+7. **Stalin-Vargas** *(Chefe Final)* — *Banimento para Sibéria* (congela), *Golpe Devastador*, *Coletivização Total*, *Entrar para a História* (buff de fúria) e Super *Plano Quinquenal* (tanques + artilharia)
+
+## Controles (Detecção Automática)
+- **PC (Teclado)**: `WASD` / Setas (segurar **pra trás** defende), `J` Soco (`↓+J` baixo), `K` Chute (`↓+K` rasteira, `↑+K` voadora), `L` Xingar, `Espaço` Super BAN, `T` Provocar, `ESC` Menu.
+- **Celular (Touch)**: Stick virtual na esquerda + botões `SOCO`, `CHUTE`, `SP`, `BAN` na direita (tela cheia automática na horizontal).
+- **Controle (Xbox / PlayStation / Arcade Stick)**: D-Pad ou Analógico Esquerdo, `X/A` Soco, `B` Chute, `Y` Xingar, `R1/R2` Super BAN, `L1/L2` Provocar, `Start` Menu.
+
+## Rodar localmente
+```bash
+npm start
+# Acesse http://localhost:8080
+```
+
+## Deploy automático na `main` (GitHub Actions → Cloud Run)
+O workflow [`.github/workflows/ci-deploy.yml`](.github/workflows/ci-deploy.yml) valida sintaxe e assets em todo Pull Request e faz deploy automático no Google Cloud Run em todo push/merge na `main` assim que os secrets do GCP estiverem configurados em **Settings → Secrets and variables → Actions**:
+- `GCP_WORKLOAD_IDENTITY_PROVIDER` (ou `GCP_SA_KEY`)
+- `GCP_SERVICE_ACCOUNT` (quando usar Workload Identity Federation)

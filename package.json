@@ -1,0 +1,12 @@
+{
+  "name": "ateu-informa-fighter",
+  "version": "0.6.5",
+  "private": true,
+  "description": "Ateu Informa Fighter II \u2014 Jogo de luta meme estilo Street Fighter II",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

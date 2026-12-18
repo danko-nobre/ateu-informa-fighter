@@ -1,0 +1,114 @@
+name: CI & Deploy Cloud Run
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  ci:
+    name: CI (Syntax & Assets)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate server.js syntax
+        run: node --check server.js
+
+      - name: Validate public/index.html inline JS syntax
+        run: |
+          node -e '
+            const fs = require("fs");
+            const html = fs.readFileSync("public/index.html", "utf8");
+            const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+            if (!scripts.length) throw new Error("No inline script found");
+            fs.writeFileSync("/tmp/game_check.js", scripts[scripts.length - 1][1]);
+          '
+          node --check /tmp/game_check.js
+
+      - name: Verify required sprites and audio assets
+        run: |
+          for f in \
+            sprites/pedro_sheet.png \
+            sprites/tijolo_sheet.png \
+            sprites/f50_sheet.png \
+            sprites/krupskaia_sheet.png \
+            sprites/stalin_kawaii_sheet.png \
+            sprites/capitao_burnout_sheet.png \
+            sprites/grande_lider_sheet.png \
+            sprites/stalin_vargas_sheet.png \
+            sprites/fx_atlas.png \
+            public/logo.png \
+            public/stages/praca_vermelha.jpg; do
+            test -s "$f" || (echo "Missing asset: $f" && exit 1)
+          done
+
+  deploy:
+    name: Deploy to Cloud Run
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Check GCP credentials configuration
+        id: check_creds
+        env:
+          WIF_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          SA_KEY: ${{ secrets.GCP_SA_KEY }}
+        run: |
+          if [ -n "$WIF_PROVIDER" ] || [ -n "$SA_KEY" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::Configure GCP_WORKLOAD_IDENTITY_PROVIDER (or GCP_SA_KEY) in GitHub Secrets to enable automatic Cloud Run deploys on push to main."
+          fi
+
+      - name: Authenticate to Google Cloud (WIF)
+        if: steps.check_creds.outputs.configured == 'true' && secrets.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Authenticate to Google Cloud (Service Account Key)
+        if: steps.check_creds.outputs.configured == 'true' && secrets.GCP_WORKLOAD_IDENTITY_PROVIDER == '' && secrets.GCP_SA_KEY != ''
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.GCP_SA_KEY }}
+
+      - name: Set up Cloud SDK
+        if: steps.check_creds.outputs.configured == 'true'
+        uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy to Cloud Run
+        if: steps.check_creds.outputs.configured == 'true'
+        run: |
+          CLOUDSDK_CORE_INTERACTIVE_UX_STYLE=OFF gcloud alpha run deploy ateu-informa-fighter \
+            --project="dogwood-throne-mm2sj" \
+            --source . \
+            --no-build \
+            --base-image=nodejs22 \
+            --run-upload \
+            --region=us-east1 \
+            --allow-unauthenticated \
+            --labels=managed-by=antigravity \
+            --max=1 \
+            --no-cpu-boost \
+            --quiet
