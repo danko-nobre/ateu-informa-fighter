@@ -58,9 +58,9 @@ jobs:
             public/stages/praca_vermelha/background.jpg; do
             test -s "$f" || (echo "Missing asset: $f" && exit 1)
           done
-          # Every asset URL referenced in index.html must exist under public/
-          grep -oE '"/(sprites|audio|stages)/[^"?]+' public/index.html | tr -d '"' | sort -u | while read -r u; do
-            test -s "public$u" || { echo "Missing asset referenced in index.html: public$u"; exit 1; }
+          # Every asset URL referenced by the page or its scripts must exist under public/
+          grep -rhoE "[\"'](/(sprites|audio|stages)/[^\"'?]+)" public/index.html public/js | tr -d "\"'" | sort -u | while read -r u; do
+            test -s "public$u" || { echo "Missing asset: public$u"; exit 1; }
           done
 
       - name: Server tests
