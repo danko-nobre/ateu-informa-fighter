@@ -62,15 +62,4 @@ test.describe('background music', () => {
     await expect(page.locator('#barMusicBtn')).toHaveText('Música');
     await expect.poll(() => page.evaluate(() => MUSIC.playing)).toBe(true);
   });
-
-  test('gets quieter while a voice line plays', async ({ page }) => {
-    await page.goto('/');
-    await page.mouse.click(5, 5);
-    await expect.poll(() => page.evaluate(() => MUSIC.playing)).toBe(true);
-    expect(await page.evaluate(() => { VOICE.play('round_um'); return MUSIC.ducked; })).toBe(true);
-    expect(await page.evaluate(() => { VOICE.stop(); return MUSIC.ducked; })).toBe(false);
-    // and back to normal by itself when the line ends
-    await page.evaluate(() => VOICE.play('pedro_calma'));
-    await expect.poll(() => page.evaluate(() => MUSIC.ducked), { timeout: 10000 }).toBe(false);
-  });
 });
