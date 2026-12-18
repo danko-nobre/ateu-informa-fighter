@@ -118,3 +118,28 @@ test('paths cannot escape public/', async () => {
     assert.doesNotMatch(res.body, /createServer/, url);
   }
 });
+
+test('byte ranges are served with 206, for streaming audio', async () => {
+  const full = await get('/css/base.css');
+  assert.equal(full.headers['accept-ranges'], 'bytes');
+  const size = Buffer.byteLength(full.body);
+
+  const first = await get('/css/base.css', { Range: 'bytes=0-9' });
+  assert.equal(first.status, 206);
+  assert.equal(first.headers['content-range'], `bytes 0-9/${size}`);
+  assert.equal(first.body, full.body.slice(0, 10));
+
+  const open = await get('/css/base.css', { Range: 'bytes=10-' });
+  assert.equal(open.status, 206);
+  assert.equal(open.body, full.body.slice(10));
+
+  const last = await get('/css/base.css', { Range: 'bytes=-5' });
+  assert.equal(last.status, 206);
+  assert.equal(last.body, full.body.slice(-5));
+});
+
+test('a range past the end of the file is 416', async () => {
+  const res = await get('/css/base.css', { Range: 'bytes=999999999-' });
+  assert.equal(res.status, 416);
+  assert.match(res.headers['content-range'], /^bytes \*\/\d+$/);
+});

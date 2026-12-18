@@ -54,14 +54,37 @@ const server = http.createServer((req, res) => {
     const headers = {
       'Content-Type': MIME[ext] || 'application/octet-stream',
       'Cache-Control': versioned ? 'public, max-age=31536000, immutable' : 'no-cache',
-      'ETag': etag
+      'ETag': etag,
+      'Accept-Ranges': 'bytes'
     };
     if (req.headers['if-none-match'] === etag) {
       res.writeHead(304, headers);
       res.end();
       return;
     }
-    res.writeHead(200, headers);
+    // Byte ranges let browsers stream and seek audio (the background music)
+    // instead of downloading the whole file first. One range per request.
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (range && (range[1] || range[2])) {
+      const size = data.length;
+      let start, end;
+      if (range[1]) {
+        start = Number(range[1]);
+        end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      } else {
+        start = Math.max(0, size - Number(range[2])); // "bytes=-500": the last 500 bytes
+        end = size - 1;
+      }
+      if (start >= size || start > end) {
+        res.writeHead(416, { ...headers, 'Content-Range': `bytes */${size}` });
+        res.end();
+        return;
+      }
+      res.writeHead(206, { ...headers, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+      res.end(data.subarray(start, end + 1));
+      return;
+    }
+    res.writeHead(200, { ...headers, 'Content-Length': data.length });
     res.end(data);
   });
 });
