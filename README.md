@@ -43,6 +43,13 @@ public/js/
 ```
 Os arquivos compartilham variáveis globais (`phase`, `p1`, `tick`…), então **a ordem dos `<script>` importa**: um arquivo só pode usar, no carregamento, o que foi definido nos anteriores.
 
+### Estilos
+O CSS fica em `public/css/`:
+- `tailwind.css`: gerado por `npm run build:css` (não editar à mão)
+- `base.css`: cores do tema, comportamento da página e canvas pixel art
+- `components.css`: botões touch e animações da interface
+- `mobile-landscape.css`: celular na horizontal (luta em tela cheia e menu compacto)
+
 ### Estrutura de assets
 Tudo que o navegador carrega fica em `public/`:
 ```
@@ -64,9 +71,9 @@ public/
 O CSS é gerado a partir das classes usadas em `public/index.html`. Depois de mudar classes, rode:
 ```bash
 npm install        # só na primeira vez
-npm run build:css  # gera public/tailwind.css (commitar o resultado)
+npm run build:css  # gera public/css/tailwind.css (commitar o resultado)
 ```
-O CI falha se `public/tailwind.css` estiver desatualizado.
+O CI falha se `public/css/tailwind.css` estiver desatualizado.
 
 ### Cache de assets
 Sprites, áudios e cenários pedidos com `?v=N` ficam em cache por 1 ano no navegador. **Ao trocar um arquivo, aumente o `?v=` dele em `index.html`**, senão os jogadores continuam vendo a versão antiga.
