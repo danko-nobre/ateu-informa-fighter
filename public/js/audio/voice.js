@@ -7,8 +7,8 @@ const VOICE = (() => {
   let currentSrc = null, currentEl = null;
   let vctx = null, dryGain = null, wetGain = null, delayNode = null, fbGain = null;
 
-  // Classic Street Fighter II / CPS-2 Arcade Announcer Echo presets!
-  const HEAVY_ECHO = new Set(['round_um', 'wo_sectario', 'super_pedro', 'ko_pedro', 'ko_derrota', 'intro_grande_lider', 'pedro_banido']);
+  // Only the announcer gets the classic arcade echo; character lines play dry.
+  const ANNOUNCER = new Set(['round_um', 'ko_pedro', 'ko_derrota']);
 
   function ensureEchoBus() {
     if (vctx) {
@@ -83,17 +83,13 @@ const VOICE = (() => {
       const c = ensureEchoBus();
       const buf = buffers[key];
       if (!c || !buf) { playFallback(key); return; }
-      const isHeavy = HEAVY_ECHO.has(key);
-      delayNode.delayTime.setValueAtTime(isHeavy ? 0.19 : 0.15, c.currentTime);
-      fbGain.gain.setValueAtTime(isHeavy ? 0.44 : 0.25, c.currentTime);
-      wetGain.gain.setValueAtTime(isHeavy ? 0.50 : 0.22, c.currentTime);
       const src = c.createBufferSource();
       src.buffer = buf;
       const vol = c.createGain();
       vol.gain.value = 0.95;
       src.connect(vol);
       vol.connect(dryGain);
-      vol.connect(delayNode);
+      if (ANNOUNCER.has(key)) vol.connect(delayNode);
       src.onended = () => { if (currentSrc === src) currentSrc = null; };
       src.start();
       currentSrc = src;

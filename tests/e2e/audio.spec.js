@@ -63,3 +63,68 @@ test.describe('background music', () => {
     await expect.poll(() => page.evaluate(() => MUSIC.playing)).toBe(true);
   });
 });
+
+// Waits until every voice clip has been decoded (they load in the background)
+async function waitForVoices(page) {
+  await expect.poll(() => page.evaluate(() => {
+    let fromBuffer = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.buffer && this.buffer.duration > 0.2) fromBuffer++;
+      return start.apply(this, args);
+    };
+    try { for (const key of Object.keys(VOICE_SRCS)) VOICE.play(key); }
+    finally { VOICE.stop(); AudioBufferSourceNode.prototype.start = start; }
+    return fromBuffer === Object.keys(VOICE_SRCS).length;
+  }), { timeout: 15000 }).toBe(true);
+}
+
+test('only the announcer has echo', async ({ page }) => {
+  await page.goto('/');
+  await waitForVoices(page);
+  const echoed = await page.evaluate(() => {
+    const connect = AudioNode.prototype.connect;
+    const result = {};
+    for (const key of Object.keys(VOICE_SRCS)) {
+      let toEcho = false;
+      AudioNode.prototype.connect = function (dest, ...rest) {
+        if (dest instanceof DelayNode) toEcho = true; // the echo bus already exists, so only the clip connects here
+        return connect.call(this, dest, ...rest);
+      };
+      VOICE.play(key);
+      result[key] = toEcho;
+    }
+    AudioNode.prototype.connect = connect;
+    VOICE.stop();
+    return Object.keys(result).filter(k => result[k]).sort();
+  });
+  expect(echoed).toEqual(['ko_derrota', 'ko_pedro', 'round_um']);
+});
+
+test("Pedro's rant plays to the end during a fight", async ({ page }) => {
+  await page.goto('/');
+  await waitForVoices(page);
+  await page.evaluate(() => {
+    window.__voiceLog = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.buffer && this.buffer.duration > 1) {
+        const entry = { duration: this.buffer.duration, startedAt: performance.now() };
+        this.addEventListener('ended', () => { entry.playedFor = (performance.now() - entry.startedAt) / 1000; });
+        window.__voiceLog.push(entry);
+      }
+      return start.apply(this, args);
+    };
+  });
+  await page.click('#startQuickBtn');
+  await expect.poll(() => page.evaluate(() => phase), { timeout: 10000 }).toBe('fight');
+  // Let the intro line finish so only the rant is playing
+  await page.evaluate(() => VOICE.stop());
+  await page.evaluate(() => { window.__voiceLog = []; p1.state = 'idle'; p1.specialCooldown = 0; });
+  await page.keyboard.press('KeyL');
+
+  await expect.poll(() => page.evaluate(() => window.__voiceLog.length)).toBe(1);
+  await expect.poll(() => page.evaluate(() => window.__voiceLog[0].playedFor), { timeout: 5000 }).toBeDefined();
+  const { duration, playedFor } = await page.evaluate(() => window.__voiceLog[0]);
+  expect(playedFor).toBeGreaterThan(duration - 0.15);
+});
