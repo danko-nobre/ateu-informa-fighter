@@ -24,6 +24,23 @@ npm start
 # Acesse http://localhost:8080
 ```
 
+### Testes
+```bash
+npm install                         # só na primeira vez
+npx playwright install chromium     # só na primeira vez: baixa o navegador dos testes
+npm test                            # roda tudo
+npm run test:server                 # só o servidor (rápido, sem navegador)
+npm run test:e2e                    # só os testes no navegador
+```
+- `tests/server.test.js`: rotas, tipos de arquivo, cache, ETag/304 e bloqueio de caminhos fora de `public/` (usa o test runner do próprio Node).
+- `tests/e2e/`: abrem o jogo de verdade no Chromium com [Playwright](https://playwright.dev):
+  - `smoke.spec.js`: carrega sem erros, menu → torre → luta → ESC, controles touch no celular
+  - `game-loop.spec.js`: 60 updates/s em telas de 30 a 240 Hz, e o jogo não trava com um sprite faltando
+  - `combat.spec.js`: dano, defesa, golpe baixo, chip damage e K.O.
+  - `audio.spec.js`: todas as falas decodificam
+
+Os testes no navegador precisam dos assets reais (`git lfs pull`). Todo teste falha se a página der erro ou algum arquivo não carregar. O CI roda tudo em cada PR e, se algo falhar, anexa o relatório do Playwright.
+
 ### Código do jogo
 O JavaScript fica em `public/js/`, dividido por área, e é carregado em ordem por `<script>` comuns no fim de `index.html`:
 ```
