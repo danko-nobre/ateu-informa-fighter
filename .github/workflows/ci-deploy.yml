@@ -28,16 +28,13 @@ jobs:
       - name: Validate server.js syntax
         run: node --check server.js
 
-      - name: Validate public/index.html inline JS syntax
+      - name: Validate game JS syntax
         run: |
-          node -e '
-            const fs = require("fs");
-            const html = fs.readFileSync("public/index.html", "utf8");
-            const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-            if (!scripts.length) throw new Error("No inline script found");
-            fs.writeFileSync("/tmp/game_check.js", scripts[scripts.length - 1][1]);
-          '
-          node --check /tmp/game_check.js
+          for f in $(find public/js -name '*.js'); do node --check "$f"; done
+          # Every script referenced in index.html must exist
+          grep -oE 'src="/js/[^"]+' public/index.html | sed 's#src="#public#' | while read -r f; do
+            test -s "$f" || { echo "Missing script referenced in index.html: $f"; exit 1; }
+          done
 
       - name: Verify public/tailwind.css is up to date
         run: |

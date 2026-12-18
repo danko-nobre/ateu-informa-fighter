@@ -24,6 +24,25 @@ npm start
 # Acesse http://localhost:8080
 ```
 
+### Código do jogo
+O JavaScript fica em `public/js/`, dividido por área, e é carregado em ordem por `<script>` comuns no fim de `index.html`:
+```
+public/js/
+├── assets.js        sprite sheets e imagens dos cenários
+├── audio/           sfx.js (efeitos sintetizados), voice.js (falas)
+├── roster.js        oponentes da Torre Arcade
+├── chat.js          chat ao vivo
+├── state.js         estado global da partida
+├── match.js         fluxo da torre e das partidas
+├── combat.js        golpes, defesa e supers
+├── ai-physics.js    IA dos oponentes e física
+├── render/          stage.js, sprites.js, hud.js
+├── ui.js            menus e teclado
+├── input/           touch.js (celular), gamepad.js (controles)
+└── main.js          loop do jogo e inicialização (sempre por último)
+```
+Os arquivos compartilham variáveis globais (`phase`, `p1`, `tick`…), então **a ordem dos `<script>` importa**: um arquivo só pode usar, no carregamento, o que foi definido nos anteriores.
+
 ### Estrutura de assets
 Tudo que o navegador carrega fica em `public/`:
 ```

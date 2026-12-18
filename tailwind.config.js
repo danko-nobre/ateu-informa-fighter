@@ -1,6 +1,6 @@
-/** Tailwind classes are scanned from the game page, including those built in its inline JS. */
+/** Tailwind classes are scanned from the game page and from the class names its scripts build. */
 module.exports = {
-  content: ['./public/index.html'],
+  content: ['./public/index.html', './public/js/**/*.js'],
   theme: { extend: {} },
   plugins: []
 };
