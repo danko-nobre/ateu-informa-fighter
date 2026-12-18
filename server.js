@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 
 const PORT = Number(process.env.PORT) || 8080;
 const HOST = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
@@ -23,7 +24,7 @@ const MIME = {
 };
 
 const server = http.createServer((req, res) => {
-  const urlPath = (req.url || '/').split('?')[0];
+  const [urlPath, query = ''] = (req.url || '/').split('?');
 
   if (urlPath === '/healthz') {
     res.writeHead(200, { 'Content-Type': 'text/plain' });
@@ -49,10 +50,22 @@ const server = http.createServer((req, res) => {
       return;
     }
     const ext = path.extname(filePath).toLowerCase();
-    res.writeHead(200, {
+    const etag = '"' + crypto.createHash('sha1').update(data).digest('base64url') + '"';
+    // Assets requested with a ?v= cache-buster can be cached for a year: a new
+    // version gets a new URL. Everything else (index.html included) must be
+    // revalidated, which costs only a 304 when the ETag still matches.
+    const versioned = ext !== '.html' && /(^|&)v=/.test(query);
+    const headers = {
       'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': ext === '.html' ? 'no-cache' : 'no-cache'
-    });
+      'Cache-Control': versioned ? 'public, max-age=31536000, immutable' : 'no-cache',
+      'ETag': etag
+    };
+    if (req.headers['if-none-match'] === etag) {
+      res.writeHead(304, headers);
+      res.end();
+      return;
+    }
+    res.writeHead(200, headers);
     res.end(data);
   });
 });

@@ -32,6 +32,9 @@ npm run build:css  # gera public/tailwind.css (commitar o resultado)
 ```
 O CI falha se `public/tailwind.css` estiver desatualizado.
 
+### Cache de assets
+Sprites, áudios e cenários pedidos com `?v=N` ficam em cache por 1 ano no navegador. **Ao trocar um arquivo, aumente o `?v=` dele em `index.html`**, senão os jogadores continuam vendo a versão antiga.
+
 ## Deploy automático na `main` (GitHub Actions → Cloud Run)
 O workflow [`.github/workflows/ci-deploy.yml`](.github/workflows/ci-deploy.yml) valida sintaxe e assets em todo Pull Request e faz deploy automático no Google Cloud Run em todo push/merge na `main` assim que os secrets do GCP estiverem configurados em **Settings → Secrets and variables → Actions**:
 - `GCP_WORKLOAD_IDENTITY_PROVIDER` (ou `GCP_SA_KEY`)
