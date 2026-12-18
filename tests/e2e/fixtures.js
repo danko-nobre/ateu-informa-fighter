@@ -18,7 +18,13 @@ const test = base.test.extend({
       }
     });
     page.on('response', r => { if (r.status() >= 400 && !allowed(r.url())) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
-    page.on('requestfailed', r => { if (!allowed(r.url())) problems.push(`request failed: ${r.url()}`); });
+    page.on('requestfailed', r => {
+      // The browser cancels streaming audio when a test reloads or closes the
+      // page; that is not an error. A file the server can't serve still fails
+      // through its 4xx/5xx status above.
+      if (r.failure()?.errorText === 'net::ERR_ABORTED') return;
+      if (!allowed(r.url())) problems.push(`request failed: ${r.url()}`);
+    });
     await use(page);
     base.expect(problems, 'page errors or failed requests').toEqual([]);
   }
