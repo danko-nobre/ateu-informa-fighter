@@ -117,7 +117,7 @@
 
         <!-- MAIN MENU OVERLAY -->
         <div id="menuOverlay" class="absolute inset-0 z-20 bg-black/78 backdrop-blur-[2px] flex flex-col items-center justify-between p-3 sm:p-5 text-white overflow-y-auto">
-          <span class="absolute top-2.5 right-3 text-[11px] font-mono font-bold text-white/50 select-none">v0.6.5</span>
+          <span class="absolute top-2.5 right-3 text-[11px] font-mono font-bold text-white/50 select-none">v0.7.0</span>
           <!-- Real 16-Bit Arcade Logo -->
           <div class="flex justify-center pt-0.5">
             <img src="/logo.png?v=7" id="menuLogo" alt="Ateu Informa Fighter II" class="h-16 sm:h-28 w-auto object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)] select-none" />
@@ -225,7 +225,7 @@
           <img id="channelAvatar" class="w-8 h-8 rounded-full border border-[var(--border)] object-cover shrink-0" alt="Ateu Informa" />
           <div class="min-w-0">
             <div class="text-xs sm:text-sm font-bold truncate">LIVE DAS 3H — PEDRO IVO vs WEBCOMUNISTAS</div>
-            <div class="text-[11px] text-[var(--muted-foreground)] truncate">Ateu Informa • <span class="text-red-500 font-semibold">● Ao vivo</span> • <span class="font-mono">v0.6.5</span></div>
+            <div class="text-[11px] text-[var(--muted-foreground)] truncate">Ateu Informa • <span class="text-red-500 font-semibold">● Ao vivo</span> • <span class="font-mono">v0.7.0</span></div>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -353,7 +353,7 @@ const SFX = (() => {
 // ============================================================================
 // ANNOUNCER VOICE CLIPS
 // ============================================================================
-const VOICE_SRCS = {"intro_grande_lider": "/audio/intro_grande_lider.mp3?v=15", "intro_tijolo": "/audio/intro_tijolo.mp3?v=15", "round_um": "/audio/round_um.mp3?v=15", "f50": "/audio/f50.mp3?v=15", "burnout": "/audio/burnout.mp3?v=15", "wo_sectario": "/audio/wo_sectario.mp3?v=15", "taunt_camisa": "/audio/taunt_camisa.mp3?v=15", "super_pedro": "/audio/super_pedro.mp3?v=15", "ko_pedro": "/audio/ko_pedro.mp3?v=15", "ko_derrota": "/audio/ko_derrota.mp3?v=15"};
+const VOICE_SRCS = {"intro_grande_lider": "/audio/intro_grande_lider.mp3?v=19", "intro_tijolo": "/audio/intro_tijolo.mp3?v=19", "round_um": "/audio/round_um.mp3?v=19", "f50": "/audio/f50.mp3?v=19", "burnout": "/audio/burnout.mp3?v=19", "wo_sectario": "/audio/wo_sectario.mp3?v=19", "taunt_camisa": "/audio/taunt_camisa.mp3?v=19", "super_pedro": "/audio/super_pedro.mp3?v=19", "ko_pedro": "/audio/ko_pedro.mp3?v=19", "ko_derrota": "/audio/ko_derrota.mp3?v=19", "pedro_calma": "/audio/pedro_calma.mp3?v=19", "pedro_vtnc": "/audio/pedro_vtnc.mp3?v=19", "pedro_seu_cretino": "/audio/pedro_seu_cretino.mp3?v=19", "pedro_anime": "/audio/pedro_anime.mp3?v=19", "pedro_dce": "/audio/pedro_dce.mp3?v=19", "pedro_livro": "/audio/pedro_livro.mp3?v=19", "pedro_merda": "/audio/pedro_merda.mp3?v=19", "pedro_taunt": "/audio/pedro_taunt.mp3?v=19", "pedro_banido": "/audio/pedro_banido.mp3?v=19"};
 const VOICE = (() => {
   const audios = {};
   const hooked = {};
@@ -361,7 +361,7 @@ const VOICE = (() => {
   let vctx = null, dryGain = null, wetGain = null, delayNode = null, fbGain = null;
 
   // Classic Street Fighter II / CPS-2 Arcade Announcer Echo presets!
-  const HEAVY_ECHO = new Set(['round_um', 'wo_sectario', 'super_pedro', 'ko_pedro', 'ko_derrota', 'intro_grande_lider']);
+  const HEAVY_ECHO = new Set(['round_um', 'wo_sectario', 'super_pedro', 'ko_pedro', 'ko_derrota', 'intro_grande_lider', 'pedro_banido']);
 
   function ensureEchoBus() {
     if (vctx) {
@@ -514,8 +514,13 @@ const OPPONENTS = [
 ];
 
 const PEDRO_RANTS = [
-  'CALMA É O CARALHO!', 'VAI TOMAR NO CU!', 'SEU CRETINO!',
-  'MOLEQUE DE FOTO DE ANIME!', 'SAI DO DCE E VAI LER!', 'TU NEM LEU O LIVRO!', 'PARA DE FALAR MERDA!'
+  { text: 'CALMA É O CARALHO!', voice: 'pedro_calma', orb: 'CALMA É O CARALHO!' },
+  { text: 'VAI TOMAR NO CU!', voice: 'pedro_vtnc', orb: 'VAI TOMAR NO CU!' },
+  { text: 'SEU CRETINO!', voice: 'pedro_seu_cretino', orb: 'SEU CRETINO!' },
+  { text: 'CARALHO SEU MOLEQUE DE FOTO DE ANIME!!', voice: 'pedro_anime', orb: 'MOLEQUE DE ANIME!' },
+  { text: 'SAI DO DCE E VAI LER!', voice: 'pedro_dce', orb: 'SAI DO DCE!' },
+  { text: 'TU NEM LEU O LIVRO, ANIMAL!!', voice: 'pedro_livro', orb: 'NEM LEU O LIVRO!' },
+  { text: 'PARA DE FALAR MERDA!', voice: 'pedro_merda', orb: 'PARA DE MERDA!' }
 ];
 
 const CHAT_NICKS = [
@@ -801,11 +806,12 @@ function triggerAction(f, action) {
     spawnAfterimage(f);
     if (f.isPlayer) {
       const rant = PEDRO_RANTS[Math.floor(Math.random() * PEDRO_RANTS.length)];
-      addSpeech(f, rant, '#111', '#facc15');
+      addSpeech(f, rant.text, '#111', '#facc15');
       SFX.special();
+      VOICE.play(rant.voice);
       projectiles.push({
         owner: f, x: f.x + f.facing * 52, y: f.y - 84, vx: f.facing * 9.8, vy: 0,
-        w: 96, h: 36, dmg: 11, text: rant.length > 20 ? rant.slice(0, 18) + '!' : rant, kind: 'rant', life: 95
+        w: 96, h: 36, dmg: 11, text: rant.orb, kind: 'rant', life: 95
       });
       if (Math.random() < 0.5) pushChat(`"CALA A BOCA MOLEQUE" KKKKKKK O PEDRO CORINGOU`);
     } else {
@@ -875,11 +881,11 @@ function triggerAction(f, action) {
     f.meter = 0; f.state = 'super'; f.stateTimer = 0; f.stateDur = 48; f.invuln = 44;
 
     if (f.isPlayer) {
-      VOICE.play('super_pedro');
+      VOICE.play('pedro_banido');
       triggerHyperCutin(
         f,
         'CALMA É O CARALHO!!',
-        'EU VOU AÍ NA SUA CASA COM O BAN HAMMER!! QUE COISA CHATA!!',
+        'QUE COISA CHATA!! BANE ESSE IMBECIL DA LIVE!!!',
         '#2563eb',
         () => {
           addSpeech(f, 'BANIDO DA LIVE!!!!', '#fff', '#dc2626', 110);
@@ -1053,8 +1059,8 @@ function triggerAction(f, action) {
     f.state = 'taunt'; f.stateTimer = 0; f.stateDur = f.opp && (f.opp.id === 'grande_lider' || f.opp.id === 'stalin_vargas') ? 54 : 32;
     f.tauntCooldown = (f.opp && f.opp.id === 'grande_lider') ? 660 : (f.opp && f.opp.id === 'stalin_vargas') ? 480 : 240;
     if (f.isPlayer) {
-      f.meter = Math.min(100, f.meter + 14); SFX.bleep();
-      addSpeech(f, 'HAHAHAHA! QUE PIADA!', '#111', '#fde047');
+      f.meter = Math.min(100, f.meter + 14); VOICE.play('pedro_taunt');
+      addSpeech(f, 'SUA MÃE AQUELA VAGABUNDA DO CARALHO!', '#111', '#fde047', 105);
       addFloatingText(f.x, f.y - 166, '+PISTOLA!', '#facc15', 16);
     } else if (f.opp.id === 'grande_lider') {
       f.meter = Math.min(100, f.meter + 28); SFX.flex(); VOICE.play('taunt_camisa');
