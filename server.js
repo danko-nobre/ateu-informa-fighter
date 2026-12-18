@@ -6,7 +6,6 @@ const crypto = require('crypto');
 const PORT = Number(process.env.PORT) || 8080;
 const HOST = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
 const PUBLIC_DIR = path.join(__dirname, 'public');
-const SPRITES_DIR = path.join(__dirname, 'sprites');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -35,9 +34,6 @@ const server = http.createServer((req, res) => {
   let filePath;
   if (urlPath === '/' || urlPath === '/index.html') {
     filePath = path.join(PUBLIC_DIR, 'index.html');
-  } else if (urlPath.startsWith('/sprites/')) {
-    const safeName = path.basename(urlPath);
-    filePath = path.join(SPRITES_DIR, safeName);
   } else {
     const rel = path.normalize(urlPath).replace(/^(\.\.(\/|\\|$))+/, '');
     filePath = path.join(PUBLIC_DIR, rel);

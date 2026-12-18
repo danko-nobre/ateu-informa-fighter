@@ -262,14 +262,14 @@ const pedroImg = new Image();
 pedroImg.src = PEDRO_PORTRAIT_SRC;
 
 const SPRITE_META = {
-  pedro:           { url: "/sprites/pedro_sheet.png?v=7",           cols: 4, rows: 4, cell: 256 },
-  tijolo:          { url: "/sprites/tijolo_sheet.png?v=7",          cols: 4, rows: 2, cell: 256 },
-  f50:             { url: "/sprites/f50_sheet.png?v=7",             cols: 4, rows: 2, cell: 256 },
-  krupskaia:       { url: "/sprites/krupskaia_sheet.png?v=19",       cols: 4, rows: 2, cell: 256 },
-  stalin_kawaii:   { url: "/sprites/stalin_kawaii_sheet.png?v=7",   cols: 4, rows: 2, cell: 256 },
-  capitao_burnout: { url: "/sprites/capitao_burnout_sheet.png?v=7", cols: 4, rows: 2, cell: 256 },
-  grande_lider:    { url: "/sprites/grande_lider_sheet.png?v=7",    cols: 4, rows: 2, cell: 256 },
-  stalin_vargas:   { url: "/sprites/stalin_vargas_sheet.png?v=14", cols: 4, rows: 2, cell: 256 },
+  pedro:           { url: "/sprites/fighters/pedro.png?v=7",           cols: 4, rows: 4, cell: 256 },
+  tijolo:          { url: "/sprites/fighters/tijolo.png?v=7",          cols: 4, rows: 2, cell: 256 },
+  f50:             { url: "/sprites/fighters/f50.png?v=7",             cols: 4, rows: 2, cell: 256 },
+  krupskaia:       { url: "/sprites/fighters/krupskaia.png?v=19",       cols: 4, rows: 2, cell: 256 },
+  stalin_kawaii:   { url: "/sprites/fighters/stalin_kawaii.png?v=7",   cols: 4, rows: 2, cell: 256 },
+  capitao_burnout: { url: "/sprites/fighters/capitao_burnout.png?v=7", cols: 4, rows: 2, cell: 256 },
+  grande_lider:    { url: "/sprites/fighters/grande_lider.png?v=7",    cols: 4, rows: 2, cell: 256 },
+  stalin_vargas:   { url: "/sprites/fighters/stalin_vargas.png?v=14", cols: 4, rows: 2, cell: 256 },
 };
 const SPRITES = {};
 Object.entries(SPRITE_META).forEach(([k, m]) => {
@@ -279,9 +279,9 @@ Object.entries(SPRITE_META).forEach(([k, m]) => {
 });
 
 const pracaStageImg = new Image();
-pracaStageImg.src = "/stages/praca_vermelha.jpg?v=7";
+pracaStageImg.src = "/stages/praca_vermelha/background.jpg?v=7";
 const fxAtlasImg = new Image();
-fxAtlasImg.src = "/sprites/fx_atlas.png?v=7";
+fxAtlasImg.src = "/sprites/fx/atlas.png?v=7";
 
 // ============================================================================
 // RETRO WEB AUDIO SYNTHESIZER
@@ -353,7 +353,7 @@ const SFX = (() => {
 // ============================================================================
 // ANNOUNCER VOICE CLIPS
 // ============================================================================
-const VOICE_SRCS = {"intro_grande_lider": "/audio/intro_grande_lider.mp3?v=19", "intro_tijolo": "/audio/intro_tijolo.mp3?v=19", "round_um": "/audio/round_um.mp3?v=19", "f50": "/audio/f50.mp3?v=19", "burnout": "/audio/burnout.mp3?v=19", "wo_sectario": "/audio/wo_sectario.mp3?v=19", "taunt_camisa": "/audio/taunt_camisa.mp3?v=19", "super_pedro": "/audio/super_pedro.mp3?v=19", "ko_pedro": "/audio/ko_pedro.mp3?v=19", "ko_derrota": "/audio/ko_derrota.mp3?v=19", "pedro_calma": "/audio/pedro_calma.mp3?v=19", "pedro_vtnc": "/audio/pedro_vtnc.mp3?v=19", "pedro_seu_cretino": "/audio/pedro_seu_cretino.mp3?v=19", "pedro_anime": "/audio/pedro_anime.mp3?v=19", "pedro_dce": "/audio/pedro_dce.mp3?v=19", "pedro_livro": "/audio/pedro_livro.mp3?v=19", "pedro_merda": "/audio/pedro_merda.mp3?v=19", "pedro_taunt": "/audio/pedro_taunt.mp3?v=19", "pedro_banido": "/audio/pedro_banido.mp3?v=19"};
+const VOICE_SRCS = {"intro_grande_lider": "/audio/grande_lider/intro.mp3?v=19", "intro_tijolo": "/audio/tijolo/intro.mp3?v=19", "round_um": "/audio/announcer/round_um.mp3?v=19", "f50": "/audio/f50/intro.mp3?v=19", "burnout": "/audio/capitao_burnout/intro.mp3?v=19", "wo_sectario": "/audio/grande_lider/wo_sectario.mp3?v=19", "taunt_camisa": "/audio/grande_lider/taunt_camisa.mp3?v=19", "super_pedro": "/audio/pedro/super.mp3?v=19", "ko_pedro": "/audio/announcer/ko_pedro.mp3?v=19", "ko_derrota": "/audio/announcer/ko_derrota.mp3?v=19", "pedro_calma": "/audio/pedro/rants/calma.mp3?v=19", "pedro_vtnc": "/audio/pedro/rants/vtnc.mp3?v=19", "pedro_seu_cretino": "/audio/pedro/rants/seu_cretino.mp3?v=19", "pedro_anime": "/audio/pedro/rants/anime.mp3?v=19", "pedro_dce": "/audio/pedro/rants/dce.mp3?v=19", "pedro_livro": "/audio/pedro/rants/livro.mp3?v=19", "pedro_merda": "/audio/pedro/rants/merda.mp3?v=19", "pedro_taunt": "/audio/pedro/taunt.mp3?v=19", "pedro_banido": "/audio/pedro/banido.mp3?v=19"};
 const VOICE = (() => {
   const buffers = {};
   let currentSrc = null, currentEl = null;

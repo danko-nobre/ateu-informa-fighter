@@ -48,18 +48,22 @@ jobs:
       - name: Verify required sprites and audio assets
         run: |
           for f in \
-            sprites/pedro_sheet.png \
-            sprites/tijolo_sheet.png \
-            sprites/f50_sheet.png \
-            sprites/krupskaia_sheet.png \
-            sprites/stalin_kawaii_sheet.png \
-            sprites/capitao_burnout_sheet.png \
-            sprites/grande_lider_sheet.png \
-            sprites/stalin_vargas_sheet.png \
-            sprites/fx_atlas.png \
+            public/sprites/fighters/pedro.png \
+            public/sprites/fighters/tijolo.png \
+            public/sprites/fighters/f50.png \
+            public/sprites/fighters/krupskaia.png \
+            public/sprites/fighters/stalin_kawaii.png \
+            public/sprites/fighters/capitao_burnout.png \
+            public/sprites/fighters/grande_lider.png \
+            public/sprites/fighters/stalin_vargas.png \
+            public/sprites/fx/atlas.png \
             public/logo.png \
-            public/stages/praca_vermelha.jpg; do
+            public/stages/praca_vermelha/background.jpg; do
             test -s "$f" || (echo "Missing asset: $f" && exit 1)
+          done
+          # Every asset URL referenced in index.html must exist under public/
+          grep -oE '"/(sprites|audio|stages)/[^"?]+' public/index.html | tr -d '"' | sort -u | while read -r u; do
+            test -s "public$u" || { echo "Missing asset referenced in index.html: public$u"; exit 1; }
           done
 
   deploy:

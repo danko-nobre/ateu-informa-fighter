@@ -24,6 +24,23 @@ npm start
 # Acesse http://localhost:8080
 ```
 
+### Estrutura de assets
+Tudo que o navegador carrega fica em `public/`:
+```
+public/
+├── audio/
+│   ├── announcer/        round_um, ko_pedro, ko_derrota
+│   ├── pedro/            taunt, banido, super
+│   │   └── rants/        xingamentos (calma, vtnc, seu_cretino, anime, dce, livro, merda)
+│   ├── grande_lider/     intro, taunt_camisa, wo_sectario
+│   └── <personagem>/     intro.mp3 (tijolo, f50, capitao_burnout)
+├── sprites/
+│   ├── fighters/         <personagem>.png (sprite sheets 256 px por célula)
+│   └── fx/               atlas.png
+└── stages/
+    └── <cenário>/        background.jpg
+```
+
 ### CSS (Tailwind)
 O CSS é gerado a partir das classes usadas em `public/index.html`. Depois de mudar classes, rode:
 ```bash
