@@ -41,6 +41,28 @@ test.describe('background music', () => {
     await expect.poll(() => page.evaluate(() => MUSIC.playing)).toBe(true);
   });
 
+  test('the music button turns only the music off, and it stays off after reloading', async ({ page }) => {
+    await page.goto('/');
+    await page.mouse.click(5, 5);
+    await expect.poll(() => page.evaluate(() => MUSIC.playing)).toBe(true);
+
+    await page.click('#menuMusicBtn');
+    await expect(page.locator('#menuMusicBtn')).toHaveText('Música: OFF');
+    await expect(page.locator('#barMusicBtn')).toHaveText('Sem música');
+    await expect.poll(() => page.evaluate(() => MUSIC.playing)).toBe(false);
+    expect(await page.evaluate(() => SFX.muted)).toBe(false); // effects and voices stay on
+
+    await page.reload();
+    await page.mouse.click(5, 5);
+    await expect(page.locator('#menuMusicBtn')).toHaveText('Música: OFF');
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => MUSIC.playing)).toBe(false);
+
+    await page.click('#barMusicBtn');
+    await expect(page.locator('#barMusicBtn')).toHaveText('Música');
+    await expect.poll(() => page.evaluate(() => MUSIC.playing)).toBe(true);
+  });
+
   test('gets quieter while a voice line plays', async ({ page }) => {
     await page.goto('/');
     await page.mouse.click(5, 5);

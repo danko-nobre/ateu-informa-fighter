@@ -27,6 +27,17 @@ function syncMuteUI() {
   barMuteBtn.textContent = m ? 'Mudo' : 'Som';
 }
 
+const menuMusicBtn = document.getElementById('menuMusicBtn');
+const barMusicBtn = document.getElementById('barMusicBtn');
+function syncMusicUI() {
+  const on = MUSIC.enabled;
+  menuMusicBtn.textContent = on ? 'Música: ON' : 'Música: OFF';
+  barMusicBtn.textContent = on ? 'Música' : 'Sem música';
+}
+menuMusicBtn.onclick = () => { MUSIC.toggle(); syncMusicUI(); };
+barMusicBtn.onclick = () => { MUSIC.toggle(); syncMusicUI(); };
+syncMusicUI();
+
 function goMenu() {
   VOICE.stop();
   phase = 'menu';
