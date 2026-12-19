@@ -42,30 +42,103 @@ const PAD_BUTTON_LABELS: readonly (readonly [number, string, string])[] = [
   [15, "pad_right", "→"],
 ];
 
+const INITIAL_REPEAT_TICKS = 16;
+const HELD_REPEAT_TICKS = 7;
+
+function buttonActive(pad: Gamepad, idx: number): boolean {
+  const btn = pad.buttons[idx];
+  return Boolean(btn && (btn.pressed || btn.value > 0.5));
+}
+
+function readPovHat(axisValue: number | undefined): DirectionalInput {
+  if (axisValue === undefined || axisValue > 1.1 || axisValue < -1.1) {
+    return { left: false, right: false, up: false, down: false };
+  }
+  const near = (target: number) => Math.abs(axisValue - target) < 0.16;
+  return {
+    up: near(-1) || near(-0.714) || near(1),
+    right: near(-0.714) || near(-0.429) || near(-0.143),
+    down: near(-0.143) || near(0.143) || near(0.429),
+    left: near(0.429) || near(0.714) || near(1),
+  };
+}
+
+function readDirections(pad: Gamepad): DirectionalInput {
+  const axX = pad.axes[0] ?? 0;
+  const axY = pad.axes[1] ?? 0;
+  const pov = pad.mapping === "standard" ? null : readPovHat(pad.axes[9]);
+  return {
+    left: buttonActive(pad, 14) || axX < -0.35 || Boolean(pov?.left),
+    right: buttonActive(pad, 15) || axX > 0.35 || Boolean(pov?.right),
+    up: buttonActive(pad, 12) || axY < -0.48 || Boolean(pov?.up),
+    down: buttonActive(pad, 13) || axY > 0.42 || Boolean(pov?.down),
+  };
+}
+
+function hasAnyInput(pad: Gamepad): boolean {
+  const dirs = readDirections(pad);
+  if (dirs.left || dirs.right || dirs.up || dirs.down) return true;
+  return pad.buttons.some((btn) => Boolean(btn && (btn.pressed || btn.value > 0.5)));
+}
+
 export function createGamepadReader(): GamepadReader {
   let prevButtons: boolean[] = [];
-  let navCooldown = 0;
+  let prevNavX: -1 | 0 | 1 = 0;
+  let prevNavY: -1 | 0 | 1 = 0;
+  let repeatTimerX = 0;
+  let repeatTimerY = 0;
+  let activePadIndex: number | null = null;
 
-  function findConnectedPad(): Gamepad | null {
-    if (!navigator.getGamepads) return null;
-    const pads = navigator.getGamepads();
-    for (const pad of pads) {
-      if (pad && pad.connected) return pad;
+  function selectConnectedPad(): Gamepad | null {
+    if (typeof navigator === "undefined" || !navigator.getGamepads) return null;
+    const pads = Array.from(navigator.getGamepads()).filter((p): p is Gamepad =>
+      Boolean(p && p.connected && p.buttons.length > 0),
+    );
+    if (pads.length === 0) {
+      activePadIndex = null;
+      return null;
     }
-    return null;
+
+    const withInput = pads.find((p) => hasAnyInput(p));
+    if (withInput) {
+      if (activePadIndex !== withInput.index) {
+        prevButtons = [];
+        activePadIndex = withInput.index;
+      }
+      return withInput;
+    }
+
+    if (activePadIndex !== null) {
+      const remembered = pads.find((p) => p.index === activePadIndex);
+      if (remembered) return remembered;
+    }
+
+    const standard = pads.find((p) => p.mapping === "standard");
+    const chosen = standard ?? pads[0] ?? null;
+    activePadIndex = chosen ? chosen.index : null;
+    return chosen;
   }
 
   return {
     hasConnectedPad() {
-      return findConnectedPad() !== null;
+      return selectConnectedPad() !== null;
     },
     reset() {
       prevButtons = [];
-      navCooldown = 0;
+      prevNavX = 0;
+      prevNavY = 0;
+      repeatTimerX = 0;
+      repeatTimerY = 0;
+      activePadIndex = null;
     },
     poll(inMenu: boolean): GamepadPollResult {
-      const pad = findConnectedPad();
+      const pad = selectConnectedPad();
       if (!pad) {
+        prevButtons = [];
+        prevNavX = 0;
+        prevNavY = 0;
+        repeatTimerX = 0;
+        repeatTimerY = 0;
         return {
           connected: false,
           activeInput: false,
@@ -83,36 +156,49 @@ export function createGamepadReader(): GamepadReader {
         };
       }
 
-      const isPressed = (idx: number): boolean => {
-        const btn = pad.buttons[idx];
-        return Boolean(btn && (btn.pressed || btn.value > 0.5));
-      };
+      const isPressed = (idx: number): boolean => buttonActive(pad, idx);
       const justPressed = (idx: number): boolean => isPressed(idx) && !prevButtons[idx];
 
-      const axX = pad.axes[0] ?? 0;
-      const axY = pad.axes[1] ?? 0;
-      const left = isPressed(14) || axX < -0.35;
-      const right = isPressed(15) || axX > 0.35;
-      const up = isPressed(12) || axY < -0.48;
-      const down = isPressed(13) || axY > 0.42;
+      const directions = readDirections(pad);
+      const activeInput = hasAnyInput(pad);
 
-      const activeInput =
-        left ||
-        right ||
-        up ||
-        down ||
-        pad.buttons.some((btn) => Boolean(btn && (btn.pressed || btn.value > 0.5)));
+      const rawX: -1 | 0 | 1 = directions.left ? -1 : directions.right ? 1 : 0;
+      const rawY: -1 | 0 | 1 = directions.up ? -1 : directions.down ? 1 : 0;
 
-      if (navCooldown > 0) navCooldown--;
       let navX: -1 | 0 | 1 = 0;
       let navY: -1 | 0 | 1 = 0;
-      if (inMenu && navCooldown === 0) {
-        if (left) navX = -1;
-        else if (right) navX = 1;
-        if (up) navY = -1;
-        else if (down) navY = 1;
-        if (navX !== 0 || navY !== 0) navCooldown = 11;
+
+      if (inMenu) {
+        if (rawX === 0) {
+          repeatTimerX = 0;
+        } else if (rawX !== prevNavX) {
+          navX = rawX;
+          repeatTimerX = INITIAL_REPEAT_TICKS;
+        } else if (repeatTimerX <= 1) {
+          navX = rawX;
+          repeatTimerX = HELD_REPEAT_TICKS;
+        } else {
+          repeatTimerX--;
+        }
+
+        if (rawY === 0) {
+          repeatTimerY = 0;
+        } else if (rawY !== prevNavY) {
+          navY = rawY;
+          repeatTimerY = INITIAL_REPEAT_TICKS;
+        } else if (repeatTimerY <= 1) {
+          navY = rawY;
+          repeatTimerY = HELD_REPEAT_TICKS;
+        } else {
+          repeatTimerY--;
+        }
+      } else {
+        repeatTimerX = 0;
+        repeatTimerY = 0;
       }
+
+      prevNavX = rawX;
+      prevNavY = rawY;
 
       const shoulderDelta: -1 | 0 | 1 = justPressed(4) ? -1 : justPressed(5) ? 1 : 0;
 
@@ -129,6 +215,11 @@ export function createGamepadReader(): GamepadReader {
       else if (punchPress) fightAction = "punch";
       else if (tauntPress) fightAction = "taunt";
 
+      const confirmPressed = justPressed(0) || justPressed(9);
+      const quickStartPressed = justPressed(2);
+      const cancelPressed = justPressed(1) || justPressed(8);
+      const pausePressed = justPressed(9) || justPressed(8);
+
       const heldButtons: PadCastButton[] = [];
       for (const [idx, id, label] of PAD_BUTTON_LABELS) {
         if (isPressed(idx)) heldButtons.push({ id, label });
@@ -139,14 +230,14 @@ export function createGamepadReader(): GamepadReader {
       return {
         connected: true,
         activeInput,
-        directions: { left, right, up, down },
+        directions,
         navX,
         navY,
         shoulderDelta,
-        confirmPressed: justPressed(0) || justPressed(9),
-        quickStartPressed: justPressed(2),
-        cancelPressed: justPressed(1) || justPressed(8),
-        pausePressed: justPressed(9) || justPressed(8),
+        confirmPressed,
+        quickStartPressed,
+        cancelPressed,
+        pausePressed,
         fightAction,
         qtePressed: punchPress || superPress,
         heldButtons,

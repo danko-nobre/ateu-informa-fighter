@@ -333,7 +333,7 @@ export function createGameController(): GameController {
     if (screen === "settings") {
       const tab = uiStore.ui.settingsTab;
       if (tab === "sound" && (idx === 3 || idx === 5)) adjustSettingsItem(1);
-      else if (tab === "other" && (idx === 0 || idx === 3)) adjustSettingsItem(1);
+      else if (tab === "other") adjustSettingsItem(1);
       else if (tab === "controls") adjustSettingsItem(1);
     }
   }

@@ -46,7 +46,9 @@ export function bindKeyboardInput(
     const k = e.key.toLowerCase();
 
     if (phase === "menu") {
-      if (PREVENTED_KEYS.has(k)) e.preventDefault();
+      if (PREVENTED_KEYS.has(k) || k === "enter" || k === "escape" || k === "backspace") {
+        e.preventDefault();
+      }
       if (k === "arrowup" || k === "w") callbacks.onMenuNavigate(0, -1);
       else if (k === "arrowdown" || k === "s") callbacks.onMenuNavigate(0, 1);
       else if (k === "arrowleft" || k === "a") callbacks.onMenuNavigate(-1, 0);
