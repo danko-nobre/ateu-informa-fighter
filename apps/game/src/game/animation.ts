@@ -17,7 +17,16 @@ export function getFighterDrawSize(sheetKey: SheetKey): number {
   return DRAW_SIZE_BY_SHEET[sheetKey] ?? DEFAULT_DRAW_SIZE;
 }
 
-const UNIFIED_4X4_SHEETS: ReadonlySet<SheetKey> = new Set(["pedro", "velho_fascista"]);
+const UNIFIED_4X4_SHEETS: ReadonlySet<SheetKey> = new Set([
+  "pedro",
+  "tijolo",
+  "f50",
+  "krupskaia",
+  "stalin_kawaii",
+  "capitao_burnout",
+  "velho_fascista",
+  "nando_duo",
+]);
 
 export function getFighterFrameIndex(fighter: Readonly<Fighter>, tick: number): number {
   const sheetKey = getFighterSheetKey(fighter);

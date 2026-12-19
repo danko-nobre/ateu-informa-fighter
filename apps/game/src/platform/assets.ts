@@ -6,19 +6,19 @@ export const PEDRO_PORTRAIT_URL = assetUrl("/sprites/pedro_portrait.jpg?v=1");
 
 export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
   pedro: { url: assetUrl("/sprites/fighters/pedro.png?v=8"), cols: 4, rows: 4, cell: 256 },
-  tijolo: { url: assetUrl("/sprites/fighters/tijolo.png?v=7"), cols: 4, rows: 2, cell: 256 },
-  f50: { url: assetUrl("/sprites/fighters/f50.png?v=7"), cols: 4, rows: 2, cell: 256 },
-  krupskaia: { url: assetUrl("/sprites/fighters/krupskaia.png?v=19"), cols: 4, rows: 2, cell: 256 },
+  tijolo: { url: assetUrl("/sprites/fighters/tijolo.png?v=8"), cols: 4, rows: 4, cell: 256 },
+  f50: { url: assetUrl("/sprites/fighters/f50.png?v=8"), cols: 4, rows: 4, cell: 256 },
+  krupskaia: { url: assetUrl("/sprites/fighters/krupskaia.png?v=20"), cols: 4, rows: 4, cell: 256 },
   stalin_kawaii: {
-    url: assetUrl("/sprites/fighters/stalin_kawaii.png?v=7"),
+    url: assetUrl("/sprites/fighters/stalin_kawaii.png?v=8"),
     cols: 4,
-    rows: 2,
+    rows: 4,
     cell: 256,
   },
   capitao_burnout: {
-    url: assetUrl("/sprites/fighters/capitao_burnout.png?v=7"),
+    url: assetUrl("/sprites/fighters/capitao_burnout.png?v=8"),
     cols: 4,
-    rows: 2,
+    rows: 4,
     cell: 256,
   },
   velho_fascista: {
@@ -28,9 +28,9 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     cell: 256,
   },
   nando_duo: {
-    url: assetUrl("/sprites/fighters/nando_duo.png?v=1"),
+    url: assetUrl("/sprites/fighters/nando_duo.png?v=2"),
     cols: 4,
-    rows: 2,
+    rows: 4,
     cell: 256,
   },
   grande_lider: {
