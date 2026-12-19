@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   ci:
-    name: CI (Syntax & Assets)
+    name: CI (Syntax, Assets & Tests)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -28,33 +28,57 @@ jobs:
       - name: Validate server.js syntax
         run: node --check server.js
 
-      - name: Validate public/index.html inline JS syntax
+      - name: Validate game JS syntax
         run: |
-          node -e '
-            const fs = require("fs");
-            const html = fs.readFileSync("public/index.html", "utf8");
-            const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
-            if (!scripts.length) throw new Error("No inline script found");
-            fs.writeFileSync("/tmp/game_check.js", scripts[scripts.length - 1][1]);
-          '
-          node --check /tmp/game_check.js
+          for f in $(find public/js -name '*.js'); do node --check "$f"; done
+          # Every script referenced in index.html must exist
+          grep -oE 'src="/js/[^"]+' public/index.html | sed 's#src="#public#' | while read -r f; do
+            test -s "$f" || { echo "Missing script referenced in index.html: $f"; exit 1; }
+          done
+
+      - name: Verify public/css/tailwind.css is up to date
+        run: |
+          npm ci
+          npm run build:css
+          git diff --exit-code public/css/tailwind.css || (echo "public/css/tailwind.css is stale: run 'npm run build:css' and commit it" && exit 1)
 
       - name: Verify required sprites and audio assets
         run: |
           for f in \
-            sprites/pedro_sheet.png \
-            sprites/tijolo_sheet.png \
-            sprites/f50_sheet.png \
-            sprites/krupskaia_sheet.png \
-            sprites/stalin_kawaii_sheet.png \
-            sprites/capitao_burnout_sheet.png \
-            sprites/grande_lider_sheet.png \
-            sprites/stalin_vargas_sheet.png \
-            sprites/fx_atlas.png \
+            public/sprites/fighters/pedro.png \
+            public/sprites/fighters/tijolo.png \
+            public/sprites/fighters/f50.png \
+            public/sprites/fighters/krupskaia.png \
+            public/sprites/fighters/stalin_kawaii.png \
+            public/sprites/fighters/capitao_burnout.png \
+            public/sprites/fighters/grande_lider.png \
+            public/sprites/fighters/stalin_vargas.png \
+            public/sprites/fx/atlas.png \
             public/logo.png \
-            public/stages/praca_vermelha.jpg; do
+            public/stages/praca_vermelha/background.jpg; do
             test -s "$f" || (echo "Missing asset: $f" && exit 1)
           done
+          # Every asset URL referenced by the page or its scripts must exist under public/
+          grep -rhoE "[\"'](/(sprites|audio|stages)/[^\"'?]+)" public/index.html public/js | tr -d "\"'" | sort -u | while read -r u; do
+            test -s "public$u" || { echo "Missing asset: public$u"; exit 1; }
+          done
+
+      - name: Server tests
+        run: npm run test:server
+
+      - name: Install Playwright's Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: npm run test:e2e
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
 
   deploy:
     name: Deploy to Cloud Run
