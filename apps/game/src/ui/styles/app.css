@@ -31,6 +31,25 @@ body {
   transform: translateY(1px) scale(0.95);
 }
 
+.keycap {
+  border-radius: 5px;
+  background: linear-gradient(180deg, #2b2b30 0%, #1c1c20 100%);
+  border: 1px solid #404048;
+  border-top-color: rgba(255, 255, 255, 0.24);
+  color: #f8fafc;
+  box-shadow: 0 2px 0 #09090b;
+}
+
+.keycap-accent {
+  background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+  border-color: #fbbf24;
+  border-top-color: #fde68a;
+  color: #09090b;
+  box-shadow:
+    0 2px 0 #78350f,
+    0 0 10px rgba(250, 204, 21, 0.35);
+}
+
 @keyframes pulse-live {
   0%,
   100% {
@@ -109,6 +128,7 @@ body.pseudo-fullscreen #playerWrap {
     object-fit: contain !important;
   }
   body.in-fight #streamBar,
+  body.in-fight #controlsHudBar,
   body.in-fight #chatSidebar {
     display: none !important;
   }

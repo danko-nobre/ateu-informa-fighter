@@ -6,6 +6,8 @@ import { OPPONENTS } from "../../game/roster";
 import type { Difficulty, StagePreference } from "../../game/types";
 import { assetUrl } from "../../platform/asset-url";
 import { SPRITE_META } from "../../platform/assets";
+import { getControlHints } from "../controls-data";
+import { ControlHintPill } from "./Keycap";
 
 interface MenuOverlayProps {
   controller: GameController;
@@ -33,6 +35,8 @@ export function MenuOverlay(props: MenuOverlayProps) {
     }
     return "px-2 py-1 rounded-md border text-[11px] font-bold bg-neutral-900 border-neutral-700 text-neutral-300";
   };
+
+  const hints = () => getControlHints(ui().activeInputMode);
 
   return (
     <div
@@ -108,7 +112,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
 
       <div
         id="menuControlsCard"
-        class="w-full max-w-2xl bg-neutral-950/85 border border-white/15 rounded-xl p-2.5 sm:p-3 space-y-2"
+        class="w-full max-w-3xl bg-neutral-950/85 border border-white/15 rounded-xl p-2.5 sm:p-3 space-y-2.5"
       >
         <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-white/10">
           <div class="flex items-center gap-2 flex-wrap">
@@ -178,70 +182,27 @@ export function MenuOverlay(props: MenuOverlayProps) {
 
         <div
           id="kbGuideRow"
-          class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]"
+          class="flex flex-col gap-2 text-[11px]"
           classList={{ hidden: ui().activeInputMode === "mobile" && ui().isShortViewport }}
         >
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-neutral-300">
-            <span class="text-[10px] font-black uppercase tracking-wider text-amber-400">
+          <div class="flex items-center gap-x-3 gap-y-1.5 flex-wrap sm:flex-nowrap">
+            <span class="text-[10px] font-black uppercase tracking-wider text-amber-400 w-12 shrink-0">
               Mover
             </span>
-            <span>
-              <kbd class="px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-white font-mono text-[10px]">
-                WASD
-              </kbd>{" "}
-              /{" "}
-              <kbd class="px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-white font-mono text-[10px]">
-                Setas
-              </kbd>
-            </span>
-            <span>
-              <kbd class="px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-white font-mono text-[10px]">
-                Trás
-              </kbd>{" "}
-              Defender
-            </span>
-            <span>
-              <kbd class="px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-white font-mono text-[10px]">
-                S / ↓
-              </kbd>{" "}
-              Abaixar
-            </span>
+            <div class="flex items-center gap-x-3 gap-y-1.5 flex-wrap sm:flex-nowrap">
+              <For each={hints().move}>{(item) => <ControlHintPill item={item} />}</For>
+            </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-neutral-300">
-            <span class="text-[10px] font-black uppercase tracking-wider text-amber-400">
+          <div class="flex items-center gap-x-3 gap-y-1.5 flex-wrap sm:flex-nowrap">
+            <span class="text-[10px] font-black uppercase tracking-wider text-amber-400 w-12 shrink-0">
               Golpes
             </span>
-            <span>
-              <kbd class="px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-white font-mono text-[10px]">
-                J
-              </kbd>{" "}
-              Soco
-            </span>
-            <span>
-              <kbd class="px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-white font-mono text-[10px]">
-                K
-              </kbd>{" "}
-              Chute / Rasteira
-            </span>
-            <span>
-              <kbd class="px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-white font-mono text-[10px]">
-                L
-              </kbd>{" "}
-              Xingar
-            </span>
-            <span>
-              <kbd class="px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-white font-mono text-[10px]">
-                Espaço
-              </kbd>{" "}
-              BAN
-            </span>
-            <span>
-              <kbd class="px-1.5 py-0.5 rounded bg-neutral-800 border border-neutral-700 text-white font-mono text-[10px]">
-                T
-              </kbd>{" "}
-              Rir
-            </span>
+            <div class="flex items-center gap-x-3 gap-y-1.5 flex-wrap sm:flex-nowrap">
+              <For each={hints().actions}>
+                {(item) => <ControlHintPill item={item} highlight={Boolean(item.isSuper)} />}
+              </For>
+            </div>
           </div>
         </div>
       </div>
