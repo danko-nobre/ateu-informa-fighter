@@ -1,14 +1,20 @@
-name: CI & Deploy Cloud Run
+name: CI & Deploy GitHub Pages
 
 on:
   pull_request:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
+  pages: write
   id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   ci:
@@ -79,10 +85,13 @@ jobs:
           retention-days: 7
 
   deploy:
-    name: Deploy to Cloud Run
+    name: Deploy to GitHub Pages
     needs: ci
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -98,59 +107,22 @@ jobs:
           node-version: "26"
           cache: pnpm
 
-      - name: Check GCP credentials configuration
-        id: check_creds
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build for GitHub Pages
         env:
-          WIF_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          SA_KEY: ${{ secrets.GCP_SA_KEY }}
-        run: |
-          if [ -n "$WIF_PROVIDER" ]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-            echo "auth_mode=wif" >> "$GITHUB_OUTPUT"
-          elif [ -n "$SA_KEY" ]; then
-            echo "configured=true" >> "$GITHUB_OUTPUT"
-            echo "auth_mode=sa_key" >> "$GITHUB_OUTPUT"
-          else
-            echo "configured=false" >> "$GITHUB_OUTPUT"
-            echo "auth_mode=none" >> "$GITHUB_OUTPUT"
-            echo "::notice::Configure GCP_WORKLOAD_IDENTITY_PROVIDER (or GCP_SA_KEY) in GitHub Secrets to enable automatic Cloud Run deploys on push to main."
-          fi
+          VITE_BASE: /ateu-informa-fighter/
+        run: pnpm build:game
 
-      - name: Build production bundle
-        if: steps.check_creds.outputs.configured == 'true'
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm build:game
-
-      - name: Authenticate to Google Cloud (WIF)
-        if: steps.check_creds.outputs.auth_mode == 'wif'
-        uses: google-github-actions/auth@v2
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
-          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+          path: apps/game/dist
 
-      - name: Authenticate to Google Cloud (Service Account Key)
-        if: steps.check_creds.outputs.auth_mode == 'sa_key'
-        uses: google-github-actions/auth@v2
-        with:
-          credentials_json: ${{ secrets.GCP_SA_KEY }}
-
-      - name: Set up Cloud SDK
-        if: steps.check_creds.outputs.configured == 'true'
-        uses: google-github-actions/setup-gcloud@v2
-
-      - name: Deploy to Cloud Run
-        if: steps.check_creds.outputs.configured == 'true'
-        run: |
-          CLOUDSDK_CORE_INTERACTIVE_UX_STYLE=OFF gcloud alpha run deploy ateu-informa-fighter \
-            --project="dogwood-throne-mm2sj" \
-            --source . \
-            --no-build \
-            --base-image=nodejs22 \
-            --run-upload \
-            --region=us-east1 \
-            --allow-unauthenticated \
-            --labels=managed-by=antigravity \
-            --max=1 \
-            --no-cpu-boost \
-            --quiet
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

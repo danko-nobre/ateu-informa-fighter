@@ -3,6 +3,7 @@ import type { GameController } from "../../app/controller";
 import { APP_VERSION, DIFFICULTY_OPTIONS } from "../../game/constants";
 import { OPPONENTS } from "../../game/roster";
 import type { Difficulty, StagePreference } from "../../game/types";
+import { assetUrl } from "../../platform/asset-url";
 import { SPRITE_META } from "../../platform/assets";
 
 interface MenuOverlayProps {
@@ -47,7 +48,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
 
       <div class="flex justify-center pt-0.5">
         <img
-          src="/logo.png?v=7"
+          src={assetUrl("/logo.png?v=7")}
           id="menuLogo"
           alt="Ateu Informa Fighter II"
           class="h-16 sm:h-28 w-auto object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.85)] select-none"

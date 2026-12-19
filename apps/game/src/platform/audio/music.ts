@@ -1,6 +1,7 @@
+import { assetUrl } from "../asset-url";
 import { readStorage, writeStorage } from "../storage";
 
-const MUSIC_SRC = "/audio/music/pixelated_pursuit.mp3?v=1";
+const MUSIC_SRC = assetUrl("/audio/music/pixelated_pursuit.mp3?v=1");
 const MUSIC_STORAGE_KEY = "aif.music";
 const MUSIC_VOLUME = 0.35;
 const UNLOCK_EVENTS = ["pointerdown", "keydown", "touchstart"] as const;

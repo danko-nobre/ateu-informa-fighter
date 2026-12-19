@@ -1,4 +1,5 @@
 import type { VoiceId } from "../../game/types";
+import { assetUrl } from "../asset-url";
 
 type WebkitAudioWindow = Window & {
   webkitAudioContext?: typeof AudioContext;
@@ -6,25 +7,25 @@ type WebkitAudioWindow = Window & {
 };
 
 export const VOICE_SRCS: Record<VoiceId, string> = {
-  intro_grande_lider: "/audio/announcer/intro_grande_lider.mp3?v=19",
-  intro_tijolo: "/audio/announcer/intro_tijolo.mp3?v=19",
-  round_um: "/audio/announcer/round_um.mp3?v=19",
-  intro_f50: "/audio/announcer/intro_f50.mp3?v=19",
-  intro_capitao_burnout: "/audio/announcer/intro_capitao_burnout.mp3?v=19",
-  wo_sectario: "/audio/grande_lider/wo_sectario.mp3?v=19",
-  taunt_camisa: "/audio/grande_lider/taunt_camisa.mp3?v=19",
-  super_pedro: "/audio/pedro/super.mp3?v=19",
-  ko_pedro: "/audio/announcer/ko_pedro.mp3?v=19",
-  ko_derrota: "/audio/announcer/ko_derrota.mp3?v=19",
-  pedro_calma: "/audio/pedro/rants/calma.mp3?v=19",
-  pedro_vtnc: "/audio/pedro/rants/vtnc.mp3?v=19",
-  pedro_seu_cretino: "/audio/pedro/rants/seu_cretino.mp3?v=19",
-  pedro_anime: "/audio/pedro/rants/anime.mp3?v=19",
-  pedro_dce: "/audio/pedro/rants/dce.mp3?v=19",
-  pedro_livro: "/audio/pedro/rants/livro.mp3?v=19",
-  pedro_merda: "/audio/pedro/rants/merda.mp3?v=19",
-  pedro_taunt: "/audio/pedro/taunt.mp3?v=19",
-  pedro_banido: "/audio/pedro/banido.mp3?v=19",
+  intro_grande_lider: assetUrl("/audio/announcer/intro_grande_lider.mp3?v=19"),
+  intro_tijolo: assetUrl("/audio/announcer/intro_tijolo.mp3?v=19"),
+  round_um: assetUrl("/audio/announcer/round_um.mp3?v=19"),
+  intro_f50: assetUrl("/audio/announcer/intro_f50.mp3?v=19"),
+  intro_capitao_burnout: assetUrl("/audio/announcer/intro_capitao_burnout.mp3?v=19"),
+  wo_sectario: assetUrl("/audio/grande_lider/wo_sectario.mp3?v=19"),
+  taunt_camisa: assetUrl("/audio/grande_lider/taunt_camisa.mp3?v=19"),
+  super_pedro: assetUrl("/audio/pedro/super.mp3?v=19"),
+  ko_pedro: assetUrl("/audio/announcer/ko_pedro.mp3?v=19"),
+  ko_derrota: assetUrl("/audio/announcer/ko_derrota.mp3?v=19"),
+  pedro_calma: assetUrl("/audio/pedro/rants/calma.mp3?v=19"),
+  pedro_vtnc: assetUrl("/audio/pedro/rants/vtnc.mp3?v=19"),
+  pedro_seu_cretino: assetUrl("/audio/pedro/rants/seu_cretino.mp3?v=19"),
+  pedro_anime: assetUrl("/audio/pedro/rants/anime.mp3?v=19"),
+  pedro_dce: assetUrl("/audio/pedro/rants/dce.mp3?v=19"),
+  pedro_livro: assetUrl("/audio/pedro/rants/livro.mp3?v=19"),
+  pedro_merda: assetUrl("/audio/pedro/rants/merda.mp3?v=19"),
+  pedro_taunt: assetUrl("/audio/pedro/taunt.mp3?v=19"),
+  pedro_banido: assetUrl("/audio/pedro/banido.mp3?v=19"),
 };
 
 const ANNOUNCER_VOICES = new Set<VoiceId>([
