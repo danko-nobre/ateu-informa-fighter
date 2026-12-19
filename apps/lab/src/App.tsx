@@ -1,12 +1,16 @@
 import { createMemo, createSignal, For, onCleanup, onMount } from "solid-js";
 import {
+  getFighterDrawSize,
+  getFighterFrameIndex,
+} from "@ateu-informa-fighter/game/game/animation";
+import {
   ARENA_HEIGHT,
   ARENA_WIDTH,
   GROUND_Y,
   MAX_METER,
   STEP_MS,
 } from "@ateu-informa-fighter/game/game/constants";
-import { createFighter, getFighterFrameIndex } from "@ateu-informa-fighter/game/game/state";
+import { createFighter } from "@ateu-informa-fighter/game/game/state";
 import type {
   Afterimage,
   Fighter,
@@ -63,22 +67,24 @@ export function App() {
     () => resolvedSequence()?.step.state ?? manualState(),
   );
 
-  function buildFighterSnapshot(stateOverride?: FighterStateName): Fighter {
+  const baseFighter = createMemo<Fighter>(() => {
     const entry = charEntry();
     const fighter = createFighter(entry?.isPlayer ?? true, "normal", entry?.opp ?? null);
     fighter.x = ARENA_WIDTH / 2;
-    fighter.y =
-      (stateOverride ?? activeState()) === "jump" ||
-      (stateOverride ?? activeState()) === "jump_kick"
-        ? GROUND_Y - 76
-        : GROUND_Y;
+    return fighter;
+  });
+
+  function syncFighter(stateOverride?: FighterStateName): Fighter {
+    const fighter = baseFighter();
+    const st = stateOverride ?? activeState();
+    fighter.y = st === "jump" || st === "jump_kick" ? GROUND_Y - 76 : GROUND_Y;
     fighter.facing = facing();
-    fighter.state = stateOverride ?? activeState();
+    fighter.state = st;
     fighter.meter = auraOn() ? MAX_METER : 0;
     return fighter;
   }
 
-  const activeFrameIdx = createMemo(() => getFighterFrameIndex(buildFighterSnapshot(), tick()));
+  const activeFrameIdx = createMemo(() => getFighterFrameIndex(syncFighter(), tick()));
 
   const activeCoords = createMemo(() => {
     const meta = SPRITE_META[selectedChar()];
@@ -89,21 +95,19 @@ export function App() {
     };
   });
 
-  const drawSize = createMemo(() => {
-    const id = selectedChar();
-    if (id === "stalin_vargas") return 244;
-    if (id === "grande_lider") return 228;
-    return 212;
-  });
+  const drawSize = createMemo(() => getFighterDrawSize(selectedChar()));
 
   function frameForState(stateName: FighterStateName): number {
-    return getFighterFrameIndex(buildFighterSnapshot(stateName), 0);
+    const fighter = baseFighter();
+    const prev = fighter.state;
+    fighter.state = stateName;
+    const idx = getFighterFrameIndex(fighter, 0);
+    fighter.state = prev;
+    return idx;
   }
 
   function statesForFrame(frameIdx: number): readonly FighterStateName[] {
-    return ALL_STATES.filter(
-      (st) => getFighterFrameIndex(buildFighterSnapshot(st), 0) === frameIdx,
-    );
+    return ALL_STATES.filter((st) => frameForState(st) === frameIdx);
   }
 
   function stepTick(delta: number): void {
@@ -161,7 +165,7 @@ export function App() {
           accumulator -= STEP_MS;
 
           if (afterimagesOn() && nextTick % 4 === 0) {
-            const snap = buildFighterSnapshot();
+            const snap = syncFighter();
             afterimages.push({
               sheetKey: selectedChar(),
               frameIdx: getFighterFrameIndex(snap, nextTick),
@@ -178,7 +182,7 @@ export function App() {
         }
       }
 
-      const snap = buildFighterSnapshot();
+      const snap = syncFighter();
       renderLabStage(ctx, snap, tick(), assets, {
         backdrop: backdrop(),
         zoom: zoom(),

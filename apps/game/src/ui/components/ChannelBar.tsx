@@ -1,6 +1,6 @@
 import type { GameController } from "../../app/controller";
 import { APP_VERSION } from "../../game/constants";
-import { PEDRO_PORTRAIT_SRC } from "../../platform/portrait";
+import { PEDRO_PORTRAIT_URL } from "../../platform/assets";
 
 interface ChannelBarProps {
   controller: GameController;
@@ -14,7 +14,7 @@ export function ChannelBar(props: ChannelBarProps) {
       <div class="flex items-center gap-2.5 min-w-0">
         <img
           id="channelAvatar"
-          src={PEDRO_PORTRAIT_SRC}
+          src={PEDRO_PORTRAIT_URL}
           class="w-8 h-8 rounded-full border border-[var(--border)] object-cover shrink-0"
           alt="Ateu Informa"
         />

@@ -116,6 +116,7 @@ jobs:
       - name: Build for GitHub Pages
         env:
           VITE_BASE: /ateu-informa-fighter/
+          VITE_DISABLE_DEBUG_BRIDGE: "1"
         run: pnpm build:game
 
       - name: Upload Pages artifact

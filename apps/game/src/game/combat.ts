@@ -8,6 +8,7 @@ import {
   WO_HP_THRESHOLD,
 } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
+import { MELEE_FRAME_DATA } from "./frame-data";
 import { triggerBurnoutWO } from "./match";
 import {
   addFloatingText,
@@ -70,9 +71,10 @@ export function triggerBasicAction(
   const airborne = fighter.y < GROUND_Y - 4;
 
   if (action === "punch") {
-    fighter.state = crouched ? "crouch_punch" : "punch";
+    const attackState = crouched ? "crouch_punch" : "punch";
+    fighter.state = attackState;
     fighter.stateTimer = 0;
-    fighter.stateDur = crouched ? 15 : 17;
+    fighter.stateDur = MELEE_FRAME_DATA[attackState].duration;
     fighter.hasHit = false;
     emitSfx(state, "whiff");
     return;
@@ -82,19 +84,19 @@ export function triggerBasicAction(
     if (airborne) {
       fighter.state = "jump_kick";
       fighter.stateTimer = 0;
-      fighter.stateDur = 24;
+      fighter.stateDur = MELEE_FRAME_DATA.jump_kick.duration;
       fighter.hasHit = false;
       fighter.vx = fighter.facing * 6.4;
     } else if (crouched) {
       fighter.state = "crouch_kick";
       fighter.stateTimer = 0;
-      fighter.stateDur = 24;
+      fighter.stateDur = MELEE_FRAME_DATA.crouch_kick.duration;
       fighter.hasHit = false;
     } else {
       const isStalinVargas = fighter.opp?.id === "stalin_vargas";
       fighter.state = "kick";
       fighter.stateTimer = 0;
-      fighter.stateDur = isStalinVargas ? 32 : 24;
+      fighter.stateDur = isStalinVargas ? 32 : MELEE_FRAME_DATA.kick.duration;
       fighter.hasHit = false;
       if (isStalinVargas) {
         addSpeech(state, fighter.side, "GOLPE DEVASTADOR!!", "#facc15", "#7f1d1d", 75);
@@ -278,9 +280,11 @@ export function applyDamage(
     if (attacker.isPlayer) {
       state.p1Wins++;
       state.p1.state = "win";
+      state.p1.vx = 0;
     } else {
       state.p2Wins++;
       state.p2.state = "win";
+      state.p2.vx = 0;
     }
   }
 }

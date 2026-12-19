@@ -1,5 +1,6 @@
 import { createSignal } from "solid-js";
 import type { GameController } from "../../app/controller";
+import { isInMatchPhase, isTouchControlsEnabled } from "../../app/store";
 import type { ActionType } from "../../game/types";
 
 interface TouchControlsProps {
@@ -12,16 +13,7 @@ export function TouchControls(props: TouchControlsProps) {
   let stickBaseRef: HTMLDivElement | undefined;
   let stickPointerId: number | null = null;
 
-  const isInMatch = () => {
-    const p = ui().phase;
-    return p === "fight" || p === "intro" || p === "round_end" || p === "wo_cutscene";
-  };
-
-  const isVisible = () => {
-    const override = ui().manualTouchOverride;
-    const showTouch = override !== null ? override : ui().activeInputMode === "mobile";
-    return showTouch && isInMatch();
-  };
+  const isVisible = () => isTouchControlsEnabled(ui()) && isInMatchPhase(ui().phase);
 
   function resetStick(): void {
     stickPointerId = null;

@@ -32,25 +32,30 @@ export function createSfxPlayer(): SfxPlayer {
     dur: number,
     type: OscillatorType = "square",
     vol = 0.13,
+    delaySec = 0,
   ): void {
     const c = ensureContext();
     if (!c) return;
+    const startAt = c.currentTime + delaySec;
+    const stopAt = startAt + dur;
     const osc = c.createOscillator();
     const gain = c.createGain();
     osc.type = type;
-    osc.frequency.setValueAtTime(freq, c.currentTime);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), c.currentTime + dur);
-    gain.gain.setValueAtTime(vol, c.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+    osc.frequency.setValueAtTime(freq, startAt);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), stopAt);
+    gain.gain.setValueAtTime(vol, startAt);
+    gain.gain.exponentialRampToValueAtTime(0.001, stopAt);
     osc.connect(gain);
     gain.connect(c.destination);
-    osc.start();
-    osc.stop(c.currentTime + dur);
+    osc.start(startAt);
+    osc.stop(stopAt);
   }
 
-  function noise(dur = 0.1, vol = 0.16): void {
+  function noise(dur = 0.1, vol = 0.16, delaySec = 0): void {
     const c = ensureContext();
     if (!c) return;
+    const startAt = c.currentTime + delaySec;
+    const stopAt = startAt + dur;
     const len = Math.floor(c.sampleRate * dur);
     const buf = c.createBuffer(1, len, c.sampleRate);
     const data = buf.getChannelData(0);
@@ -60,11 +65,11 @@ export function createSfxPlayer(): SfxPlayer {
     const src = c.createBufferSource();
     src.buffer = buf;
     const gain = c.createGain();
-    gain.gain.setValueAtTime(vol, c.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+    gain.gain.setValueAtTime(vol, startAt);
+    gain.gain.exponentialRampToValueAtTime(0.001, stopAt);
     src.connect(gain);
     gain.connect(c.destination);
-    src.start();
+    src.start(startAt);
   }
 
   const handlers: Record<SfxId, () => void> = {
@@ -81,12 +86,12 @@ export function createSfxPlayer(): SfxPlayer {
     bleep: () => tone(1000, 1000, 0.15, "sine", 0.13),
     special: () => {
       tone(320, 680, 0.18, "sawtooth", 0.12);
-      setTimeout(() => tone(1000, 980, 0.12, "sine", 0.11), 70);
+      tone(1000, 980, 0.12, "sine", 0.11, 0.07);
     },
     superFlash: () => {
       tone(200, 880, 0.28, "sawtooth", 0.16);
-      setTimeout(() => tone(440, 1320, 0.3, "square", 0.14), 100);
-      setTimeout(() => noise(0.25, 0.22), 180);
+      tone(440, 1320, 0.3, "square", 0.14, 0.1);
+      noise(0.25, 0.22, 0.18);
     },
     thunder: () => {
       noise(0.5, 0.3);
@@ -94,7 +99,7 @@ export function createSfxPlayer(): SfxPlayer {
     },
     flex: () => {
       tone(330, 523, 0.12, "triangle", 0.12);
-      setTimeout(() => tone(523, 784, 0.18, "square", 0.12), 110);
+      tone(523, 784, 0.18, "square", 0.12, 0.11);
     },
     jet: () => {
       noise(0.35, 0.16);
@@ -104,31 +109,29 @@ export function createSfxPlayer(): SfxPlayer {
     ko: () => {
       noise(0.45, 0.28);
       tone(220, 40, 0.55, "sawtooth", 0.2);
-      setTimeout(() => tone(160, 35, 0.5, "square", 0.18), 160);
+      tone(160, 35, 0.5, "square", 0.18, 0.16);
     },
     roundStart: () => {
-      tone(440, 440, 0.1, "square", 0.1);
-      setTimeout(() => tone(554, 554, 0.1, "square", 0.1), 130);
-      setTimeout(() => tone(659, 880, 0.22, "square", 0.13), 260);
+      tone(440, 440, 0.1, "square", 0.1, 0);
+      tone(554, 554, 0.1, "square", 0.1, 0.13);
+      tone(659, 880, 0.22, "square", 0.13, 0.26);
     },
     towerStep: () => {
       tone(180, 140, 0.12, "sawtooth", 0.12);
-      setTimeout(() => tone(240, 320, 0.15, "square", 0.1), 90);
+      tone(240, 320, 0.15, "square", 0.1, 0.09);
     },
     win: () => {
-      [523, 659, 784, 1046].forEach((f, i) =>
-        setTimeout(() => tone(f, f, 0.16, "square", 0.11), i * 110),
-      );
+      [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.16, "square", 0.11, i * 0.11));
     },
     hyperCutin: () => {
       [523, 659, 784, 1046, 1318].forEach((f, i) =>
-        setTimeout(() => tone(f, f * 1.15, 0.12, "sawtooth", 0.14), i * 45),
+        tone(f, f * 1.15, 0.12, "sawtooth", 0.14, i * 0.045),
       );
-      setTimeout(() => noise(0.28, 0.22), 180);
+      noise(0.28, 0.22, 0.18);
     },
     squawk: () => {
       tone(980, 1480, 0.12, "sawtooth", 0.16);
-      setTimeout(() => tone(1420, 620, 0.22, "square", 0.15), 110);
+      tone(1420, 620, 0.22, "square", 0.15, 0.11);
     },
     crack: () => {
       noise(0.35, 0.3);

@@ -31,6 +31,14 @@ export interface UiStoreState {
 const MAX_CHAT_MESSAGES = 50;
 const MIN_VIEWER_COUNT = 1200;
 
+export function isInMatchPhase(phase: GamePhase): boolean {
+  return phase === "fight" || phase === "intro" || phase === "round_end" || phase === "wo_cutscene";
+}
+
+export function isTouchControlsEnabled(ui: Readonly<UiStoreState>): boolean {
+  return ui.manualTouchOverride !== null ? ui.manualTouchOverride : ui.activeInputMode === "mobile";
+}
+
 export function createUiStore(initialInputMode: InputDeviceMode, initialMusicEnabled: boolean) {
   let nextMessageId = 1;
 

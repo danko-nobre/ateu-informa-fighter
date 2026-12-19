@@ -1,7 +1,8 @@
 import type { SheetKey } from "../game/types";
 import type { RenderAssets, SpriteMeta } from "../render/assets-types";
 import { assetUrl } from "./asset-url";
-import { PEDRO_PORTRAIT_SRC } from "./portrait";
+
+export const PEDRO_PORTRAIT_URL = assetUrl("/sprites/pedro_portrait.jpg?v=1");
 
 export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
   pedro: { url: assetUrl("/sprites/fighters/pedro.png?v=7"), cols: 4, rows: 4, cell: 256 },
@@ -55,7 +56,7 @@ export function createAssetStore(): RenderAssets {
   return {
     spriteMeta: SPRITE_META,
     sprites,
-    pedroPortrait: loadImage(PEDRO_PORTRAIT_SRC),
+    pedroPortrait: loadImage(PEDRO_PORTRAIT_URL),
     pracaStage: loadImage(assetUrl("/stages/praca_vermelha/background.jpg?v=7")),
     fxAtlas: loadImage(assetUrl("/sprites/fx/atlas.png?v=7")),
   };

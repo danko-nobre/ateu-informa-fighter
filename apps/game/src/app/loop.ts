@@ -1,6 +1,7 @@
 import { MAX_STEPS_PER_FRAME, STEP_MS } from "../game/constants";
 import { stepGame } from "../game/step";
 import { detectIsMobileDevice } from "../platform/input/device";
+import { bindKeyboardInput } from "../platform/input/keyboard";
 import { renderGame } from "../render/renderer";
 import type { GameController } from "./controller";
 
@@ -92,51 +93,14 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     }
   }
 
-  function onKeyDown(e: KeyboardEvent): void {
-    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
-
-    if (controller.uiStore.ui.activeInputMode !== "desktop" && !detectIsMobileDevice()) {
-      controller.setInputMode("desktop");
-    }
-
-    const { phase } = controller.state;
-    if (phase === "tower" && (e.key === "Enter" || e.key === " ")) {
-      e.preventDefault();
-      controller.startCurrentTowerFight();
-      return;
-    }
-
-    if (e.key === "Escape" && phase !== "menu") {
-      controller.goMenu();
-      return;
-    }
-
-    if (phase !== "fight") return;
-
-    const k = e.key.toLowerCase();
-    if (["arrowup", "arrowdown", "arrowleft", "arrowright", " "].includes(k)) {
-      e.preventDefault();
-    }
-
-    if (k === "a" || k === "arrowleft") controller.keyboardInput.left = true;
-    if (k === "d" || k === "arrowright") controller.keyboardInput.right = true;
-    if (k === "w" || k === "arrowup") controller.keyboardInput.up = true;
-    if (k === "s" || k === "arrowdown") controller.keyboardInput.down = true;
-
-    if (k === "j" || k === "z") controller.triggerQteOrAction("punch");
-    else if (k === "k" || k === "x") controller.performPlayerAction("kick");
-    else if (k === "l" || k === "c") controller.performPlayerAction("special");
-    else if (k === "u" || k === "v" || k === " ") controller.triggerQteOrAction("super");
-    else if (k === "t") controller.performPlayerAction("taunt");
-  }
-
-  function onKeyUp(e: KeyboardEvent): void {
-    const k = e.key.toLowerCase();
-    if (k === "a" || k === "arrowleft") controller.keyboardInput.left = false;
-    if (k === "d" || k === "arrowright") controller.keyboardInput.right = false;
-    if (k === "w" || k === "arrowup") controller.keyboardInput.up = false;
-    if (k === "s" || k === "arrowdown") controller.keyboardInput.down = false;
-  }
+  const unbindKeyboard = bindKeyboardInput(controller.keyboardInput, {
+    getPhase: () => controller.state.phase,
+    onDesktopActivity: () => controller.setInputMode("desktop"),
+    onTowerConfirm: () => controller.startCurrentTowerFight(),
+    onEscape: () => controller.goMenu(),
+    onFightAction: (action) => controller.performPlayerAction(action),
+    onQteOrAction: (action) => controller.triggerQteOrAction(action),
+  });
 
   function onTouchStart(): void {
     controller.setInputMode("mobile");
@@ -190,8 +154,6 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     rafId = requestAnimationFrame(frame);
   }
 
-  window.addEventListener("keydown", onKeyDown);
-  window.addEventListener("keyup", onKeyUp);
   window.addEventListener("touchstart", onTouchStart, { passive: true });
   window.addEventListener("gamepadconnected", onGamepadConnected);
   window.addEventListener("gamepaddisconnected", onGamepadDisconnected);
@@ -207,8 +169,7 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
   return () => {
     cancelAnimationFrame(rafId);
     window.clearInterval(chatTimer);
-    window.removeEventListener("keydown", onKeyDown);
-    window.removeEventListener("keyup", onKeyUp);
+    unbindKeyboard();
     window.removeEventListener("touchstart", onTouchStart);
     window.removeEventListener("gamepadconnected", onGamepadConnected);
     window.removeEventListener("gamepaddisconnected", onGamepadDisconnected);

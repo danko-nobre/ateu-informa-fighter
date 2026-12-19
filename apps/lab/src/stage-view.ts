@@ -1,4 +1,5 @@
 import { ARENA_HEIGHT, ARENA_WIDTH, GROUND_Y } from "@ateu-informa-fighter/game/game/constants";
+import { getMeleeFrameSpec } from "@ateu-informa-fighter/game/game/frame-data";
 import type { Afterimage, Fighter } from "@ateu-informa-fighter/game/game/types";
 import type { RenderAssets } from "@ateu-informa-fighter/game/render/assets-types";
 import { drawAfterimages, drawFighterSprite } from "@ateu-informa-fighter/game/render/sprites";
@@ -50,6 +51,27 @@ function drawTechnicalGuides(ctx: CanvasRenderingContext2D, fighter: Readonly<Fi
   ctx.lineWidth = 2;
   ctx.fillRect(fighter.x - fighter.w / 2, fighter.y - fighter.h, fighter.w, fighter.h);
   ctx.strokeRect(fighter.x - fighter.w / 2, fighter.y - fighter.h, fighter.w, fighter.h);
+
+  const melee = getMeleeFrameSpec(fighter.state);
+  if (melee) {
+    const startX = fighter.facing === 1 ? fighter.x - 16 : fighter.x - melee.reach;
+    const width = melee.reach + 16;
+    const hitY = melee.isLow ? fighter.y - 54 : fighter.y - 115;
+    const hitH = melee.isLow ? 50 : 72;
+    ctx.fillStyle = "rgba(239,68,68,0.22)";
+    ctx.strokeStyle = "rgba(239,68,68,0.95)";
+    ctx.lineWidth = 2;
+    ctx.fillRect(startX, hitY, width, hitH);
+    ctx.strokeRect(startX, hitY, width, hitH);
+    ctx.font = "bold 11px monospace";
+    ctx.fillStyle = "#fca5a5";
+    ctx.textAlign = "center";
+    ctx.fillText(
+      `HITBOX ${melee.reach}px • ${melee.damage}dmg • F${melee.activeStart}-${melee.activeEnd}/${melee.duration}`,
+      startX + width / 2,
+      hitY - 6,
+    );
+  }
 
   ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 2;

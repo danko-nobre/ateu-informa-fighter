@@ -64,15 +64,19 @@ describe("architecture boundaries", () => {
     expect(violations).toEqual([]);
   });
 
-  it("keeps src/render independent of Solid, UI and app wiring", () => {
+  it("keeps src/render independent of Solid, UI, app wiring, DOM globals and Math.random", () => {
     const files = listSourceFiles(path.join(SRC_DIR, "render"));
     const violations: string[] = [];
 
     for (const file of files) {
+      const source = fs.readFileSync(file, "utf8");
       for (const spec of readImports(file)) {
         if (spec.startsWith("solid-js") || spec.includes("/ui/") || spec.includes("/app/")) {
           violations.push(`${rel(file)} imports forbidden module "${spec}"`);
         }
+      }
+      if (/\b(window|document|localStorage|Math\.random)\b/.test(source)) {
+        violations.push(`${rel(file)} accesses browser global or Math.random directly`);
       }
     }
 

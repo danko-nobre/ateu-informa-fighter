@@ -10,6 +10,8 @@ if (!root) {
 }
 
 const controller = createGameController();
-attachDebugBridge(controller);
+if (import.meta.env.VITE_DISABLE_DEBUG_BRIDGE !== "1") {
+  attachDebugBridge(controller);
+}
 
 render(() => <App controller={controller} />, root);

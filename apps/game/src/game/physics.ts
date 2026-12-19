@@ -11,6 +11,7 @@ import {
   PUSH_VERTICAL_THRESHOLD,
 } from "./constants";
 import { emitSfx } from "./events";
+import { getMeleeFrameSpec } from "./frame-data";
 import { spawnAfterimage, spawnParticles } from "./state";
 import type { DirectionalInput, Fighter, FighterStateName, GameState, Rng } from "./types";
 
@@ -28,15 +29,8 @@ const TIMED_STATES: readonly FighterStateName[] = [
   "crouch_block",
 ];
 
-const MELEE_STATES: readonly FighterStateName[] = [
-  "punch",
-  "crouch_punch",
-  "kick",
-  "crouch_kick",
-  "jump_kick",
-];
-
 const TURNABLE_STATES: readonly FighterStateName[] = ["idle", "walk", "crouch"];
+const VELOCITY_STOP_EPSILON = 0.05;
 
 export function updateFighter(
   state: GameState,
@@ -85,6 +79,9 @@ export function updateFighter(
       emitSfx(state, "jump");
       spawnParticles(state, rng, fighter.x, GROUND_Y, "#d6d3d1", 7, 3.2);
     }
+  } else if (state.phase === "round_end" && fighter.y >= GROUND_Y && fighter.state !== "ko") {
+    fighter.vx *= 0.6;
+    if (Math.abs(fighter.vx) < VELOCITY_STOP_EPSILON) fighter.vx = 0;
   }
 
   if (TIMED_STATES.includes(fighter.state)) {
@@ -104,23 +101,29 @@ export function updateFighter(
       spawnAfterimage(state, fighter);
     }
 
-    if (MELEE_STATES.includes(fighter.state) && !fighter.hasHit) {
-      const isKick = fighter.state.includes("kick");
-      const isLow = fighter.state === "crouch_kick" || fighter.state === "crouch_punch";
-      const activeStart = isKick ? 6 : 4;
-      const activeEnd = isKick ? 16 : 11;
-      if (fighter.stateTimer >= activeStart && fighter.stateTimer <= activeEnd) {
-        const reach = fighter.state === "crouch_kick" ? 128 : isKick ? 122 : 102;
+    const melee = getMeleeFrameSpec(fighter.state);
+    if (melee && !fighter.hasHit) {
+      if (fighter.stateTimer >= melee.activeStart && fighter.stateTimer <= melee.activeEnd) {
         const dx = (other.x - fighter.x) * fighter.facing;
         const dy = Math.abs(other.y - fighter.y);
-        if (dx > -16 && dx < reach && dy < 115) {
+        if (dx > -16 && dx < melee.reach && dy < melee.verticalTolerance) {
           fighter.hasHit = true;
-          const baseDmg = fighter.state === "crouch_kick" ? 10 : isKick ? 11 : 7;
           const dmg =
-            fighter.furyTimer > 0 ? Math.round(baseDmg * FURY_DAMAGE_MULTIPLIER) : baseDmg;
-          const kx = fighter.state === "crouch_kick" ? 8.5 : isKick ? 9.5 : 5.5;
-          const ky = fighter.state === "crouch_kick" ? -7.5 : isKick ? -4.5 : 0;
-          applyDamage(state, fighter, other, dmg, kx, ky, isKick, isLow, playerInput, rng);
+            fighter.furyTimer > 0
+              ? Math.round(melee.damage * FURY_DAMAGE_MULTIPLIER)
+              : melee.damage;
+          applyDamage(
+            state,
+            fighter,
+            other,
+            dmg,
+            melee.knockX,
+            melee.knockY,
+            melee.isHeavy,
+            melee.isLow,
+            playerInput,
+            rng,
+          );
         }
       }
     }
@@ -143,6 +146,7 @@ export function updateFighter(
     fighter.vy = 0;
     if (fighter.state === "jump" || fighter.state === "jump_kick") fighter.state = "idle";
     if (fighter.state === "ko") fighter.vx *= 0.85;
+    if (fighter.state === "win") fighter.vx = 0;
   }
 
   fighter.x = Math.max(ARENA_MARGIN_X, Math.min(ARENA_WIDTH - ARENA_MARGIN_X, fighter.x));

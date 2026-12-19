@@ -1,5 +1,6 @@
 import { canAct, triggerBasicAction } from "./combat";
-import { triggerSpecialAction, triggerSuperAction } from "./specials";
+import { triggerSpecialAction } from "./specials";
+import { triggerSuperAction } from "./supers";
 import type { ActionType, DirectionalInput, Fighter, GameState, Rng } from "./types";
 
 export function triggerAction(

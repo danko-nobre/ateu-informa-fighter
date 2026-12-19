@@ -1,5 +1,5 @@
 import type { GameController } from "../../app/controller";
-import { PEDRO_PORTRAIT_SRC } from "../../platform/portrait";
+import { PEDRO_PORTRAIT_URL } from "../../platform/assets";
 
 interface ResultOverlayProps {
   controller: GameController;
@@ -36,7 +36,7 @@ export function ResultOverlay(props: ResultOverlayProps) {
       <div class="flex items-center gap-3 bg-neutral-900/95 border border-neutral-700 rounded-xl p-2.5 max-w-md w-full text-left">
         <img
           id="resultPortrait"
-          src={PEDRO_PORTRAIT_SRC}
+          src={PEDRO_PORTRAIT_URL}
           class="w-14 h-14 rounded-lg border-2 border-amber-400 object-cover shrink-0"
           alt="Portrait"
         />

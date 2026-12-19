@@ -1,5 +1,6 @@
 import { For } from "solid-js";
 import type { GameController } from "../../app/controller";
+import { isTouchControlsEnabled } from "../../app/store";
 import { APP_VERSION, DIFFICULTY_OPTIONS } from "../../game/constants";
 import { OPPONENTS } from "../../game/roster";
 import type { Difficulty, StagePreference } from "../../game/types";
@@ -13,10 +14,7 @@ interface MenuOverlayProps {
 export function MenuOverlay(props: MenuOverlayProps) {
   const ui = () => props.controller.uiStore.ui;
 
-  const showTouch = () => {
-    const override = ui().manualTouchOverride;
-    return override !== null ? override : ui().activeInputMode === "mobile";
-  };
+  const showTouch = () => isTouchControlsEnabled(ui());
 
   const deviceLabel = () => {
     const mode = ui().activeInputMode;

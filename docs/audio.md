@@ -4,7 +4,7 @@ Todo acesso a áudio passa pela porta única em `src/platform/audio/`.
 
 ## Efeitos sonoros (SFX)
 
-- Sintetizador retrô via Web Audio API (`src/platform/audio/sfx.ts`) com osciladores (`square`, `sawtooth`, `triangle`, `sine`) e buffers de ruído branco.
+- Sintetizador retrô via Web Audio API (`apps/game/src/platform/audio/sfx.ts`) com osciladores (`square`, `sawtooth`, `triangle`, `sine`) e buffers de ruído branco agendados diretamente no relógio de hardware do `AudioContext` (`currentTime + offset`).
 - Compartilha o estado global de mudo (`Som: ON/OFF`) com as vozes e com a música de fundo.
 
 ## Falas (Voice)

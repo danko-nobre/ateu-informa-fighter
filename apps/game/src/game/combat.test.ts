@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { applyDamage } from "./combat";
+import { triggerAction } from "./actions";
+import { applyDamage, handleScreenCrackQteInput } from "./combat";
+import { MAX_METER, PLAYER_WALK_SPEED, QTE_INVERTED_TICKS } from "./constants";
 import { startMatch } from "./match";
 import { createGameState } from "./state";
 import { stepGame } from "./step";
@@ -81,6 +83,34 @@ describe("combat rules", () => {
     expect(state.announcerText).toBe("K.O.!!");
   });
 
+  it("stops the winner from sliding when K.O. happens while holding movement", () => {
+    const state = createFightState();
+    const walkRight: DirectionalInput = { left: false, right: true, up: false, down: false };
+    state.p1.vx = PLAYER_WALK_SPEED;
+    state.p2.hp = 5;
+    applyDamage(state, state.p1, state.p2, 10, 4, 0, true, false, walkRight, FIXED_RNG);
+    const xAtKo = state.p1.x;
+    expect(state.p1.vx).toBe(0);
+    for (let i = 0; i < 40; i++) {
+      stepGame(state, walkRight, FIXED_RNG);
+    }
+    expect(state.p1.x).toBe(xAtKo);
+  });
+
+  it("stops movement on Time Over and awards the round to the fighter with more HP", () => {
+    const state = createFightState();
+    const walkRight: DirectionalInput = { left: false, right: true, up: false, down: false };
+    state.p1.vx = PLAYER_WALK_SPEED;
+    state.p2.hp = 20;
+    state.roundTime = 1;
+    state.roundTimeAcc = 59;
+    stepGame(state, walkRight, FIXED_RNG);
+    expect(state.phase).toBe("round_end");
+    expect(state.announcerText).toBe("TIME OVER!");
+    expect(state.p1Wins).toBe(1);
+    expect(state.p1.vx).toBe(0);
+  });
+
   it("triggers Capitao Burnout W.O. cutscene when dropping below 65% HP", () => {
     const state = createFightState(4);
     const thresholdDamage = Math.ceil(state.p2.maxHp * 0.4);
@@ -99,6 +129,51 @@ describe("combat rules", () => {
     expect(state.burnoutWOTriggered).toBe(true);
     expect(state.phase).toBe("wo_cutscene");
     expect(state.cameoLider).not.toBeNull();
+  });
+
+  it("resolves Screen Crack QTE on 4 inputs and punishes failure with inverted controls", () => {
+    const successState = createFightState(5);
+    successState.screenCrack = {
+      timer: 300,
+      qteTimer: 95,
+      qteHits: 0,
+      qteNeeded: 4,
+      resolved: false,
+      invertedTimer: 0,
+    };
+    const oppHpBefore = successState.p2.hp;
+    for (let i = 0; i < 4; i++) {
+      expect(handleScreenCrackQteInput(successState, NEUTRAL_INPUT, FIXED_RNG)).toBe(true);
+    }
+    expect(successState.screenCrack.resolved).toBe(true);
+    expect(successState.p2.hp).toBeLessThan(oppHpBefore);
+
+    const failState = createFightState(5);
+    failState.screenCrack = {
+      timer: 300,
+      qteTimer: 1,
+      qteHits: 0,
+      qteNeeded: 4,
+      resolved: false,
+      invertedTimer: 0,
+    };
+    const p1HpBefore = failState.p1.hp;
+    stepGame(failState, NEUTRAL_INPUT, FIXED_RNG);
+    expect(failState.screenCrack?.resolved).toBe(true);
+    expect(failState.screenCrack?.invertedTimer).toBe(QTE_INVERTED_TICKS - 1);
+    expect(failState.p1.hp).toBeLessThan(p1HpBefore);
+  });
+
+  it("resolves Pedro super cut-in and spawns 3 ban projectiles deterministically", () => {
+    const state = createFightState();
+    state.p1.meter = MAX_METER;
+    triggerAction(state, state.p1, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.superCutin).not.toBeNull();
+    for (let i = 0; i < 80; i++) {
+      stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    }
+    expect(state.superCutin).toBeNull();
+    expect(state.projectiles.some((pr) => pr.kind === "ban")).toBe(true);
   });
 
   it("advances deterministically by tick in stepGame", () => {

@@ -11,7 +11,7 @@ import { updateEntities, updateScheduledTasks } from "./entities";
 import { emitChat, emitSfx } from "./events";
 import { finishMatch, startRound, triggerBurnoutWO } from "./match";
 import { separateFighters, updateFighter } from "./physics";
-import { resolveSuperCutin } from "./specials";
+import { resolveSuperCutin } from "./supers";
 import { addFloatingText, addSpeech, spawnParticles } from "./state";
 import type { DirectionalInput, GameState, Rng } from "./types";
 
@@ -81,6 +81,7 @@ export function stepGame(
       state.announcerText = "W.O.!!";
       state.announcerTimer = 115;
       state.p1.state = "win";
+      state.p1.vx = 0;
       state.p1Wins = ROUNDS_TO_WIN;
       emitChat(state, "🏳️ CAPITÃO BURNOUT LEVANTOU BANDEIRA BRANCA! DERROTA POR W.O.!", {
         name: "mod_do_canal",
@@ -104,9 +105,11 @@ export function stepGame(
         if (state.p1.hp >= state.p2.hp) {
           state.p1Wins++;
           state.p1.state = "win";
+          state.p1.vx = 0;
         } else {
           state.p2Wins++;
           state.p2.state = "win";
+          state.p2.vx = 0;
         }
       }
     }

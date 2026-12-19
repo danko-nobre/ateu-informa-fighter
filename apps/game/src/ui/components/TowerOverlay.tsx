@@ -1,8 +1,7 @@
 import { For, Match, Switch } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { OPPONENTS } from "../../game/roster";
-import { SPRITE_META } from "../../platform/assets";
-import { PEDRO_PORTRAIT_SRC } from "../../platform/portrait";
+import { PEDRO_PORTRAIT_URL, SPRITE_META } from "../../platform/assets";
 
 interface TowerOverlayProps {
   controller: GameController;
@@ -88,7 +87,7 @@ export function TowerOverlay(props: TowerOverlayProps) {
                   >
                     <Match when={isCurrent()}>
                       <img
-                        src={PEDRO_PORTRAIT_SRC}
+                        src={PEDRO_PORTRAIT_URL}
                         alt="Pedro Ivo"
                         class="w-8 h-8 rounded-full border-2 border-amber-400 object-cover"
                       />

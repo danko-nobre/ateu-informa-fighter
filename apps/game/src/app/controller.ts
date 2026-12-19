@@ -11,7 +11,6 @@ import type {
   Difficulty,
   DirectionalInput,
   GameMode,
-  GamePhase,
   GameState,
   InputDeviceMode,
   Rng,
@@ -22,7 +21,7 @@ import { createAudioSystem, type AudioSystem } from "../platform/audio/index";
 import { detectIsMobileDevice } from "../platform/input/device";
 import { createGamepadReader, type GamepadReader } from "../platform/input/gamepad";
 import type { RenderAssets } from "../render/assets-types";
-import { createUiStore, type UiStore } from "./store";
+import { createUiStore, isInMatchPhase, isTouchControlsEnabled, type UiStore } from "./store";
 
 export interface GameController {
   readonly state: GameState;
@@ -58,10 +57,6 @@ export interface GameController {
   pushAmbientChat(): void;
   spawnDebugAfterimage(side: "p1" | "p2"): void;
   startDirectFight(oppIdx?: number): void;
-}
-
-function isInMatchPhase(phase: GamePhase): boolean {
-  return phase === "fight" || phase === "intro" || phase === "round_end" || phase === "wo_cutscene";
 }
 
 export function createGameController(): GameController {
@@ -179,11 +174,7 @@ export function createGameController(): GameController {
   }
 
   function toggleTouchOverride(): void {
-    const currentlyShowing =
-      uiStore.ui.manualTouchOverride !== null
-        ? uiStore.ui.manualTouchOverride
-        : uiStore.ui.activeInputMode === "mobile";
-    uiStore.setUi("manualTouchOverride", !currentlyShowing);
+    uiStore.setUi("manualTouchOverride", !isTouchControlsEnabled(uiStore.ui));
   }
 
   function setInputMode(mode: InputDeviceMode): void {

@@ -1,5 +1,5 @@
+import { getFighterDrawSize, getFighterFrameIndex, getFighterSheetKey } from "../game/animation";
 import { GROUND_Y, MAX_METER } from "../game/constants";
-import { getFighterFrameIndex, getFighterSheetKey } from "../game/state";
 import type { Afterimage, CameoLider, Fighter } from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
 
@@ -88,8 +88,7 @@ export function drawFighterSprite(
   ctx.translate(0, offY);
   ctx.scale(scaleX, scaleY);
 
-  const drawSize =
-    fighter.opp?.id === "stalin_vargas" ? 244 : fighter.opp?.id === "grande_lider" ? 228 : 212;
+  const drawSize = getFighterDrawSize(sheetKey);
   if (isImageReady(img)) {
     ctx.drawImage(
       img,
