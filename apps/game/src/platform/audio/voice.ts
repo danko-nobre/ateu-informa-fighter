@@ -27,6 +27,8 @@ export const VOICE_SRCS: Record<VoiceId, string> = {
   pedro_dce: assetUrl("/audio/pedro/rants/dce.mp3?v=19"),
   pedro_livro: assetUrl("/audio/pedro/rants/livro.mp3?v=19"),
   pedro_merda: assetUrl("/audio/pedro/rants/merda.mp3?v=19"),
+  pedro_puta: assetUrl("/audio/pedro/rants/puta.mp3?v=1"),
+  pedro_puta_youtuber: assetUrl("/audio/pedro/rants/puta_youtuber.mp3?v=1"),
   pedro_taunt: assetUrl("/audio/pedro/taunt.mp3?v=19"),
   pedro_banido: assetUrl("/audio/pedro/banido.mp3?v=19"),
 };
@@ -39,8 +41,8 @@ const VOICE_CHANNEL: Record<VoiceId, VoiceChannel> = {
   intro_capitao_burnout: "announcer",
   ko_pedro: "announcer",
   ko_derrota: "announcer",
-  wo_sectario: "enemy",
-  taunt_camisa: "enemy",
+  wo_sectario: "announcer",
+  taunt_camisa: "announcer",
   super_pedro: "pedro",
   pedro_calma: "pedro",
   pedro_vtnc: "pedro",
@@ -49,6 +51,8 @@ const VOICE_CHANNEL: Record<VoiceId, VoiceChannel> = {
   pedro_dce: "pedro",
   pedro_livro: "pedro",
   pedro_merda: "pedro",
+  pedro_puta: "pedro",
+  pedro_puta_youtuber: "pedro",
   pedro_taunt: "pedro",
   pedro_banido: "pedro",
 };
@@ -85,17 +89,17 @@ export function createVoicePlayer(
       dryGain.connect(vctx.destination);
 
       delayNode = vctx.createDelay(1.0);
-      delayNode.delayTime.value = 0.19;
+      delayNode.delayTime.value = 0.17;
 
       const fbGain = vctx.createGain();
-      fbGain.gain.value = 0.44;
+      fbGain.gain.value = 0.28;
 
       const lowpass = vctx.createBiquadFilter();
       lowpass.type = "lowpass";
-      lowpass.frequency.value = 2600;
+      lowpass.frequency.value = 2400;
 
       const wetGain = vctx.createGain();
-      wetGain.gain.value = 0.48;
+      wetGain.gain.value = 0.3;
 
       delayNode.connect(lowpass);
       lowpass.connect(fbGain);
@@ -194,7 +198,15 @@ export function createVoicePlayer(
       src.connect(vol);
       vol.connect(dryGain);
       if (shouldApplyEcho(channel, settings)) {
-        vol.connect(delayNode);
+        const echoSend = ctx.createGain();
+        const now = ctx.currentTime;
+        const tailStart = Math.max(0, buf.duration - 0.55);
+        const tailPeak = Math.max(tailStart + 0.05, buf.duration - 0.12);
+        echoSend.gain.setValueAtTime(0.06, now);
+        echoSend.gain.setValueAtTime(0.06, now + tailStart);
+        echoSend.gain.linearRampToValueAtTime(0.55, now + tailPeak);
+        vol.connect(echoSend);
+        echoSend.connect(delayNode);
       }
       src.onended = () => {
         if (currentSrc === src) currentSrc = null;

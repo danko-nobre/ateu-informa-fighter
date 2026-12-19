@@ -113,6 +113,8 @@ test("only the announcer has echo", async ({ page }) => {
     "ko_derrota",
     "ko_pedro",
     "round_um",
+    "taunt_camisa",
+    "wo_sectario",
   ]);
 });
 

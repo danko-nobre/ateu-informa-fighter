@@ -274,6 +274,8 @@ export const PEDRO_RANTS: readonly PedroRant[] = [
   { text: "SAI DO DCE E VAI LER!", voice: "pedro_dce", orb: "SAI DO DCE!" },
   { text: "TU NEM LEU O LIVRO, ANIMAL!!", voice: "pedro_livro", orb: "NEM LEU O LIVRO!" },
   { text: "PARA DE FALAR MERDA!", voice: "pedro_merda", orb: "PARA DE MERDA!" },
+  { text: "SUA PUTA!!!", voice: "pedro_puta", orb: "SUA PUTA!!!" },
+  { text: "SUA PUTA DE YOUTUBER!", voice: "pedro_puta_youtuber", orb: "PUTA DE YOUTUBER!" },
 ];
 
 export const CHAT_NICKS: readonly ChatAuthor[] = [
