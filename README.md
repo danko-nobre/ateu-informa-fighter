@@ -46,7 +46,7 @@ O JavaScript fica em `public/js/`, dividido por área, e é carregado em ordem p
 ```
 public/js/
 ├── assets.js        sprite sheets e imagens dos cenários
-├── audio/           sfx.js (efeitos sintetizados), voice.js (falas)
+├── audio/           sfx.js (efeitos sintetizados), voice.js (falas), music.js (música de fundo)
 ├── roster.js        oponentes da Torre Arcade
 ├── chat.js          chat ao vivo
 ├── state.js         estado global da partida
@@ -86,7 +86,7 @@ public/
 ```
 
 ### CSS (Tailwind)
-O CSS é gerado a partir das classes usadas em `public/index.html`. Depois de mudar classes, rode:
+O CSS é gerado a partir das classes usadas em `public/index.html` e `public/js/**/*.js`. Depois de mudar classes, rode:
 ```bash
 npm install        # só na primeira vez
 npm run build:css  # gera public/css/tailwind.css (commitar o resultado)
@@ -94,7 +94,7 @@ npm run build:css  # gera public/css/tailwind.css (commitar o resultado)
 O CI falha se `public/css/tailwind.css` estiver desatualizado.
 
 ### Cache de assets
-Sprites, áudios e cenários pedidos com `?v=N` ficam em cache por 1 ano no navegador. **Ao trocar um arquivo, aumente o `?v=` dele em `index.html`**, senão os jogadores continuam vendo a versão antiga.
+Sprites, áudios e cenários pedidos com `?v=N` ficam em cache por 1 ano no navegador. **Ao trocar um arquivo, aumente o `?v=` dele onde for referenciado** (`public/js/assets.js`, `public/js/audio/voice.js`, `public/js/audio/music.js` ou `public/index.html`), senão os jogadores continuam vendo a versão antiga.
 
 ## Deploy automático na `main` (GitHub Actions → Cloud Run)
 O workflow [`.github/workflows/ci-deploy.yml`](.github/workflows/ci-deploy.yml) valida sintaxe e assets em todo Pull Request e faz deploy automático no Google Cloud Run em todo push/merge na `main` assim que os secrets do GCP estiverem configurados em **Settings → Secrets and variables → Actions**:
