@@ -123,6 +123,9 @@ export type VoiceId =
   | "pedro_puta_youtuber"
   | "pedro_esfaquear"
   | "pedro_cinico"
+  | "pedro_cadela"
+  | "pedro_beijo_alegre"
+  | "pedro_beijo_entediado"
   | "pedro_taunt"
   | "pedro_banido";
 

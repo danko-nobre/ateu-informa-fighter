@@ -127,9 +127,7 @@ export function finishMatch(state: GameState, playerWon: boolean): void {
   let result: MatchResultSummary;
   if (playerWon) {
     emitSfx(state, "win");
-    if (!state.lastWinWasWO) {
-      emitVoice(state, "ko_pedro");
-    }
+    emitVoice(state, state.lastWinWasWO ? "pedro_beijo_entediado" : "pedro_beijo_alegre");
     result = {
       playerWon: true,
       badge: state.lastWinWasWO

@@ -282,6 +282,7 @@ export const PEDRO_RANTS: readonly PedroRant[] = [
     orb: "TE ESFAQUEAR!!!",
   },
   { text: "CÍNICO DO CARALHO!!!", voice: "pedro_cinico", orb: "CÍNICO DO CARALHO!" },
+  { text: "CADELA DO YOUTUBER!", voice: "pedro_cadela", orb: "CADELA DO YOUTUBER!" },
 ];
 
 export const CHAT_NICKS: readonly ChatAuthor[] = [

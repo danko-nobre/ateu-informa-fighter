@@ -298,6 +298,7 @@ export function applyDamage(
       state.p1Wins++;
       state.p1.state = "win";
       state.p1.vx = 0;
+      emitVoice(state, "ko_pedro");
     } else {
       state.p2Wins++;
       state.p2.state = "win";
