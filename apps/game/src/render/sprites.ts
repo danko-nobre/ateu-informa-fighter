@@ -13,7 +13,8 @@ export function drawAfterimages(
     const meta = assets.spriteMeta[ai.sheetKey];
     if (!isImageReady(img)) continue;
     ctx.save();
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.globalAlpha = (ai.life / ai.maxLife) * 0.32;
     ctx.translate(Math.round(ai.x), Math.round(ai.y));
     ctx.scale(ai.facing, 1);
@@ -45,7 +46,8 @@ export function drawFighterSprite(
   const meta = assets.spriteMeta[sheetKey];
 
   ctx.save();
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.translate(Math.round(fighter.x), Math.round(fighter.y));
 
   const shadowScale = Math.max(0.45, 1 - (GROUND_Y - fighter.y) / 260);
@@ -127,7 +129,8 @@ export function drawCameoLider(
   const img = assets.sprites.grande_lider;
   if (!isImageReady(img)) return;
   ctx.save();
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   ctx.translate(Math.round(cameo.x), Math.round(cameo.y));
   ctx.fillStyle = "rgba(220,38,38,0.35)";
   ctx.beginPath();

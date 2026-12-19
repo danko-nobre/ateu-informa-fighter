@@ -5,42 +5,42 @@ import { assetUrl } from "./asset-url";
 export const PEDRO_PORTRAIT_URL = assetUrl("/sprites/pedro_portrait.jpg?v=1");
 
 export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
-  pedro: { url: assetUrl("/sprites/fighters/pedro.png?v=9"), cols: 4, rows: 4, cell: 256 },
-  tijolo: { url: assetUrl("/sprites/fighters/tijolo.png?v=9"), cols: 4, rows: 4, cell: 256 },
-  f50: { url: assetUrl("/sprites/fighters/f50.png?v=9"), cols: 4, rows: 4, cell: 256 },
-  krupskaia: { url: assetUrl("/sprites/fighters/krupskaia.png?v=21"), cols: 4, rows: 4, cell: 256 },
+  pedro: { url: assetUrl("/sprites/fighters/pedro.png?v=10"), cols: 4, rows: 4, cell: 256 },
+  tijolo: { url: assetUrl("/sprites/fighters/tijolo.png?v=10"), cols: 4, rows: 4, cell: 256 },
+  f50: { url: assetUrl("/sprites/fighters/f50.png?v=10"), cols: 4, rows: 4, cell: 256 },
+  krupskaia: { url: assetUrl("/sprites/fighters/krupskaia.png?v=22"), cols: 4, rows: 4, cell: 256 },
   stalin_kawaii: {
-    url: assetUrl("/sprites/fighters/stalin_kawaii.png?v=9"),
+    url: assetUrl("/sprites/fighters/stalin_kawaii.png?v=10"),
     cols: 4,
     rows: 4,
     cell: 256,
   },
   capitao_burnout: {
-    url: assetUrl("/sprites/fighters/capitao_burnout.png?v=9"),
+    url: assetUrl("/sprites/fighters/capitao_burnout.png?v=10"),
     cols: 4,
     rows: 4,
     cell: 256,
   },
   velho_fascista: {
-    url: assetUrl("/sprites/fighters/velho_fascista.png?v=3"),
+    url: assetUrl("/sprites/fighters/velho_fascista.png?v=4"),
     cols: 4,
     rows: 4,
     cell: 256,
   },
   nando_duo: {
-    url: assetUrl("/sprites/fighters/nando_duo.png?v=3"),
+    url: assetUrl("/sprites/fighters/nando_duo.png?v=4"),
     cols: 4,
     rows: 4,
     cell: 256,
   },
   grande_lider: {
-    url: assetUrl("/sprites/fighters/grande_lider.png?v=9"),
+    url: assetUrl("/sprites/fighters/grande_lider.png?v=10"),
     cols: 4,
     rows: 4,
     cell: 256,
   },
   stalin_vargas: {
-    url: assetUrl("/sprites/fighters/stalin_vargas.png?v=16"),
+    url: assetUrl("/sprites/fighters/stalin_vargas.png?v=17"),
     cols: 4,
     rows: 4,
     cell: 256,
