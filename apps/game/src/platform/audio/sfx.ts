@@ -7,15 +7,22 @@ type WebkitAudioWindow = Window & {
 export interface SfxPlayer {
   readonly muted: boolean;
   toggleMute(): boolean;
+  setVolume(volume: number): void;
   play(id: SfxId): void;
 }
 
-export function createSfxPlayer(): SfxPlayer {
+export function createSfxPlayer(getGainScale: () => number): SfxPlayer {
   let ctx: AudioContext | null = null;
   let muted = false;
+  let localVolume = 1;
+
+  function effectiveGain(): number {
+    if (muted) return 0;
+    return Math.max(0, Math.min(1, localVolume * getGainScale()));
+  }
 
   function ensureContext(): AudioContext | null {
-    if (muted) return null;
+    if (effectiveGain() <= 0) return null;
     if (!ctx) {
       const AC = window.AudioContext ?? (window as WebkitAudioWindow).webkitAudioContext;
       if (AC) ctx = new AC();
@@ -35,7 +42,8 @@ export function createSfxPlayer(): SfxPlayer {
     delaySec = 0,
   ): void {
     const c = ensureContext();
-    if (!c) return;
+    const scale = effectiveGain();
+    if (!c || scale <= 0) return;
     const startAt = c.currentTime + delaySec;
     const stopAt = startAt + dur;
     const osc = c.createOscillator();
@@ -43,7 +51,7 @@ export function createSfxPlayer(): SfxPlayer {
     osc.type = type;
     osc.frequency.setValueAtTime(freq, startAt);
     osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), stopAt);
-    gain.gain.setValueAtTime(vol, startAt);
+    gain.gain.setValueAtTime(Math.max(0.001, vol * scale), startAt);
     gain.gain.exponentialRampToValueAtTime(0.001, stopAt);
     osc.connect(gain);
     gain.connect(c.destination);
@@ -53,7 +61,8 @@ export function createSfxPlayer(): SfxPlayer {
 
   function noise(dur = 0.1, vol = 0.16, delaySec = 0): void {
     const c = ensureContext();
-    if (!c) return;
+    const scale = effectiveGain();
+    if (!c || scale <= 0) return;
     const startAt = c.currentTime + delaySec;
     const stopAt = startAt + dur;
     const len = Math.floor(c.sampleRate * dur);
@@ -65,7 +74,7 @@ export function createSfxPlayer(): SfxPlayer {
     const src = c.createBufferSource();
     src.buffer = buf;
     const gain = c.createGain();
-    gain.gain.setValueAtTime(vol, startAt);
+    gain.gain.setValueAtTime(Math.max(0.001, vol * scale), startAt);
     gain.gain.exponentialRampToValueAtTime(0.001, stopAt);
     src.connect(gain);
     gain.connect(c.destination);
@@ -146,6 +155,9 @@ export function createSfxPlayer(): SfxPlayer {
     toggleMute() {
       muted = !muted;
       return muted;
+    },
+    setVolume(volume: number) {
+      localVolume = Math.max(0, Math.min(1, volume));
     },
     play(id: SfxId) {
       handlers[id]();

@@ -46,7 +46,7 @@ export function ChannelBar(props: ChannelBarProps) {
           onClick={() => props.controller.toggleMusic()}
           class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] text-xs font-semibold cursor-pointer"
         >
-          {ui().musicEnabled ? "Música" : "Sem música"}
+          {ui().audio.musicVolume > 0 ? "Música" : "Sem música"}
         </button>
         <button
           id="barFullscreenBtn"

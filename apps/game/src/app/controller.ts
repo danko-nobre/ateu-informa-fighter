@@ -21,8 +21,27 @@ import { createAudioSystem, type AudioSystem } from "../platform/audio/index";
 import { toggleElementFullscreen } from "../platform/fullscreen";
 import { detectIsMobileDevice } from "../platform/input/device";
 import { createGamepadReader, type GamepadReader } from "../platform/input/gamepad";
+import {
+  loadPersistedSettings,
+  savePersistedSettings,
+  type AudioSettings,
+  type ControlPreference,
+} from "../platform/settings";
 import type { RenderAssets } from "../render/assets-types";
-import { createUiStore, isInMatchPhase, isTouchControlsEnabled, type UiStore } from "./store";
+import { createKeycastLog, formatKeyLabel, type KeycastDevice } from "./keycast";
+import {
+  createUiStore,
+  isInMatchPhase,
+  type MenuScreen,
+  type SettingsTab,
+  type UiStore,
+} from "./store";
+
+const SETTINGS_TABS: readonly SettingsTab[] = ["sound", "music", "controls", "other"];
+const DIFFICULTIES: readonly Difficulty[] = ["easy", "normal", "hard"];
+const STAGES: readonly StagePreference[] = ["auto", "kremlin", "training"];
+const CONTROL_PREFERENCES: readonly ControlPreference[] = ["auto", "desktop", "mobile", "gamepad"];
+const VOLUME_STEP = 0.05;
 
 export interface GameController {
   readonly state: GameState;
@@ -37,6 +56,13 @@ export interface GameController {
   getCombinedInput(): DirectionalInput;
   flushEvents(): void;
   syncUiFromState(): void;
+  setMenuScreen(screen: MenuScreen): void;
+  setSettingsTab(tab: SettingsTab): void;
+  setMenuFocusIndex(index: number): void;
+  navigateMenu(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void;
+  cycleSettingsTab(delta: -1 | 1): void;
+  confirmMenu(): void;
+  backMenu(): void;
   selectOpponent(index: number): void;
   setDifficulty(difficulty: Difficulty): void;
   setStagePreference(stage: StagePreference): void;
@@ -48,12 +74,18 @@ export interface GameController {
   goMenu(): void;
   toggleMute(): void;
   toggleMusic(): void;
+  updateAudioSettings(patch: Partial<AudioSettings>): void;
+  setControlPreference(pref: ControlPreference): void;
+  setKeycastEnabled(enabled: boolean): void;
   toggleFullscreen(): void;
   setFullscreenTarget(el: HTMLElement | null): void;
   setFullscreenState(active: boolean): void;
-  toggleTouchOverride(): void;
-  setInputMode(mode: InputDeviceMode): void;
+  setDetectedInputMode(mode: InputDeviceMode): void;
   setShortViewport(short: boolean): void;
+  recordKeycastPress(device: KeycastDevice, id: string, label: string): void;
+  recordKeycastRelease(device: KeycastDevice, id: string): void;
+  clearKeycast(): void;
+  syncKeycast(): void;
   submitChatMessage(text: string): void;
   pushSystemChat(text: string, author?: ChatAuthor): void;
   performPlayerAction(action: ActionType): void;
@@ -63,10 +95,38 @@ export interface GameController {
   startDirectFight(oppIdx?: number): void;
 }
 
+function stepList<T>(list: readonly T[], current: T, delta: -1 | 1): T {
+  const idx = Math.max(0, list.indexOf(current));
+  const nextIdx = (idx + delta + list.length) % list.length;
+  return list[nextIdx] ?? current;
+}
+
+function clampVolume(value: number): number {
+  return Math.round(Math.max(0, Math.min(1, value)) * 100) / 100;
+}
+
 export function createGameController(): GameController {
   const rng: Rng = () => Math.random();
   const state = createGameState();
-  const audio = createAudioSystem();
+  const persisted = loadPersistedSettings();
+  const keycastLog = createKeycastLog();
+
+  function persistCurrent(): void {
+    savePersistedSettings({
+      audio: audio.getSettings(),
+      controlPreference: uiStore.ui.controlPreference,
+      keycastEnabled: uiStore.ui.keycastEnabled,
+    });
+  }
+
+  const audio = createAudioSystem(persisted.audio, () => {
+    savePersistedSettings({
+      audio: audio.getSettings(),
+      controlPreference: uiStore.ui.controlPreference,
+      keycastEnabled: uiStore.ui.keycastEnabled,
+    });
+  });
+
   const assets = createAssetStore();
   const gamepad = createGamepadReader();
   const initialMode: InputDeviceMode = gamepad.hasConnectedPad()
@@ -74,12 +134,21 @@ export function createGameController(): GameController {
     : detectIsMobileDevice()
       ? "mobile"
       : "desktop";
-  const uiStore = createUiStore(initialMode, audio.music.enabled);
+  const uiStore = createUiStore(
+    initialMode,
+    audio.getSettings(),
+    persisted.controlPreference,
+    persisted.keycastEnabled,
+  );
 
   const keyboardInput: DirectionalInput = { left: false, right: false, up: false, down: false };
   const touchInput: DirectionalInput = { left: false, right: false, up: false, down: false };
   const gamepadInput: DirectionalInput = { left: false, right: false, up: false, down: false };
   let fullscreenTarget: HTMLElement | null = null;
+
+  function nowSec(): number {
+    return performance.now() / 1000;
+  }
 
   function getCombinedInput(): DirectionalInput {
     return {
@@ -137,6 +206,144 @@ export function createGameController(): GameController {
     syncUiFromState();
   }
 
+  function setMenuScreen(screen: MenuScreen): void {
+    uiStore.setUi("menuScreen", screen);
+    uiStore.setUi("menuFocusIndex", 0);
+  }
+
+  function setSettingsTab(tab: SettingsTab): void {
+    uiStore.setUi("settingsTab", tab);
+    uiStore.setUi("menuFocusIndex", 0);
+  }
+
+  function setMenuFocusIndex(index: number): void {
+    uiStore.setUi("menuFocusIndex", Math.max(0, index));
+  }
+
+  function settingsItemCount(tab: SettingsTab): number {
+    if (tab === "sound") return 7;
+    if (tab === "music") return 1;
+    if (tab === "controls") return 1;
+    return 4;
+  }
+
+  function adjustSettingsItem(delta: -1 | 1): void {
+    const tab = uiStore.ui.settingsTab;
+    const idx = uiStore.ui.menuFocusIndex;
+    const a = uiStore.ui.audio;
+
+    if (tab === "sound") {
+      if (idx === 0)
+        updateAudioSettings({ masterVolume: clampVolume(a.masterVolume + delta * VOLUME_STEP) });
+      else if (idx === 1)
+        updateAudioSettings({
+          announcerVolume: clampVolume(a.announcerVolume + delta * VOLUME_STEP),
+        });
+      else if (idx === 2)
+        updateAudioSettings({ pedroVolume: clampVolume(a.pedroVolume + delta * VOLUME_STEP) });
+      else if (idx === 3) updateAudioSettings({ pedroEffects: !a.pedroEffects });
+      else if (idx === 4)
+        updateAudioSettings({ enemiesVolume: clampVolume(a.enemiesVolume + delta * VOLUME_STEP) });
+      else if (idx === 5) updateAudioSettings({ enemiesEffects: !a.enemiesEffects });
+      else if (idx === 6)
+        updateAudioSettings({ sfxVolume: clampVolume(a.sfxVolume + delta * VOLUME_STEP) });
+      return;
+    }
+
+    if (tab === "music") {
+      updateAudioSettings({ musicVolume: clampVolume(a.musicVolume + delta * VOLUME_STEP) });
+      return;
+    }
+
+    if (tab === "controls") {
+      setControlPreference(stepList(CONTROL_PREFERENCES, uiStore.ui.controlPreference, delta));
+      return;
+    }
+
+    if (idx === 0) setKeycastEnabled(!uiStore.ui.keycastEnabled);
+    else if (idx === 1) setDifficulty(stepList(DIFFICULTIES, uiStore.ui.difficulty, delta));
+    else if (idx === 2) setStagePreference(stepList(STAGES, uiStore.ui.stagePreference, delta));
+    else if (idx === 3) toggleFullscreen();
+  }
+
+  function navigateMenu(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void {
+    const screen = uiStore.ui.menuScreen;
+
+    if (screen === "root") {
+      if (dy !== 0) {
+        const next = (uiStore.ui.menuFocusIndex + dy + 2) % 2;
+        uiStore.setUi("menuFocusIndex", next);
+      }
+      return;
+    }
+
+    if (screen === "play") {
+      if (dy !== 0) {
+        const next = (uiStore.ui.menuFocusIndex + dy + 3) % 3;
+        uiStore.setUi("menuFocusIndex", next);
+      }
+      return;
+    }
+
+    if (screen === "quick_select") {
+      if (dx !== 0) {
+        selectOpponent(state.selectedOppIndex + dx);
+      }
+      return;
+    }
+
+    if (screen === "settings") {
+      const count = settingsItemCount(uiStore.ui.settingsTab);
+      if (dy !== 0) {
+        const next = (uiStore.ui.menuFocusIndex + dy + count) % count;
+        uiStore.setUi("menuFocusIndex", next);
+      } else if (dx !== 0) {
+        adjustSettingsItem(dx);
+      }
+    }
+  }
+
+  function cycleSettingsTab(delta: -1 | 1): void {
+    if (uiStore.ui.menuScreen !== "settings") return;
+    setSettingsTab(stepList(SETTINGS_TABS, uiStore.ui.settingsTab, delta));
+  }
+
+  function confirmMenu(): void {
+    const screen = uiStore.ui.menuScreen;
+    const idx = uiStore.ui.menuFocusIndex;
+
+    if (screen === "root") {
+      if (idx === 0) setMenuScreen("play");
+      else setMenuScreen("settings");
+      return;
+    }
+
+    if (screen === "play") {
+      if (idx === 0) openArcadeTower(0);
+      else if (idx === 1) setMenuScreen("quick_select");
+      else setMenuScreen("root");
+      return;
+    }
+
+    if (screen === "quick_select") {
+      startMatchMode("quick", state.selectedOppIndex);
+      return;
+    }
+
+    if (screen === "settings") {
+      const tab = uiStore.ui.settingsTab;
+      if (tab === "sound" && (idx === 3 || idx === 5)) adjustSettingsItem(1);
+      else if (tab === "other" && (idx === 0 || idx === 3)) adjustSettingsItem(1);
+      else if (tab === "controls") adjustSettingsItem(1);
+    }
+  }
+
+  function backMenu(): void {
+    const screen = uiStore.ui.menuScreen;
+    if (screen === "quick_select") setMenuScreen("play");
+    else if (screen === "play" || screen === "settings") setMenuScreen("root");
+  }
+
   function selectOpponent(index: number): void {
     const wrapped = ((index % OPPONENTS.length) + OPPONENTS.length) % OPPONENTS.length;
     state.selectedOppIndex = wrapped;
@@ -165,6 +372,8 @@ export function createGameController(): GameController {
 
   function goMenu(): void {
     returnToMenu(state);
+    uiStore.setUi("menuScreen", "root");
+    uiStore.setUi("menuFocusIndex", 0);
     flushEvents();
   }
 
@@ -174,8 +383,27 @@ export function createGameController(): GameController {
   }
 
   function toggleMusic(): void {
-    const enabled = audio.toggleMusic();
-    uiStore.setUi("musicEnabled", enabled);
+    audio.toggleMusic();
+    uiStore.setUi("audio", audio.getSettings());
+  }
+
+  function updateAudioSettings(patch: Partial<AudioSettings>): void {
+    const next = audio.updateSettings(patch);
+    uiStore.setUi("audio", next);
+  }
+
+  function setControlPreference(pref: ControlPreference): void {
+    uiStore.setUi("controlPreference", pref);
+    persistCurrent();
+  }
+
+  function setKeycastEnabled(enabled: boolean): void {
+    uiStore.setUi("keycastEnabled", enabled);
+    if (!enabled) {
+      keycastLog.releaseAll(nowSec());
+      uiStore.setUi("keycastChips", []);
+    }
+    persistCurrent();
   }
 
   function setFullscreenTarget(el: HTMLElement | null): void {
@@ -195,19 +423,38 @@ export function createGameController(): GameController {
     });
   }
 
-  function toggleTouchOverride(): void {
-    uiStore.setUi("manualTouchOverride", !isTouchControlsEnabled(uiStore.ui));
-  }
-
-  function setInputMode(mode: InputDeviceMode): void {
-    if (uiStore.ui.activeInputMode !== mode) {
-      uiStore.setUi("activeInputMode", mode);
+  function setDetectedInputMode(mode: InputDeviceMode): void {
+    if (uiStore.ui.detectedInputMode !== mode) {
+      uiStore.setUi("detectedInputMode", mode);
     }
   }
 
   function setShortViewport(short: boolean): void {
     if (uiStore.ui.isShortViewport !== short) {
       uiStore.setUi("isShortViewport", short);
+    }
+  }
+
+  function recordKeycastPress(device: KeycastDevice, id: string, label: string): void {
+    if (!uiStore.ui.keycastEnabled) return;
+    const formatted = device === "key" ? formatKeyLabel(label) : label;
+    keycastLog.press(device, id, formatted, nowSec());
+  }
+
+  function recordKeycastRelease(device: KeycastDevice, id: string): void {
+    if (!uiStore.ui.keycastEnabled) return;
+    keycastLog.release(device, id, nowSec());
+  }
+
+  function clearKeycast(): void {
+    keycastLog.releaseAll(nowSec());
+  }
+
+  function syncKeycast(): void {
+    if (!uiStore.ui.keycastEnabled) return;
+    const next = keycastLog.snapshot(nowSec());
+    if (next.length > 0 || uiStore.ui.keycastChips.length > 0) {
+      uiStore.setUi("keycastChips", next);
     }
   }
 
@@ -269,6 +516,13 @@ export function createGameController(): GameController {
     getCombinedInput,
     flushEvents,
     syncUiFromState,
+    setMenuScreen,
+    setSettingsTab,
+    setMenuFocusIndex,
+    navigateMenu,
+    cycleSettingsTab,
+    confirmMenu,
+    backMenu,
     selectOpponent,
     setDifficulty,
     setStagePreference,
@@ -280,12 +534,18 @@ export function createGameController(): GameController {
     goMenu,
     toggleMute,
     toggleMusic,
+    updateAudioSettings,
+    setControlPreference,
+    setKeycastEnabled,
     toggleFullscreen,
     setFullscreenTarget,
     setFullscreenState,
-    toggleTouchOverride,
-    setInputMode,
+    setDetectedInputMode,
     setShortViewport,
+    recordKeycastPress,
+    recordKeycastRelease,
+    clearKeycast,
+    syncKeycast,
     submitChatMessage,
     pushSystemChat,
     performPlayerAction,

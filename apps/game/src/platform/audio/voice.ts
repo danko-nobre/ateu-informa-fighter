@@ -1,10 +1,13 @@
 import type { VoiceId } from "../../game/types";
 import { assetUrl } from "../asset-url";
+import type { AudioSettings } from "../settings";
 
 type WebkitAudioWindow = Window & {
   webkitAudioContext?: typeof AudioContext;
   webkitOfflineAudioContext?: typeof OfflineAudioContext;
 };
+
+type VoiceChannel = "announcer" | "pedro" | "enemy";
 
 export const VOICE_SRCS: Record<VoiceId, string> = {
   intro_grande_lider: assetUrl("/audio/announcer/intro_grande_lider.mp3?v=19"),
@@ -28,22 +31,37 @@ export const VOICE_SRCS: Record<VoiceId, string> = {
   pedro_banido: assetUrl("/audio/pedro/banido.mp3?v=19"),
 };
 
-const ANNOUNCER_VOICES = new Set<VoiceId>([
-  "round_um",
-  "ko_pedro",
-  "ko_derrota",
-  "intro_tijolo",
-  "intro_f50",
-  "intro_capitao_burnout",
-  "intro_grande_lider",
-]);
+const VOICE_CHANNEL: Record<VoiceId, VoiceChannel> = {
+  intro_grande_lider: "announcer",
+  intro_tijolo: "announcer",
+  round_um: "announcer",
+  intro_f50: "announcer",
+  intro_capitao_burnout: "announcer",
+  ko_pedro: "announcer",
+  ko_derrota: "announcer",
+  wo_sectario: "enemy",
+  taunt_camisa: "enemy",
+  super_pedro: "pedro",
+  pedro_calma: "pedro",
+  pedro_vtnc: "pedro",
+  pedro_seu_cretino: "pedro",
+  pedro_anime: "pedro",
+  pedro_dce: "pedro",
+  pedro_livro: "pedro",
+  pedro_merda: "pedro",
+  pedro_taunt: "pedro",
+  pedro_banido: "pedro",
+};
 
 export interface VoicePlayer {
   play(key: VoiceId): void;
   stop(): void;
 }
 
-export function createVoicePlayer(isMuted: () => boolean): VoicePlayer {
+export function createVoicePlayer(
+  isMuted: () => boolean,
+  getSettings: () => Readonly<AudioSettings>,
+): VoicePlayer {
   const buffers: Partial<Record<VoiceId, AudioBuffer>> = {};
   let currentSrc: AudioBufferSourceNode | null = null;
   let currentEl: HTMLAudioElement | null = null;
@@ -108,10 +126,26 @@ export function createVoicePlayer(isMuted: () => boolean): VoicePlayer {
     });
   }
 
-  function playFallback(key: VoiceId): void {
-    if (typeof Audio === "undefined") return;
+  function resolveChannelVolume(channel: VoiceChannel, settings: Readonly<AudioSettings>): number {
+    const channelVol =
+      channel === "announcer"
+        ? settings.announcerVolume
+        : channel === "pedro"
+          ? settings.pedroVolume
+          : settings.enemiesVolume;
+    return Math.max(0, Math.min(1, settings.masterVolume * channelVol));
+  }
+
+  function shouldApplyEcho(channel: VoiceChannel, settings: Readonly<AudioSettings>): boolean {
+    if (channel === "announcer") return true;
+    if (channel === "pedro") return settings.pedroEffects;
+    return settings.enemiesEffects;
+  }
+
+  function playFallback(key: VoiceId, gain: number): void {
+    if (typeof Audio === "undefined" || gain <= 0) return;
     const audio = new Audio(VOICE_SRCS[key]);
-    audio.volume = 0.95;
+    audio.volume = Math.min(1, 0.95 * gain);
     audio.onended = () => {
       if (currentEl === audio) currentEl = null;
     };
@@ -141,20 +175,25 @@ export function createVoicePlayer(isMuted: () => boolean): VoicePlayer {
   return {
     play(key: VoiceId) {
       if (isMuted()) return;
+      const settings = getSettings();
+      const channel = VOICE_CHANNEL[key];
+      const gain = resolveChannelVolume(channel, settings);
+      if (gain <= 0) return;
+
       stop();
       const ctx = ensureEchoBus();
       const buf = buffers[key];
       if (!ctx || !buf || !dryGain || !delayNode) {
-        playFallback(key);
+        playFallback(key, gain);
         return;
       }
       const src = ctx.createBufferSource();
       src.buffer = buf;
       const vol = ctx.createGain();
-      vol.gain.value = 0.95;
+      vol.gain.value = 0.95 * gain;
       src.connect(vol);
       vol.connect(dryGain);
-      if (ANNOUNCER_VOICES.has(key)) {
+      if (shouldApplyEcho(channel, settings)) {
         vol.connect(delayNode);
       }
       src.onended = () => {

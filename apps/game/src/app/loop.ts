@@ -19,6 +19,7 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
   let lastFrameTime: number | null = null;
   let stepAccumulator = 0;
   let wasGamepadConnected = controller.gamepad.hasConnectedPad();
+  let prevHeldPadIds = new Set<string>();
 
   function pollGamepadIntoController(): void {
     const res = controller.gamepad.poll(controller.state.phase === "menu");
@@ -26,11 +27,25 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     if (res.connected !== wasGamepadConnected) {
       wasGamepadConnected = res.connected;
       if (res.connected) {
-        controller.setInputMode("gamepad");
-      } else if (controller.uiStore.ui.activeInputMode === "gamepad") {
-        controller.setInputMode(detectIsMobileDevice() ? "mobile" : "desktop");
+        controller.setDetectedInputMode("gamepad");
+      } else if (controller.uiStore.ui.detectedInputMode === "gamepad") {
+        controller.setDetectedInputMode(detectIsMobileDevice() ? "mobile" : "desktop");
       }
     }
+
+    const nextHeldPadIds = new Set<string>();
+    for (const btn of res.heldButtons) {
+      nextHeldPadIds.add(btn.id);
+      if (!prevHeldPadIds.has(btn.id)) {
+        controller.recordKeycastPress("pad", btn.id, btn.label);
+      }
+    }
+    for (const prevId of prevHeldPadIds) {
+      if (!nextHeldPadIds.has(prevId)) {
+        controller.recordKeycastRelease("pad", prevId);
+      }
+    }
+    prevHeldPadIds = nextHeldPadIds;
 
     if (!res.connected) {
       controller.gamepadInput.left = false;
@@ -46,16 +61,19 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     controller.gamepadInput.down = res.directions.down;
 
     if (res.activeInput) {
-      controller.setInputMode("gamepad");
+      controller.setDetectedInputMode("gamepad");
     }
 
     const { phase } = controller.state;
     if (phase === "menu") {
-      if (res.menuDelta !== 0) {
-        controller.selectOpponent(controller.state.selectedOppIndex + res.menuDelta);
+      if (res.shoulderDelta !== 0) {
+        controller.cycleSettingsTab(res.shoulderDelta);
       }
-      if (res.confirmPressed) controller.openArcadeTower(0);
-      else if (res.quickStartPressed) controller.startQuickMatch();
+      if (res.navX !== 0 || res.navY !== 0) {
+        controller.navigateMenu(res.navX, res.navY);
+      }
+      if (res.confirmPressed) controller.confirmMenu();
+      else if (res.cancelPressed) controller.backMenu();
       return;
     }
 
@@ -96,7 +114,13 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
 
   const unbindKeyboard = bindKeyboardInput(controller.keyboardInput, {
     getPhase: () => controller.state.phase,
-    onDesktopActivity: () => controller.setInputMode("desktop"),
+    onDesktopActivity: () => controller.setDetectedInputMode("desktop"),
+    onKeyCastDown: (key) => controller.recordKeycastPress("key", key.toLowerCase(), key),
+    onKeyCastUp: (key) => controller.recordKeycastRelease("key", key.toLowerCase()),
+    onKeyCastClear: () => controller.clearKeycast(),
+    onMenuNavigate: (dx, dy) => controller.navigateMenu(dx, dy),
+    onMenuConfirm: () => controller.confirmMenu(),
+    onMenuBack: () => controller.backMenu(),
     onTowerConfirm: () => controller.startCurrentTowerFight(),
     onEscape: () => controller.goMenu(),
     onFightAction: (action) => controller.performPlayerAction(action),
@@ -104,12 +128,12 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
   });
 
   function onTouchStart(): void {
-    controller.setInputMode("mobile");
+    controller.setDetectedInputMode("mobile");
   }
 
   function onGamepadConnected(): void {
     wasGamepadConnected = true;
-    controller.setInputMode("gamepad");
+    controller.setDetectedInputMode("gamepad");
     controller.pushSystemChat(
       "🎮 Controle conectado! (D-Pad/Stick + X/A Soco, B Chute, Y Xingar, R1/R2 BAN)",
       { name: "SISTEMA", color: "#34d399" },
@@ -123,8 +147,8 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     controller.gamepadInput.up = false;
     controller.gamepadInput.down = false;
     controller.gamepad.reset();
-    if (controller.uiStore.ui.activeInputMode === "gamepad") {
-      controller.setInputMode(detectIsMobileDevice() ? "mobile" : "desktop");
+    if (controller.uiStore.ui.detectedInputMode === "gamepad") {
+      controller.setDetectedInputMode(detectIsMobileDevice() ? "mobile" : "desktop");
     }
   }
 
@@ -151,6 +175,7 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     }
     if (steps === MAX_STEPS_PER_FRAME) stepAccumulator = 0;
 
+    controller.syncKeycast();
     renderGame(ctx, controller.state, controller.assets, controller.rng);
     rafId = requestAnimationFrame(frame);
   }

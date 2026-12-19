@@ -9,19 +9,29 @@ import type {
   MatchResultSummary,
   StagePreference,
 } from "../game/types";
+import type { AudioSettings, ControlPreference } from "../platform/settings";
+import type { KeycastChip } from "./keycast";
+
+export type MenuScreen = "root" | "play" | "quick_select" | "settings";
+export type SettingsTab = "sound" | "music" | "controls" | "other";
 
 export interface UiStoreState {
   phase: GamePhase;
   gameMode: GameMode;
+  menuScreen: MenuScreen;
+  settingsTab: SettingsTab;
+  menuFocusIndex: number;
   selectedOppIndex: number;
   currentOppIndex: number;
   difficulty: Difficulty;
   stagePreference: StagePreference;
   muted: boolean;
-  musicEnabled: boolean;
+  audio: AudioSettings;
+  controlPreference: ControlPreference;
+  detectedInputMode: InputDeviceMode;
   fullscreen: boolean;
-  activeInputMode: InputDeviceMode;
-  manualTouchOverride: boolean | null;
+  keycastEnabled: boolean;
+  keycastChips: readonly KeycastChip[];
   isShortViewport: boolean;
   superReady: boolean;
   lastResult: MatchResultSummary | null;
@@ -36,25 +46,39 @@ export function isInMatchPhase(phase: GamePhase): boolean {
   return phase === "fight" || phase === "intro" || phase === "round_end" || phase === "wo_cutscene";
 }
 
-export function isTouchControlsEnabled(ui: Readonly<UiStoreState>): boolean {
-  return ui.manualTouchOverride !== null ? ui.manualTouchOverride : ui.activeInputMode === "mobile";
+export function getEffectiveInputMode(ui: Readonly<UiStoreState>): InputDeviceMode {
+  return ui.controlPreference === "auto" ? ui.detectedInputMode : ui.controlPreference;
 }
 
-export function createUiStore(initialInputMode: InputDeviceMode, initialMusicEnabled: boolean) {
+export function isTouchControlsEnabled(ui: Readonly<UiStoreState>): boolean {
+  return getEffectiveInputMode(ui) === "mobile";
+}
+
+export function createUiStore(
+  initialDetectedMode: InputDeviceMode,
+  initialAudio: Readonly<AudioSettings>,
+  initialControlPreference: ControlPreference,
+  initialKeycastEnabled: boolean,
+) {
   let nextMessageId = 1;
 
   const [ui, setUi] = createStore<UiStoreState>({
     phase: "menu",
     gameMode: "arcade",
+    menuScreen: "root",
+    settingsTab: "sound",
+    menuFocusIndex: 0,
     selectedOppIndex: 0,
     currentOppIndex: 0,
     difficulty: "normal",
     stagePreference: "auto",
     muted: false,
-    musicEnabled: initialMusicEnabled,
+    audio: { ...initialAudio },
+    controlPreference: initialControlPreference,
+    detectedInputMode: initialDetectedMode,
     fullscreen: false,
-    activeInputMode: initialInputMode,
-    manualTouchOverride: null,
+    keycastEnabled: initialKeycastEnabled,
+    keycastChips: [],
     isShortViewport: typeof window !== "undefined" ? window.innerHeight < 520 : false,
     superReady: false,
     lastResult: null,

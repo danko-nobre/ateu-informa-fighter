@@ -1,19 +1,12 @@
 # Áudio
 
-Todo acesso a áudio passa pela porta única em `src/platform/audio/`.
+Todo acesso a áudio passa pela porta única em `apps/game/src/platform/audio/`, com volumes individuais e preferências persistidas em `localStorage` (`aif.settings`).
 
-## Efeitos sonoros (SFX)
+## Controles de volume e efeitos
 
-- Sintetizador retrô via Web Audio API (`apps/game/src/platform/audio/sfx.ts`) com osciladores (`square`, `sawtooth`, `triangle`, `sine`) e buffers de ruído branco agendados diretamente no relógio de hardware do `AudioContext` (`currentTime + offset`).
-- Compartilha o estado global de mudo (`Som: ON/OFF`) com as vozes e com a música de fundo.
-
-## Falas (Voice)
-
-- 19 arquivos MP3 em `public/audio/` (`announcer/`, `pedro/`, `pedro/rants/`, `grande_lider/`) buscados e pré-decodificados via `OfflineAudioContext` para tocar sem atraso via `AudioBufferSourceNode`.
-- **Eco de arcade exclusivo no locutor:** apenas `round_um`, `ko_pedro`, `ko_derrota`, `intro_tijolo`, `intro_f50`, `intro_capitao_burnout` e `intro_grande_lider` passam pelo `DelayNode` (`0.19s`, feedback `0.44`, filtro passa-baixa `2600 Hz`, ganho molhado `0.48`). Falas dos personagens tocam secas.
-- Fallback automático via `<audio>` enquanto a decodificação assíncrona não conclui.
-
-## Música de fundo (BGM)
-
-- Faixa `"Pixelated Pursuit"` (`public/audio/music/pixelated_pursuit.mp3`) reproduzida por elemento `<audio>` em loop (`volume = 0.35`, streaming via `Range` requests) para evitar decodificação de ~70 MB em RAM.
-- Inicia após a primeira interação do usuário, pausa automaticamente quando a aba fica em segundo plano (`visibilitychange`), respeita o botão global de mudo e possui toggle próprio (`Música: ON/OFF`) persistido em `localStorage` (`aif.music`).
+- **Som Geral (`masterVolume`):** escala global aplicada a todos os canais (SFX, falas e música), além do botão rápido de mudo na barra do canal.
+- **Narrador (`announcerVolume`):** volume dedicado para `round_um`, `ko_pedro`, `ko_derrota` e `intro_*`, sempre com eco de arcade.
+- **Pedro Ivo (`pedroVolume`, `pedroEffects`):** volume dedicado para as falas do Pedro e opção de ativar/desativar o eco de arcade (desligado por padrão).
+- **Inimigos (`enemiesVolume`, `enemiesEffects`):** volume dedicado para falas dos oponentes e opção de ativar/desativar o eco de arcade (desligado por padrão).
+- **Efeitos Sonoros (`sfxVolume`):** sintetizador retrô via Web Audio API (`apps/game/src/platform/audio/sfx.ts`) agendado diretamente no relógio de hardware (`currentTime + offset`).
+- **Música de fundo (`musicVolume`):** faixa `"Pixelated Pursuit"` (`apps/game/public/audio/music/pixelated_pursuit.mp3`) reproduzida via `<audio>` em loop com streaming por `Range` requests, pausada automaticamente quando o volume é `0%`, quando o som está em mudo ou quando a aba fica em segundo plano (`visibilitychange`).

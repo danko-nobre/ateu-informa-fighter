@@ -1,36 +1,49 @@
 import { assetUrl } from "../asset-url";
-import { readStorage, writeStorage } from "../storage";
 
 const MUSIC_SRC = assetUrl("/audio/music/pixelated_pursuit.mp3?v=1");
-const MUSIC_STORAGE_KEY = "aif.music";
-const MUSIC_VOLUME = 0.35;
+const MAX_MUSIC_GAIN = 0.5;
 const UNLOCK_EVENTS = ["pointerdown", "keydown", "touchstart"] as const;
 
 export interface MusicPlayer {
   readonly enabled: boolean;
   readonly playing: boolean;
   readonly looping: boolean;
-  sync(): void;
+  readonly volume: number;
+  setVolume(volume: number): void;
   toggle(): boolean;
+  sync(): void;
 }
 
-export function createMusicPlayer(isMuted: () => boolean): MusicPlayer {
+export function createMusicPlayer(
+  isMuted: () => boolean,
+  getMasterVolume: () => number,
+  initialVolume: number,
+  onVolumeChange: (volume: number) => void,
+): MusicPlayer {
   const el = typeof Audio !== "undefined" ? new Audio(MUSIC_SRC) : null;
   let unlocked = false;
-  let enabled = readStorage(MUSIC_STORAGE_KEY) !== "off";
+  let volume = Math.max(0, Math.min(1, initialVolume));
+  let lastNonZeroVolume = volume > 0 ? volume : 0.7;
 
   if (el) {
     el.loop = true;
     el.preload = "auto";
-    el.volume = MUSIC_VOLUME;
+    el.volume = Math.min(1, volume * getMasterVolume() * MAX_MUSIC_GAIN);
+  }
+
+  function effectiveVolume(): number {
+    if (isMuted()) return 0;
+    return Math.max(0, Math.min(1, volume * getMasterVolume() * MAX_MUSIC_GAIN));
   }
 
   function shouldPlay(): boolean {
-    return Boolean(el && unlocked && enabled && !isMuted() && !document.hidden);
+    return Boolean(el && unlocked && effectiveVolume() > 0 && !document.hidden);
   }
 
   function sync(): void {
     if (!el) return;
+    const gain = effectiveVolume();
+    el.volume = gain;
     if (shouldPlay()) {
       if (el.paused) {
         el.play().catch(() => undefined);
@@ -54,16 +67,29 @@ export function createMusicPlayer(isMuted: () => boolean): MusicPlayer {
   }
   document.addEventListener("visibilitychange", sync);
 
+  function setVolume(next: number): void {
+    volume = Math.max(0, Math.min(1, next));
+    if (volume > 0) lastNonZeroVolume = volume;
+    onVolumeChange(volume);
+    sync();
+  }
+
   return {
     sync,
+    setVolume,
     toggle() {
-      enabled = !enabled;
-      writeStorage(MUSIC_STORAGE_KEY, enabled ? "on" : "off");
-      sync();
-      return enabled;
+      if (volume > 0) {
+        setVolume(0);
+        return false;
+      }
+      setVolume(lastNonZeroVolume);
+      return true;
     },
     get enabled() {
-      return enabled;
+      return volume > 0;
+    },
+    get volume() {
+      return volume;
     },
     get playing() {
       return Boolean(el && !el.paused);

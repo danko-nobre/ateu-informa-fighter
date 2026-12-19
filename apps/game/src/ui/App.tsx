@@ -4,6 +4,7 @@ import { startGameLoop } from "../app/loop";
 import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
 import { ChannelBar } from "./components/ChannelBar";
 import { ControlsHudBar } from "./components/ControlsHudBar";
+import { KeycastOverlay } from "./components/KeycastOverlay";
 import { LiveChat } from "./components/LiveChat";
 import { MenuOverlay } from "./components/MenuOverlay";
 import { ResultOverlay } from "./components/ResultOverlay";
@@ -49,6 +50,7 @@ export function App(props: AppProps) {
             class="w-full h-full block object-contain"
           />
           <TouchControls controller={props.controller} />
+          <KeycastOverlay controller={props.controller} />
           <MenuOverlay controller={props.controller} />
           <TowerOverlay controller={props.controller} />
           <ResultOverlay controller={props.controller} />

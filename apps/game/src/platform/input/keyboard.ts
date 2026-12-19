@@ -4,13 +4,19 @@ import { detectIsMobileDevice } from "./device";
 export interface KeyboardBindingCallbacks {
   getPhase(): GamePhase;
   onDesktopActivity(): void;
+  onKeyCastDown(key: string): void;
+  onKeyCastUp(key: string): void;
+  onKeyCastClear(): void;
+  onMenuNavigate(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void;
+  onMenuConfirm(): void;
+  onMenuBack(): void;
   onTowerConfirm(): void;
   onEscape(): void;
   onFightAction(action: ActionType): void;
   onQteOrAction(action: ActionType): void;
 }
 
-const PREVENTED_FIGHT_KEYS = new Set(["arrowup", "arrowdown", "arrowleft", "arrowright", " "]);
+const PREVENTED_KEYS = new Set(["arrowup", "arrowdown", "arrowleft", "arrowright", " "]);
 
 export function bindKeyboardInput(
   keys: DirectionalInput,
@@ -21,23 +27,42 @@ export function bindKeyboardInput(
     keys.right = false;
     keys.up = false;
     keys.down = false;
+    callbacks.onKeyCastClear();
   }
 
   function onKeyDown(e: KeyboardEvent): void {
-    if (document.activeElement && document.activeElement.tagName === "INPUT") return;
+    const active = document.activeElement;
+    if (active && (active.tagName === "INPUT" || active.tagName === "SELECT")) return;
 
     if (!detectIsMobileDevice()) {
       callbacks.onDesktopActivity();
     }
 
+    if (!e.repeat) {
+      callbacks.onKeyCastDown(e.key);
+    }
+
     const phase = callbacks.getPhase();
+    const k = e.key.toLowerCase();
+
+    if (phase === "menu") {
+      if (PREVENTED_KEYS.has(k)) e.preventDefault();
+      if (k === "arrowup" || k === "w") callbacks.onMenuNavigate(0, -1);
+      else if (k === "arrowdown" || k === "s") callbacks.onMenuNavigate(0, 1);
+      else if (k === "arrowleft" || k === "a") callbacks.onMenuNavigate(-1, 0);
+      else if (k === "arrowright" || k === "d") callbacks.onMenuNavigate(1, 0);
+      else if (!e.repeat && (k === "enter" || k === " ")) callbacks.onMenuConfirm();
+      else if (!e.repeat && (k === "escape" || k === "backspace")) callbacks.onMenuBack();
+      return;
+    }
+
     if (phase === "tower" && !e.repeat && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
       callbacks.onTowerConfirm();
       return;
     }
 
-    if (e.key === "Escape" && !e.repeat && phase !== "menu") {
+    if (e.key === "Escape" && !e.repeat) {
       clearKeys();
       callbacks.onEscape();
       return;
@@ -45,8 +70,7 @@ export function bindKeyboardInput(
 
     if (phase !== "fight") return;
 
-    const k = e.key.toLowerCase();
-    if (PREVENTED_FIGHT_KEYS.has(k)) {
+    if (PREVENTED_KEYS.has(k)) {
       e.preventDefault();
     }
 
@@ -66,6 +90,7 @@ export function bindKeyboardInput(
 
   function onKeyUp(e: KeyboardEvent): void {
     const k = e.key.toLowerCase();
+    callbacks.onKeyCastUp(e.key);
     if (k === "a" || k === "arrowleft") keys.left = false;
     if (k === "d" || k === "arrowright") keys.right = false;
     if (k === "w" || k === "arrowup") keys.up = false;

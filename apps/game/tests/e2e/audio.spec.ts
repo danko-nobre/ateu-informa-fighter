@@ -47,9 +47,9 @@ test.describe("background music", () => {
 
   test("the mute button stops it and turning sound back on resumes it", async ({ page }) => {
     await page.goto("/");
-    await page.click("#menuMuteBtn");
+    await page.click("#barMuteBtn");
     await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(false);
-    await page.click("#menuMuteBtn");
+    await page.click("#barMuteBtn");
     await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(true);
   });
 
@@ -60,15 +60,14 @@ test.describe("background music", () => {
     await page.mouse.click(5, 5);
     await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(true);
 
-    await page.click("#menuMusicBtn");
-    await expect(page.locator("#menuMusicBtn")).toHaveText("Música: OFF");
+    await page.click("#barMusicBtn");
     await expect(page.locator("#barMusicBtn")).toHaveText("Sem música");
     await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(false);
     expect(await page.evaluate(() => window.__game?.sfxMuted)).toBe(false);
 
     await page.reload();
     await page.mouse.click(5, 5);
-    await expect(page.locator("#menuMusicBtn")).toHaveText("Música: OFF");
+    await expect(page.locator("#barMusicBtn")).toHaveText("Sem música");
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => window.__game?.musicPlaying)).toBe(false);
 
@@ -140,6 +139,8 @@ test("Pedro's rant plays to the end during a fight", async ({ page }) => {
       return start.apply(this, args);
     };
   });
+  await page.click("#menuPlayBtn");
+  await page.click("#openQuickSelectBtn");
   await page.click("#startQuickBtn");
   await expect
     .poll(() => page.evaluate(() => window.__game?.state.phase), { timeout: 10000 })
