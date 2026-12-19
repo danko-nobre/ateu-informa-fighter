@@ -95,7 +95,7 @@ export function App() {
     };
   });
 
-  const drawSize = createMemo(() => getFighterDrawSize(selectedChar()));
+  const drawSize = createMemo(() => getFighterDrawSize());
 
   function frameForState(stateName: FighterStateName): number {
     const fighter = baseFighter();

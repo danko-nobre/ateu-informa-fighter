@@ -13,8 +13,7 @@ export function drawAfterimages(
     const meta = assets.spriteMeta[ai.sheetKey];
     if (!isImageReady(img)) continue;
     ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
+    ctx.imageSmoothingEnabled = false;
     ctx.globalAlpha = (ai.life / ai.maxLife) * 0.32;
     ctx.translate(Math.round(ai.x), Math.round(ai.y));
     ctx.scale(ai.facing, 1);
@@ -26,10 +25,10 @@ export function drawAfterimages(
       row * meta.cell,
       meta.cell,
       meta.cell,
-      -106,
-      -202,
-      212,
-      212,
+      -128,
+      -248,
+      256,
+      256,
     );
     ctx.restore();
   }
@@ -46,8 +45,7 @@ export function drawFighterSprite(
   const meta = assets.spriteMeta[sheetKey];
 
   ctx.save();
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
+  ctx.imageSmoothingEnabled = false;
   ctx.translate(Math.round(fighter.x), Math.round(fighter.y));
 
   const shadowScale = Math.max(0.45, 1 - (GROUND_Y - fighter.y) / 260);
@@ -96,7 +94,7 @@ export function drawFighterSprite(
     ctx.filter = "brightness(1.25)";
   }
 
-  const drawSize = getFighterDrawSize(sheetKey);
+  const drawSize = getFighterDrawSize();
   ctx.translate(0, offY);
   if (tilt !== 0) {
     ctx.translate(0, -drawSize * 0.5);
@@ -113,7 +111,7 @@ export function drawFighterSprite(
       meta.cell,
       meta.cell,
       -drawSize / 2,
-      -drawSize + 10,
+      -drawSize + 8,
       drawSize,
       drawSize,
     );
@@ -129,14 +127,13 @@ export function drawCameoLider(
   const img = assets.sprites.grande_lider;
   if (!isImageReady(img)) return;
   ctx.save();
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
+  ctx.imageSmoothingEnabled = false;
   ctx.translate(Math.round(cameo.x), Math.round(cameo.y));
   ctx.fillStyle = "rgba(220,38,38,0.35)";
   ctx.beginPath();
   ctx.ellipse(0, -96, 68, 96, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.scale(cameo.facing, 1);
-  ctx.drawImage(img, 768, 512, 256, 256, -114, -218, 228, 228);
+  ctx.drawImage(img, 768, 512, 256, 256, -128, -248, 256, 256);
   ctx.restore();
 }
