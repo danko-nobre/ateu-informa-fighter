@@ -22,7 +22,7 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     cell: 256,
   },
   velho_fascista: {
-    url: assetUrl("/sprites/fighters/velho_fascista.png?v=4"),
+    url: assetUrl("/sprites/fighters/velho_fascista.png?v=5"),
     cols: 4,
     rows: 4,
     cell: 256,
