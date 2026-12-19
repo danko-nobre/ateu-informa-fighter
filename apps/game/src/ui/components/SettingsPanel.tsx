@@ -159,7 +159,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
         </button>
       </div>
 
-      <div class="space-y-1.5 max-h-[260px] overflow-y-auto pr-0.5">
+      <div class="subtle-scroll space-y-1.5 max-h-[260px] overflow-y-auto pr-0.5">
         <Switch>
           <Match when={ui().settingsTab === "sound"}>
             <VolumeRow

@@ -38,7 +38,11 @@ export function LiveChat(props: LiveChatProps) {
         </span>
       </div>
 
-      <div ref={listRef} id="liveChat" class="flex-1 overflow-y-auto px-3 py-2 space-y-1.5 text-xs">
+      <div
+        ref={listRef}
+        id="liveChat"
+        class="subtle-scroll flex-1 overflow-y-auto px-3 py-2 space-y-1.5 text-xs"
+      >
         <For each={ui().chatMessages}>
           {(msg) => (
             <div class="leading-snug break-words">
