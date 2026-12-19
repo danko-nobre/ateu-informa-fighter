@@ -2,6 +2,7 @@ import { triggerAction } from "./actions";
 import { canAct } from "./combat";
 import { AI_JUMP_VELOCITY, DIFFICULTY_REACT_RATE, GROUND_Y, MAX_METER } from "./constants";
 import { emitSfx } from "./events";
+import { spawnParticles } from "./state";
 import type { DirectionalInput, Fighter, GameState, Rng } from "./types";
 
 export function updateAI(
@@ -49,6 +50,7 @@ export function updateAI(
       ai.vy = AI_JUMP_VELOCITY;
       ai.state = "jump";
       emitSfx(state, "jump");
+      spawnParticles(state, rng, ai.x, GROUND_Y, "#d6d3d1", 7, 3.2);
     } else {
       ai.state = "crouch";
       ai.vx = -dir * 0.8;
@@ -87,6 +89,7 @@ export function updateAI(
       ai.vx = dir * (ai.opp.speed + 1.2);
       ai.state = "jump";
       emitSfx(state, "jump");
+      spawnParticles(state, rng, ai.x, GROUND_Y, "#d6d3d1", 7, 3.2);
     } else {
       ai.state = "idle";
       ai.vx = 0;

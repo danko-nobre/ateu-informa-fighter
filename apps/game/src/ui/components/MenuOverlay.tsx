@@ -164,7 +164,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                             width: "44px",
                             height: "44px",
                             "background-image": `url('${SPRITE_META[opp.id].url}')`,
-                            "background-size": "400% 200%",
+                            "background-size": `${SPRITE_META[opp.id].cols * 100}% ${SPRITE_META[opp.id].rows * 100}%`,
                             "background-position": "0 0",
                             "image-rendering": "pixelated",
                           }}

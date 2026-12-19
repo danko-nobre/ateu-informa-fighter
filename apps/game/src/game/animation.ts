@@ -16,8 +16,11 @@ export function getFighterDrawSize(sheetKey: SheetKey): number {
   return DRAW_SIZE_BY_SHEET[sheetKey] ?? DEFAULT_DRAW_SIZE;
 }
 
+const UNIFIED_4X4_SHEETS: ReadonlySet<SheetKey> = new Set(["pedro", "velho_fascista"]);
+
 export function getFighterFrameIndex(fighter: Readonly<Fighter>, tick: number): number {
-  if (fighter.isPlayer) {
+  const sheetKey = getFighterSheetKey(fighter);
+  if (UNIFIED_4X4_SHEETS.has(sheetKey)) {
     switch (fighter.state) {
       case "idle":
         return 0;
@@ -25,22 +28,21 @@ export function getFighterFrameIndex(fighter: Readonly<Fighter>, tick: number): 
         const seq = [1, 2, 3, 2] as const;
         return seq[Math.floor(tick / 6) % 4] ?? 0;
       }
-      case "block":
+      case "jump":
         return 4;
+      case "jump_kick":
+        return 5;
+      case "block":
+        return 6;
       case "crouch":
       case "crouch_block":
-        return 5;
-      case "crouch_punch":
-        return 6;
-      case "crouch_kick":
         return 7;
       case "punch":
         return 8;
       case "kick":
         return 9;
-      case "jump":
-        return 1;
-      case "jump_kick":
+      case "crouch_punch":
+      case "crouch_kick":
         return 10;
       case "special":
         return 11;

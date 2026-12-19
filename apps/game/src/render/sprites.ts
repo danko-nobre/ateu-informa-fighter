@@ -51,9 +51,10 @@ export function drawFighterSprite(
   ctx.translate(Math.round(fighter.x), Math.round(fighter.y));
 
   const shadowScale = Math.max(0.45, 1 - (GROUND_Y - fighter.y) / 260);
+  const shadowOffsetY = GROUND_Y - fighter.y + 2;
   ctx.fillStyle = "rgba(0,0,0,0.34)";
   ctx.beginPath();
-  ctx.ellipse(0, 2, 52 * shadowScale, 12 * shadowScale, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, shadowOffsetY, 52 * shadowScale, 12 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   if (
@@ -76,10 +77,18 @@ export function drawFighterSprite(
   let scaleX = 1;
   let scaleY = 1;
   let offY = 0;
+  let tilt = 0;
   if (fighter.state === "idle") {
     const breath = Math.sin(tick * 0.16 + (fighter.isPlayer ? 0 : 1.5));
-    scaleY = 1 + breath * 0.02;
+    scaleY = 1 + breath * 0.022;
     scaleX = 1 - breath * 0.012;
+  } else if (fighter.state === "walk") {
+    offY = -Math.abs(Math.sin(tick * 0.45)) * 3;
+  } else if (fighter.state === "jump") {
+    tilt = Math.max(-0.12, Math.min(0.12, fighter.vy * 0.008));
+    const stretch = Math.min(0.05, Math.abs(fighter.vy) * 0.003);
+    scaleY = 1 + stretch;
+    scaleX = 1 - stretch * 0.5;
   } else if (fighter.state === "hurt") {
     offY = -4;
     if (tick % 4 < 2) ctx.filter = "brightness(1.75)";
@@ -87,10 +96,15 @@ export function drawFighterSprite(
     ctx.filter = "brightness(1.25)";
   }
 
+  const drawSize = getFighterDrawSize(sheetKey);
   ctx.translate(0, offY);
+  if (tilt !== 0) {
+    ctx.translate(0, -drawSize * 0.5);
+    ctx.rotate(tilt);
+    ctx.translate(0, drawSize * 0.5);
+  }
   ctx.scale(scaleX, scaleY);
 
-  const drawSize = getFighterDrawSize(sheetKey);
   if (isImageReady(img)) {
     ctx.drawImage(
       img,
