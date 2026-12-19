@@ -12,6 +12,14 @@ const GRANDE_LIDER_ACCUSATIONS = [
   "RACISMO!!",
 ] as const;
 
+const VELHO_FASCISTA_CONSPIRACIES = [
+  "GLOBALISTAS!!",
+  "FETO NA PEPSI!!",
+  "VACINA É CHIP!!",
+  "PANDEMIA É FARSA!!",
+  "GRAMSCISMO!!",
+] as const;
+
 export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rng): void {
   if (fighter.specialCooldown > 0) return;
 
@@ -97,6 +105,30 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         },
       });
     }
+    return;
+  }
+
+  if (opp.specialType === "pipe_smoke") {
+    const conspiracy = pickRandom(VELHO_FASCISTA_CONSPIRACIES, rng);
+    addSpeech(state, fighter.side, conspiracy, "#f5f5f4", "#44403c");
+    emitSfx(state, "special");
+    state.projectiles.push({
+      owner: fighter.side,
+      x: fighter.x + fighter.facing * 52,
+      y: fighter.y - 84,
+      vx: fighter.facing * 9.2,
+      vy: 0,
+      w: 118,
+      h: 40,
+      dmg: 12,
+      text: conspiracy,
+      kind: "pipe_smoke",
+      life: 100,
+    });
+    emitChat(state, `💀 VELHO FASCISTA MORTO BAFOROU: "${conspiracy}"`, {
+      name: "guru_do_cachimbo",
+      color: "#a8a29e",
+    });
     return;
   }
 

@@ -21,6 +21,12 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     rows: 2,
     cell: 256,
   },
+  velho_fascista: {
+    url: assetUrl("/sprites/fighters/velho_fascista.png?v=1"),
+    cols: 4,
+    rows: 2,
+    cell: 256,
+  },
   grande_lider: {
     url: assetUrl("/sprites/fighters/grande_lider.png?v=7"),
     cols: 4,
@@ -49,6 +55,7 @@ export function createAssetStore(): RenderAssets {
     krupskaia: loadImage(SPRITE_META.krupskaia.url),
     stalin_kawaii: loadImage(SPRITE_META.stalin_kawaii.url),
     capitao_burnout: loadImage(SPRITE_META.capitao_burnout.url),
+    velho_fascista: loadImage(SPRITE_META.velho_fascista.url),
     grande_lider: loadImage(SPRITE_META.grande_lider.url),
     stalin_vargas: loadImage(SPRITE_META.stalin_vargas.url),
   };

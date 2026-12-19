@@ -56,6 +56,7 @@ jobs:
             apps/game/public/sprites/fighters/krupskaia.png \
             apps/game/public/sprites/fighters/stalin_kawaii.png \
             apps/game/public/sprites/fighters/capitao_burnout.png \
+            apps/game/public/sprites/fighters/velho_fascista.png \
             apps/game/public/sprites/fighters/grande_lider.png \
             apps/game/public/sprites/fighters/stalin_vargas.png \
             apps/game/public/sprites/fx/atlas.png \

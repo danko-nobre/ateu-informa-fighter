@@ -4,6 +4,7 @@ export type OpponentId =
   | "krupskaia"
   | "stalin_kawaii"
   | "capitao_burnout"
+  | "velho_fascista"
   | "grande_lider"
   | "stalin_vargas";
 
@@ -53,6 +54,7 @@ type SpecialType =
   | "walltext"
   | "ratio"
   | "lecture"
+  | "pipe_smoke"
   | "sectario_wave"
   | "siberia";
 
@@ -261,6 +263,7 @@ export type SuperCutinPayload =
   | { kind: "pedro_ban" }
   | { kind: "tijolo_cockatoo" }
   | { kind: "f50_barrage" }
+  | { kind: "velho_fascista_super" }
   | { kind: "lider_stampede" }
   | { kind: "lider_crack" }
   | { kind: "stalin_vargas_plan" }

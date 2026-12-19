@@ -144,7 +144,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                 </span>
               </div>
 
-              <div id="opponentGrid" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+              <div id="opponentGrid" class="grid grid-cols-4 gap-1.5">
                 <For each={OPPONENTS}>
                   {(opp, idx) => (
                     <button

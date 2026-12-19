@@ -102,6 +102,18 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     return;
   }
 
+  if (opp.id === "velho_fascista") {
+    startHyperCutin(
+      state,
+      fighter,
+      "CURSO DO ALÉM!!",
+      "BAFORADA NEGACIONISTA + CHUVA DE CONSPIRAÇÃO!!",
+      "#57534e",
+      { kind: "velho_fascista_super" },
+    );
+    return;
+  }
+
   if (opp.id === "grande_lider") {
     if (rng() < 0.5) {
       startHyperCutin(
@@ -236,6 +248,45 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
             text: "BASED",
             kind: "missile",
             life: 90,
+          },
+        });
+      }
+      return;
+    }
+
+    case "velho_fascista_super": {
+      addSpeech(state, fighter.side, "OS GLOBALISTAS MENTIRAM!!", "#f5f5f4", "#44403c", 115);
+      emitSfx(state, "thunder");
+      emitChat(
+        state,
+        "💀 VELHO FASCISTA MORTO ABRIU LIVE DO ALÉM FALANDO DE FETO NA PEPSI E ANTI-VACINA!!",
+        {
+          name: "guru_do_cachimbo",
+          color: "#a8a29e",
+        },
+      );
+      const theories = [
+        "FETO NA PEPSI!",
+        "VACINA É CHIP!",
+        "PANDEMIA É FARSA!",
+        "GLOBALISTAS!!",
+      ] as const;
+      for (let i = 0; i < theories.length; i++) {
+        scheduleAction(state, i * 8, {
+          kind: "spawn_projectile",
+          sfx: "special",
+          projectile: {
+            owner: fighter.side,
+            x: fighter.x + fighter.facing * (52 + i * 16),
+            y: fighter.y - 60 - (i % 3) * 32,
+            vx: fighter.facing * (9.8 + i * 0.7),
+            vy: 0,
+            w: 118,
+            h: 40,
+            dmg: 11,
+            text: theories[i] ?? "GLOBALISTAS!!",
+            kind: "pipe_smoke",
+            life: 100,
           },
         });
       }

@@ -55,6 +55,33 @@ export function drawProjectiles(
       } else if (pr.kind === "book") {
         ctx.rotate(tick * 0.22 * dir);
         ctx.drawImage(assets.fxAtlas, 3 * FX_CELL, FX_CELL, FX_CELL, FX_CELL, -38, -38, 76, 76);
+      } else if (pr.kind === "pipe_smoke") {
+        const pulse = 1 + Math.sin(tick * 0.35) * 0.08;
+        ctx.save();
+        ctx.scale(dir * pulse, pulse);
+        ctx.fillStyle = "rgba(120, 113, 108, 0.52)";
+        ctx.beginPath();
+        ctx.arc(-28, 4, 22, 0, Math.PI * 2);
+        ctx.arc(0, -4, 28, 0, Math.PI * 2);
+        ctx.arc(26, 2, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(214, 211, 209, 0.65)";
+        ctx.beginPath();
+        ctx.arc(-14, -2, 16, 0, Math.PI * 2);
+        ctx.arc(14, -3, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        if (pr.text) {
+          ctx.font = "900 13px monospace";
+          ctx.textAlign = "center";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = "#1c1917";
+          ctx.strokeText(pr.text, 0, 5);
+          ctx.fillStyle = "#f5f5f4";
+          ctx.fillText(pr.text, 0, 5);
+        }
       } else {
         const fxCol =
           pr.kind === "rant" || pr.kind === "ice"

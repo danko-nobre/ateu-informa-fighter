@@ -88,6 +88,31 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       'HAHAHAHA! O Grande Líder só gritou "SECTÁRIO!" e o Capitão Burnout já se rendeu de W.O.!',
   },
   {
+    id: "velho_fascista",
+    name: "VELHO FASCISTA MORTO",
+    shortName: "VELHO MORTO",
+    handle: "@guru_do_cachimbo",
+    stage: "training",
+    color: "#78716c",
+    hp: 126,
+    speed: 3.8,
+    aggr: 0.68,
+    specialName: "BAFORADA GLOBALISTA!!",
+    specialType: "pipe_smoke",
+    projText: "GLOBALISTAS!!",
+    taunts: [
+      "A PEPSI USA FETOS ABORTADOS!!",
+      "A PANDEMIA NÃO EXISTE!!",
+      "VACINA É CHIP GLOBALISTA!!",
+      "TUDO CULPA DO GRAMSCISMO!!",
+      "COMPRE MEU CURSO DO ALÉM!!",
+    ],
+    winQuote:
+      "Você caiu na narrativa globalista! Compre meu curso online de filosofia direto do além!",
+    pedroWinQuote:
+      "Negou a pandemia, negou a vacina, falou de feto na Pepsi e agora virou só osso e cachimbo!",
+  },
+  {
     id: "grande_lider",
     name: "GRANDE LÍDER",
     shortName: "GRANDE LÍDER",
