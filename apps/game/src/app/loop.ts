@@ -1,4 +1,4 @@
-import { MAX_STEPS_PER_FRAME, STEP_MS } from "../game/constants";
+import { ARENA_HEIGHT, ARENA_WIDTH, MAX_STEPS_PER_FRAME, STEP_MS } from "../game/constants";
 import { stepGame } from "../game/step";
 import { subscribeFullscreenChange } from "../platform/fullscreen";
 import { detectIsMobileDevice } from "../platform/input/device";
@@ -160,6 +160,20 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     setTimeout(onResize, 120);
   }
 
+  const MAX_DPR = 2;
+
+  function syncCanvasResolution(): void {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    const targetW = Math.max(ARENA_WIDTH, Math.round(rect.width * dpr));
+    const targetH = Math.max(ARENA_HEIGHT, Math.round(rect.height * dpr));
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+  }
+
   function frame(now: number): void {
     if (lastFrameTime === null) lastFrameTime = now;
     stepAccumulator += now - lastFrameTime;
@@ -176,6 +190,10 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     if (steps === MAX_STEPS_PER_FRAME) stepAccumulator = 0;
 
     controller.syncKeycast();
+    syncCanvasResolution();
+    ctx.setTransform(canvas.width / ARENA_WIDTH, 0, 0, canvas.height / ARENA_HEIGHT, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     renderGame(ctx, controller.state, controller.assets, controller.rng);
     rafId = requestAnimationFrame(frame);
   }

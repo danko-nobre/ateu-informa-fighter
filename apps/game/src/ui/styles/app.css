@@ -11,9 +11,23 @@
 }
 
 canvas#gameCanvas {
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
   touch-action: none;
+}
+
+.stage-frame {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+@media (min-width: 1024px) {
+  .player-wrap {
+    container-type: size;
+  }
+  .stage-frame {
+    width: min(100cqw, calc(100cqh * 16 / 9));
+    height: min(100cqh, calc(100cqw * 9 / 16));
+  }
 }
 
 html,
@@ -108,6 +122,7 @@ body {
 
 #playerWrap:fullscreen,
 #playerWrap:-webkit-full-screen {
+  container-type: size;
   width: 100vw !important;
   height: 100dvh !important;
   max-width: 100vw !important;
@@ -116,12 +131,20 @@ body {
   border: 0 !important;
 }
 
+#playerWrap:fullscreen .stage-frame,
+#playerWrap:-webkit-full-screen .stage-frame,
+body.pseudo-fullscreen .stage-frame {
+  width: min(100cqw, calc(100cqh * 16 / 9)) !important;
+  height: min(100cqh, calc(100cqw * 9 / 16)) !important;
+}
+
 body.pseudo-fullscreen {
   padding: 0 !important;
   overflow: hidden !important;
 }
 
 body.pseudo-fullscreen #playerWrap {
+  container-type: size;
   position: fixed !important;
   inset: 0 !important;
   z-index: 50 !important;
@@ -142,14 +165,16 @@ body.pseudo-fullscreen #playerWrap {
     display: block !important;
   }
   body.in-fight #playerWrap {
+    container-type: size;
     height: 100dvh !important;
     width: 100vw !important;
     border-radius: 0 !important;
     border: 0 !important;
     aspect-ratio: auto !important;
   }
-  body.in-fight #gameCanvas {
-    object-fit: contain !important;
+  body.in-fight .stage-frame {
+    width: min(100cqw, calc(100cqh * 16 / 9)) !important;
+    height: min(100cqh, calc(100cqw * 9 / 16)) !important;
   }
   body.in-fight #streamBar,
   body.in-fight #controlsHudBar,

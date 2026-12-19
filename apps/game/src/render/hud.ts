@@ -32,7 +32,8 @@ export function drawHUD(
   const oppImg = opp ? assets.sprites[opp.id] : undefined;
   if (isImageReady(oppImg)) {
     ctx.save();
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.beginPath();
     ctx.rect(ARENA_WIDTH - 81, 15, 62, 62);
     ctx.clip();
@@ -219,7 +220,8 @@ export function drawSuperCutin(
   const meta = assets.spriteMeta[sc.sheetKey];
   if (isImageReady(img)) {
     ctx.save();
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     const slide = Math.min(1, prog * 3.5);
     const px = isPlayer ? -120 + slide * 420 : ARENA_WIDTH + 120 - slide * 420;
     ctx.translate(px, cy + 165);

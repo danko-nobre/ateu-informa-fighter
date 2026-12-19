@@ -40,20 +40,22 @@ export function App(props: AppProps) {
         <div
           ref={playerWrapRef}
           id="playerWrap"
-          class="relative bg-black rounded-xl overflow-hidden border border-[var(--border)] shadow-2xl aspect-video w-full lg:flex-1 lg:min-h-0 lg:aspect-auto flex items-center justify-center"
+          class="player-wrap relative bg-black rounded-xl overflow-hidden border border-[var(--border)] shadow-2xl aspect-video w-full lg:flex-1 lg:min-h-0 lg:aspect-auto flex items-center justify-center"
         >
-          <canvas
-            ref={canvasRef}
-            id="gameCanvas"
-            width={ARENA_WIDTH}
-            height={ARENA_HEIGHT}
-            class="w-full h-full block object-contain"
-          />
-          <TouchControls controller={props.controller} />
-          <KeycastOverlay controller={props.controller} />
-          <MenuOverlay controller={props.controller} />
-          <TowerOverlay controller={props.controller} />
-          <ResultOverlay controller={props.controller} />
+          <div id="stageFrame" class="stage-frame relative overflow-hidden">
+            <canvas
+              ref={canvasRef}
+              id="gameCanvas"
+              width={ARENA_WIDTH}
+              height={ARENA_HEIGHT}
+              class="w-full h-full block"
+            />
+            <TouchControls controller={props.controller} />
+            <KeycastOverlay controller={props.controller} />
+            <MenuOverlay controller={props.controller} />
+            <TowerOverlay controller={props.controller} />
+            <ResultOverlay controller={props.controller} />
+          </div>
         </div>
 
         <ControlsHudBar controller={props.controller} />

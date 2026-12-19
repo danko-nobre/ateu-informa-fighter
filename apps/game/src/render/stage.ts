@@ -14,7 +14,8 @@ export function drawStage(
   assets: RenderAssets,
 ): void {
   if (stage === "kremlin" && isImageReady(assets.pracaStage)) {
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(assets.pracaStage, 0, 0, ARENA_WIDTH, ARENA_HEIGHT);
     const tg = ctx.createLinearGradient(0, 0, 0, 96);
     tg.addColorStop(0, "rgba(0,0,0,0.45)");

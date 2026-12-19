@@ -22,7 +22,8 @@ export function drawJets(
   if (!isImageReady(assets.fxAtlas)) return;
   for (const jet of jets) {
     ctx.save();
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.translate(Math.round(jet.x), Math.round(jet.y));
     ctx.scale(Math.sign(jet.vx) || 1, 1);
     ctx.drawImage(assets.fxAtlas, 2 * FX_CELL, 0, FX_CELL, FX_CELL, -86, -86, 172, 172);
@@ -39,7 +40,8 @@ export function drawProjectiles(
   const ready = isImageReady(assets.fxAtlas);
   for (const pr of projectiles) {
     ctx.save();
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.translate(Math.round(pr.x), Math.round(pr.y));
     const dir = Math.sign(pr.vx) || 1;
 
@@ -196,7 +198,8 @@ export function drawCockatoos(
   if (!isImageReady(assets.fxAtlas)) return;
   for (const ck of cockatoos) {
     ctx.save();
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.translate(Math.round(ck.x), Math.round(ck.y));
     ctx.scale(Math.sign(ck.vx) || 1, 1);
     const wingFrame = Math.floor(tick / 6) % 2;
@@ -233,7 +236,8 @@ export function drawStampede(
     const meta = assets.spriteMeta[st.sheetKey];
     if (!isImageReady(img)) continue;
     ctx.save();
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.translate(
       Math.round(st.x),
       Math.round(st.y - Math.abs(Math.sin(tick * 0.4 + st.x * 0.05)) * 18),
