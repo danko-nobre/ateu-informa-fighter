@@ -12,9 +12,9 @@ import { addFloatingText, addSpeech, getFighterBySide, pickRandom, scheduleActio
 import type { Fighter, GameState, Rng, SheetKey, SuperCutinPayload } from "./types";
 
 const COCKATOO_LINES = [
-  "PAREM DE BRIGAR IMEDIATAMENTE!!!!",
-  "VESTE A CAMISADE!!!!",
-  "PAREM DE BRIGAR!! VESTE A CAMISADE!!",
+  "PAREM DE BRIGAR IMEDIATAMENTE!! (DEPOIS QUE EU JÁ BATI!!)",
+  "SOU O ADULTO NA SALA!! VESTE A CAMISADE!!",
+  "VAMOS APAZIGUAR OS ÂNIMOS AGORA QUE SÓ UM LADO APANHOU!!",
 ] as const;
 
 const STAMPEDE_HERD: readonly SheetKey[] = [

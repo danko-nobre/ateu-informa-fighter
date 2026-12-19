@@ -22,9 +22,9 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "COMPRE MEU CURSO DO ALÉM!!",
     ],
     winQuote:
-      "Você caiu na narrativa globalista! Compre meu curso online de filosofia direto do além!",
+      "Você caiu na narrativa globalista! Compre meu curso de astrologia do além e pare de tomar Pepsi!",
     pedroWinQuote:
-      "Negou a pandemia, negou a vacina, falou de feto na Pepsi e agora virou só osso e cachimbo!",
+      "Anos desmontando esse charlatanismo olavista no canal: negou pandemia, negou vacina, falou de feto na Pepsi e hoje só sobrou o cachimbo!",
   },
   {
     id: "nando_duo",
@@ -47,9 +47,9 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "A FIBRA DE VIDRO AGUENTA!!",
     ],
     winQuote:
-      "Tomou atropelo de Mustang réplica e ainda saiu sem comprar o curso Mestres do Capitalismo!",
+      "Atropelado pelo Mustang réplica! Agora assina o Mestres do Capitalismo antes que o Teen faça outro solo!",
     pedroWinQuote:
-      "Um em cima do ombro do outro e ainda jogaram um Mustang de fibra de vidro batido! Que dupla de palhaços!",
+      "Dois olavistas no cavalinho tentando vender curso com um Mustang de fibra de vidro batido! Ninguém vai pautar esse canal!",
   },
   {
     id: "tijolo",
@@ -64,9 +64,11 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     specialName: "CAÇA F-50!",
     specialType: "jet",
     projText: "O CAPITAL!",
-    taunts: ["BASED", "MOGGADO", "PETISTA!", "REVISIONISMO!", "CHAMEI O F-50!"],
-    winQuote: "Não adianta discutir sem ler os 3 volumes de O Capital e sem apoio aéreo!",
-    pedroWinQuote: "Um TIJOLO querendo me dar aula de história?! Vai catar coquinho, rapaz!",
+    taunts: ["BASED!", "MOGGADO!", "LULA NEOLIBERAL!", "NUNCA FEZ NADA!", "CHAMEI A CACATUA!"],
+    winQuote:
+      "Moggado! O governo Lula é neoliberal e nunca fez nada — agora segura a Cacatua vindo apaziguar depois que eu já bati!",
+    pedroWinQuote:
+      "Moleque de DCE que nunca leu Lênin, surfa no antipetismo e ainda chama a Cacatua pra fingir que é o adulto na sala!",
   },
   {
     id: "f50",
@@ -81,9 +83,11 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     specialName: "MÍSSEIS F-50!",
     specialType: "f50_missiles",
     projText: "MÍSSIL F-50",
-    taunts: ["BASED!", "VRRRUUUUM!", "RADAR TRAVADO!", "MOGGADO DO AR!"],
-    winQuote: "Superioridade aérea total no chat! Nenhum argumento aguenta um míssil F-50!",
-    pedroWinQuote: "Derrubei até o CAÇA F-50 na base do soco e do Ban Hammer!",
+    taunts: ["BASED!", "MBL TAVA CERTO!", "RADAR TRAVADO!", "MOGGADO DO AR!", "VRRRUUUUM!"],
+    winQuote:
+      "Superioridade aérea no Twitter! Mais um nome da esquerda fritado a mísseis de antipetismo!",
+    pedroWinQuote:
+      "Ficam 24 horas no Twitter repetindo discurso do MBL de 2013 achando que vão fazer revolução de caça F-50! Youtuber é sensível a view!",
   },
   {
     id: "krupskaia",
@@ -98,9 +102,16 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     specialName: "NOTA DE REPÚDIO!",
     specialType: "walltext",
     projText: "NOTA DE REPÚDIO",
-    taunts: ["ABRI FIO NO X!", "VOU TE CANCELAR NO X!", "VOU CHAMAR O DCE!"],
-    winQuote: "Já subi uma thread de 64 tweets com foto de anime explicando sua refutação!",
-    pedroWinQuote: "Manda a nota de repúdio pro meu e-mail que eu leio na live das 3h!",
+    taunts: [
+      "ABRI FIO NO X!",
+      "VOU DESTRUIR TUA REPUTAÇÃO!",
+      "VOU CHAMAR O DCE!",
+      "ISSO É CONCILIAÇÃO!",
+    ],
+    winQuote:
+      "Já subi thread de 64 tweets com foto de anime destruindo sua reputação — ou lambe o Grande Líder ou tá cancelado!",
+    pedroWinQuote:
+      "A tática de sempre: fritam qualquer figura da esquerda que não bajula o caudilho, fingindo revolução no DCE! Ninguém vai pautar esse canal!",
   },
   {
     id: "stalin_kawaii",
@@ -115,9 +126,11 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     specialName: "RATIO + L + RGB!",
     specialType: "ratio",
     projText: "RATIO + L",
-    taunts: ["PRINTADO PRO DISCORD!", "UWU REVOLUÇÃO!", "VAI CHORAR?"],
-    winQuote: "Printei teu surto na live e mandei no servidor do Discord! Ratio + L!",
-    pedroWinQuote: "Nasceu em 2007, usa foto de anime UwU e quer fazer revolução no teclado RGB!",
+    taunts: ["PRINTADO PRO DISCORD!", "UWU REVOLUÇÃO!", "VOU DESINSCREVER!", "VAI CHORAR?"],
+    winQuote:
+      "Printei pro Discord e organizei desinscrição em massa! Ratio + L, conciliação não passa aqui UwU!",
+    pedroWinQuote:
+      "Moleque de foto de anime que jura que vai pegar em armas mas nunca leu Lênin — e acha que ameaçar desinscrição vai pautar esse canal!",
   },
   {
     id: "capitao_burnout",
@@ -131,11 +144,17 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     aggr: 0.58,
     specialName: "LIVE DE 6 HORAS!",
     specialType: "lecture",
-    projText: "CONTEXTO HISTÓRICO",
-    taunts: ["TÔ EXAUSTO...", "PRECISO DE CAFÉ...", "VAMOS CONTEXTUALIZAR..."],
-    winQuote: "Pessoal, tô sem bateria nenhuma... mas historicamente falando você perdeu.",
+    projText: "ADULTO NA SALA",
+    taunts: [
+      "TÔ EXAUSTO...",
+      "SOU O ADULTO NA SALA...",
+      "VAMOS CONTEXTUALIZAR...",
+      "PRECISO ME ESCONDER...",
+    ],
+    winQuote:
+      "Pessoal, eu sou o adulto na sala... não vou me meter em briga de internet porque tô sem bateria.",
     pedroWinQuote:
-      'HAHAHAHA! O Grande Líder só gritou "SECTÁRIO!" e o Capitão Burnout já se rendeu de W.O.!',
+      "Tomou facada nas costas do Grande Líder, fingiu que era o adulto na sala e me largou segurando a porrada sozinho! Conciliador não — vendido! Tô usando o argumento filosófico de Xenofonte!",
   },
   {
     id: "grande_lider",
@@ -161,9 +180,10 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "EU SOU O LÍDER!!!",
       "EU SOU O GRANDE LÍDERRRRRRRRRR!!!!!!!!!!",
     ],
-    winQuote: "Faltou leitura de base, faltou disciplina e faltou treino no supino!",
+    winQuote:
+      "Faltou líder, faltou supino e faltou se ajoelhar pro meu projeto de poder! Agora a esquerda inteira vai se unir em volta de MIM!",
     pedroWinQuote:
-      "Derrubei o Grande Líder mesmo sem camisa! Agora só falta o chefe final do Oportunismo!",
+      "Caudilho oportunista! Faz entrismo, tenta implodir partido, frita a esquerda inteira num projeto de poder pessoal e ainda acusa os outros de sectarismo! Esse canal não vai parar de denunciar essa canalhice!",
   },
   {
     id: "stalin_vargas",
@@ -185,9 +205,9 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "CLT E GULAG!",
     ],
     winQuote:
-      "O Plano Quinquenal do Estado Novo prevaleceu! Agora você foi banido pra Sibéria com carteira assinada!",
+      "O Plano Quinquenal do caudilhismo prevaleceu! Quem não baixar a bola pro Grande Líder vai pra Sibéria com CLT!",
     pedroWinQuote:
-      "ZERADO DE VERDADE!! Derrubei até o STALIN-VARGAS de duas cabeças! Agora sim acabou a live das 3 da manhã!",
+      "ZERADO!! Quatro anos desmontando olavismo, esquerdismo infantil, covardia de adulto na sala e caudilhismo oportunista! E de vez em quando a gente fala grego. Beijo no coração de todos, falou, valeu, até mais!",
   },
 ];
 
@@ -268,12 +288,15 @@ export const CHAT_NICKS: readonly ChatAuthor[] = [
 ];
 
 export const AMBIENT_CHAT_LINES: readonly string[] = [
+  "NINGUÉM VAI PAUTAR ESSE CANAL!!",
   "KKKKKKK O PEDRO NÃO AGUENTA MAIS",
-  "MANDA ELE LER A FONTE PEDRO!!",
-  "isso aí é revisionismo histórico",
+  "tô usando o argumento filosófico de Xenofonte KKKKK",
+  "fingindo que é o adulto na sala de novo...",
+  "youtuber é sensível a view!!",
+  "a Cacatua só aparece pra apaziguar depois que um lado já apanhou",
+  "nunca leu Esquerdismo, Doença Infantil do Comunismo",
   "foto de anime = opinião anulada",
-  "BAN HAMMER NELE!! 🔨",
-  "cadê o Grande Líder pra chamar de sectário??",
+  "e de vez em quando a gente vai falar grego",
   "3h da manhã e o chat pegando fogo",
 ];
 

@@ -60,7 +60,7 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     x: 118,
     y: 318,
     briefing:
-      "Direto do além com cachimbo em brasa, espalhando teorias sobre fetos na Pepsi e negacionismo.",
+      "Direto do além com cachimbo em brasa, espalhando conspirações sobre fetos na Pepsi, vacina e pandemia.",
   },
   {
     oppId: "nando_duo",
@@ -68,7 +68,7 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     x: 238,
     y: 268,
     briefing:
-      "A dupla no cavalinho tenta atropelar a live com um Mustang de fibra de vidro batido e riffs de guitarra.",
+      "A dupla olavista no cavalinho tenta atropelar o canal com um Mustang de fibra de vidro batido e riffs de guitarra.",
   },
   {
     oppId: "tijolo",
@@ -76,7 +76,7 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     x: 332,
     y: 174,
     briefing:
-      "Abre o capítulo do Esquerdismo jogando volumes de O Capital e chamando apoio aéreo na Praça Vermelha.",
+      "Abre o Esquerdismo surfando no antipetismo e chamando a Cacatua pra 'apaziguar' depois de bater sozinho.",
   },
   {
     oppId: "f50",
@@ -84,7 +84,7 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     x: 432,
     y: 224,
     briefing:
-      "Superioridade aérea no chat com chuva de mísseis F-50 e flood de BASED em velocidade supersônica.",
+      "Bombardeia qualquer figura da esquerda no Twitter repetindo discurso de 2013 como se o MBL estivesse certo.",
   },
   {
     oppId: "krupskaia",
@@ -92,7 +92,7 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     x: 526,
     y: 158,
     briefing:
-      "Armada com megafone e nota de repúdio pronta para subir uma thread de 64 tweets no X.",
+      "Molecada barulhenta de DCE/MES pronta pra subir thread de 64 tweets destruindo quem não bajula o caudilho.",
   },
   {
     oppId: "stalin_kawaii",
@@ -100,7 +100,7 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     x: 618,
     y: 214,
     briefing:
-      "Revolucionário de teclado RGB pronto para dar Ratio + L e printar o surto pro servidor do Discord.",
+      "Jura que vai pegar em armas no teclado RGB sem nunca ter lido Lênin — a doença infantil do comunismo em pessoa.",
   },
   {
     oppId: "capitao_burnout",
@@ -108,7 +108,7 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     x: 636,
     y: 356,
     briefing:
-      "Sem bateria após 6 horas de live tentando contextualizar tudo — mas um grito na call pode mudar tudo.",
+      "Esfaqueado pelas costas pelo Grande Líder, finge ser o 'adulto na sala' e se rende deixando o Pedro sozinho na linha de fogo.",
   },
   {
     oppId: "grande_lider",
@@ -117,7 +117,7 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     y: 274,
     isBoss: true,
     briefing:
-      "Sub-chefe do Oportunismo: acusa de sectarismo, racha o partido ao meio e tira a camisa no supino.",
+      "Caudilho oportunista: faz entrismo pra implodir partidos num projeto de poder pessoal e racha a tela inteira.",
   },
   {
     oppId: "stalin_vargas",
@@ -126,6 +126,6 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     y: 196,
     isBoss: true,
     briefing:
-      "A fusão final de duas cabeças: Plano Quinquenal, tanques, artilharia e banimento pra Sibéria com CLT.",
+      "A fusão final do caudilhismo oportunista: Plano Quinquenal, tanques, artilharia e banimento pra Sibéria com CLT.",
   },
 ];
