@@ -8,7 +8,7 @@
 
 ## Torre Arcade (9 fases)
 
-Os lutadores das fases 1 a 7 (além de Pedro Ivo) usam o spritesheet unificado `4×4` (16 poses de `256×256` com walk cycle alternado e pulo neutro dedicado); Grande Líder e Stalin-Vargas usam spritesheet `4×2` (8 poses).
+Todos os 10 lutadores do jogo (Pedro Ivo + 9 oponentes) usam o spritesheet unificado `4×4` (16 poses de `256×256` com walk cycle alternado e pulo neutro dedicado).
 
 | Fase | Oponente                    | Cenário padrão | HP base | Especial                                                        | Super / Evento                                        |
 | ---- | --------------------------- | -------------- | ------- | --------------------------------------------------------------- | ----------------------------------------------------- |

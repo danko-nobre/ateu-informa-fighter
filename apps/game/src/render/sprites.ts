@@ -137,6 +137,6 @@ export function drawCameoLider(
   ctx.ellipse(0, -96, 68, 96, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.scale(cameo.facing, 1);
-  ctx.drawImage(img, 0, 256, 256, 256, -114, -218, 228, 228);
+  ctx.drawImage(img, 768, 512, 256, 256, -114, -218, 228, 228);
   ctx.restore();
 }

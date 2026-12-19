@@ -34,15 +34,15 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     cell: 256,
   },
   grande_lider: {
-    url: assetUrl("/sprites/fighters/grande_lider.png?v=7"),
+    url: assetUrl("/sprites/fighters/grande_lider.png?v=8"),
     cols: 4,
-    rows: 2,
+    rows: 4,
     cell: 256,
   },
   stalin_vargas: {
-    url: assetUrl("/sprites/fighters/stalin_vargas.png?v=14"),
+    url: assetUrl("/sprites/fighters/stalin_vargas.png?v=15"),
     cols: 4,
-    rows: 2,
+    rows: 4,
     cell: 256,
   },
 };
