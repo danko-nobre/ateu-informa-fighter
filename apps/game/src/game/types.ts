@@ -5,6 +5,7 @@ export type OpponentId =
   | "stalin_kawaii"
   | "capitao_burnout"
   | "velho_fascista"
+  | "nando_duo"
   | "grande_lider"
   | "stalin_vargas";
 
@@ -55,6 +56,7 @@ type SpecialType =
   | "ratio"
   | "lecture"
   | "pipe_smoke"
+  | "fake_mustang"
   | "sectario_wave"
   | "siberia";
 
@@ -264,6 +266,7 @@ export type SuperCutinPayload =
   | { kind: "tijolo_cockatoo" }
   | { kind: "f50_barrage" }
   | { kind: "velho_fascista_super" }
+  | { kind: "nando_duo_super" }
   | { kind: "lider_stampede" }
   | { kind: "lider_crack" }
   | { kind: "stalin_vargas_plan" }

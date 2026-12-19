@@ -132,7 +132,7 @@ describe("combat rules", () => {
   });
 
   it("resolves Screen Crack QTE on 4 inputs and punishes failure with inverted controls", () => {
-    const successState = createFightState(6);
+    const successState = createFightState(7);
     successState.screenCrack = {
       timer: 300,
       qteTimer: 95,
@@ -148,7 +148,7 @@ describe("combat rules", () => {
     expect(successState.screenCrack.resolved).toBe(true);
     expect(successState.p2.hp).toBeLessThan(oppHpBefore);
 
-    const failState = createFightState(6);
+    const failState = createFightState(7);
     failState.screenCrack = {
       timer: 300,
       qteTimer: 1,
@@ -192,6 +192,24 @@ describe("combat rules", () => {
     }
     expect(state.superCutin).toBeNull();
     expect(state.projectiles.some((pr) => pr.kind === "pipe_smoke")).toBe(true);
+  });
+
+  it("triggers Nando & Teen fake mustang special and super convoy", () => {
+    const state = createFightState(6);
+    expect(state.p2.opp?.id).toBe("nando_duo");
+    triggerAction(state, state.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.projectiles.some((pr) => pr.kind === "fake_mustang")).toBe(true);
+
+    state.projectiles.length = 0;
+    state.p2.state = "idle";
+    state.p2.meter = MAX_METER;
+    triggerAction(state, state.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.superCutin?.payload.kind).toBe("nando_duo_super");
+    for (let i = 0; i < 95; i++) {
+      stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    }
+    expect(state.superCutin).toBeNull();
+    expect(state.projectiles.some((pr) => pr.kind === "fake_mustang")).toBe(true);
   });
 
   it("advances deterministically by tick in stepGame", () => {

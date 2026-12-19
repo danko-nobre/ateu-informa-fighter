@@ -114,6 +114,18 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     return;
   }
 
+  if (opp.id === "nando_duo") {
+    startHyperCutin(
+      state,
+      fighter,
+      "MESTRES DO CAPITALISMO!!",
+      "FROTA DE MUSTANGS FALSOS + RIFF DE GUITARRA!!",
+      "#a16207",
+      { kind: "nando_duo_super" },
+    );
+    return;
+  }
+
   if (opp.id === "grande_lider") {
     if (rng() < 0.5) {
       startHyperCutin(
@@ -287,6 +299,40 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
             text: theories[i] ?? "GLOBALISTAS!!",
             kind: "pipe_smoke",
             life: 100,
+          },
+        });
+      }
+      return;
+    }
+
+    case "nando_duo_super": {
+      addSpeech(state, fighter.side, "COMPRE MEU CURSO!!", "#fef08a", "#78350f", 115);
+      emitSfx(state, "jet");
+      emitChat(
+        state,
+        "🚗🎸 NANDO & TEEN CHAMARAM A FROTA DE MUSTANGS DE FIBRA DE VIDRO!! NÃO É OPALA!!",
+        {
+          name: "mestres_do_mustang",
+          color: "#eab308",
+        },
+      );
+      const cars = ["MUSTANG FAKE!", "OPALA 67!", "FIBRA DE VIDRO!"] as const;
+      for (let i = 0; i < cars.length; i++) {
+        scheduleAction(state, i * 16, {
+          kind: "spawn_projectile",
+          sfx: "jet",
+          projectile: {
+            owner: fighter.side,
+            x: fighter.facing < 0 ? ARENA_WIDTH + 70 : -70,
+            y: GROUND_Y - 28,
+            vx: fighter.facing * (11.2 + i * 0.8),
+            vy: 0,
+            w: 112,
+            h: 44,
+            dmg: 13,
+            text: cars[i] ?? "MUSTANG FAKE!",
+            kind: "fake_mustang",
+            life: 110,
           },
         });
       }

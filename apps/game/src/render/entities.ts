@@ -82,6 +82,80 @@ export function drawProjectiles(
           ctx.fillStyle = "#f5f5f4";
           ctx.fillText(pr.text, 0, 5);
         }
+      } else if (pr.kind === "fake_mustang") {
+        ctx.save();
+        ctx.scale(dir, 1);
+
+        ctx.fillStyle = "rgba(156, 163, 175, 0.45)";
+        const puff = (tick % 12) * 1.4;
+        ctx.beginPath();
+        ctx.arc(46 - puff * 0.5, -18 - puff * 0.6, 8 + puff * 0.25, 0, Math.PI * 2);
+        ctx.arc(38 - puff * 0.3, -24 - puff * 0.8, 6 + puff * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = "#64748b";
+        ctx.strokeStyle = "#09090b";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-54, 10);
+        ctx.lineTo(-54, -8);
+        ctx.lineTo(-30, -10);
+        ctx.lineTo(-14, -24);
+        ctx.lineTo(18, -24);
+        ctx.lineTo(30, -10);
+        ctx.lineTo(52, -7);
+        ctx.lineTo(48, 2);
+        ctx.lineTo(54, 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(-52, -6, 98, 4);
+        ctx.fillRect(-12, -21, 28, 10);
+
+        ctx.fillStyle = "#38bdf8";
+        ctx.fillRect(-10, -19, 12, 7);
+        ctx.fillRect(5, -19, 10, 7);
+
+        ctx.fillStyle = "#facc15";
+        ctx.fillRect(46, -4, 7, 5);
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(-54, -4, 5, 5);
+
+        ctx.strokeStyle = "#f97316";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(42, -9);
+        ctx.lineTo(48, -1);
+        ctx.lineTo(43, 6);
+        ctx.stroke();
+
+        for (const wx of [-32, 28]) {
+          ctx.fillStyle = "#111827";
+          ctx.beginPath();
+          ctx.arc(wx, 12, 11, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = "#000";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = "#cbd5e1";
+          ctx.beginPath();
+          ctx.arc(wx, 12, 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        if (pr.text) {
+          ctx.font = "900 13px monospace";
+          ctx.textAlign = "center";
+          ctx.lineJoin = "round";
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = "#09090b";
+          ctx.strokeText(pr.text, 0, -32);
+          ctx.fillStyle = "#facc15";
+          ctx.fillText(pr.text, 0, -32);
+        }
       } else {
         const fxCol =
           pr.kind === "rant" || pr.kind === "ice"

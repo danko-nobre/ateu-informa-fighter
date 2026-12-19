@@ -20,6 +20,13 @@ const VELHO_FASCISTA_CONSPIRACIES = [
   "GRAMSCISMO!!",
 ] as const;
 
+const NANDO_MUSTANG_LINES = [
+  "MUSTANG FAKE!",
+  "NÃO É OPALA!",
+  "FIBRA DE VIDRO!",
+  "SHELBY DA SHOPEE!",
+] as const;
+
 export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rng): void {
   if (fighter.specialCooldown > 0) return;
 
@@ -128,6 +135,30 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
     emitChat(state, `💀 VELHO FASCISTA MORTO BAFOROU: "${conspiracy}"`, {
       name: "guru_do_cachimbo",
       color: "#a8a29e",
+    });
+    return;
+  }
+
+  if (opp.specialType === "fake_mustang") {
+    const label = pickRandom(NANDO_MUSTANG_LINES, rng);
+    addSpeech(state, fighter.side, label, "#fef08a", "#78350f");
+    emitSfx(state, "jet");
+    state.projectiles.push({
+      owner: fighter.side,
+      x: fighter.x + fighter.facing * 58,
+      y: GROUND_Y - 28,
+      vx: fighter.facing * 10.6,
+      vy: 0,
+      w: 112,
+      h: 44,
+      dmg: 13,
+      text: label,
+      kind: "fake_mustang",
+      life: 98,
+    });
+    emitChat(state, `🚗 NANDO & TEEN JOGARAM O MUSTANG FALSO: "${label}"`, {
+      name: "mestres_do_mustang",
+      color: "#eab308",
     });
     return;
   }

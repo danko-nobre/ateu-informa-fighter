@@ -113,6 +113,31 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "Negou a pandemia, negou a vacina, falou de feto na Pepsi e agora virou só osso e cachimbo!",
   },
   {
+    id: "nando_duo",
+    name: "NANDO & TEEN",
+    shortName: "NANDO & TEEN",
+    handle: "@mestres_do_mustang",
+    stage: "training",
+    color: "#a16207",
+    hp: 132,
+    speed: 3.9,
+    aggr: 0.7,
+    specialName: "MUSTANG FALSO!!",
+    specialType: "fake_mustang",
+    projText: "MUSTANG FAKE!",
+    taunts: [
+      "MESTRES DO CAPITALISMO!!",
+      "NÃO É OPALA, É MUSTANG!!",
+      "SOLA A GUITARRA, TEEN!!",
+      "COMPRE MEU CURSO AGORA!!",
+      "A FIBRA DE VIDRO AGUENTA!!",
+    ],
+    winQuote:
+      "Tomou atropelo de Mustang réplica e ainda saiu sem comprar o curso Mestres do Capitalismo!",
+    pedroWinQuote:
+      "Um em cima do ombro do outro e ainda jogaram um Mustang de fibra de vidro batido! Que dupla de palhaços!",
+  },
+  {
     id: "grande_lider",
     name: "GRANDE LÍDER",
     shortName: "GRANDE LÍDER",

@@ -3,6 +3,7 @@ import type { Fighter, SheetKey } from "./types";
 const DRAW_SIZE_BY_SHEET: Partial<Record<SheetKey, number>> = {
   stalin_vargas: 244,
   grande_lider: 228,
+  nando_duo: 224,
 };
 
 const DEFAULT_DRAW_SIZE = 212;
