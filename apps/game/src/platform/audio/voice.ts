@@ -29,6 +29,8 @@ export const VOICE_SRCS: Record<VoiceId, string> = {
   pedro_merda: assetUrl("/audio/pedro/rants/merda.mp3?v=19"),
   pedro_puta: assetUrl("/audio/pedro/rants/puta.mp3?v=1"),
   pedro_puta_youtuber: assetUrl("/audio/pedro/rants/puta_youtuber.mp3?v=1"),
+  pedro_esfaquear: assetUrl("/audio/pedro/rants/esfaquear.mp3?v=1"),
+  pedro_cinico: assetUrl("/audio/pedro/rants/cinico.mp3?v=1"),
   pedro_taunt: assetUrl("/audio/pedro/taunt.mp3?v=19"),
   pedro_banido: assetUrl("/audio/pedro/banido.mp3?v=19"),
 };
@@ -53,6 +55,8 @@ const VOICE_CHANNEL: Record<VoiceId, VoiceChannel> = {
   pedro_merda: "pedro",
   pedro_puta: "pedro",
   pedro_puta_youtuber: "pedro",
+  pedro_esfaquear: "pedro",
+  pedro_cinico: "pedro",
   pedro_taunt: "pedro",
   pedro_banido: "pedro",
 };

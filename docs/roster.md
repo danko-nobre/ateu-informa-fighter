@@ -3,7 +3,7 @@
 ## Jogador
 
 - **Pedro Ivo** (`pedro.png`, spritesheet `4×4` de `256×256` por célula, `115 HP`, velocidade `4.9`).
-- 9 xingamentos sorteados no especial (`L`), cada um sincronizado com seu clipe de voz e orbe de energia.
+- 11 xingamentos sorteados no especial (`L`), cada um sincronizado com seu clipe de voz e orbe de energia.
 - Ultimate **BANIDO DA LIVE** com cut-in estilo arcade e sequência de 3 projéteis de banimento.
 
 ## Modo Arcade — Capítulos (4 capítulos, 9 batalhas)
