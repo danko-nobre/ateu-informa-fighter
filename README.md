@@ -3,6 +3,7 @@
 Jogo de luta 2D meme estilo Street Fighter II / Marvel vs. Capcom, construído com **Vite**, **TypeScript**, **SolidJS**, **Tailwind CSS v4** e **Canvas 2D**.
 
 **Jogar online (GitHub Pages):** https://danko-nobre.github.io/ateu-informa-fighter/
+**Bancada de sprites (Lab):** https://danko-nobre.github.io/ateu-informa-fighter/lab/
 
 ## Requisitos
 

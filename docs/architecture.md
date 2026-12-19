@@ -6,7 +6,7 @@
 - **Interface DOM:** SolidJS (reagindo apenas a mudanças discretas via signals, sem Virtual DOM)
 - **Motor e renderização:** TypeScript puro + Canvas 2D (espaço lógico `960×540` escalado dinamicamente para a resolução física HiDPI até `2×` com `imageSmoothingQuality = "high"`)
 - **Workspace pnpm:** `apps/game/` contém o jogo principal e `apps/lab/` contém a bancada isolada de inspeção de sprites, estados e sequências de transição (lendo diretamente os módulos de renderização, estado e assets de `apps/game/` sem duplicação).
-- **Publicação:** o workflow `.github/workflows/ci-deploy.yml` publica `apps/game/dist/` automaticamente no **GitHub Pages** (`VITE_BASE=/ateu-informa-fighter/`) a cada push na `main`. Os caminhos de assets estáticos passam por `apps/game/src/platform/asset-url.ts` usando `import.meta.env.BASE_URL`.
+- **Publicação:** o workflow `.github/workflows/ci-deploy.yml` publica `apps/game/dist/` na raiz (`/ateu-informa-fighter/`) e `apps/lab/dist/` em `/ateu-informa-fighter/lab/` automaticamente no **GitHub Pages** a cada push na `main`. Os caminhos de assets estáticos passam por `apps/game/src/platform/asset-url.ts` usando `import.meta.env.BASE_URL`.
 - **Servidor local / produção Node:** `server/index.mjs` em Node.js puro (zero dependências de runtime), servindo `apps/game/dist/` com `ETag`/304, `Cache-Control: immutable` para assets versionados/hasheados e `Range` requests (`206`/`416`) para streaming de áudio.
 
 ## Camadas e fluxo de dados
