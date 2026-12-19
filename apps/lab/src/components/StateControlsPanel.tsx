@@ -1,8 +1,11 @@
 import { For } from "solid-js";
-import type { FighterStateName } from "@ateu-informa-fighter/game/game/types";
+import type { FighterStateName, SheetKey } from "@ateu-informa-fighter/game/game/types";
 import { SEQUENCE_PRESETS, STATE_GROUPS, type SequenceStep } from "../presets";
+import { CharacterDropdown } from "./CharacterDropdown";
 
 interface StateControlsPanelProps {
+  selectedChar: SheetKey;
+  onSelectChar: (id: SheetKey) => void;
   activeState: FighterStateName;
   frameForState: (state: FighterStateName) => number;
   onSelectManualState: (state: FighterStateName) => void;
@@ -18,8 +21,13 @@ interface StateControlsPanelProps {
 
 export function StateControlsPanel(props: StateControlsPanelProps) {
   return (
-    <aside class="lg:col-span-3 bg-[#12151b] border border-white/10 rounded-xl p-3 flex flex-col gap-3 overflow-y-auto">
-      <div class="space-y-2.5">
+    <aside class="lg:col-span-3 bg-[#12151b] border border-white/10 rounded-xl p-3 flex flex-col gap-3">
+      <CharacterDropdown
+        selectedChar={props.selectedChar}
+        onSelectChar={(id) => props.onSelectChar(id)}
+      />
+
+      <div class="border-t border-white/10 pt-3 space-y-2.5">
         <div class="flex items-center justify-between">
           <h2 class="text-[11px] font-black uppercase tracking-widest text-neutral-400">
             Estados do Lutador

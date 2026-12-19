@@ -204,11 +204,6 @@ export function App() {
   return (
     <div class="min-h-screen flex flex-col">
       <TopBar
-        selectedChar={selectedChar()}
-        onSelectChar={(id) => {
-          setSelectedChar(id);
-          afterimages = [];
-        }}
         playing={playing()}
         onTogglePlay={() => setPlaying((p) => !p)}
         onStepTick={stepTick}
@@ -222,6 +217,11 @@ export function App() {
 
       <main class="flex-1 p-3 grid grid-cols-1 lg:grid-cols-12 gap-3 max-w-[1680px] w-full mx-auto">
         <StateControlsPanel
+          selectedChar={selectedChar()}
+          onSelectChar={(id) => {
+            setSelectedChar(id);
+            afterimages = [];
+          }}
           activeState={activeState()}
           frameForState={frameForState}
           onSelectManualState={(st) => {

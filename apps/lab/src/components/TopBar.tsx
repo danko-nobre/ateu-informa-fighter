@@ -1,11 +1,7 @@
 import { For } from "solid-js";
-import type { SheetKey } from "@ateu-informa-fighter/game/game/types";
-import { SPRITE_META } from "@ateu-informa-fighter/game/platform/assets";
-import { LAB_CHARACTERS, SPEED_OPTIONS } from "../presets";
+import { SPEED_OPTIONS } from "../presets";
 
 interface TopBarProps {
-  selectedChar: SheetKey;
-  onSelectChar: (id: SheetKey) => void;
   playing: boolean;
   onTogglePlay: () => void;
   onStepTick: (delta: number) => void;
@@ -20,46 +16,13 @@ interface TopBarProps {
 export function TopBar(props: TopBarProps) {
   return (
     <header class="bg-[#12151b] border-b border-white/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 flex-wrap">
-        <div class="flex items-center gap-2 pr-2 border-r border-white/10">
-          <span class="px-1.5 py-0.5 rounded bg-amber-400 text-neutral-950 font-black text-[10px] tracking-wider">
-            LAB
-          </span>
-          <span class="text-xs font-bold tracking-wide text-neutral-200">
-            SPRITES &amp; TRANSIÇÕES
-          </span>
-        </div>
-
-        <div class="flex items-center gap-1 flex-wrap">
-          <For each={LAB_CHARACTERS}>
-            {(char) => {
-              const meta = SPRITE_META[char.id];
-              const isSelected = () => props.selectedChar === char.id;
-              return (
-                <button
-                  type="button"
-                  onClick={() => props.onSelectChar(char.id)}
-                  class="flex items-center gap-1.5 px-2 py-1 rounded-md border text-[11px] font-bold transition cursor-pointer"
-                  classList={{
-                    "bg-amber-400/15 border-amber-400 text-amber-300": isSelected(),
-                    "bg-neutral-900/80 border-white/10 text-neutral-300 hover:border-white/25":
-                      !isSelected(),
-                  }}
-                >
-                  <span
-                    class="w-5 h-5 rounded-sm bg-black/70 border border-white/10 shrink-0 block pixel-art"
-                    style={{
-                      "background-image": `url('${meta.url}')`,
-                      "background-size": `${meta.cols * 100}% ${meta.rows * 100}%`,
-                      "background-position": "0 0",
-                    }}
-                  />
-                  <span>{char.label}</span>
-                </button>
-              );
-            }}
-          </For>
-        </div>
+      <div class="flex items-center gap-2">
+        <span class="px-1.5 py-0.5 rounded bg-amber-400 text-neutral-950 font-black text-[10px] tracking-wider">
+          LAB
+        </span>
+        <span class="text-xs font-bold tracking-wide text-neutral-200">
+          SPRITES &amp; TRANSIÇÕES
+        </span>
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
