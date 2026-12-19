@@ -1,0 +1,404 @@
+export type OpponentId =
+  | "tijolo"
+  | "f50"
+  | "krupskaia"
+  | "stalin_kawaii"
+  | "capitao_burnout"
+  | "grande_lider"
+  | "stalin_vargas";
+
+export type SheetKey = "pedro" | OpponentId;
+
+export type StageId = "kremlin" | "training";
+export type StagePreference = "auto" | StageId;
+export type Difficulty = "easy" | "normal" | "hard";
+export type GameMode = "arcade" | "quick";
+export type InputDeviceMode = "desktop" | "mobile" | "gamepad";
+
+export type GamePhase =
+  | "menu"
+  | "tower"
+  | "intro"
+  | "fight"
+  | "wo_cutscene"
+  | "round_end"
+  | "match_end";
+
+export type FighterSide = "p1" | "p2";
+
+export type FighterStateName =
+  | "idle"
+  | "walk"
+  | "jump"
+  | "crouch"
+  | "block"
+  | "crouch_block"
+  | "punch"
+  | "crouch_punch"
+  | "kick"
+  | "crouch_kick"
+  | "jump_kick"
+  | "special"
+  | "super"
+  | "taunt"
+  | "hurt"
+  | "ko"
+  | "win";
+
+export type ActionType = "punch" | "kick" | "special" | "super" | "taunt";
+
+type SpecialType =
+  | "jet"
+  | "f50_missiles"
+  | "walltext"
+  | "ratio"
+  | "lecture"
+  | "sectario_wave"
+  | "siberia";
+
+export type ProjectileKind =
+  | "rant"
+  | "book"
+  | "hmissile"
+  | "missile"
+  | "sectario"
+  | "ice"
+  | "ban"
+  | SpecialType;
+
+export type SfxId =
+  | "whiff"
+  | "hitLight"
+  | "hitHeavy"
+  | "block"
+  | "bleep"
+  | "special"
+  | "superFlash"
+  | "thunder"
+  | "flex"
+  | "jet"
+  | "jump"
+  | "ko"
+  | "roundStart"
+  | "towerStep"
+  | "win"
+  | "hyperCutin"
+  | "squawk"
+  | "crack";
+
+export type VoiceId =
+  | "intro_grande_lider"
+  | "intro_tijolo"
+  | "round_um"
+  | "intro_f50"
+  | "intro_capitao_burnout"
+  | "wo_sectario"
+  | "taunt_camisa"
+  | "super_pedro"
+  | "ko_pedro"
+  | "ko_derrota"
+  | "pedro_calma"
+  | "pedro_vtnc"
+  | "pedro_seu_cretino"
+  | "pedro_anime"
+  | "pedro_dce"
+  | "pedro_livro"
+  | "pedro_merda"
+  | "pedro_taunt"
+  | "pedro_banido";
+
+export type Rng = () => number;
+
+export interface DirectionalInput {
+  left: boolean;
+  right: boolean;
+  up: boolean;
+  down: boolean;
+}
+
+export interface ChatAuthor {
+  name: string;
+  color: string;
+}
+
+export interface ChatMessage {
+  id: number;
+  author: ChatAuthor;
+  text: string;
+}
+
+export interface OpponentDefinition {
+  readonly id: OpponentId;
+  readonly name: string;
+  readonly shortName: string;
+  readonly handle: string;
+  readonly stage: StageId;
+  readonly color: string;
+  readonly hp: number;
+  readonly speed: number;
+  readonly aggr: number;
+  readonly specialName: string;
+  readonly specialType: SpecialType;
+  readonly projText: string;
+  readonly taunts: readonly string[];
+  readonly winQuote: string;
+  readonly pedroWinQuote: string;
+}
+
+export interface PedroRant {
+  readonly text: string;
+  readonly voice: VoiceId;
+  readonly orb: string;
+}
+
+export interface Fighter {
+  readonly side: FighterSide;
+  readonly isPlayer: boolean;
+  readonly opp: OpponentDefinition | null;
+  readonly name: string;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  facing: 1 | -1;
+  readonly w: number;
+  readonly h: number;
+  hp: number;
+  displayHp: number;
+  readonly maxHp: number;
+  meter: number;
+  state: FighterStateName;
+  stateTimer: number;
+  stateDur: number;
+  hasHit: boolean;
+  specialCooldown: number;
+  tauntCooldown: number;
+  comboCount: number;
+  comboTimer: number;
+  invuln: number;
+  aiTimer: number;
+  frozenTimer: number;
+  furyTimer: number;
+}
+
+export interface Projectile {
+  owner: FighterSide;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  gravity?: number;
+  w: number;
+  h: number;
+  dmg: number;
+  text: string;
+  kind: ProjectileKind;
+  life: number;
+}
+
+export interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  color: string;
+  life: number;
+  maxLife: number;
+}
+
+export interface Afterimage {
+  sheetKey: SheetKey;
+  frameIdx: number;
+  x: number;
+  y: number;
+  facing: 1 | -1;
+  life: number;
+  maxLife: number;
+}
+
+export interface JetEntity {
+  owner: FighterSide;
+  x: number;
+  y: number;
+  vx: number;
+  dropped: boolean;
+}
+
+export interface FloatingText {
+  x: number;
+  y: number;
+  text: string;
+  color: string;
+  size: number;
+  life: number;
+  maxLife: number;
+}
+
+export interface SpeechAnchor {
+  x: number;
+  y: number;
+}
+
+export interface SpeechBubble {
+  target: FighterSide | "cameo";
+  text: string;
+  color: string;
+  bg: string;
+  life: number;
+  maxLife: number;
+}
+
+export interface CameoLider {
+  x: number;
+  y: number;
+  targetY: number;
+  facing: 1 | -1;
+  yelled: boolean;
+}
+
+export type SuperCutinPayload =
+  | { kind: "pedro_ban" }
+  | { kind: "tijolo_cockatoo" }
+  | { kind: "f50_barrage" }
+  | { kind: "lider_stampede" }
+  | { kind: "lider_crack" }
+  | { kind: "stalin_vargas_plan" }
+  | { kind: "cancel_thread" };
+
+export interface SuperCutin {
+  fighterSide: FighterSide;
+  sheetKey: SheetKey;
+  title: string;
+  subtitle: string;
+  color: string;
+  timer: number;
+  maxTimer: number;
+  payload: SuperCutinPayload;
+}
+
+export interface CockatooEntity {
+  owner: FighterSide;
+  x: number;
+  y: number;
+  vx: number;
+  shout: string;
+  hasHit: boolean;
+}
+
+export interface StampedeEntity {
+  owner: FighterSide;
+  sheetKey: SheetKey;
+  x: number;
+  y: number;
+  vx: number;
+  hasHit: boolean;
+}
+
+export interface ScreenCrack {
+  timer: number;
+  qteTimer: number;
+  qteHits: number;
+  qteNeeded: number;
+  resolved: boolean;
+  invertedTimer: number;
+}
+
+export interface VortexEntity {
+  owner: FighterSide;
+  x: number;
+  y: number;
+  timer: number;
+  maxTimer: number;
+  hitTick: number;
+}
+
+export interface ShockwaveEntity {
+  owner: FighterSide;
+  x: number;
+  y: number;
+  r: number;
+  maxR: number;
+  hasHit: boolean;
+}
+
+export interface TankEntity {
+  owner: FighterSide;
+  x: number;
+  y: number;
+  vx: number;
+  hasHit: boolean;
+}
+
+export type ScheduledAction =
+  | { kind: "pedro_intro_reply" }
+  | { kind: "stalin_vargas_shockwave"; owner: FighterSide }
+  | { kind: "spawn_projectile"; projectile: Projectile; sfx?: SfxId }
+  | { kind: "spawn_stampede"; entry: StampedeEntity }
+  | { kind: "spawn_tank"; entry: TankEntity }
+  | { kind: "emit_chat"; text: string; author: ChatAuthor };
+
+interface ScheduledTask {
+  ticksLeft: number;
+  onlyDuringFight: boolean;
+  action: ScheduledAction;
+}
+
+export interface MatchResultSummary {
+  playerWon: boolean;
+  badge: string;
+  title: string;
+  speaker: string;
+  quote: string;
+  canAdvanceTower: boolean;
+}
+
+export type GameEvent =
+  | { type: "sfx"; id: SfxId }
+  | { type: "voice"; id: VoiceId }
+  | { type: "voice_stop" }
+  | { type: "chat"; text: string; author?: ChatAuthor }
+  | { type: "match_result"; result: MatchResultSummary };
+
+export interface GameState {
+  gameMode: GameMode;
+  difficulty: Difficulty;
+  stagePreference: StagePreference;
+  selectedOppIndex: number;
+  currentOppIndex: number;
+  phase: GamePhase;
+  phaseTimer: number;
+  roundNum: number;
+  roundTime: number;
+  roundTimeAcc: number;
+  p1Wins: number;
+  p2Wins: number;
+  hitstop: number;
+  shake: number;
+  superFlash: number;
+  tick: number;
+  announcerText: string;
+  announcerTimer: number;
+  fightElapsed: number;
+  burnoutWOTriggered: boolean;
+  lastWinWasWO: boolean;
+  cameoLider: CameoLider | null;
+  superCutin: SuperCutin | null;
+  cockatoos: CockatooEntity[];
+  stampede: StampedeEntity[];
+  screenCrack: ScreenCrack | null;
+  vortex: VortexEntity | null;
+  shockwaves: ShockwaveEntity[];
+  tanks: TankEntity[];
+  p1: Fighter;
+  p2: Fighter;
+  projectiles: Projectile[];
+  particles: Particle[];
+  afterimages: Afterimage[];
+  jets: JetEntity[];
+  floatingTexts: FloatingText[];
+  speechBubbles: SpeechBubble[];
+  scheduled: ScheduledTask[];
+  events: GameEvent[];
+  lastResult: MatchResultSummary | null;
+}

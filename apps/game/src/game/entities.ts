@@ -1,0 +1,316 @@
+import { applyDamage } from "./combat";
+import { ARENA_WIDTH, GROUND_Y, QTE_INVERTED_TICKS } from "./constants";
+import { emitChat, emitSfx } from "./events";
+import {
+  addFloatingText,
+  addSpeech,
+  getFighterBySide,
+  getOpponentFighter,
+  spawnParticles,
+} from "./state";
+import type { DirectionalInput, GameState, ProjectileKind, Rng } from "./types";
+
+const HEAVY_PROJECTILE_KINDS: readonly ProjectileKind[] = ["ban", "missile", "sectario", "ice"];
+
+export function updateScheduledTasks(state: GameState, rng: Rng): void {
+  for (let i = state.scheduled.length - 1; i >= 0; i--) {
+    const task = state.scheduled[i];
+    if (!task) continue;
+    task.ticksLeft--;
+    if (task.ticksLeft > 0) continue;
+
+    state.scheduled.splice(i, 1);
+    if (task.onlyDuringFight && state.phase !== "fight") continue;
+
+    const { action } = task;
+    switch (action.kind) {
+      case "pedro_intro_reply":
+        if (state.phase === "fight" || state.phase === "intro") {
+          addSpeech(state, "p1", "LÁ VEM ESSE MOLEQUE DE NOVO!", "#111", "#facc15");
+        }
+        break;
+      case "stalin_vargas_shockwave": {
+        const owner = getFighterBySide(state, action.owner);
+        if (state.phase !== "fight" || owner.state !== "kick") break;
+        emitSfx(state, "crack");
+        state.shake = 18;
+        state.shockwaves.push({
+          owner: action.owner,
+          x: owner.x + owner.facing * 48,
+          y: GROUND_Y,
+          r: 24,
+          maxR: 220,
+          hasHit: false,
+        });
+        spawnParticles(state, rng, owner.x + owner.facing * 48, GROUND_Y - 8, "#f97316", 20, 8);
+        spawnParticles(state, rng, owner.x + owner.facing * 48, GROUND_Y - 8, "#78716c", 14, 7);
+        break;
+      }
+      case "spawn_projectile":
+        state.projectiles.push(action.projectile);
+        if (action.sfx) emitSfx(state, action.sfx);
+        break;
+      case "spawn_stampede":
+        state.stampede.push(action.entry);
+        break;
+      case "spawn_tank":
+        state.tanks.push(action.entry);
+        break;
+      case "emit_chat":
+        emitChat(state, action.text, action.author);
+        break;
+    }
+  }
+}
+
+export function updateEntities(
+  state: GameState,
+  playerInput: Readonly<DirectionalInput>,
+  rng: Rng,
+): void {
+  for (let i = state.jets.length - 1; i >= 0; i--) {
+    const jet = state.jets[i];
+    if (!jet) continue;
+    jet.x += jet.vx;
+    spawnParticles(state, rng, jet.x - Math.sign(jet.vx) * 40, jet.y + 6, "#f97316", 1, 2);
+    if (!jet.dropped && Math.abs(jet.x - state.p1.x) < 60) {
+      jet.dropped = true;
+      state.projectiles.push({
+        owner: jet.owner,
+        x: jet.x,
+        y: jet.y + 24,
+        vx: Math.sign(jet.vx) * 2.2,
+        vy: 7.2,
+        w: 26,
+        h: 38,
+        dmg: 13,
+        text: "F-50",
+        kind: "missile",
+        life: 80,
+      });
+    }
+    if (jet.x < -160 || jet.x > ARENA_WIDTH + 160) state.jets.splice(i, 1);
+  }
+
+  for (let i = state.cockatoos.length - 1; i >= 0; i--) {
+    const ck = state.cockatoos[i];
+    if (!ck) continue;
+    ck.x += ck.vx;
+    ck.y = GROUND_Y - 115 + Math.sin(state.tick * 0.25) * 28;
+    if (state.tick % 3 === 0) spawnParticles(state, rng, ck.x, ck.y, "#fef08a", 2, 3.5);
+    const owner = getFighterBySide(state, ck.owner);
+    const target = getOpponentFighter(state, ck.owner);
+    if (
+      !ck.hasHit &&
+      state.phase === "fight" &&
+      Math.abs(ck.x - target.x) < 92 &&
+      Math.abs(ck.y - (target.y - 80)) < 105
+    ) {
+      ck.hasHit = true;
+      applyDamage(state, owner, target, 22, 11, -8, true, false, playerInput, rng);
+      addFloatingText(state, target.x, target.y - 180, "BICADA DA CACATUA!", "#facc15", 22);
+    }
+    if (ck.x < -180 || ck.x > ARENA_WIDTH + 180) state.cockatoos.splice(i, 1);
+  }
+
+  for (let i = state.stampede.length - 1; i >= 0; i--) {
+    const st = state.stampede[i];
+    if (!st) continue;
+    st.x += st.vx;
+    const owner = getFighterBySide(state, st.owner);
+    const target = getOpponentFighter(state, st.owner);
+    if (
+      !st.hasHit &&
+      state.phase === "fight" &&
+      Math.abs(st.x - target.x) < 48 &&
+      target.y > GROUND_Y - 68
+    ) {
+      st.hasHit = true;
+      applyDamage(state, owner, target, 7, 5.5, -4, false, true, playerInput, rng);
+    }
+    if (st.x < -120 || st.x > ARENA_WIDTH + 120) state.stampede.splice(i, 1);
+  }
+
+  if (state.vortex) {
+    const v = state.vortex;
+    v.timer--;
+    const owner = getFighterBySide(state, v.owner);
+    const target = getOpponentFighter(state, v.owner);
+    if (state.phase === "fight" && target.state !== "ko") {
+      const pullDir = Math.sign(v.x - target.x);
+      target.x += pullDir * 3.8;
+      v.hitTick++;
+      if (v.hitTick % 20 === 0 && Math.abs(target.x - v.x) < 110) {
+        applyDamage(state, owner, target, 6, 3, -2, false, false, playerInput, rng);
+      }
+    }
+    if (v.timer === 1 && state.phase === "fight") {
+      emitSfx(state, "crack");
+      state.shake = 14;
+      spawnParticles(state, rng, v.x, v.y, "#ef4444", 28, 8);
+      spawnParticles(state, rng, v.x, v.y, "#facc15", 16, 6);
+      if (Math.abs(target.x - v.x) < 150) {
+        applyDamage(state, owner, target, 12, 9, -7, true, false, playerInput, rng);
+      }
+    }
+    if (v.timer <= 0) state.vortex = null;
+  }
+
+  for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+    const sw = state.shockwaves[i];
+    if (!sw) continue;
+    sw.r += 14;
+    const owner = getFighterBySide(state, sw.owner);
+    const target = getOpponentFighter(state, sw.owner);
+    if (
+      !sw.hasHit &&
+      state.phase === "fight" &&
+      Math.abs(target.x - sw.x) < sw.r &&
+      target.y >= GROUND_Y - 40
+    ) {
+      sw.hasHit = true;
+      applyDamage(
+        state,
+        owner,
+        target,
+        owner.furyTimer > 0 ? 19 : 14,
+        10,
+        -8.5,
+        true,
+        true,
+        playerInput,
+        rng,
+      );
+    }
+    if (sw.r >= sw.maxR) state.shockwaves.splice(i, 1);
+  }
+
+  for (let i = state.tanks.length - 1; i >= 0; i--) {
+    const tk = state.tanks[i];
+    if (!tk) continue;
+    tk.x += tk.vx;
+    if (state.tick % 4 === 0) {
+      spawnParticles(state, rng, tk.x - Math.sign(tk.vx) * 44, GROUND_Y - 6, "#78716c", 2, 2.5);
+    }
+    const owner = getFighterBySide(state, tk.owner);
+    const target = getOpponentFighter(state, tk.owner);
+    if (
+      !tk.hasHit &&
+      state.phase === "fight" &&
+      Math.abs(tk.x - target.x) < 62 &&
+      target.y > GROUND_Y - 64
+    ) {
+      tk.hasHit = true;
+      applyDamage(state, owner, target, 12, 8, -6.5, true, true, playerInput, rng);
+    }
+    if (tk.x < -140 || tk.x > ARENA_WIDTH + 140) state.tanks.splice(i, 1);
+  }
+
+  if (state.screenCrack) {
+    const sc = state.screenCrack;
+    sc.timer--;
+    if (!sc.resolved && sc.qteTimer > 0) {
+      sc.qteTimer--;
+      if (sc.qteTimer === 0) {
+        sc.resolved = true;
+        sc.invertedTimer = QTE_INVERTED_TICKS;
+        applyDamage(state, state.p2, state.p1, 14, 6, -5, true, false, playerInput, rng);
+        addFloatingText(
+          state,
+          ARENA_WIDTH / 2,
+          195,
+          "PARTIDO RACHADO! CONTROLES INVERTIDOS!",
+          "#ef4444",
+          22,
+        );
+        emitChat(state, "💀 PEDRO NÃO REAGIU AO RACHA E PERDEU O CONTROLE!!", {
+          name: "viewer_das_3h",
+          color: "#34d399",
+        });
+      }
+    }
+    if (sc.invertedTimer > 0) sc.invertedTimer--;
+    if (sc.timer <= 0 && sc.invertedTimer <= 0) {
+      state.screenCrack = null;
+    }
+  }
+
+  for (let i = state.projectiles.length - 1; i >= 0; i--) {
+    const pr = state.projectiles[i];
+    if (!pr) continue;
+    pr.x += pr.vx;
+    pr.y += pr.vy;
+    if (pr.gravity) pr.vy += pr.gravity;
+    pr.life--;
+
+    const owner = getFighterBySide(state, pr.owner);
+    const target = getOpponentFighter(state, pr.owner);
+    if (
+      state.phase === "fight" &&
+      Math.abs(pr.x - target.x) < pr.w / 2 + 30 &&
+      pr.y > target.y - target.h &&
+      pr.y < target.y + 10
+    ) {
+      applyDamage(
+        state,
+        owner,
+        target,
+        pr.dmg,
+        7.8,
+        pr.kind === "ban" ? -5.2 : 0,
+        HEAVY_PROJECTILE_KINDS.includes(pr.kind),
+        false,
+        playerInput,
+        rng,
+      );
+      if (pr.kind === "ice" && target.state === "hurt") {
+        target.frozenTimer = 85;
+        addFloatingText(state, target.x, target.y - 175, "CONGELADO NA SIBERIA!", "#38bdf8", 18);
+      }
+      state.projectiles.splice(i, 1);
+      continue;
+    }
+
+    if (pr.y >= GROUND_Y + 6) {
+      spawnParticles(state, rng, pr.x, GROUND_Y, "#f97316", 12, 5.5);
+      state.projectiles.splice(i, 1);
+      continue;
+    }
+
+    if (pr.life <= 0 || pr.x < -130 || pr.x > ARENA_WIDTH + 130) {
+      state.projectiles.splice(i, 1);
+    }
+  }
+
+  for (let i = state.particles.length - 1; i >= 0; i--) {
+    const pt = state.particles[i];
+    if (!pt) continue;
+    pt.x += pt.vx;
+    pt.y += pt.vy;
+    pt.vy += 0.24;
+    pt.life--;
+    if (pt.life <= 0) state.particles.splice(i, 1);
+  }
+
+  for (let i = state.afterimages.length - 1; i >= 0; i--) {
+    const ai = state.afterimages[i];
+    if (!ai) continue;
+    ai.life--;
+    if (ai.life <= 0) state.afterimages.splice(i, 1);
+  }
+
+  for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+    const ft = state.floatingTexts[i];
+    if (!ft) continue;
+    ft.y -= 1.0;
+    ft.life--;
+    if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+  }
+
+  for (let i = state.speechBubbles.length - 1; i >= 0; i--) {
+    const sb = state.speechBubbles[i];
+    if (!sb) continue;
+    sb.life--;
+    if (sb.life <= 0) state.speechBubbles.splice(i, 1);
+  }
+}

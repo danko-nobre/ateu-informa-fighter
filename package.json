@@ -1,20 +1,50 @@
 {
-  "name": "ateu-informa-fighter",
-  "version": "0.7.0",
+  "name": "@ateu-informa-fighter/workspace",
+  "version": "0.8.0",
   "private": true,
-  "description": "Ateu Informa Fighter II — Jogo de luta meme estilo Street Fighter II",
+  "description": "Ateu Informa Fighter II — Workspace pnpm (jogo + bancada de animações)",
+  "type": "module",
   "scripts": {
-    "start": "node server.js",
-    "build:css": "tailwindcss -o public/css/tailwind.css --minify",
-    "test": "npm run test:server && npm run test:e2e",
-    "test:server": "node --test tests/server.test.js",
-    "test:e2e": "playwright test"
-  },
-  "engines": {
-    "node": ">=22.0.0"
+    "dev": "pnpm --filter @ateu-informa-fighter/game dev",
+    "dev:game": "pnpm --filter @ateu-informa-fighter/game dev",
+    "dev:lab": "pnpm --filter @ateu-informa-fighter/lab dev",
+    "build": "pnpm -r run build",
+    "build:game": "pnpm --filter @ateu-informa-fighter/game build",
+    "build:lab": "pnpm --filter @ateu-informa-fighter/lab build",
+    "start": "node server/index.mjs",
+    "format": "oxfmt",
+    "lint": "pnpm lint:spell && pnpm lint:format && pnpm lint:knip && pnpm lint:ts && pnpm lint:types",
+    "lint:spell": "cspell lint . --no-progress",
+    "lint:format": "oxfmt --check",
+    "lint:knip": "knip",
+    "lint:ts": "eslint . --max-warnings 0",
+    "lint:types": "pnpm -r run typecheck",
+    "test": "pnpm -r --workspace-concurrency=1 run test",
+    "test:server": "pnpm --filter @ateu-informa-fighter/game test:server",
+    "test:e2e": "pnpm --filter @ateu-informa-fighter/game test:e2e",
+    "verify": "pnpm lint && pnpm test"
   },
   "devDependencies": {
+    "@cspell/dict-pt-br": "^2.4.5",
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
-    "tailwindcss": "^3.4.19"
-  }
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "cspell": "^10.7.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-solid": "^0.20.1",
+    "knip": "^6.56.2",
+    "oxfmt": "^0.83.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vite-plugin-solid": "^2.11.17",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=26.0.0",
+    "pnpm": ">=12.0.0"
+  },
+  "packageManager": "pnpm@12.30.1"
 }

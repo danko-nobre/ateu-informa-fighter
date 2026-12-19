@@ -1,0 +1,23 @@
+{
+  "name": "@ateu-informa-fighter/game",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./game/*": "./src/game/*.ts",
+    "./render/*": "./src/render/*.ts",
+    "./platform/*": "./src/platform/*.ts"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:server": "node --test tests/server.test.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "solid-js": "^1.9.21"
+  }
+}

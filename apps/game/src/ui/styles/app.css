@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+:root {
+  --background: #0f0f0f;
+  --card: #181818;
+  --border: #2a2a2a;
+  --foreground: #f1f1f1;
+  --muted-foreground: #aaaaaa;
+  --accent: #272727;
+}
+
+canvas#gameCanvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.arcade-btn {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.arcade-btn:active {
+  transform: translateY(1px) scale(0.95);
+}
+
+@keyframes pulse-live {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.live-dot {
+  animation: pulse-live 1.1s infinite;
+}
+
+@keyframes mk-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(250, 204, 21, 0.5),
+      0 0 12px rgba(234, 88, 12, 0.45);
+  }
+  50% {
+    box-shadow:
+      0 0 0 2px rgba(250, 204, 21, 0.95),
+      0 0 22px rgba(239, 68, 68, 0.75);
+  }
+}
+
+.mk-active {
+  animation: mk-glow 1.2s infinite;
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  body.in-fight {
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+  body.in-fight #appShell {
+    max-width: 100vw !important;
+    gap: 0 !important;
+    display: block !important;
+  }
+  body.in-fight #playerWrap {
+    height: 100dvh !important;
+    width: 100vw !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    aspect-ratio: auto !important;
+  }
+  body.in-fight #gameCanvas {
+    object-fit: contain !important;
+  }
+  body.in-fight #streamBar,
+  body.in-fight #chatSidebar {
+    display: none !important;
+  }
+  body.in-fight #landscapeMenuBtn {
+    display: inline-flex !important;
+  }
+  #menuOverlay {
+    justify-content: flex-start !important;
+    gap: 6px !important;
+    padding: 8px 12px !important;
+  }
+  #menuLogo {
+    height: 44px !important;
+  }
+  #menuControlsCard {
+    padding: 6px 10px !important;
+  }
+}

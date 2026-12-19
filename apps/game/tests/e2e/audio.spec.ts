@@ -1,0 +1,183 @@
+import type { Page } from "@playwright/test";
+import type { VoiceId } from "../../src/game/types";
+import { expect, test } from "./fixtures";
+
+async function waitForVoices(page: Page): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const g = window.__game;
+          if (!g) return false;
+          const keys = Object.keys(g.voiceSources) as VoiceId[];
+          let fromBuffer = 0;
+          const start = AudioBufferSourceNode.prototype.start;
+          AudioBufferSourceNode.prototype.start = function (...args) {
+            if (this.buffer && this.buffer.duration > 0.2) fromBuffer++;
+            return start.apply(this, args);
+          };
+          try {
+            for (const key of keys) g.playVoice(key);
+          } finally {
+            g.stopVoice();
+            AudioBufferSourceNode.prototype.start = start;
+          }
+          return fromBuffer === keys.length;
+        }),
+      { timeout: 15000 },
+    )
+    .toBe(true);
+}
+
+test("every voice clip decodes and plays from an AudioBuffer", async ({ page }) => {
+  await page.goto("/");
+  const total = await page.evaluate(() => Object.keys(window.__game?.voiceSources ?? {}).length);
+  expect(total).toBeGreaterThan(0);
+  await waitForVoices(page);
+});
+
+test.describe("background music", () => {
+  test("starts on the first interaction and loops", async ({ page }) => {
+    await page.goto("/");
+    expect(await page.evaluate(() => window.__game?.musicPlaying)).toBe(false);
+    await page.mouse.click(5, 5);
+    await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(true);
+    expect(await page.evaluate(() => window.__game?.musicLooping)).toBe(true);
+  });
+
+  test("the mute button stops it and turning sound back on resumes it", async ({ page }) => {
+    await page.goto("/");
+    await page.click("#menuMuteBtn");
+    await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(false);
+    await page.click("#menuMuteBtn");
+    await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(true);
+  });
+
+  test("the music button turns only the music off, and it stays off after reloading", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.mouse.click(5, 5);
+    await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(true);
+
+    await page.click("#menuMusicBtn");
+    await expect(page.locator("#menuMusicBtn")).toHaveText("Música: OFF");
+    await expect(page.locator("#barMusicBtn")).toHaveText("Sem música");
+    await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(false);
+    expect(await page.evaluate(() => window.__game?.sfxMuted)).toBe(false);
+
+    await page.reload();
+    await page.mouse.click(5, 5);
+    await expect(page.locator("#menuMusicBtn")).toHaveText("Música: OFF");
+    await page.waitForTimeout(300);
+    expect(await page.evaluate(() => window.__game?.musicPlaying)).toBe(false);
+
+    await page.click("#barMusicBtn");
+    await expect(page.locator("#barMusicBtn")).toHaveText("Música");
+    await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(true);
+  });
+});
+
+test("only the announcer has echo", async ({ page }) => {
+  await page.goto("/");
+  await waitForVoices(page);
+  const echoed = await page.evaluate(() => {
+    const g = window.__game;
+    if (!g) return [];
+    const keys = Object.keys(g.voiceSources) as VoiceId[];
+    const connect = AudioNode.prototype.connect;
+    const result: Record<string, boolean> = {};
+    for (const key of keys) {
+      let toEcho = false;
+      AudioNode.prototype.connect = function (
+        this: AudioNode,
+        dest: AudioNode,
+        ...rest: number[]
+      ): AudioNode {
+        if (dest instanceof DelayNode) toEcho = true;
+        return (connect as (...args: unknown[]) => AudioNode).apply(this, [dest, ...rest]);
+      } as typeof AudioNode.prototype.connect;
+      g.playVoice(key);
+      result[key] = toEcho;
+    }
+    AudioNode.prototype.connect = connect;
+    g.stopVoice();
+    return Object.keys(result)
+      .filter((k) => result[k])
+      .sort();
+  });
+  expect(echoed).toEqual([
+    "intro_capitao_burnout",
+    "intro_f50",
+    "intro_grande_lider",
+    "intro_tijolo",
+    "ko_derrota",
+    "ko_pedro",
+    "round_um",
+  ]);
+});
+
+test("Pedro's rant plays to the end during a fight", async ({ page }) => {
+  await page.goto("/");
+  await waitForVoices(page);
+  await page.evaluate(() => {
+    const win = window as unknown as {
+      __voiceLog: { duration: number; startedAt: number; playedFor?: number }[];
+    };
+    win.__voiceLog = [];
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.buffer && this.buffer.duration > 1) {
+        const entry: { duration: number; startedAt: number; playedFor?: number } = {
+          duration: this.buffer.duration,
+          startedAt: performance.now(),
+        };
+        this.addEventListener("ended", () => {
+          entry.playedFor = (performance.now() - entry.startedAt) / 1000;
+        });
+        win.__voiceLog.push(entry);
+      }
+      return start.apply(this, args);
+    };
+  });
+  await page.click("#startQuickBtn");
+  await expect
+    .poll(() => page.evaluate(() => window.__game?.state.phase), { timeout: 10000 })
+    .toBe("fight");
+  await page.evaluate(() => {
+    const win = window as unknown as {
+      __voiceLog: { duration: number; startedAt: number; playedFor?: number }[];
+    };
+    window.__game?.stopVoice();
+    win.__voiceLog = [];
+    if (window.__game) {
+      window.__game.state.p1.state = "idle";
+      window.__game.state.p1.specialCooldown = 0;
+    }
+  });
+  await page.keyboard.press("KeyL");
+
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as unknown as { __voiceLog: unknown[] }).__voiceLog.length),
+    )
+    .toBe(1);
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () =>
+            (window as unknown as { __voiceLog: { playedFor?: number }[] }).__voiceLog[0]
+              ?.playedFor,
+        ),
+      { timeout: 5000 },
+    )
+    .toBeDefined();
+  const entry = await page.evaluate(
+    () =>
+      (window as unknown as { __voiceLog: { duration: number; playedFor: number }[] })
+        .__voiceLog[0],
+  );
+  expect(entry).toBeDefined();
+  expect(entry?.playedFor).toBeGreaterThan((entry?.duration ?? 0) - 0.15);
+});
