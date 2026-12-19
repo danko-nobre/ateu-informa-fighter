@@ -1,13 +1,24 @@
 export type OpponentId =
+  | "velho_fascista"
+  | "nando_duo"
   | "tijolo"
   | "f50"
   | "krupskaia"
   | "stalin_kawaii"
   | "capitao_burnout"
-  | "velho_fascista"
-  | "nando_duo"
   | "grande_lider"
   | "stalin_vargas";
+
+export type ArcadeChapterId = "olavismo" | "esquerdismo" | "covardismo" | "oportunismo";
+
+export interface ArcadeChapter {
+  readonly id: ArcadeChapterId;
+  readonly number: number;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly accent: string;
+  readonly opponentIds: readonly OpponentId[];
+}
 
 export type SheetKey = "pedro" | OpponentId;
 

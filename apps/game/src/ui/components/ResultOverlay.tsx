@@ -58,7 +58,7 @@ export function ResultOverlay(props: ResultOverlayProps) {
           class="px-5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-neutral-950 font-black text-xs sm:text-sm shadow-[0_3px_0_#92400e] cursor-pointer"
           classList={{ hidden: !result()?.canAdvanceTower }}
         >
-          SUBIR NA TORRE
+          PRÓXIMA BATALHA
         </button>
         <button
           id="rematchBtn"

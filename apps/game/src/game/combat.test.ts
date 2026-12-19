@@ -3,6 +3,7 @@ import { triggerAction } from "./actions";
 import { applyDamage, handleScreenCrackQteInput } from "./combat";
 import { MAX_METER, PLAYER_WALK_SPEED, QTE_INVERTED_TICKS } from "./constants";
 import { startMatch } from "./match";
+import { ARCADE_CHAPTERS, getOpponentIndexById, OPPONENTS } from "./roster";
 import { createGameState } from "./state";
 import { stepGame } from "./step";
 import type { DirectionalInput, GameState } from "./types";
@@ -112,7 +113,7 @@ describe("combat rules", () => {
   });
 
   it("triggers Capitao Burnout W.O. cutscene when dropping below 65% HP", () => {
-    const state = createFightState(4);
+    const state = createFightState(getOpponentIndexById("capitao_burnout"));
     const thresholdDamage = Math.ceil(state.p2.maxHp * 0.4);
     applyDamage(
       state,
@@ -132,7 +133,8 @@ describe("combat rules", () => {
   });
 
   it("resolves Screen Crack QTE on 4 inputs and punishes failure with inverted controls", () => {
-    const successState = createFightState(7);
+    const liderIdx = getOpponentIndexById("grande_lider");
+    const successState = createFightState(liderIdx);
     successState.screenCrack = {
       timer: 300,
       qteTimer: 95,
@@ -148,7 +150,7 @@ describe("combat rules", () => {
     expect(successState.screenCrack.resolved).toBe(true);
     expect(successState.p2.hp).toBeLessThan(oppHpBefore);
 
-    const failState = createFightState(7);
+    const failState = createFightState(liderIdx);
     failState.screenCrack = {
       timer: 300,
       qteTimer: 1,
@@ -177,7 +179,7 @@ describe("combat rules", () => {
   });
 
   it("triggers Velho Fascista Morto pipe smoke special and super barrage", () => {
-    const state = createFightState(5);
+    const state = createFightState(getOpponentIndexById("velho_fascista"));
     expect(state.p2.opp?.id).toBe("velho_fascista");
     triggerAction(state, state.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
     expect(state.projectiles.some((pr) => pr.kind === "pipe_smoke")).toBe(true);
@@ -195,7 +197,7 @@ describe("combat rules", () => {
   });
 
   it("triggers Nando & Teen fake mustang special and super convoy", () => {
-    const state = createFightState(6);
+    const state = createFightState(getOpponentIndexById("nando_duo"));
     expect(state.p2.opp?.id).toBe("nando_duo");
     triggerAction(state, state.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
     expect(state.projectiles.some((pr) => pr.kind === "fake_mustang")).toBe(true);
@@ -210,6 +212,11 @@ describe("combat rules", () => {
     }
     expect(state.superCutin).toBeNull();
     expect(state.projectiles.some((pr) => pr.kind === "fake_mustang")).toBe(true);
+  });
+
+  it("maps the 4 arcade chapters to every opponent in story order", () => {
+    const flattened = ARCADE_CHAPTERS.flatMap((c) => c.opponentIds);
+    expect(flattened).toEqual(OPPONENTS.map((o) => o.id));
   });
 
   it("advances deterministically by tick in stepGame", () => {

@@ -1,4 +1,5 @@
 import { createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
+import { getChapterForOpponent } from "@ateu-informa-fighter/game/game/roster";
 import type { SheetKey } from "@ateu-informa-fighter/game/game/types";
 import { SPRITE_META } from "@ateu-informa-fighter/game/platform/assets";
 import { LAB_CHARACTERS, type LabCharacterEntry } from "../presets";
@@ -8,12 +9,12 @@ interface CharacterDropdownProps {
   onSelectChar: (id: SheetKey) => void;
 }
 
-function describeCharacter(char: LabCharacterEntry, index: number): string {
+function describeCharacter(char: LabCharacterEntry): string {
   const meta = SPRITE_META[char.id];
   const grid = `${meta.cols}×${meta.rows}`;
-  if (char.isPlayer) return `Jogador • ${grid}`;
-  const hp = char.opp ? `${char.opp.hp} HP` : "";
-  return `Fase ${index} • ${grid} • ${hp}`;
+  if (char.isPlayer || !char.opp) return `Jogador • ${grid}`;
+  const chapter = getChapterForOpponent(char.opp.id);
+  return `Cap. ${chapter.number} (${chapter.title}) • ${grid} • ${char.opp.hp} HP`;
 }
 
 export function CharacterDropdown(props: CharacterDropdownProps) {
@@ -29,7 +30,7 @@ export function CharacterDropdown(props: CharacterDropdownProps) {
 
   const selectedDescription = createMemo(() => {
     const entry = selectedEntry();
-    return entry ? describeCharacter(entry, selectedIndex()) : "";
+    return entry ? describeCharacter(entry) : "";
   });
 
   function selectAndClose(id: SheetKey): void {
@@ -132,7 +133,7 @@ export function CharacterDropdown(props: CharacterDropdownProps) {
           class="absolute left-0 right-0 top-full mt-1 z-30 rounded-lg bg-[#0d1016] border border-white/15 shadow-2xl p-1 max-h-80 overflow-y-auto space-y-0.5"
         >
           <For each={LAB_CHARACTERS}>
-            {(char, idx) => {
+            {(char) => {
               const meta = SPRITE_META[char.id];
               const isSelected = () => props.selectedChar === char.id;
               return (
@@ -161,7 +162,7 @@ export function CharacterDropdown(props: CharacterDropdownProps) {
                       {char.opp?.name ?? char.label}
                     </div>
                     <div class="text-[10px] font-mono text-neutral-500 truncate">
-                      {describeCharacter(char, idx())}
+                      {describeCharacter(char)}
                     </div>
                   </div>
                 </button>

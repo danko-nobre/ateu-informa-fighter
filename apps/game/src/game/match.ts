@@ -6,7 +6,7 @@ import {
   WO_CUTSCENE_TICKS,
 } from "./constants";
 import { emitChat, emitMatchResult, emitSfx, emitVoice, emitVoiceStop } from "./events";
-import { getOpponentByIndex, OPPONENTS } from "./roster";
+import { getChapterForOpponent, getOpponentByIndex, OPPONENTS } from "./roster";
 import { addSpeech, createFighter, scheduleAction } from "./state";
 import type { GameMode, GameState, MatchResultSummary, OpponentId, VoiceId } from "./types";
 
@@ -40,7 +40,13 @@ export function startMatch(state: GameState, mode: GameMode, oppIdx: number): vo
   state.lastWinWasWO = false;
   state.lastResult = null;
   const opp = getOpponentByIndex(oppIdx);
-  emitChat(state, `🔥 COMEÇOU: PEDRO IVO vs ${opp.name}!`, { name: "SISTEMA", color: "#facc15" });
+  const chapter = getChapterForOpponent(opp.id);
+  const prefix =
+    mode === "arcade" ? `CAP. ${chapter.number} (${chapter.title.toUpperCase()}) • ` : "";
+  emitChat(state, `🔥 ${prefix}COMEÇOU: PEDRO IVO vs ${opp.name}!`, {
+    name: "SISTEMA",
+    color: "#facc15",
+  });
   startRound(state);
 }
 
@@ -129,7 +135,7 @@ export function finishMatch(state: GameState, playerWon: boolean): void {
       badge: state.lastWinWasWO
         ? "VITÓRIA POR W.O. (SECTÁRIO!)"
         : isFinalArcade
-          ? "CAMPEÃO DA TORRE!"
+          ? "MODO ARCADE ZERADO!"
           : `VITÓRIA • ${state.p1Wins} - ${state.p2Wins}`,
       title: isFinalArcade
         ? "STALIN-VARGAS DERROTADO!"

@@ -98,7 +98,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                     ui().menuFocusIndex !== 0,
                 }}
               >
-                MODO ARCADE (TORRE)
+                MODO ARCADE (CAPÍTULOS)
               </button>
 
               <button
