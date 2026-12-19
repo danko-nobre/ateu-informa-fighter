@@ -26,7 +26,7 @@ export function LiveChat(props: LiveChatProps) {
   return (
     <aside
       id="chatSidebar"
-      class="lg:col-span-3 bg-[var(--card)] border border-[var(--border)] rounded-xl flex flex-col h-56 sm:h-64 lg:h-auto lg:max-h-[580px] overflow-hidden"
+      class="bg-[var(--card)] border border-[var(--border)] rounded-xl flex flex-col h-56 sm:h-64 lg:h-full lg:min-h-0 overflow-hidden"
     >
       <div class="flex items-center justify-between px-3 py-2 border-b border-[var(--border)] shrink-0">
         <div class="flex items-center gap-2">

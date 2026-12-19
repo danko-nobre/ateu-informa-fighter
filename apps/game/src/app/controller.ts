@@ -18,6 +18,7 @@ import type {
 } from "../game/types";
 import { createAssetStore } from "../platform/assets";
 import { createAudioSystem, type AudioSystem } from "../platform/audio/index";
+import { toggleElementFullscreen } from "../platform/fullscreen";
 import { detectIsMobileDevice } from "../platform/input/device";
 import { createGamepadReader, type GamepadReader } from "../platform/input/gamepad";
 import type { RenderAssets } from "../render/assets-types";
@@ -47,6 +48,9 @@ export interface GameController {
   goMenu(): void;
   toggleMute(): void;
   toggleMusic(): void;
+  toggleFullscreen(): void;
+  setFullscreenTarget(el: HTMLElement | null): void;
+  setFullscreenState(active: boolean): void;
   toggleTouchOverride(): void;
   setInputMode(mode: InputDeviceMode): void;
   setShortViewport(short: boolean): void;
@@ -75,6 +79,7 @@ export function createGameController(): GameController {
   const keyboardInput: DirectionalInput = { left: false, right: false, up: false, down: false };
   const touchInput: DirectionalInput = { left: false, right: false, up: false, down: false };
   const gamepadInput: DirectionalInput = { left: false, right: false, up: false, down: false };
+  let fullscreenTarget: HTMLElement | null = null;
 
   function getCombinedInput(): DirectionalInput {
     return {
@@ -173,6 +178,23 @@ export function createGameController(): GameController {
     uiStore.setUi("musicEnabled", enabled);
   }
 
+  function setFullscreenTarget(el: HTMLElement | null): void {
+    fullscreenTarget = el;
+  }
+
+  function setFullscreenState(active: boolean): void {
+    if (uiStore.ui.fullscreen !== active) {
+      uiStore.setUi("fullscreen", active);
+    }
+  }
+
+  function toggleFullscreen(): void {
+    if (!fullscreenTarget) return;
+    void toggleElementFullscreen(fullscreenTarget).then((active) => {
+      setFullscreenState(active);
+    });
+  }
+
   function toggleTouchOverride(): void {
     uiStore.setUi("manualTouchOverride", !isTouchControlsEnabled(uiStore.ui));
   }
@@ -258,6 +280,9 @@ export function createGameController(): GameController {
     goMenu,
     toggleMute,
     toggleMusic,
+    toggleFullscreen,
+    setFullscreenTarget,
+    setFullscreenState,
     toggleTouchOverride,
     setInputMode,
     setShortViewport,

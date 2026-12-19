@@ -1,5 +1,6 @@
 import { MAX_STEPS_PER_FRAME, STEP_MS } from "../game/constants";
 import { stepGame } from "../game/step";
+import { subscribeFullscreenChange } from "../platform/fullscreen";
 import { detectIsMobileDevice } from "../platform/input/device";
 import { bindKeyboardInput } from "../platform/input/keyboard";
 import { renderGame } from "../render/renderer";
@@ -160,6 +161,10 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
   window.addEventListener("resize", onResize);
   window.addEventListener("orientationchange", onOrientationChange);
 
+  const unsubscribeFullscreen = subscribeFullscreenChange((active) => {
+    controller.setFullscreenState(active);
+  });
+
   const chatTimer = window.setInterval(
     () => controller.pushAmbientChat(),
     AMBIENT_CHAT_INTERVAL_MS,
@@ -170,6 +175,7 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     cancelAnimationFrame(rafId);
     window.clearInterval(chatTimer);
     unbindKeyboard();
+    unsubscribeFullscreen();
     window.removeEventListener("touchstart", onTouchStart);
     window.removeEventListener("gamepadconnected", onGamepadConnected);
     window.removeEventListener("gamepaddisconnected", onGamepadDisconnected);

@@ -49,6 +49,15 @@ export function ChannelBar(props: ChannelBarProps) {
           {ui().musicEnabled ? "Música" : "Sem música"}
         </button>
         <button
+          id="barFullscreenBtn"
+          type="button"
+          title="Tela cheia"
+          onClick={() => props.controller.toggleFullscreen()}
+          class="px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] hover:bg-[var(--accent)] text-xs font-semibold cursor-pointer"
+        >
+          {ui().fullscreen ? "Sair" : "Tela cheia"}
+        </button>
+        <button
           id="barMenuBtn"
           type="button"
           title="Voltar ao Menu (ESC)"

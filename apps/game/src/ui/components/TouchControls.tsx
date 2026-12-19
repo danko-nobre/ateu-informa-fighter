@@ -73,14 +73,24 @@ export function TouchControls(props: TouchControlsProps) {
       class="absolute inset-0 z-10 pointer-events-none select-none"
       classList={{ hidden: !isVisible() }}
     >
-      <button
-        id="landscapeMenuBtn"
-        type="button"
-        onClick={() => props.controller.goMenu()}
-        class="hidden pointer-events-auto absolute top-2 right-2 px-2.5 py-1 rounded-md bg-black/65 border border-white/25 text-[11px] font-bold text-white"
-      >
-        Menu
-      </button>
+      <div class="pointer-events-auto absolute top-2 right-2 flex items-center gap-1.5">
+        <button
+          id="mobileFullscreenBtn"
+          type="button"
+          onClick={() => props.controller.toggleFullscreen()}
+          class="px-2.5 py-1 rounded-md bg-black/65 border border-white/25 text-[11px] font-bold text-white"
+        >
+          {ui().fullscreen ? "Sair" : "Tela cheia"}
+        </button>
+        <button
+          id="landscapeMenuBtn"
+          type="button"
+          onClick={() => props.controller.goMenu()}
+          class="hidden px-2.5 py-1 rounded-md bg-black/65 border border-white/25 text-[11px] font-bold text-white"
+        >
+          Menu
+        </button>
+      </div>
 
       <div
         ref={stickBaseRef}

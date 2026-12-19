@@ -32,9 +32,13 @@ test("arcade mode: menu -> tower -> fight -> ESC back to menu", async ({ page })
 
   const x0 = await page.evaluate(() => window.__game?.state.p1.x ?? 0);
   await page.keyboard.down("KeyD");
-  await page.waitForTimeout(400);
-  await page.keyboard.up("KeyD");
-  expect(await page.evaluate(() => window.__game?.state.p1.x ?? 0)).toBeGreaterThan(x0);
+  try {
+    await expect
+      .poll(() => page.evaluate(() => window.__game?.state.p1.x ?? 0), { timeout: 3000 })
+      .toBeGreaterThan(x0);
+  } finally {
+    await page.keyboard.up("KeyD");
+  }
 
   await page.keyboard.press("Escape");
   await expect(page.locator("#menuOverlay")).toBeVisible();

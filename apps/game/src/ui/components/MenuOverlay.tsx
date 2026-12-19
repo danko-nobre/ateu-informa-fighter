@@ -165,6 +165,14 @@ export function MenuOverlay(props: MenuOverlayProps) {
             >
               {ui().musicEnabled ? "Música: ON" : "Música: OFF"}
             </button>
+            <button
+              id="menuFullscreenBtn"
+              type="button"
+              onClick={() => props.controller.toggleFullscreen()}
+              class="px-2.5 py-1 rounded-md bg-neutral-900 border border-neutral-700 hover:bg-neutral-800 text-[11px] font-semibold text-white cursor-pointer"
+            >
+              {ui().fullscreen ? "Sair Tela Cheia" : "Tela Cheia"}
+            </button>
           </div>
         </div>
 

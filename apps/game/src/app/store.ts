@@ -19,6 +19,7 @@ export interface UiStoreState {
   stagePreference: StagePreference;
   muted: boolean;
   musicEnabled: boolean;
+  fullscreen: boolean;
   activeInputMode: InputDeviceMode;
   manualTouchOverride: boolean | null;
   isShortViewport: boolean;
@@ -51,6 +52,7 @@ export function createUiStore(initialInputMode: InputDeviceMode, initialMusicEna
     stagePreference: "auto",
     muted: false,
     musicEnabled: initialMusicEnabled,
+    fullscreen: false,
     activeInputMode: initialInputMode,
     manualTouchOverride: null,
     isShortViewport: typeof window !== "undefined" ? window.innerHeight < 520 : false,

@@ -15,29 +15,37 @@ interface AppProps {
 
 export function App(props: AppProps) {
   let canvasRef: HTMLCanvasElement | undefined;
+  let playerWrapRef: HTMLDivElement | undefined;
 
   onMount(() => {
+    if (playerWrapRef) {
+      props.controller.setFullscreenTarget(playerWrapRef);
+    }
     if (!canvasRef) return;
     const stopLoop = startGameLoop(canvasRef, props.controller);
-    onCleanup(stopLoop);
+    onCleanup(() => {
+      props.controller.setFullscreenTarget(null);
+      stopLoop();
+    });
   });
 
   return (
     <div
       id="appShell"
-      class="max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch"
+      class="w-full max-w-[1920px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px] gap-3 items-stretch lg:h-[calc(100dvh-1.5rem)]"
     >
-      <div class="lg:col-span-9 flex flex-col gap-2 min-w-0">
+      <div class="flex flex-col gap-2 min-w-0 lg:h-full">
         <div
+          ref={playerWrapRef}
           id="playerWrap"
-          class="relative bg-black rounded-xl overflow-hidden border border-[var(--border)] shadow-2xl aspect-video w-full"
+          class="relative bg-black rounded-xl overflow-hidden border border-[var(--border)] shadow-2xl aspect-video w-full lg:flex-1 lg:min-h-0 lg:aspect-auto flex items-center justify-center"
         >
           <canvas
             ref={canvasRef}
             id="gameCanvas"
             width={ARENA_WIDTH}
             height={ARENA_HEIGHT}
-            class="w-full h-full block"
+            class="w-full h-full block object-contain"
           />
           <TouchControls controller={props.controller} />
           <MenuOverlay controller={props.controller} />
