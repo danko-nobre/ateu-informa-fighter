@@ -5,11 +5,15 @@ import { addSpeech, pickRandom, scheduleAction, spawnAfterimage } from "./state"
 import type { Fighter, GameState, Rng } from "./types";
 
 const GRANDE_LIDER_ACCUSATIONS = [
-  "SECTÁRIO!!",
-  "OLAVISTA!!",
-  "NEOLIBERAL!!",
-  "FALTOU VONTADE!!",
-  "RACISMO!!",
+  "CARL SCHMITT É GIGANTE!",
+  "NEOLIBERAL!",
+  "E O PATÊ HEIN?!",
+  "LULA NEOLIBERAL!",
+  "ISSO É DESVIO ELEITOREIRO!",
+  "RACHE IMEDIATAMENTE!",
+  "FALTA LÍDER!",
+  "EU SOU O LÍDER!!!",
+  "EU SOU O GRANDE LÍDERRRRRRRRRR!!!!!!!!!!",
 ] as const;
 
 const VELHO_FASCISTA_CONSPIRACIES = [
@@ -165,6 +169,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
 
   if (opp.specialType === "sectario_wave") {
     const accusation = pickRandom(GRANDE_LIDER_ACCUSATIONS, rng);
+    fighter.meter = Math.min(100, fighter.meter + 10);
     addSpeech(state, fighter.side, accusation, "#fff", "#991b1b");
     emitSfx(state, "thunder");
     state.projectiles.push({

@@ -214,6 +214,28 @@ describe("combat rules", () => {
     expect(state.projectiles.some((pr) => pr.kind === "fake_mustang")).toBe(true);
   });
 
+  it("blocks Pedro special and ultimate immediately while Grande Lider screen crack is active", () => {
+    const state = createFightState(getOpponentIndexById("grande_lider"));
+    state.p2.meter = MAX_METER;
+    triggerAction(state, state.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.superCutin?.payload.kind).toBe("lider_crack");
+    for (let i = 0; i < 60; i++) {
+      stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    }
+    expect(state.screenCrack).not.toBeNull();
+    expect(state.screenCrack?.invertedTimer).toBeGreaterThan(0);
+
+    state.p1.state = "idle";
+    state.p1.meter = MAX_METER;
+    state.projectiles.length = 0;
+    triggerAction(state, state.p1, "special", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.projectiles.length).toBe(0);
+
+    triggerAction(state, state.p1, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.superCutin).toBeNull();
+    expect(state.p1.meter).toBe(MAX_METER);
+  });
+
   it("maps the 4 arcade chapters to every opponent in story order", () => {
     const flattened = ARCADE_CHAPTERS.flatMap((c) => c.opponentIds);
     expect(flattened).toEqual(OPPONENTS.map((o) => o.id));

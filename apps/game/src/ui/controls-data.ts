@@ -21,7 +21,7 @@ const KEYBOARD_CONTROLS: ControlHintGroups = {
     { keys: ["J"], label: "Soco" },
     { keys: ["K"], label: "Chute / Rasteira" },
     { keys: ["L"], label: "Xingar" },
-    { keys: ["Espaço"], label: "BAN", isSuper: true },
+    { keys: ["Espaço"], label: "Ultimate", isSuper: true },
     { keys: ["T"], label: "Rir" },
   ],
 };
@@ -36,7 +36,7 @@ const GAMEPAD_CONTROLS: ControlHintGroups = {
     { keys: ["X", "A"], label: "Soco" },
     { keys: ["B"], label: "Chute" },
     { keys: ["Y"], label: "Xingar" },
-    { keys: ["R1", "R2"], label: "BAN", isSuper: true },
+    { keys: ["R1", "R2"], label: "Ultimate", isSuper: true },
     { keys: ["L1"], label: "Rir" },
   ],
 };

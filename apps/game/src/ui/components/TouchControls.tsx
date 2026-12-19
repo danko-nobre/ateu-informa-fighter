@@ -112,42 +112,98 @@ export function TouchControls(props: TouchControlsProps) {
         />
       </div>
 
-      <div class="pointer-events-auto absolute bottom-3 right-3 sm:bottom-5 sm:right-5 w-32 h-28 sm:w-44 sm:h-36 touch-none">
-        <button
-          type="button"
-          data-maction="punch"
-          onPointerDown={(e) => onActionDown("punch", e)}
-          class="arcade-btn absolute bottom-12 left-0 sm:bottom-14 sm:left-1 w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-emerald-500/65 active:bg-emerald-400/90 border-2 border-white/80 text-white font-black text-xs sm:text-sm shadow-lg"
-        >
-          SOCO
-        </button>
-        <button
-          type="button"
-          data-maction="kick"
-          onPointerDown={(e) => onActionDown("kick", e)}
-          class="arcade-btn absolute bottom-0 left-3 w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-blue-500/65 active:bg-blue-400/90 border-2 border-white/80 text-white font-black text-xs sm:text-sm shadow-lg"
-        >
-          CHUTE
-        </button>
+      <div class="pointer-events-auto absolute bottom-3 right-3 sm:bottom-5 sm:right-5 w-32 h-32 sm:w-44 sm:h-44 touch-none">
         <button
           type="button"
           data-maction="special"
+          aria-label="Xingar"
+          title="Xingar"
           onPointerDown={(e) => onActionDown("special", e)}
-          class="arcade-btn absolute bottom-14 right-0 sm:bottom-16 sm:right-0 w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-amber-400/70 active:bg-amber-300/95 border-2 border-white/80 text-neutral-950 font-black text-xs sm:text-sm shadow-lg"
+          class="arcade-btn absolute top-0 left-1/2 -translate-x-1/2 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-amber-400/75 active:bg-amber-300/95 border-2 border-white/85 text-neutral-950 shadow-lg flex items-center justify-center"
         >
-          SP
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="w-6 h-6 sm:w-7 sm:h-7"
+            aria-hidden="true"
+          >
+            <path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z" fill="currentColor" />
+            <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+            <path d="M18.5 6a8.5 8.5 0 0 1 0 12" />
+          </svg>
         </button>
+
+        <button
+          type="button"
+          data-maction="punch"
+          aria-label="Soco"
+          title="Soco"
+          onPointerDown={(e) => onActionDown("punch", e)}
+          class="arcade-btn absolute top-1/2 left-0 -translate-y-1/2 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-emerald-500/70 active:bg-emerald-400/95 border-2 border-white/85 text-white shadow-lg flex items-center justify-center"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            class="w-6 h-6 sm:w-7 sm:h-7"
+            aria-hidden="true"
+          >
+            <path d="M6 7a2 2 0 0 1 2-2h1a2 2 0 0 1 2 2v1h1V6a2 2 0 0 1 4 0v2h1a2 2 0 0 1 2 2v4a6 6 0 0 1-6 6H9a5 5 0 0 1-5-5v-3a2 2 0 0 1 2-2V7z" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          data-maction="kick"
+          aria-label="Chute"
+          title="Chute"
+          onPointerDown={(e) => onActionDown("kick", e)}
+          class="arcade-btn absolute bottom-0 left-1/2 -translate-x-1/2 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-blue-500/70 active:bg-blue-400/95 border-2 border-white/85 text-white shadow-lg flex items-center justify-center"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="w-6 h-6 sm:w-7 sm:h-7"
+            aria-hidden="true"
+          >
+            <path d="M7 4v9l-2 4h11a3 3 0 0 0 3-3v-1l-5-2V4H7z" fill="currentColor" />
+            <path d="M18 9l3-1" />
+            <path d="M19 13l3 1" />
+          </svg>
+        </button>
+
         <button
           id="mobileSuperBtn"
           type="button"
           data-maction="super"
+          aria-label="Ultimate"
+          title="Ultimate"
           onPointerDown={(e) => onActionDown("super", e)}
-          class="arcade-btn absolute bottom-1 right-1 w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-red-600/70 active:bg-red-500/95 border-2 border-white/80 text-white font-black text-xs sm:text-sm shadow-lg"
+          class="arcade-btn absolute top-1/2 right-0 -translate-y-1/2 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-red-600/75 active:bg-red-500/95 border-2 border-white/85 text-white shadow-lg flex items-center justify-center"
           classList={{
             "ring-4 ring-amber-300 animate-pulse": ui().superReady,
           }}
         >
-          BAN
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="w-6 h-6 sm:w-7 sm:h-7"
+            aria-hidden="true"
+          >
+            <path d="M14 4l6 6-3 3-6-6 3-3z" fill="currentColor" />
+            <path d="M12.5 8.5L4 17l3 3 8.5-8.5" />
+          </svg>
         </button>
       </div>
     </div>

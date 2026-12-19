@@ -45,6 +45,11 @@ const GRANDE_LIDER_FLEX_LINES = [
 ] as const;
 
 const SHOCKWAVE_DELAY_TICKS = 11;
+const GRANDE_LIDER_METER_MULT = 1.75;
+
+function getMeterMultiplier(fighter: Readonly<Fighter>): number {
+  return !fighter.isPlayer && fighter.opp?.id === "grande_lider" ? GRANDE_LIDER_METER_MULT : 1;
+}
 
 export function canAct(state: Readonly<GameState>, fighter: Readonly<Fighter>): boolean {
   return state.phase === "fight" && ACTABLE_STATES.includes(fighter.state);
@@ -117,7 +122,7 @@ export function triggerBasicAction(
   fighter.state = "taunt";
   fighter.stateTimer = 0;
   fighter.stateDur = oppId === "grande_lider" || oppId === "stalin_vargas" ? 54 : 32;
-  fighter.tauntCooldown = oppId === "grande_lider" ? 660 : oppId === "stalin_vargas" ? 480 : 240;
+  fighter.tauntCooldown = oppId === "grande_lider" ? 360 : oppId === "stalin_vargas" ? 480 : 240;
 
   if (fighter.isPlayer) {
     fighter.meter = Math.min(MAX_METER, fighter.meter + 14);
@@ -128,7 +133,7 @@ export function triggerBasicAction(
   }
 
   if (oppId === "grande_lider") {
-    fighter.meter = Math.min(MAX_METER, fighter.meter + 28);
+    fighter.meter = Math.min(MAX_METER, fighter.meter + 36);
     emitSfx(state, "flex");
     emitVoice(state, "taunt_camisa");
     spawnParticles(state, rng, fighter.x, fighter.y - 110, "#facc15", 18, 6);
@@ -140,7 +145,7 @@ export function triggerBasicAction(
       "#facc15",
       105,
     );
-    addFloatingText(state, fighter.x, fighter.y - 178, "SHAPE +28% SUPER!", "#facc15", 17);
+    addFloatingText(state, fighter.x, fighter.y - 178, "SHAPE +36% ULTIMATE!", "#facc15", 17);
     emitChat(state, "💪 O GRANDE LÍDER TIROU A CAMISA PRA DAR TAUNT!! KKKKKKK", {
       name: "viewer_das_3h",
       color: "#34d399",
@@ -217,8 +222,14 @@ export function applyDamage(
     defender.state = crouched ? "crouch_block" : "block";
     defender.stateTimer = 0;
     defender.stateDur = BLOCK_STUN_TICKS;
-    defender.meter = Math.min(MAX_METER, defender.meter + 6);
-    attacker.meter = Math.min(MAX_METER, attacker.meter + 4);
+    defender.meter = Math.min(
+      MAX_METER,
+      defender.meter + Math.round(6 * getMeterMultiplier(defender)),
+    );
+    attacker.meter = Math.min(
+      MAX_METER,
+      attacker.meter + Math.round(4 * getMeterMultiplier(attacker)),
+    );
     emitSfx(state, "block");
     spawnParticles(state, rng, hitX, hitY, "#38bdf8", 10, 5);
     addFloatingText(state, hitX, hitY - 22, "DEFENDEU!", "#38bdf8", 16);
@@ -232,8 +243,14 @@ export function applyDamage(
   defender.stateTimer = 0;
   defender.stateDur = isHeavy ? 18 : 12;
 
-  attacker.meter = Math.min(MAX_METER, attacker.meter + (isHeavy ? 14 : 9));
-  defender.meter = Math.min(MAX_METER, defender.meter + 10);
+  attacker.meter = Math.min(
+    MAX_METER,
+    attacker.meter + Math.round((isHeavy ? 14 : 9) * getMeterMultiplier(attacker)),
+  );
+  defender.meter = Math.min(
+    MAX_METER,
+    defender.meter + Math.round(10 * getMeterMultiplier(defender)),
+  );
   attacker.comboCount++;
   attacker.comboTimer = 70;
 
@@ -303,6 +320,7 @@ export function handleScreenCrackQteInput(
   if (crack.qteHits >= crack.qteNeeded) {
     crack.resolved = true;
     crack.timer = 20;
+    crack.invertedTimer = 0;
     addFloatingText(state, ARENA_WIDTH / 2, 195, "RACHA ANULADO! CONTRA-ATAQUE!", "#34d399", 24);
     emitChat(state, "🔥 PEDRO REAGIU A TEMPO E ANULOU O RACHA DO PARTIDO!!", {
       name: "mod_do_canal",

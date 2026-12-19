@@ -18,6 +18,10 @@ export function updateAI(
   const dist = Math.abs(ai.x - target.x);
   const dir = target.x > ai.x ? 1 : -1;
 
+  if (ai.opp.id === "grande_lider" && state.tick % 10 === 0) {
+    ai.meter = Math.min(MAX_METER, ai.meter + 1);
+  }
+
   if (
     ai.opp.id === "stalin_vargas" &&
     ai.tauntCooldown <= 0 &&
@@ -59,9 +63,10 @@ export function updateAI(
     return;
   }
 
-  if (ai.meter >= MAX_METER && dist < 500 && rng() < 0.35 * reactRate) {
+  const ultimateChance = ai.opp.id === "grande_lider" ? 0.72 * reactRate : 0.35 * reactRate;
+  if (ai.meter >= MAX_METER && dist < 560 && rng() < ultimateChance) {
     triggerAction(state, ai, "super", playerInput, rng);
-    ai.aiTimer = 30;
+    ai.aiTimer = ai.opp.id === "grande_lider" ? 20 : 30;
     return;
   }
 

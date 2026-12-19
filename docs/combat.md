@@ -15,13 +15,13 @@
 
 ## Golpes, barra e K.O.
 
-- **Pedro Ivo:** Soco (`J`/`Z`, `↓+J` baixo), Chute (`K`/`X`, `↓+K` rasteira, `↑+K` voadora), Especial/Xingamento (`L`/`C`), Provocar (`T`, `+14` barra), Super BAN (`Espaço`/`U`/`V` com barra em `100`).
+- **Pedro Ivo:** Soco (`J`/`Z`, `↓+J` baixo), Chute (`K`/`X`, `↓+K` rasteira, `↑+K` voadora), Especial/Xingamento (`L`/`C`), Provocar (`T`, `+14` barra), Ultimate (`Espaço`/`U`/`V` com barra em `100`).
 - **Dano base corpo a corpo:** soco `7`, rasteira `10`, chute/voadora `11`. Em estado de fúria (`furyTimer > 0`), o dano aumenta `35%`.
 - **Partida:** melhor de 3 rounds (`2` vitórias), relógio de `99s` por round. Ao zerar o HP ocorre `K.O.!!` com `hitstop = 14`; ao zerar o tempo vence quem tiver mais HP.
 
 ## Mecânicas especiais de chefes
 
 - **W.O. do Capitão Burnout:** ao cair para `<= 65%` de HP ou após `450` ticks (`7,5s`) de luta, o Grande Líder cai na arena gritando `"SECTÁRIO!!"`, o Capitão Burnout se rende com bandeira branca e Pedro vence a partida por W.O.
-- **Rachar Tudo (Grande Líder):** racha a tela e abre um QTE de `95` ticks exigindo `4` toques em soco ou super (`J`/`Z`/`Espaço`, controle ou touch). Completar anula o racha e contra-ataca com `12` de dano; falhar causa `14` de dano e inverte esquerda/direita por `240` ticks (`4s`).
+- **Rachar Tudo (Grande Líder):** o Grande Líder carrega barra `1.75×` mais rápido (além de ganho passivo) e prioriza rachar a tela. O racha inverte esquerda/direita imediatamente, bloqueia Xingar e Ultimate do Pedro Ivo enquanto ativo e abre um QTE de `95` ticks exigindo `4` toques em soco ou ultimate (`J`/`Z`/`Espaço`, controle ou touch). Completar anula o racha e contra-ataca com `12` de dano; falhar causa `14` de dano e mantém controles invertidos por `240` ticks (`4s`).
 - **Banimento para Sibéria (Stalin-Vargas):** projétil de gelo que congela o alvo por `85` ticks caso acerte sem defesa.
 - **Fúria Histórica (Stalin-Vargas):** taunt que concede `+30` de barra e `+35%` de dano por `260` ticks.

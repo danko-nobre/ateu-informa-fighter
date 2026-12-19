@@ -372,29 +372,36 @@ export function drawScreenCrack(ctx: CanvasRenderingContext2D, crack: Readonly<S
   ctx.stroke();
 
   if (!crack.resolved && crack.qteTimer > 0) {
-    ctx.fillStyle = "rgba(0,0,0,0.84)";
-    ctx.fillRect(ARENA_WIDTH / 2 - 250, ARENA_HEIGHT / 2 - 46, 500, 86);
-    ctx.strokeStyle = "#facc15";
+    ctx.fillStyle = "rgba(0,0,0,0.88)";
+    ctx.fillRect(ARENA_WIDTH / 2 - 275, ARENA_HEIGHT / 2 - 58, 550, 108);
+    ctx.strokeStyle = "#ef4444";
     ctx.lineWidth = 3;
-    ctx.strokeRect(ARENA_WIDTH / 2 - 250, ARENA_HEIGHT / 2 - 46, 500, 86);
+    ctx.strokeRect(ARENA_WIDTH / 2 - 275, ARENA_HEIGHT / 2 - 58, 550, 108);
     ctx.textAlign = "center";
     ctx.fillStyle = "#ef4444";
     ctx.font = "900 22px monospace";
-    ctx.fillText("PARTIDO RACHANDO!!", ARENA_WIDTH / 2, ARENA_HEIGHT / 2 - 14);
+    ctx.fillText("PARTIDO RACHANDO!!", ARENA_WIDTH / 2, ARENA_HEIGHT / 2 - 26);
     ctx.fillStyle = "#facc15";
-    ctx.font = "900 18px monospace";
+    ctx.font = "900 17px monospace";
     ctx.fillText(
       `APERTE [J] OU [ESPAÇO] RÁPIDO! (${crack.qteHits}/${crack.qteNeeded})`,
       ARENA_WIDTH / 2,
-      ARENA_HEIGHT / 2 + 20,
+      ARENA_HEIGHT / 2 + 4,
+    );
+    ctx.fillStyle = "#fca5a5";
+    ctx.font = "bold 13px monospace";
+    ctx.fillText(
+      "CONTROLES INVERTIDOS • XINGAR E ULTIMATE BLOQUEADOS!",
+      ARENA_WIDTH / 2,
+      ARENA_HEIGHT / 2 + 32,
     );
   } else if (crack.invertedTimer > 0) {
     ctx.textAlign = "center";
     ctx.fillStyle = "#000";
-    ctx.font = "900 16px monospace";
-    ctx.fillText("CONTROLES INVERTIDOS PELO RACHA!", ARENA_WIDTH / 2 + 1, 117);
+    ctx.font = "900 15px monospace";
+    ctx.fillText("CONTROLES INVERTIDOS • XINGAR E ULTIMATE BLOQUEADOS!", ARENA_WIDTH / 2 + 1, 117);
     ctx.fillStyle = "#ef4444";
-    ctx.fillText("CONTROLES INVERTIDOS PELO RACHA!", ARENA_WIDTH / 2, 116);
+    ctx.fillText("CONTROLES INVERTIDOS • XINGAR E ULTIMATE BLOQUEADOS!", ARENA_WIDTH / 2, 116);
   }
   ctx.restore();
 }

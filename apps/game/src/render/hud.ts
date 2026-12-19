@@ -97,9 +97,9 @@ export function drawHUD(
     ctx.fillStyle = "#000";
     ctx.font = "bold 13px monospace";
     ctx.textAlign = "left";
-    ctx.fillText("PISTOLA MAX! [ESPAÇO]", 94, 92);
+    ctx.fillText("ULTIMATE PRONTO! [ESPAÇO]", 94, 92);
     ctx.fillStyle = "#facc15";
-    ctx.fillText("PISTOLA MAX! [ESPAÇO]", 93, 91);
+    ctx.fillText("ULTIMATE PRONTO! [ESPAÇO]", 93, 91);
   }
 
   ctx.fillStyle = "#18181b";
@@ -226,7 +226,7 @@ export function drawSuperCutin(
     const px = isPlayer ? -120 + slide * 420 : ARENA_WIDTH + 120 - slide * 420;
     ctx.translate(px, cy + 165);
     if (!isPlayer) ctx.scale(-1, 1);
-    const fIdx = isPlayer ? 12 : 4;
+    const fIdx = 12;
     const col = fIdx % meta.cols;
     const row = Math.floor(fIdx / meta.cols);
     ctx.drawImage(

@@ -127,7 +127,7 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
   }
 
   if (opp.id === "grande_lider") {
-    if (rng() < 0.5) {
+    if (rng() < 0.25) {
       startHyperCutin(
         state,
         fighter,
@@ -141,7 +141,7 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
         state,
         fighter,
         "RACHAR TUDO!!",
-        "NOVO PARTIDO CRIADO! APERTE [J] PRA REAGIR!",
+        "CONTROLES INVERTIDOS! XINGAR E ULTIMATE BLOQUEADOS!",
         "#b91c1c",
         { kind: "lider_crack" },
       );
@@ -362,21 +362,25 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
     }
 
     case "lider_crack": {
-      addSpeech(state, fighter.side, "VOU RACHAR ESSE PARTIDO!!", "#fff", "#b91c1c", 120);
+      addSpeech(state, fighter.side, "RACHE IMEDIATAMENTE!!", "#fff", "#b91c1c", 120);
       emitSfx(state, "crack");
-      state.shake = 26;
+      state.shake = 28;
       state.screenCrack = {
         timer: QTE_TOTAL_TICKS,
         qteTimer: QTE_WINDOW_TICKS,
         qteHits: 0,
         qteNeeded: QTE_REQUIRED_HITS,
         resolved: false,
-        invertedTimer: 0,
+        invertedTimer: QTE_TOTAL_TICKS,
       };
-      emitChat(state, "⚡ GRANDE LÍDER RACHOU A TELA E CRIOU OUTRO PARTIDO!!", {
-        name: "mod_do_canal",
-        color: "#facc15",
-      });
+      emitChat(
+        state,
+        "⚡ GRANDE LÍDER RACHOU A TELA! CONTROLES INVERTIDOS E PEDRO SEM XINGAR/ULTIMATE!!",
+        {
+          name: "mod_do_canal",
+          color: "#facc15",
+        },
+      );
       return;
     }
 
