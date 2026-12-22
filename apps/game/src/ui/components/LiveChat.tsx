@@ -26,12 +26,12 @@ export function LiveChat(props: LiveChatProps) {
   return (
     <aside
       id="chatSidebar"
-      class="bg-[var(--card)] border border-[var(--border)] rounded-xl flex flex-col h-56 sm:h-64 lg:h-full lg:min-h-0 overflow-hidden"
+      class="bg-[var(--surface)] border border-[var(--border)] border-t-2 border-t-red-500 flex flex-col h-56 sm:h-64 lg:h-full lg:min-h-0 overflow-hidden"
     >
-      <div class="flex items-center justify-between px-3 py-2 border-b border-[var(--border)] shrink-0">
+      <div class="flex items-center justify-between px-3 py-2 border-b border-[var(--border)] bg-[#0b0e16] shrink-0">
         <div class="flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-red-500 live-dot" />
-          <span class="text-xs font-bold">Chat ao vivo</span>
+          <span class="w-2 h-2 bg-red-500 live-dot" />
+          <span class="font-display text-xs font-black uppercase tracking-wider">CHAT AO VIVO</span>
         </div>
         <span id="viewerCount" class="text-[11px] font-mono text-[var(--muted-foreground)]">
           {ui().viewerCount.toLocaleString("pt-BR")}
@@ -67,11 +67,11 @@ export function LiveChat(props: LiveChatProps) {
           value={draft()}
           onInput={(e) => setDraft(e.currentTarget.value)}
           placeholder="Comentar na live..."
-          class="flex-1 min-w-0 bg-[var(--background)] border border-[var(--border)] rounded-lg px-2.5 py-1 text-xs text-[var(--foreground)] focus:outline-none"
+          class="flex-1 min-w-0 bg-[var(--background)] border border-[var(--border)] px-2.5 py-1 text-xs text-[var(--foreground)] focus:outline-none focus:border-amber-400"
         />
         <button
           type="submit"
-          class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-bold cursor-pointer"
+          class="px-3 py-1 bg-red-600 hover:bg-red-500 text-white text-xs font-black cursor-pointer"
         >
           ➤
         </button>

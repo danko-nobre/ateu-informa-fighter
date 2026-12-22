@@ -42,7 +42,7 @@ export function App(props: AppProps) {
         <div
           ref={playerWrapRef}
           id="playerWrap"
-          class="player-wrap relative bg-black rounded-xl overflow-hidden border border-[var(--border)] shadow-2xl aspect-video w-full lg:flex-1 lg:min-h-0 lg:aspect-auto flex items-center justify-center"
+          class="player-wrap relative bg-black overflow-hidden border-2 border-[var(--border)] shadow-2xl aspect-video w-full lg:flex-1 lg:min-h-0 lg:aspect-auto flex items-center justify-center"
         >
           <div id="stageFrame" class="stage-frame relative overflow-hidden">
             <canvas

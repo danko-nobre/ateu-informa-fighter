@@ -7,8 +7,21 @@ import type {
   SuperCutin,
 } from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
+import {
+  drawArcadeLifeBar,
+  drawArcadeMeterBar,
+  drawBadgeText,
+  drawCenterShield,
+  drawComboBadge,
+  drawHudText,
+  drawNameplate,
+  drawRoundPips,
+  HUD_FONT,
+  traceChamferRect,
+  traceSlantedRect,
+} from "./hud-primitives";
 
-const SPEED_LINE_COLORS = ["#38bdf8", "#facc15", "#ef4444", "#ffffff", "#22c55e"] as const;
+const SPEED_LINE_COLORS = ["#22d3ee", "#facc15", "#ef4444", "#ffffff", "#38bdf8"] as const;
 
 export function drawHUD(
   ctx: CanvasRenderingContext2D,
@@ -16,121 +29,155 @@ export function drawHUD(
   assets: RenderAssets,
 ): void {
   const { p1, p2 } = state;
-
-  ctx.fillStyle = "#1d4ed8";
-  ctx.fillRect(16, 12, 68, 68);
-  if (isImageReady(assets.pedroPortrait)) {
-    ctx.drawImage(assets.pedroPortrait, 19, 15, 62, 62);
-  }
-  ctx.strokeStyle = "#facc15";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(16, 12, 68, 68);
-
   const opp = p2.opp;
-  ctx.fillStyle = opp?.color ?? "#dc2626";
-  ctx.fillRect(ARENA_WIDTH - 84, 12, 68, 68);
+  const p2Accent = opp?.color ?? "#ef4444";
+
+  ctx.save();
+  traceChamferRect(ctx, 14, 12, 66, 66, 10);
+  ctx.fillStyle = "#0e7490";
+  ctx.fill();
+  ctx.save();
+  traceChamferRect(ctx, 16, 14, 62, 62, 8);
+  ctx.clip();
+  if (isImageReady(assets.pedroPortrait)) {
+    ctx.drawImage(assets.pedroPortrait, 16, 14, 62, 62);
+  }
+  ctx.restore();
+  traceChamferRect(ctx, 14, 12, 66, 66, 10);
+  ctx.strokeStyle = "#facc15";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  traceSlantedRect(ctx, 14, 64, 30, 15, 4);
+  ctx.fillStyle = "#22d3ee";
+  ctx.fill();
+  drawBadgeText(ctx, "P1", 31, 72, 11, "#090b10");
+
+  traceChamferRect(ctx, ARENA_WIDTH - 80, 12, 66, 66, 10);
+  ctx.fillStyle = p2Accent;
+  ctx.fill();
   const oppImg = opp ? assets.sprites[opp.id] : undefined;
   if (isImageReady(oppImg)) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    ctx.beginPath();
-    ctx.rect(ARENA_WIDTH - 81, 15, 62, 62);
+    traceChamferRect(ctx, ARENA_WIDTH - 78, 14, 62, 62, 8);
     ctx.clip();
-    ctx.translate(ARENA_WIDTH - 19, 15);
+    ctx.translate(ARENA_WIDTH - 16, 14);
     ctx.scale(-1, 1);
     ctx.drawImage(oppImg, 28, 8, 200, 200, 0, 0, 62, 62);
     ctx.restore();
   }
+  traceChamferRect(ctx, ARENA_WIDTH - 80, 12, 66, 66, 10);
   ctx.strokeStyle = "#facc15";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(ARENA_WIDTH - 84, 12, 68, 68);
-
-  ctx.font = "900 18px monospace";
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#000";
-  ctx.fillText("PEDRO IVO", 95, 32);
-  ctx.fillStyle = "#fff";
-  ctx.fillText("PEDRO IVO", 93, 30);
-
-  ctx.textAlign = "right";
-  ctx.fillStyle = "#000";
-  ctx.fillText(p2.name, ARENA_WIDTH - 92, 32);
-  ctx.fillStyle = "#fff";
-  ctx.fillText(p2.name, ARENA_WIDTH - 94, 30);
-
-  const barW = 336;
-  const barH = 22;
-  ctx.fillStyle = "#7f1d1d";
-  ctx.fillRect(93, 38, barW, barH);
-  const p1Disp = Math.max(0, p1.displayHp / p1.maxHp) * barW;
-  const p1Curr = Math.max(0, p1.hp / p1.maxHp) * barW;
-  ctx.fillStyle = "#ef4444";
-  ctx.fillRect(93 + (barW - p1Disp), 38, p1Disp, barH);
-  ctx.fillStyle = "#facc15";
-  ctx.fillRect(93 + (barW - p1Curr), 38, p1Curr, barH);
-  ctx.strokeStyle = "#fff";
   ctx.lineWidth = 3;
-  ctx.strokeRect(93, 38, barW, barH);
+  ctx.stroke();
 
-  ctx.fillStyle = "#7f1d1d";
-  ctx.fillRect(ARENA_WIDTH - 93 - barW, 38, barW, barH);
-  const p2Disp = Math.max(0, p2.displayHp / p2.maxHp) * barW;
-  const p2Curr = Math.max(0, p2.hp / p2.maxHp) * barW;
+  traceSlantedRect(ctx, ARENA_WIDTH - 48, 64, 32, 15, -4);
   ctx.fillStyle = "#ef4444";
-  ctx.fillRect(ARENA_WIDTH - 93 - barW, 38, p2Disp, barH);
-  ctx.fillStyle = "#facc15";
-  ctx.fillRect(ARENA_WIDTH - 93 - barW, 38, p2Curr, barH);
-  ctx.strokeStyle = "#fff";
-  ctx.strokeRect(ARENA_WIDTH - 93 - barW, 38, barW, barH);
+  ctx.fill();
+  drawBadgeText(ctx, "CPU", ARENA_WIDTH - 34, 72, 11, "#ffffff");
+  ctx.restore();
 
-  const mW = 220;
-  const mH = 10;
-  ctx.fillStyle = "#18181b";
-  ctx.fillRect(93, 66, mW, mH);
-  ctx.fillStyle = p1.meter >= MAX_METER ? (state.tick % 10 < 5 ? "#ef4444" : "#facc15") : "#38bdf8";
-  ctx.fillRect(93, 66, (p1.meter / MAX_METER) * mW, mH);
-  ctx.strokeStyle = "#a1a1aa";
-  ctx.lineWidth = 1.5;
-  ctx.strokeRect(93, 66, mW, mH);
+  drawNameplate(ctx, "PEDRO IVO", 88, 21, "left", "#22d3ee", 14);
+  drawNameplate(ctx, p2.name, ARENA_WIDTH - 88, 21, "right", p2Accent, 14);
+
+  const barW = 338;
+  const barH = 22;
+  drawArcadeLifeBar(ctx, {
+    x: 88,
+    y: 35,
+    w: barW,
+    h: barH,
+    ratio: p1.hp / p1.maxHp,
+    displayRatio: p1.displayHp / p1.maxHp,
+    fillFrom: "right",
+    skew: -10,
+    tick: state.tick,
+    accentStart: "#22c55e",
+    accentEnd: "#facc15",
+  });
+
+  drawArcadeLifeBar(ctx, {
+    x: ARENA_WIDTH - 88 - barW,
+    y: 35,
+    w: barW,
+    h: barH,
+    ratio: p2.hp / p2.maxHp,
+    displayRatio: p2.displayHp / p2.maxHp,
+    fillFrom: "left",
+    skew: 10,
+    tick: state.tick,
+    accentStart: "#facc15",
+    accentEnd: "#22c55e",
+  });
+
+  drawArcadeMeterBar(ctx, {
+    x: 112,
+    y: 63,
+    w: 224,
+    h: 11,
+    ratio: p1.meter / MAX_METER,
+    fillFrom: "left",
+    skew: -6,
+    tick: state.tick,
+    color: "#22d3ee",
+    maxColor: "#ef4444",
+    tag: "ULT",
+  });
+
   if (p1.meter >= MAX_METER) {
-    ctx.fillStyle = "#000";
-    ctx.font = "bold 13px monospace";
-    ctx.textAlign = "left";
-    ctx.fillText("ULTIMATE PRONTO! [ESPAÇO]", 94, 92);
-    ctx.fillStyle = "#facc15";
-    ctx.fillText("ULTIMATE PRONTO! [ESPAÇO]", 93, 91);
+    const isGold = state.tick % 12 < 6;
+    traceSlantedRect(ctx, 88, 79, 204, 18, 6);
+    ctx.fillStyle = isGold ? "#facc15" : "#ef4444";
+    ctx.fill();
+    drawBadgeText(ctx, "ULTIMATE PRONTO! [ESPAÇO]", 192, 88.5, 11, isGold ? "#090b10" : "#ffffff");
   }
 
-  ctx.fillStyle = "#18181b";
-  ctx.fillRect(ARENA_WIDTH - 93 - mW, 66, mW, mH);
-  ctx.fillStyle = p2.meter >= MAX_METER ? "#ef4444" : "#c084fc";
-  ctx.fillRect(ARENA_WIDTH - 93 - (p2.meter / MAX_METER) * mW, 66, (p2.meter / MAX_METER) * mW, mH);
-  ctx.strokeStyle = "#a1a1aa";
-  ctx.strokeRect(ARENA_WIDTH - 93 - mW, 66, mW, mH);
+  drawArcadeMeterBar(ctx, {
+    x: ARENA_WIDTH - 112 - 224,
+    y: 63,
+    w: 224,
+    h: 11,
+    ratio: p2.meter / MAX_METER,
+    fillFrom: "right",
+    skew: 6,
+    tick: state.tick,
+    color: "#c084fc",
+    maxColor: "#ef4444",
+    tag: "ULT",
+  });
 
-  ctx.font = "bold 18px sans-serif";
-  ctx.fillStyle = "#facc15";
-  ctx.textAlign = "right";
-  ctx.fillText("★".repeat(state.p1Wins) + "☆".repeat(Math.max(0, 2 - state.p1Wins)), 426, 82);
-  ctx.textAlign = "left";
-  ctx.fillText(
-    "★".repeat(state.p2Wins) + "☆".repeat(Math.max(0, 2 - state.p2Wins)),
-    ARENA_WIDTH - 426,
-    82,
+  drawRoundPips(ctx, 424, 65, state.p1Wins, 2, -1);
+  drawRoundPips(ctx, ARENA_WIDTH - 424, 65, state.p2Wins, 2, 1);
+
+  drawCenterShield(
+    ctx,
+    ARENA_WIDTH / 2,
+    10,
+    104,
+    78,
+    66,
+    state.roundTime <= 15 ? "#ef4444" : "#facc15",
+  );
+  drawHudText(ctx, "VS", ARENA_WIDTH / 2, 23, 12, "#f97316", "center", true);
+  drawHudText(
+    ctx,
+    String(state.roundTime).padStart(2, "0"),
+    ARENA_WIDTH / 2,
+    50,
+    36,
+    state.roundTime <= 15 ? "#ef4444" : "#facc15",
+    "center",
+    false,
   );
 
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#000";
-  ctx.font = "900 34px monospace";
-  ctx.fillText(String(state.roundTime).padStart(2, "0"), ARENA_WIDTH / 2 + 2, 62);
-  ctx.fillStyle = state.roundTime <= 15 ? "#ef4444" : "#facc15";
-  ctx.fillText(String(state.roundTime).padStart(2, "0"), ARENA_WIDTH / 2, 60);
-  ctx.fillStyle = "#000";
-  ctx.font = "900 15px monospace";
-  ctx.fillText("VS", ARENA_WIDTH / 2 + 1, 29);
-  ctx.fillStyle = "#f97316";
-  ctx.fillText("VS", ARENA_WIDTH / 2, 28);
+  if (p1.comboCount >= 2) {
+    drawComboBadge(ctx, p1.comboCount, 20, 122, "left");
+  }
+  if (p2.comboCount >= 2) {
+    drawComboBadge(ctx, p2.comboCount, ARENA_WIDTH - 20, 122, "right");
+  }
 }
 
 function resolveBubbleAnchor(
@@ -147,18 +194,20 @@ export function drawSpeechBubbles(ctx: CanvasRenderingContext2D, state: Readonly
     const anchor = resolveBubbleAnchor(state, b);
     if (!anchor) continue;
     ctx.save();
-    ctx.font = "bold 15px monospace";
-    const tw = ctx.measureText(b.text).width + 22;
-    const bx = Math.max(tw / 2 + 10, Math.min(ARENA_WIDTH - tw / 2 - 10, anchor.x));
+    ctx.font = `italic 900 14px ${HUD_FONT}`;
+    const tw = ctx.measureText(b.text).width + 26;
+    const bx = Math.max(tw / 2 + 12, Math.min(ARENA_WIDTH - tw / 2 - 12, anchor.x));
     const by = anchor.y - 208;
+    traceSlantedRect(ctx, bx - tw / 2, by - 22, tw, 28, 6);
     ctx.fillStyle = b.bg;
-    ctx.fillRect(bx - tw / 2, by - 22, tw, 30);
-    ctx.strokeStyle = "#111";
+    ctx.fill();
+    ctx.strokeStyle = "#090b10";
     ctx.lineWidth = 3;
-    ctx.strokeRect(bx - tw / 2, by - 22, tw, 30);
+    ctx.stroke();
     ctx.fillStyle = b.color;
     ctx.textAlign = "center";
-    ctx.fillText(b.text, bx, by - 2);
+    ctx.textBaseline = "middle";
+    ctx.fillText(b.text, bx + 2, by - 8);
     ctx.restore();
   }
 }
@@ -170,12 +219,7 @@ export function drawFloatingTexts(
   for (const ft of texts) {
     ctx.save();
     ctx.globalAlpha = Math.min(1, ft.life / 18);
-    ctx.font = `900 ${ft.size}px monospace`;
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#000";
-    ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
-    ctx.fillStyle = ft.color;
-    ctx.fillText(ft.text, ft.x, ft.y);
+    drawHudText(ctx, ft.text, ft.x, ft.y, ft.size, ft.color, "center", true);
     ctx.restore();
   }
 }
@@ -189,7 +233,7 @@ export function drawSuperCutin(
   const prog = 1 - sc.timer / sc.maxTimer;
   const isPlayer = sc.fighterSide === "p1";
   ctx.save();
-  ctx.fillStyle = "rgba(5, 5, 18, 0.90)";
+  ctx.fillStyle = "rgba(6, 9, 18, 0.92)";
   ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
 
   const colors = [...SPEED_LINE_COLORS, sc.color];
@@ -206,12 +250,12 @@ export function drawSuperCutin(
   const cx = isPlayer ? 310 : ARENA_WIDTH - 310;
   const cy = ARENA_HEIGHT / 2;
   const rad = 110 + prog * 130;
-  ctx.fillStyle = "rgba(186, 230, 253, 0.25)";
+  ctx.fillStyle = "rgba(34, 211, 238, 0.22)";
   ctx.beginPath();
   ctx.arc(cx, cy, rad, 0, Math.PI * 2);
   ctx.fill();
   ctx.strokeStyle = "#e0f2fe";
-  ctx.lineWidth = 8;
+  ctx.lineWidth = 7;
   ctx.beginPath();
   ctx.arc(cx, cy, rad, 0, Math.PI * 2);
   ctx.stroke();
@@ -243,32 +287,36 @@ export function drawSuperCutin(
     ctx.restore();
   }
 
-  ctx.fillStyle = "rgba(0,0,0,0.82)";
-  ctx.fillRect(0, ARENA_HEIGHT - 118, ARENA_WIDTH, 94);
+  ctx.fillStyle = "rgba(9, 11, 16, 0.9)";
+  ctx.fillRect(0, ARENA_HEIGHT - 118, ARENA_WIDTH, 96);
   ctx.fillStyle = sc.color;
   ctx.fillRect(0, ARENA_HEIGHT - 122, ARENA_WIDTH, 5);
-  ctx.fillRect(0, ARENA_HEIGHT - 24, ARENA_WIDTH, 5);
+  ctx.fillRect(0, ARENA_HEIGHT - 22, ARENA_WIDTH, 5);
 
-  ctx.textAlign = "center";
-  ctx.font = "900 38px monospace";
-  ctx.fillStyle = "#000";
-  ctx.fillText(sc.title, ARENA_WIDTH / 2 + 3, ARENA_HEIGHT - 68);
-  ctx.fillStyle = "#facc15";
-  ctx.fillText(sc.title, ARENA_WIDTH / 2, ARENA_HEIGHT - 71);
-
-  ctx.font = "bold 16px monospace";
-  ctx.fillStyle = "#ffffff";
-  ctx.fillText(sc.subtitle, ARENA_WIDTH / 2, ARENA_HEIGHT - 38);
+  drawHudText(ctx, sc.title, ARENA_WIDTH / 2, ARENA_HEIGHT - 76, 42, "#facc15", "center", true);
+  drawHudText(ctx, sc.subtitle, ARENA_WIDTH / 2, ARENA_HEIGHT - 40, 17, "#f8fafc", "center", false);
   ctx.restore();
 }
 
 export function drawAnnouncer(ctx: CanvasRenderingContext2D, text: string): void {
+  const isKo = text === "K.O.!!" || text === "W.O.!!";
   ctx.save();
-  ctx.textAlign = "center";
-  ctx.font = "900 68px monospace";
-  ctx.fillStyle = "#000";
-  ctx.fillText(text, ARENA_WIDTH / 2 + 4, ARENA_HEIGHT / 2 + 4);
-  ctx.fillStyle = text === "K.O.!!" || text === "W.O.!!" ? "#ef4444" : "#facc15";
-  ctx.fillText(text, ARENA_WIDTH / 2, ARENA_HEIGHT / 2);
+  traceSlantedRect(ctx, ARENA_WIDTH / 2 - 230, ARENA_HEIGHT / 2 - 44, 460, 86, 18);
+  ctx.fillStyle = "rgba(9, 11, 16, 0.78)";
+  ctx.fill();
+  ctx.strokeStyle = isKo ? "#ef4444" : "#facc15";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  drawHudText(
+    ctx,
+    text,
+    ARENA_WIDTH / 2,
+    ARENA_HEIGHT / 2 + 2,
+    72,
+    isKo ? "#ef4444" : "#facc15",
+    "center",
+    true,
+  );
   ctx.restore();
 }

@@ -80,22 +80,22 @@ export function TouchControls(props: TouchControlsProps) {
       class="absolute inset-0 z-10 pointer-events-none select-none"
       classList={{ hidden: !isVisible() }}
     >
-      <div class="pointer-events-auto absolute top-2 right-2 flex items-center gap-1.5">
+      <div class="pointer-events-auto absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
         <button
           id="mobileFullscreenBtn"
           type="button"
           onClick={() => props.controller.toggleFullscreen()}
-          class="px-2.5 py-1 rounded-md bg-black/65 border border-white/25 text-[11px] font-bold text-white"
+          class="arcade-btn-frame px-2.5 py-1 text-[10px] bg-[#0b0e16]/85"
         >
-          {ui().fullscreen ? "Sair" : "Tela cheia"}
+          {ui().fullscreen ? "SAIR" : "TELA CHEIA"}
         </button>
         <button
           id="landscapeMenuBtn"
           type="button"
           onClick={() => props.controller.togglePause()}
-          class="hidden px-2.5 py-1 rounded-md bg-black/65 border border-white/25 text-[11px] font-bold text-white"
+          class="hidden arcade-btn-frame px-2.5 py-1 text-[10px] bg-[#0b0e16]/85"
         >
-          Pausa
+          PAUSA
         </button>
       </div>
 

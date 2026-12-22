@@ -9,6 +9,17 @@ import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
 import type { Rng, SheetKey } from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
 import { drawEnergyOrb, drawGoldenCoin, drawParticleList } from "./fx";
+import {
+  drawArcadeLifeBar,
+  drawArcadeMeterBar,
+  drawBadgeText,
+  drawCenterShield,
+  drawComboBadge,
+  drawHudText,
+  drawNameplate,
+  traceChamferRect,
+  traceSlantedRect,
+} from "./hud-primitives";
 
 const WALK_SEQUENCE = [1, 2, 3, 2] as const;
 
@@ -50,15 +61,7 @@ function drawText(
   color: string,
   align: CanvasTextAlign = "left",
 ): void {
-  ctx.font = `900 ${size}px system-ui, sans-serif`;
-  ctx.textAlign = align;
-  ctx.textBaseline = "middle";
-  ctx.strokeStyle = "#120e10";
-  ctx.lineWidth = Math.max(2, size / 8);
-  ctx.lineJoin = "round";
-  ctx.strokeText(str, x, y);
-  ctx.fillStyle = color;
-  ctx.fillText(str, x, y);
+  drawHudText(ctx, str, x, y, size, color, align, true);
 }
 
 function drawBar(
@@ -71,14 +74,14 @@ function drawBar(
   color: string,
 ): void {
   const filled = w * clamp(ratio, 0, 1);
-  ctx.fillStyle = "#1a1317";
+  ctx.fillStyle = "#090b10";
   ctx.fillRect(x - 2, y - 2, w + 4, h + 4);
-  ctx.fillStyle = "#2c1d23";
+  ctx.fillStyle = "#1e293b";
   ctx.fillRect(x, y, w, h);
   ctx.fillStyle = color;
   ctx.fillRect(x, y, filled, h);
-  ctx.fillStyle = "rgba(255,255,255,0.22)";
-  ctx.fillRect(x, y, filled, Math.max(1, h / 4));
+  ctx.fillStyle = "rgba(255,255,255,0.28)";
+  ctx.fillRect(x, y, filled, Math.max(1, h / 3));
 }
 
 function drawBackground(
@@ -321,10 +324,28 @@ function drawActor(
   }
 
   if (!actor.dead && actor.showLabel) {
-    const bw = actor.boss ? 142 : 78;
-    const top = y - size - 12;
-    drawText(ctx, actor.name, x, top - 10, actor.name.length > 16 ? 9 : 11, "#f5eddf", "center");
-    drawBar(ctx, x - bw / 2, top, bw, 5, actor.hp / actor.maxHp, actor.color);
+    const bw = actor.boss ? 142 : 84;
+    const top = y - size - 14;
+    const labelW = Math.max(bw, actor.name.length * 6.8 + 14);
+    ctx.save();
+    traceSlantedRect(ctx, x - labelW / 2, top - 22, labelW, 17, 4);
+    ctx.fillStyle = "rgba(9, 11, 16, 0.86)";
+    ctx.fill();
+    ctx.strokeStyle = actor.boss ? "#facc15" : "rgba(255, 255, 255, 0.2)";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    ctx.restore();
+    drawHudText(
+      ctx,
+      actor.name,
+      x + 2,
+      top - 13,
+      actor.name.length > 16 ? 10 : 11,
+      actor.boss ? "#facc15" : "#f8fafc",
+      "center",
+      true,
+    );
+    drawBar(ctx, x - bw / 2, top, bw, 6, actor.hp / actor.maxHp, actor.color);
   }
 }
 
@@ -380,58 +401,235 @@ function drawParticlesAndFloaters(
   ctx.globalAlpha = 1;
 }
 
-function drawHud(ctx: CanvasRenderingContext2D, state: Readonly<BrawlerState>): void {
+function drawAbilityStrip(ctx: CanvasRenderingContext2D, state: Readonly<BrawlerState>): void {
+  if (state.phase !== "fight" && state.phase !== "travel") return;
+  const p = state.player;
+  const slots = [
+    { key: "J", name: "SOCO", unlocked: true, cdRatio: 0, energyOk: true },
+    { key: "K", name: "CHUTE", unlocked: true, cdRatio: 0, energyOk: true },
+    {
+      key: "L",
+      name: "XINGAR",
+      unlocked: state.unlocks >= 1,
+      cdRatio: clamp(p.specialCd / 145, 0, 1),
+      energyOk: p.energy >= 15,
+    },
+    {
+      key: "ESP",
+      name: "BAN",
+      unlocked: state.unlocks >= 2,
+      cdRatio: clamp(p.banCd / 310, 0, 1),
+      energyOk: p.energy >= 32,
+    },
+    {
+      key: "T/Q",
+      name: "ULT",
+      unlocked: state.unlocks >= 3,
+      cdRatio: clamp(p.ultimateCd / 520, 0, 1),
+      energyOk: p.energy >= 48,
+    },
+  ] as const;
+
+  const slotW = 86;
+  const gap = 8;
+  const totalW = slots.length * slotW + (slots.length - 1) * gap;
+  const startX = (ARENA_WIDTH - totalW) / 2;
+  const y = ARENA_HEIGHT - 36;
+
+  ctx.save();
+  slots.forEach((slot, idx) => {
+    const sx = startX + idx * (slotW + gap);
+    const ready = slot.unlocked && slot.cdRatio <= 0 && slot.energyOk;
+    traceSlantedRect(ctx, sx, y, slotW, 24, 5);
+    ctx.fillStyle = slot.unlocked ? "rgba(9, 11, 16, 0.88)" : "rgba(9, 11, 16, 0.52)";
+    ctx.fill();
+    ctx.strokeStyle = ready ? (idx >= 3 ? "#facc15" : "#22d3ee") : "rgba(148, 163, 184, 0.28)";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    if (slot.unlocked && slot.cdRatio > 0) {
+      ctx.save();
+      traceSlantedRect(ctx, sx, y, slotW, 24, 5);
+      ctx.clip();
+      ctx.fillStyle = "rgba(250, 204, 21, 0.26)";
+      ctx.fillRect(sx, y, slotW * (1 - slot.cdRatio), 24);
+      ctx.restore();
+    }
+
+    drawHudText(
+      ctx,
+      slot.key,
+      sx + 16,
+      y + 12.5,
+      10,
+      slot.unlocked ? "#facc15" : "#64748b",
+      "center",
+      false,
+    );
+    drawHudText(
+      ctx,
+      slot.unlocked ? slot.name : "LOCK",
+      sx + 56,
+      y + 12.5,
+      10,
+      ready ? "#f8fafc" : "#64748b",
+      "center",
+      true,
+    );
+  });
+  ctx.restore();
+}
+
+function drawHud(
+  ctx: CanvasRenderingContext2D,
+  state: Readonly<BrawlerState>,
+  assets: RenderAssets,
+): void {
   const p = state.player;
   const stageName = (BRAWLER_STAGES[state.stageIndex] ?? BRAWLER_STAGES[0])?.name ?? "Vale do Nilo";
   const boss = state.enemies.find((e) => e.boss && e.hp > 0);
   const aliveCount = state.enemies.filter((e) => e.hp > 0).length;
 
   ctx.save();
-  ctx.fillStyle = "rgba(17, 13, 22, 0.85)";
-  ctx.fillRect(13, 12, 345, 72);
-  drawText(ctx, "PEDRO IVO", 22, 24, 15, "#ffe3a0");
-  drawText(ctx, `NV. ${state.unlocks + 1}`, 346, 24, 12, "#ffe3a0", "right");
-  drawBar(ctx, 23, 38, 325, 17, p.hp / p.maxHp, "#54cf69");
-  drawText(ctx, `${Math.ceil(p.hp)} / ${p.maxHp}`, 184, 46, 11, "#ffffff", "center");
-  drawBar(ctx, 23, 62, 235, 8, p.energy / 100, "#51c9f4");
-  drawText(ctx, "ENERGIA", 267, 66, 10, "#abdef9");
+  traceChamferRect(ctx, 14, 12, 62, 62, 9);
+  ctx.fillStyle = "#0e7490";
+  ctx.fill();
+  ctx.save();
+  traceChamferRect(ctx, 16, 14, 58, 58, 7);
+  ctx.clip();
+  if (isImageReady(assets.pedroPortrait)) {
+    ctx.drawImage(assets.pedroPortrait, 16, 14, 58, 58);
+  }
+  ctx.restore();
+  traceChamferRect(ctx, 14, 12, 62, 62, 9);
+  ctx.strokeStyle = "#facc15";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
 
-  ctx.fillStyle = "rgba(17, 13, 22, 0.85)";
-  ctx.fillRect(399, 13, 162, 52);
-  drawText(ctx, stageName.toUpperCase(), 480, 26, 11, "#ffe4b0", "center");
-  drawText(ctx, `0${state.stageIndex + 1} / 04`, 480, 46, 17, "#f8d172", "center");
+  traceSlantedRect(ctx, 14, 60, 42, 15, 4);
+  ctx.fillStyle = "#facc15";
+  ctx.fill();
+  drawBadgeText(ctx, `NV.${state.unlocks + 1}`, 37, 68, 11, "#090b10");
 
-  ctx.fillStyle = "rgba(17, 13, 22, 0.85)";
-  ctx.fillRect(605, 12, 342, 72);
+  drawNameplate(ctx, `PEDRO IVO  ${Math.ceil(p.hp)}/${p.maxHp}`, 84, 21, "left", "#22d3ee", 13);
+  drawArcadeLifeBar(ctx, {
+    x: 84,
+    y: 34,
+    w: 296,
+    h: 20,
+    ratio: p.hp / p.maxHp,
+    fillFrom: "left",
+    skew: -8,
+    tick: state.tick,
+    accentStart: "#22c55e",
+    accentEnd: "#facc15",
+  });
+  drawArcadeMeterBar(ctx, {
+    x: 112,
+    y: 60,
+    w: 218,
+    h: 10,
+    ratio: p.energy / 100,
+    fillFrom: "left",
+    skew: -6,
+    tick: state.tick,
+    color: "#22d3ee",
+    maxColor: "#22d3ee",
+    tag: "EN",
+  });
+
+  drawCenterShield(ctx, ARENA_WIDTH / 2, 10, 174, 142, 58, "#facc15");
+  drawHudText(ctx, stageName.toUpperCase(), ARENA_WIDTH / 2, 24, 11, "#facc15", "center", true);
+  drawHudText(
+    ctx,
+    `0${state.stageIndex + 1} / 04`,
+    ARENA_WIDTH / 2,
+    46,
+    22,
+    "#f8fafc",
+    "center",
+    false,
+  );
+
   if (boss) {
-    drawText(ctx, boss.name, 617, 24, 15, "#ffe3a0");
-    drawText(ctx, "CHEFE", 935, 24, 11, "#ffc29d", "right");
-    drawBar(ctx, 618, 38, 317, 17, boss.hp / boss.maxHp, boss.color);
-    drawText(ctx, `${Math.ceil(boss.hp)} / ${boss.maxHp}`, 776, 46, 11, "#ffffff", "center");
-    drawText(ctx, `XP ${state.xp}  •  KO ${state.kos}`, 937, 67, 11, "#eee1c9", "right");
+    drawNameplate(
+      ctx,
+      `CHEFE • ${boss.name}  ${Math.ceil(boss.hp)}/${boss.maxHp}`,
+      ARENA_WIDTH - 16,
+      21,
+      "right",
+      boss.color,
+      13,
+    );
+    drawArcadeLifeBar(ctx, {
+      x: ARENA_WIDTH - 322,
+      y: 34,
+      w: 306,
+      h: 20,
+      ratio: boss.hp / boss.maxHp,
+      fillFrom: "left",
+      skew: 8,
+      tick: state.tick,
+      accentStart: "#ef4444",
+      accentEnd: boss.color,
+    });
+    drawNameplate(
+      ctx,
+      `XP ${state.xp}  •  KO ${state.kos}`,
+      ARENA_WIDTH - 16,
+      67,
+      "right",
+      "#facc15",
+      11,
+    );
   } else {
-    drawText(ctx, "LINHA AUXILIAR", 617, 25, 14, "#ffe3a0");
-    drawText(ctx, `XP ${state.xp}`, 935, 25, 14, "#f6d575", "right");
-    drawText(ctx, `DERROTADOS ${state.kos}`, 617, 50, 13, "#efe1cd");
-    drawText(ctx, `ATIVOS ${aliveCount}`, 936, 50, 13, "#ffe3a0", "right");
+    traceSlantedRect(ctx, ARENA_WIDTH - 318, 12, 304, 62, 10);
+    ctx.fillStyle = "rgba(9, 11, 16, 0.88)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(250, 204, 21, 0.55)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    drawHudText(ctx, "LINHA AUXILIAR", ARENA_WIDTH - 300, 27, 13, "#facc15", "left", true);
+    drawHudText(ctx, `XP ${state.xp}`, ARENA_WIDTH - 28, 27, 14, "#22d3ee", "right", true);
+    drawHudText(ctx, `DERROTADOS ${state.kos}`, ARENA_WIDTH - 300, 52, 13, "#e2e8f0", "left", true);
+    drawHudText(ctx, `ATIVOS ${aliveCount}`, ARENA_WIDTH - 28, 52, 14, "#f87171", "right", true);
   }
 
   if (p.combo > 1) {
-    drawText(ctx, `${p.combo} HITS`, 32, 112, 24, "#fde047");
+    drawComboBadge(ctx, p.combo, 18, 106, "left");
   }
 
   if (state.noticeTicks > 0 && state.noticeText) {
-    drawText(ctx, state.noticeText, ARENA_WIDTH / 2, 114, 24, "#fef08a", "center");
+    traceSlantedRect(ctx, ARENA_WIDTH / 2 - 210, 92, 420, 34, 10);
+    ctx.fillStyle = "rgba(9, 11, 16, 0.88)";
+    ctx.fill();
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    drawHudText(ctx, state.noticeText, ARENA_WIDTH / 2, 109, 20, "#facc15", "center", true);
   }
 
   if (state.bannerTicks > 0 && state.bannerText) {
-    ctx.fillStyle = "rgba(18, 13, 23, 0.9)";
-    ctx.fillRect(20, ARENA_HEIGHT - 46, ARENA_WIDTH - 40, 34);
-    ctx.strokeStyle = "#d2a95b";
+    traceSlantedRect(ctx, 24, ARENA_HEIGHT - 80, ARENA_WIDTH - 48, 34, 8);
+    ctx.fillStyle = "rgba(9, 11, 16, 0.92)";
+    ctx.fill();
+    ctx.strokeStyle = "#facc15";
     ctx.lineWidth = 2;
-    ctx.strokeRect(20, ARENA_HEIGHT - 46, ARENA_WIDTH - 40, 34);
-    drawText(ctx, state.bannerText, ARENA_WIDTH / 2, ARENA_HEIGHT - 29, 14, "#fff3d6", "center");
+    ctx.stroke();
+    drawHudText(
+      ctx,
+      state.bannerText,
+      ARENA_WIDTH / 2,
+      ARENA_HEIGHT - 63,
+      14,
+      "#fef9c3",
+      "center",
+      true,
+    );
   }
+
+  drawAbilityStrip(ctx, state);
   ctx.restore();
 }
 
@@ -512,5 +710,5 @@ export function renderBrawler(
     ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
   }
 
-  drawHud(ctx, state);
+  drawHud(ctx, state, assets);
 }

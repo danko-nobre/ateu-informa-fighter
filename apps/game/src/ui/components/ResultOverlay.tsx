@@ -23,87 +23,91 @@ export function ResultOverlay(props: ResultOverlayProps) {
   return (
     <div
       id="resultOverlay"
-      class="absolute inset-0 z-20 bg-black/[0.88] backdrop-blur-sm flex flex-col items-center justify-center p-4 text-white text-center space-y-3"
+      class="absolute inset-0 z-20 bg-[#07090f]/[0.9] flex flex-col items-center justify-center p-4 text-white text-center"
       classList={{ hidden: ui().phase !== "match_end" }}
     >
-      <div
-        id="resultBadge"
-        class="text-[11px] font-black uppercase tracking-widest px-3 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/40"
-      >
-        {result()?.badge ?? ""}
-      </div>
-
-      <h2
-        id="resultTitle"
-        class="text-2xl sm:text-4xl font-black tracking-tight"
-        classList={{
-          "text-amber-400": Boolean(result()?.playerWon),
-          "text-red-500": result() !== null && !result()?.playerWon,
-        }}
-      >
-        {result()?.title ?? ""}
-      </h2>
-
-      <div class="flex items-center gap-3 bg-neutral-900/95 border border-neutral-700 rounded-xl p-2.5 max-w-md w-full text-left">
-        <img
-          id="resultPortrait"
-          src={PEDRO_PORTRAIT_URL}
-          class="w-14 h-14 rounded-lg border-2 border-amber-400 object-cover shrink-0"
-          alt="Portrait"
-        />
-        <div class="min-w-0">
-          <div id="resultSpeaker" class="text-[11px] font-black text-amber-400 uppercase">
-            {result()?.speaker ?? ""}
+      <div class="arcade-panel arcade-panel-accent w-full max-w-lg p-5 sm:p-6 space-y-4">
+        <div class="space-y-1">
+          <div
+            id="resultBadge"
+            class="inline-block font-display text-[11px] font-black uppercase tracking-[0.2em] px-3 py-0.5 bg-amber-400/15 text-amber-300 border border-amber-400/50"
+          >
+            {result()?.badge ?? ""}
           </div>
-          <p id="resultQuote" class="text-xs sm:text-sm text-neutral-100 italic mt-0.5">
-            {result()?.quote ?? ""}
-          </p>
+
+          <h2
+            id="resultTitle"
+            class="font-display text-3xl sm:text-4xl font-black italic tracking-wide uppercase"
+            classList={{
+              "text-amber-400": Boolean(result()?.playerWon),
+              "text-red-500": result() !== null && !result()?.playerWon,
+            }}
+          >
+            {result()?.title ?? ""}
+          </h2>
         </div>
-      </div>
 
-      <div class="flex flex-wrap gap-2 justify-center">
-        <button
-          id="nextFightBtn"
-          type="button"
-          onMouseEnter={() => props.controller.setOverlayFocusIndex(0)}
-          onClick={() => props.controller.advanceTower()}
-          class="px-5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-neutral-950 font-black text-xs sm:text-sm shadow-[0_3px_0_#92400e] cursor-pointer transition"
-          classList={{
-            hidden: !canAdvance(),
-            "ring-2 ring-white scale-[1.04]": canAdvance() && ui().overlayFocusIndex === 0,
-          }}
-        >
-          PRÓXIMA BATALHA
-        </button>
-        <button
-          id="rematchBtn"
-          type="button"
-          onMouseEnter={() => props.controller.setOverlayFocusIndex(rematchIdx())}
-          onClick={() => props.controller.rematch()}
-          class="px-4 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 border border-neutral-600 text-white font-bold text-xs sm:text-sm cursor-pointer transition"
-          classList={{
-            "ring-2 ring-amber-300 border-amber-300 bg-amber-400/20":
-              ui().overlayFocusIndex === rematchIdx(),
-          }}
-        >
-          REVANCHE
-        </button>
-        <button
-          id="backMenuBtn"
-          type="button"
-          onMouseEnter={() => props.controller.setOverlayFocusIndex(menuIdx())}
-          onClick={() => props.controller.goMenu()}
-          class="px-4 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 font-bold text-xs sm:text-sm cursor-pointer transition"
-          classList={{
-            "ring-2 ring-amber-300 border-amber-300 text-white":
-              ui().overlayFocusIndex === menuIdx(),
-          }}
-        >
-          MENU
-        </button>
-      </div>
+        <div class="flex items-center gap-3 bg-[#090b10] border border-slate-700 border-l-4 border-l-amber-400 p-3 text-left">
+          <img
+            id="resultPortrait"
+            src={PEDRO_PORTRAIT_URL}
+            class="w-14 h-14 border-2 border-amber-400 object-cover shrink-0"
+            alt="Portrait"
+          />
+          <div class="min-w-0">
+            <div
+              id="resultSpeaker"
+              class="font-display text-xs font-black text-amber-400 uppercase tracking-wider"
+            >
+              {result()?.speaker ?? ""}
+            </div>
+            <p
+              id="resultQuote"
+              class="text-xs sm:text-sm text-slate-100 italic mt-0.5 leading-snug"
+            >
+              {result()?.quote ?? ""}
+            </p>
+          </div>
+        </div>
 
-      <div class="text-[10px] font-mono text-white/45">{navLegend()}</div>
+        <div class="flex flex-wrap gap-2 justify-center pt-1">
+          <button
+            id="nextFightBtn"
+            type="button"
+            onMouseEnter={() => props.controller.setOverlayFocusIndex(0)}
+            onClick={() => props.controller.advanceTower()}
+            class="arcade-btn-frame arcade-btn-primary px-5 py-2 text-xs sm:text-sm"
+            classList={{
+              hidden: !canAdvance(),
+              "is-focused": canAdvance() && ui().overlayFocusIndex === 0,
+            }}
+          >
+            {canAdvance() && ui().overlayFocusIndex === 0 ? "▶ " : ""}PRÓXIMA BATALHA
+          </button>
+          <button
+            id="rematchBtn"
+            type="button"
+            onMouseEnter={() => props.controller.setOverlayFocusIndex(rematchIdx())}
+            onClick={() => props.controller.rematch()}
+            class="arcade-btn-frame px-5 py-2 text-xs sm:text-sm"
+            classList={{ "is-focused": ui().overlayFocusIndex === rematchIdx() }}
+          >
+            {ui().overlayFocusIndex === rematchIdx() ? "▶ " : ""}REVANCHE
+          </button>
+          <button
+            id="backMenuBtn"
+            type="button"
+            onMouseEnter={() => props.controller.setOverlayFocusIndex(menuIdx())}
+            onClick={() => props.controller.goMenu()}
+            class="arcade-btn-frame px-4 py-2 text-xs sm:text-sm"
+            classList={{ "is-focused": ui().overlayFocusIndex === menuIdx() }}
+          >
+            {ui().overlayFocusIndex === menuIdx() ? "▶ " : ""}MENU
+          </button>
+        </div>
+
+        <div class="text-[10px] font-mono text-slate-400">{navLegend()}</div>
+      </div>
     </div>
   );
 }

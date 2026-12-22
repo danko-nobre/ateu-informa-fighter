@@ -23,8 +23,8 @@ const CONTROL_PREF_OPTIONS: readonly {
   readonly label: string;
 }[] = [
   { value: "auto", label: "Automático" },
-  { value: "desktop", label: "Teclado PC" },
-  { value: "mobile", label: "Celular Touch" },
+  { value: "desktop", label: "Teclado" },
+  { value: "mobile", label: "Touch" },
   { value: "gamepad", label: "Controle" },
 ];
 
@@ -33,6 +33,11 @@ const STAGE_OPTIONS: readonly { readonly value: StagePreference; readonly label:
   { value: "kremlin", label: "Praça Vermelha" },
   { value: "training", label: "Sala Branca" },
 ];
+
+function cycleValue<T>(list: readonly T[], current: T, delta: -1 | 1): T {
+  const idx = Math.max(0, list.indexOf(current));
+  return list[(idx + delta + list.length) % list.length] ?? current;
+}
 
 interface VolumeRowProps {
   label: string;
@@ -48,14 +53,13 @@ function VolumeRow(props: VolumeRowProps) {
   return (
     <div
       onMouseEnter={() => props.onFocus()}
-      class="flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-lg border transition"
+      class="arcade-row flex items-center justify-between gap-3 px-2.5 py-1.5"
       classList={{
-        "bg-amber-400/10 border-amber-400/60": props.focused,
-        "bg-black/30 border-white/10": !props.focused,
-        "ml-4": Boolean(props.indented),
+        "is-focused": props.focused,
+        "ml-3": Boolean(props.indented),
       }}
     >
-      <span class="text-xs font-semibold text-neutral-200 whitespace-nowrap">{props.label}</span>
+      <span class="text-xs font-bold text-slate-100 whitespace-nowrap">{props.label}</span>
       <div class="flex items-center gap-2.5">
         <input
           type="range"
@@ -64,7 +68,10 @@ function VolumeRow(props: VolumeRowProps) {
           step={5}
           value={pct()}
           onInput={(e) => props.onChange(Number(e.currentTarget.value) / 100)}
-          class="w-28 sm:w-36 accent-amber-400 cursor-pointer"
+          style={{
+            background: `linear-gradient(90deg, #facc15 0%, #facc15 ${pct()}%, #0b0e16 ${pct()}%, #0b0e16 100%)`,
+          }}
+          class="arcade-range w-24 sm:w-36"
         />
         <span class="w-10 text-right font-mono text-[11px] font-bold text-amber-300">
           {pct() === 0 ? "OFF" : `${pct()}%`}
@@ -91,24 +98,67 @@ function ToggleRow(props: ToggleRowProps) {
       type="button"
       onMouseEnter={() => props.onFocus()}
       onClick={() => props.onToggle()}
-      class="w-full flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-lg border text-left transition cursor-pointer"
+      class="arcade-row w-full flex items-center justify-between gap-3 px-2.5 py-1.5 text-left cursor-pointer"
       classList={{
-        "bg-amber-400/10 border-amber-400/60": props.focused,
-        "bg-black/30 border-white/10 hover:border-white/25": !props.focused,
-        "pl-6": Boolean(props.indented),
+        "is-focused": props.focused,
+        "pl-5": Boolean(props.indented),
       }}
     >
-      <span class="text-xs font-semibold text-neutral-200">{props.label}</span>
-      <span
-        class="px-2 py-0.5 rounded font-mono text-[11px] font-black"
-        classList={{
-          "bg-amber-400 text-neutral-950": props.value,
-          "bg-neutral-800 text-neutral-400": !props.value,
-        }}
-      >
-        {props.value ? "ON" : "OFF"}
+      <span class="text-xs font-bold text-slate-100">{props.label}</span>
+      <span class="inline-flex items-center gap-2">
+        <span
+          class="font-mono text-[10px] font-bold uppercase"
+          classList={{
+            "text-cyan-300": props.value,
+            "text-slate-500": !props.value,
+          }}
+        >
+          {props.value ? "ON" : "OFF"}
+        </span>
+        <span class="arcade-switch" classList={{ "is-on": props.value }} aria-hidden="true">
+          <span class="arcade-switch-thumb" />
+        </span>
       </span>
     </button>
+  );
+}
+
+interface StepperRowProps {
+  label: string;
+  displayValue: string;
+  focused: boolean;
+  onFocus: () => void;
+  onStep: (delta: -1 | 1) => void;
+}
+
+function StepperRow(props: StepperRowProps) {
+  return (
+    <div
+      onMouseEnter={() => props.onFocus()}
+      class="arcade-row flex items-center justify-between gap-3 px-2.5 py-1.5"
+      classList={{ "is-focused": props.focused }}
+    >
+      <span class="text-xs font-bold text-slate-100">{props.label}</span>
+      <div class="inline-flex items-center gap-1.5">
+        <button
+          type="button"
+          onClick={() => props.onStep(-1)}
+          class="w-6 h-6 bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-xs font-black cursor-pointer"
+        >
+          ◀
+        </button>
+        <span class="min-w-28 text-center font-display text-xs font-extrabold uppercase tracking-wide text-amber-300">
+          {props.displayValue}
+        </span>
+        <button
+          type="button"
+          onClick={() => props.onStep(1)}
+          class="w-6 h-6 bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-xs font-black cursor-pointer"
+        >
+          ▶
+        </button>
+      </div>
+    </div>
   );
 }
 
@@ -120,16 +170,25 @@ export function SettingsPanel(props: SettingsPanelProps) {
   const detectedLabel = () => {
     const mode = ui().detectedInputMode;
     if (mode === "gamepad") return "Controle";
-    if (mode === "mobile") return "Celular Touch";
-    return "Teclado PC";
+    if (mode === "mobile") return "Touch";
+    return "Teclado";
   };
+
+  const difficultyLabel = () =>
+    DIFFICULTY_OPTIONS.find((o) => o.value === ui().difficulty)?.label.replace(
+      "Dificuldade: ",
+      "",
+    ) ?? ui().difficulty;
+
+  const stageLabel = () =>
+    STAGE_OPTIONS.find((o) => o.value === ui().stagePreference)?.label ?? ui().stagePreference;
 
   return (
     <div
       id="settingsPanel"
-      class="w-full max-w-xl bg-neutral-950/90 border border-white/15 rounded-xl p-3 sm:p-4 space-y-3"
+      class="arcade-panel arcade-panel-accent w-full max-w-xl p-3 sm:p-4 space-y-2.5"
     >
-      <div class="flex items-center justify-between gap-2 border-b border-white/10 pb-2">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
         <div class="flex items-center gap-1 flex-wrap">
           <For each={TABS}>
             {(tab) => (
@@ -137,12 +196,8 @@ export function SettingsPanel(props: SettingsPanelProps) {
                 id={`settingsTab_${tab.id}`}
                 type="button"
                 onClick={() => props.controller.setSettingsTab(tab.id)}
-                class="px-2.5 py-1 rounded-md text-xs font-bold transition cursor-pointer"
-                classList={{
-                  "bg-amber-400 text-neutral-950": ui().settingsTab === tab.id,
-                  "bg-neutral-900 text-neutral-300 hover:bg-neutral-800":
-                    ui().settingsTab !== tab.id,
-                }}
+                class="arcade-tab px-3 py-1 text-xs"
+                classList={{ "is-active": ui().settingsTab === tab.id }}
               >
                 {tab.label}
               </button>
@@ -153,13 +208,13 @@ export function SettingsPanel(props: SettingsPanelProps) {
           id="settingsBackBtn"
           type="button"
           onClick={() => props.controller.backMenu()}
-          class="px-2.5 py-1 rounded-md bg-neutral-900 hover:bg-neutral-800 border border-white/15 text-[11px] font-bold text-neutral-300 cursor-pointer"
+          class="arcade-btn-frame px-3 py-1 text-[11px]"
         >
-          Voltar
+          VOLTAR
         </button>
       </div>
 
-      <div class="subtle-scroll space-y-1.5 max-h-[260px] overflow-y-auto pr-0.5">
+      <div class="subtle-scroll space-y-1.5 max-h-[250px] overflow-y-auto pr-0.5">
         <Switch>
           <Match when={ui().settingsTab === "sound"}>
             <VolumeRow
@@ -188,7 +243,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
               onChange={(pedroVolume) => props.controller.updateAudioSettings({ pedroVolume })}
             />
             <ToggleRow
-              label="Efeitos (eco no Pedro Ivo)"
+              label="Eco no Pedro Ivo"
               value={ui().audio.pedroEffects}
               focused={ui().menuFocusIndex === 3}
               indented
@@ -206,7 +261,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
               onChange={(enemiesVolume) => props.controller.updateAudioSettings({ enemiesVolume })}
             />
             <ToggleRow
-              label="Efeitos (eco nos Inimigos)"
+              label="Eco nos Inimigos"
               value={ui().audio.enemiesEffects}
               focused={ui().menuFocusIndex === 5}
               indented
@@ -240,15 +295,12 @@ export function SettingsPanel(props: SettingsPanelProps) {
           <Match when={ui().settingsTab === "controls"}>
             <div
               onMouseEnter={() => props.controller.setMenuFocusIndex(0)}
-              class="p-2.5 rounded-lg border space-y-2"
-              classList={{
-                "bg-amber-400/10 border-amber-400/60": ui().menuFocusIndex === 0,
-                "bg-black/30 border-white/10": ui().menuFocusIndex !== 0,
-              }}
+              class="arcade-row p-2.5 space-y-2"
+              classList={{ "is-focused": ui().menuFocusIndex === 0 }}
             >
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-semibold text-neutral-200">Modo de Controle</span>
-                <span class="text-[10px] font-mono text-neutral-400">
+                <span class="text-xs font-bold text-slate-100">Modo de Controle</span>
+                <span class="text-[10px] font-mono text-cyan-300 uppercase">
                   Detectado: {detectedLabel()}
                 </span>
               </div>
@@ -258,11 +310,11 @@ export function SettingsPanel(props: SettingsPanelProps) {
                     <button
                       type="button"
                       onClick={() => props.controller.setControlPreference(opt.value)}
-                      class="px-2 py-1.5 rounded-md border text-[11px] font-bold transition cursor-pointer"
+                      class="font-display px-2 py-1.5 border text-xs font-extrabold uppercase tracking-wide transition-colors cursor-pointer"
                       classList={{
-                        "bg-amber-400 text-neutral-950 border-amber-300":
+                        "bg-amber-400 text-black border-amber-200":
                           ui().controlPreference === opt.value,
-                        "bg-neutral-900 text-neutral-300 border-white/10 hover:border-white/25":
+                        "bg-[#0d111a] text-slate-300 border-slate-700 hover:border-slate-400":
                           ui().controlPreference !== opt.value,
                       }}
                     >
@@ -273,16 +325,16 @@ export function SettingsPanel(props: SettingsPanelProps) {
               </div>
             </div>
 
-            <div class="p-2.5 rounded-lg bg-black/30 border border-white/10 space-y-2">
+            <div class="p-2.5 bg-[#090b10] border border-slate-700/70 space-y-2">
               <div class="flex items-center gap-3 flex-wrap">
-                <span class="text-[10px] font-black uppercase tracking-wider text-amber-400 w-12">
-                  Mover
+                <span class="font-display text-[11px] font-extrabold uppercase tracking-wider text-amber-400 w-12">
+                  MOVER
                 </span>
                 <For each={hints().move}>{(item) => <ControlHintPill item={item} compact />}</For>
               </div>
               <div class="flex items-center gap-3 flex-wrap">
-                <span class="text-[10px] font-black uppercase tracking-wider text-amber-400 w-12">
-                  Golpes
+                <span class="font-display text-[11px] font-extrabold uppercase tracking-wider text-amber-400 w-12">
+                  GOLPES
                 </span>
                 <For each={hints().actions}>
                   {(item) => (
@@ -296,60 +348,36 @@ export function SettingsPanel(props: SettingsPanelProps) {
           <Match when={ui().settingsTab === "other"}>
             <ToggleRow
               id="keycastToggleBtn"
-              label="Keycast (mostrar teclas pressionadas na tela)"
+              label="Keycast (exibir teclas pressionadas)"
               value={ui().keycastEnabled}
               focused={ui().menuFocusIndex === 0}
               onFocus={() => props.controller.setMenuFocusIndex(0)}
               onToggle={() => props.controller.setKeycastEnabled(!ui().keycastEnabled)}
             />
 
-            <div
-              onMouseEnter={() => props.controller.setMenuFocusIndex(1)}
-              class="flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-lg border"
-              classList={{
-                "bg-amber-400/10 border-amber-400/60": ui().menuFocusIndex === 1,
-                "bg-black/30 border-white/10": ui().menuFocusIndex !== 1,
+            <StepperRow
+              label="Dificuldade"
+              displayValue={difficultyLabel()}
+              focused={ui().menuFocusIndex === 1}
+              onFocus={() => props.controller.setMenuFocusIndex(1)}
+              onStep={(delta) => {
+                const values: readonly Difficulty[] = DIFFICULTY_OPTIONS.map((o) => o.value);
+                props.controller.setDifficulty(cycleValue(values, ui().difficulty, delta));
               }}
-            >
-              <span class="text-xs font-semibold text-neutral-200">Dificuldade</span>
-              <select
-                id="difficultySelect"
-                value={ui().difficulty}
-                onChange={(e) =>
-                  props.controller.setDifficulty(e.currentTarget.value as Difficulty)
-                }
-                class="bg-neutral-900 border border-neutral-700 rounded-md px-2 py-1 text-[11px] font-semibold text-white cursor-pointer"
-              >
-                <For each={DIFFICULTY_OPTIONS}>
-                  {(opt) => (
-                    <option value={opt.value}>{opt.label.replace("Dificuldade: ", "")}</option>
-                  )}
-                </For>
-              </select>
-            </div>
+            />
 
-            <div
-              onMouseEnter={() => props.controller.setMenuFocusIndex(2)}
-              class="flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-lg border"
-              classList={{
-                "bg-amber-400/10 border-amber-400/60": ui().menuFocusIndex === 2,
-                "bg-black/30 border-white/10": ui().menuFocusIndex !== 2,
+            <StepperRow
+              label="Cenário Padrão (1v1)"
+              displayValue={stageLabel()}
+              focused={ui().menuFocusIndex === 2}
+              onFocus={() => props.controller.setMenuFocusIndex(2)}
+              onStep={(delta) => {
+                const values: readonly StagePreference[] = STAGE_OPTIONS.map((o) => o.value);
+                props.controller.setStagePreference(
+                  cycleValue(values, ui().stagePreference, delta),
+                );
               }}
-            >
-              <span class="text-xs font-semibold text-neutral-200">Cenário</span>
-              <select
-                id="stageSelect"
-                value={ui().stagePreference}
-                onChange={(e) =>
-                  props.controller.setStagePreference(e.currentTarget.value as StagePreference)
-                }
-                class="bg-neutral-900 border border-neutral-700 rounded-md px-2 py-1 text-[11px] font-semibold text-white cursor-pointer"
-              >
-                <For each={STAGE_OPTIONS}>
-                  {(opt) => <option value={opt.value}>{opt.label}</option>}
-                </For>
-              </select>
-            </div>
+            />
 
             <ToggleRow
               id="menuFullscreenBtn"

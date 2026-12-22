@@ -18,7 +18,7 @@ export function ControlsHudBar(props: ControlsHudBarProps) {
     <Show when={visible()}>
       <div
         id="controlsHudBar"
-        class="hidden sm:flex items-center justify-between gap-3 px-3 py-1 rounded-lg bg-[var(--card)]/75 border border-[var(--border)]/70 overflow-x-auto"
+        class="hidden sm:flex items-center justify-between gap-3 px-3 py-1 bg-[var(--surface)] border border-[var(--border)] overflow-x-auto"
       >
         <div class="flex items-center gap-2.5 shrink-0">
           <For each={hints().move}>{(item) => <ControlHintPill item={item} compact />}</For>

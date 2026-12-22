@@ -46,7 +46,7 @@ export function BrawlerOverlay(props: BrawlerOverlayProps) {
       });
     }
     list.push({
-      label: "Menu",
+      label: "MENU",
       variant: "ghost",
       onTrigger: () => props.controller.goMenu(),
     });
@@ -108,27 +108,30 @@ export function BrawlerOverlay(props: BrawlerOverlayProps) {
 
       <div
         id="brawlerOverlay"
-        class="absolute inset-0 z-20 bg-black/[0.84] backdrop-blur-[3px] flex flex-col items-center justify-center p-4 sm:p-6 text-white overflow-y-auto"
+        class="absolute inset-0 z-20 bg-[#07090f]/[0.88] flex flex-col items-center justify-center p-4 sm:p-6 text-white overflow-y-auto subtle-scroll"
         classList={{ hidden: !isModalVisible() }}
       >
-        <div class="w-full max-w-xl bg-neutral-950/95 border border-amber-400/40 rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4">
-          <div class="text-center space-y-1">
-            <div class="text-[11px] font-black uppercase tracking-[0.2em] text-amber-400">
+        <div class="arcade-panel arcade-panel-accent w-full max-w-xl p-5 sm:p-6 space-y-4">
+          <div class="text-center border-b border-slate-700/80 pb-2.5 space-y-1">
+            <div class="font-display text-xs font-black uppercase tracking-[0.2em] text-amber-400">
               {headerLabel()}
             </div>
-            <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">{titleText()}</h2>
+            <h2 class="font-display text-2xl sm:text-3xl font-black italic tracking-wide uppercase text-white">
+              {titleText()}
+            </h2>
           </div>
 
-          <p class="text-xs sm:text-sm text-neutral-200 leading-relaxed text-center">
-            {bodyText()}
-          </p>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed text-center">{bodyText()}</p>
 
           <Show when={dialogue().length > 0}>
-            <div class="bg-black/50 border border-white/10 rounded-xl p-3 space-y-1.5">
+            <div class="bg-[#090b10] border border-slate-700 border-l-4 border-l-amber-400 p-3 space-y-1.5">
               <For each={dialogue()}>
                 {(line) => (
-                  <div class="text-xs sm:text-sm text-neutral-100">
-                    <strong class="text-amber-300">{line.speaker}:</strong> {line.text}
+                  <div class="text-xs sm:text-sm text-slate-100">
+                    <strong class="font-display uppercase tracking-wide text-amber-300">
+                      {line.speaker}:
+                    </strong>{" "}
+                    {line.text}
                   </div>
                 )}
               </For>
@@ -137,8 +140,8 @@ export function BrawlerOverlay(props: BrawlerOverlayProps) {
 
           <Show when={isPerk()}>
             <div class="space-y-2">
-              <div class="text-[11px] font-black uppercase tracking-widest text-amber-300 text-center">
-                Escolha um Aprimoramento
+              <div class="font-display text-xs font-black uppercase tracking-[0.18em] text-cyan-300 text-center">
+                ESCOLHA UM APRIMORAMENTO
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <For each={stage().perks}>
@@ -147,16 +150,16 @@ export function BrawlerOverlay(props: BrawlerOverlayProps) {
                       type="button"
                       onMouseEnter={() => props.controller.setOverlayFocusIndex(idx())}
                       onClick={() => props.controller.pickBrawlerPerk(perk.id)}
-                      class="p-3 rounded-xl border text-left transition cursor-pointer"
-                      classList={{
-                        "border-amber-300 bg-amber-400/25 ring-2 ring-amber-300 scale-[1.02]":
-                          ui().overlayFocusIndex === idx(),
-                        "border-amber-400/35 bg-amber-500/10 hover:bg-amber-400/20":
-                          ui().overlayFocusIndex !== idx(),
-                      }}
+                      class="arcade-btn-frame p-3.5 flex-col items-start text-left"
+                      classList={{ "is-focused": ui().overlayFocusIndex === idx() }}
                     >
-                      <div class="text-sm font-black text-amber-300">{perk.title}</div>
-                      <div class="text-xs text-neutral-200 mt-0.5">{perk.desc}</div>
+                      <div class="font-display text-sm font-black tracking-wide uppercase">
+                        {ui().overlayFocusIndex === idx() ? "▶ " : ""}
+                        {perk.title}
+                      </div>
+                      <div class="font-sans normal-case tracking-normal text-xs font-medium opacity-85">
+                        {perk.desc}
+                      </div>
                     </button>
                   )}
                 </For>
@@ -165,67 +168,61 @@ export function BrawlerOverlay(props: BrawlerOverlayProps) {
           </Show>
 
           <Show when={isLost()}>
-            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
               <button
                 type="button"
                 onMouseEnter={() => props.controller.setOverlayFocusIndex(0)}
                 onClick={() => props.controller.retryBrawlerStage()}
-                class="px-6 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-neutral-950 font-black text-xs sm:text-sm tracking-wide shadow-[0_3px_0_#92400e] cursor-pointer"
-                classList={{ "ring-2 ring-white scale-[1.03]": ui().overlayFocusIndex === 0 }}
+                class="arcade-btn-frame arcade-btn-primary px-5 py-2.5 text-xs sm:text-sm"
+                classList={{ "is-focused": ui().overlayFocusIndex === 0 }}
               >
-                TENTAR NOVAMENTE
+                {ui().overlayFocusIndex === 0 ? "▶ " : ""}TENTAR NOVAMENTE
               </button>
               <button
                 type="button"
                 onMouseEnter={() => props.controller.setOverlayFocusIndex(1)}
                 onClick={() => props.controller.startNewBrawler()}
-                class="px-4 py-2.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-200 font-bold text-xs cursor-pointer"
-                classList={{
-                  "ring-2 ring-amber-300 border-amber-300": ui().overlayFocusIndex === 1,
-                }}
+                class="arcade-btn-frame px-4 py-2.5 text-xs"
+                classList={{ "is-focused": ui().overlayFocusIndex === 1 }}
               >
-                Recomeçar do Zero
+                {ui().overlayFocusIndex === 1 ? "▶ " : ""}RECOMEÇAR DO ZERO
               </button>
               <button
                 type="button"
                 onMouseEnter={() => props.controller.setOverlayFocusIndex(2)}
                 onClick={() => props.controller.goMenu()}
-                class="px-4 py-2.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 font-bold text-xs cursor-pointer"
-                classList={{
-                  "ring-2 ring-amber-300 border-amber-300": ui().overlayFocusIndex === 2,
-                }}
+                class="arcade-btn-frame px-4 py-2.5 text-xs"
+                classList={{ "is-focused": ui().overlayFocusIndex === 2 }}
               >
-                Voltar ao Menu
+                {ui().overlayFocusIndex === 2 ? "▶ " : ""}MENU
               </button>
             </div>
           </Show>
 
           <Show when={isWon()}>
-            <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+            <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
               <button
                 type="button"
                 onMouseEnter={() => props.controller.setOverlayFocusIndex(0)}
                 onClick={() => props.controller.startNewBrawler()}
-                class="px-6 py-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-neutral-950 font-black text-xs sm:text-sm tracking-wide shadow-[0_3px_0_#92400e] cursor-pointer"
-                classList={{ "ring-2 ring-white scale-[1.03]": ui().overlayFocusIndex === 0 }}
+                class="arcade-btn-frame arcade-btn-primary px-6 py-2.5 text-xs sm:text-sm"
+                classList={{ "is-focused": ui().overlayFocusIndex === 0 }}
               >
-                JOGAR NOVAMENTE
+                {ui().overlayFocusIndex === 0 ? "▶ " : ""}JOGAR NOVAMENTE
               </button>
               <button
                 type="button"
                 onMouseEnter={() => props.controller.setOverlayFocusIndex(1)}
                 onClick={() => props.controller.goMenu()}
-                class="px-4 py-2.5 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 font-bold text-xs cursor-pointer"
-                classList={{
-                  "ring-2 ring-amber-300 border-amber-300": ui().overlayFocusIndex === 1,
-                }}
+                class="arcade-btn-frame px-4 py-2.5 text-xs"
+                classList={{ "is-focused": ui().overlayFocusIndex === 1 }}
               >
-                Voltar ao Menu
+                {ui().overlayFocusIndex === 1 ? "▶ " : ""}MENU
               </button>
             </div>
           </Show>
 
-          <div class="text-center text-[10px] font-mono text-white/50">{modalNavLegend()}</div>
+          <div class="text-center text-[10px] font-mono text-slate-400">{modalNavLegend()}</div>
         </div>
       </div>
     </>

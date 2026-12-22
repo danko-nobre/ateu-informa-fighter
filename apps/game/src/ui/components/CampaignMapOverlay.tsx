@@ -244,16 +244,20 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                   </Show>
 
                   <div
-                    class="relative rounded-full overflow-hidden border-2 flex items-center justify-center transition-transform"
+                    class="relative overflow-hidden border-2 flex items-center justify-center transition-colors"
                     classList={{
-                      "w-12 h-12 sm:w-14 sm:h-14": Boolean(node.isBoss),
-                      "w-10 h-10 sm:w-12 sm:h-12": !node.isBoss,
-                      "border-amber-300 bg-amber-950/85 scale-110 shadow-[0_0_18px_rgba(251,191,36,0.65)]":
+                      "w-11 h-11 sm:w-13 sm:h-13": Boolean(node.isBoss),
+                      "w-9 h-9 sm:w-11 sm:h-11": !node.isBoss,
+                      "border-amber-300 bg-amber-950/90 shadow-[0_0_16px_rgba(251,191,36,0.7)]":
                         isCurrent(),
-                      "border-emerald-400/80 bg-neutral-900/90 opacity-85": isCleared(),
-                      "border-white/30 bg-neutral-950/90 opacity-75 group-hover:opacity-100 group-hover:border-amber-200":
+                      "border-emerald-400/80 bg-[#0d111a]": isCleared(),
+                      "border-slate-500/80 bg-[#0b0f18] group-hover:border-amber-300":
                         !isCurrent() && !isCleared(),
-                      "ring-2 ring-sky-400": isInspected() && !isCurrent(),
+                      "ring-2 ring-cyan-400": isInspected() && !isCurrent(),
+                    }}
+                    style={{
+                      "clip-path":
+                        "polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px)",
                     }}
                   >
                     <div
@@ -325,11 +329,11 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
         <div class="text-[11px] text-neutral-300/90 drop-shadow">{props.subtitle}</div>
       </div>
 
-      <div class="absolute bottom-3 left-3 right-3 z-10 flex items-end justify-between gap-3 pointer-events-none">
+      <div class="absolute bottom-2.5 left-2.5 right-2.5 z-10 flex items-end justify-between gap-2.5 pointer-events-none">
         <Show when={inspectedNode()}>
           {(node) => (
-            <div class="pointer-events-auto flex items-center gap-3 bg-neutral-950/92 backdrop-blur-md border border-white/15 border-l-4 border-l-amber-400 rounded-xl p-2.5 max-w-md shadow-2xl">
-              <div class="w-14 h-14 rounded-lg bg-black/75 border border-white/15 overflow-hidden shrink-0">
+            <div class="arcade-panel pointer-events-auto flex items-center gap-2.5 border-l-4 border-l-amber-400 p-2 sm:p-2.5 max-w-md">
+              <div class="w-12 h-12 sm:w-14 sm:h-14 bg-black/80 border border-slate-600 overflow-hidden shrink-0">
                 <div
                   class="w-full h-full"
                   style={{
@@ -341,17 +345,17 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="text-[10px] font-mono font-bold uppercase text-amber-400">
+                  <span class="font-display text-[11px] font-black uppercase text-amber-400">
                     {node().code}
                   </span>
-                  <span class="text-[10px] font-mono text-neutral-400 truncate">
+                  <span class="text-[10px] font-mono text-slate-400 truncate">
                     {node().metaLine}
                   </span>
                 </div>
-                <div class="text-xs sm:text-sm font-black text-white truncate">
+                <div class="font-display text-sm sm:text-base font-black uppercase text-white truncate">
                   {node().fullName}
                 </div>
-                <p class="text-[11px] text-neutral-300 leading-snug line-clamp-2 mt-0.5">
+                <p class="hidden sm:line-clamp-2 text-[11px] text-slate-300 leading-snug mt-0.5">
                   {node().briefing}
                 </p>
               </div>
@@ -360,14 +364,16 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
         </Show>
 
         <div class="pointer-events-auto flex flex-col items-end gap-1.5 shrink-0">
-          <div class="hidden sm:flex items-center gap-2 bg-neutral-950/85 border border-white/15 rounded-lg px-2.5 py-1.5">
+          <div class="hidden sm:flex items-center gap-2 bg-[#0b0e16]/95 border border-slate-700 px-2.5 py-1.5">
             <img
               src={PEDRO_PORTRAIT_URL}
               alt="Pedro Ivo"
-              class="w-8 h-8 rounded-full border-2 border-amber-400 object-cover"
+              class="w-8 h-8 border-2 border-amber-400 object-cover"
             />
             <div class="text-left">
-              <div class="text-[11px] font-black text-white leading-tight">PEDRO IVO</div>
+              <div class="font-display text-xs font-black uppercase text-white leading-tight">
+                PEDRO IVO
+              </div>
               <div class="text-[10px] font-mono text-amber-300">{props.statusLabel}</div>
             </div>
           </div>
@@ -380,23 +386,21 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                   type="button"
                   onMouseEnter={() => props.onFocusAction(idx())}
                   onClick={() => act.onTrigger()}
-                  class="rounded-lg font-black text-xs sm:text-sm tracking-wide transition cursor-pointer"
+                  class="arcade-btn-frame text-xs sm:text-sm"
                   classList={{
-                    "px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-neutral-950 shadow-[0_3px_0_#92400e]":
-                      act.variant === "primary",
-                    "px-4 py-2 bg-emerald-500/90 hover:bg-emerald-400 text-neutral-950":
-                      act.variant === "secondary",
-                    "px-3.5 py-2 bg-neutral-900/90 hover:bg-neutral-800 border border-white/20 text-neutral-200 font-bold text-xs":
-                      act.variant === "ghost",
-                    "ring-2 ring-white scale-[1.03]": props.focusedActionIndex === idx(),
+                    "arcade-btn-primary px-4 sm:px-5 py-2": act.variant === "primary",
+                    "arcade-btn-secondary px-3.5 py-2": act.variant === "secondary",
+                    "px-3.5 py-2 text-xs": act.variant === "ghost",
+                    "is-focused": props.focusedActionIndex === idx(),
                   }}
                 >
+                  {props.focusedActionIndex === idx() ? "▶ " : ""}
                   {act.label}
                 </button>
               )}
             </For>
           </div>
-          <div class="text-[10px] font-mono text-white/50">{props.navLegend}</div>
+          <div class="hidden sm:block text-[10px] font-mono text-slate-400">{props.navLegend}</div>
         </div>
       </div>
     </div>
