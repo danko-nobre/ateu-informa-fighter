@@ -52,11 +52,11 @@ body {
 }
 
 .arcade-panel {
-  background: linear-gradient(180deg, rgba(19, 24, 36, 0.96) 0%, rgba(11, 14, 22, 0.98) 100%);
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  box-shadow:
-    0 18px 42px rgba(0, 0, 0, 0.72),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  position: relative;
+  isolation: isolate;
+  --panel-border: rgba(148, 163, 184, 0.42);
+  --panel-bg: linear-gradient(180deg, #151b29 0%, #0b0e16 100%);
+  background: var(--panel-border);
   clip-path: polygon(
     12px 0,
     100% 0,
@@ -65,14 +65,36 @@ body {
     0 100%,
     0 12px
   );
+  filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.65));
+}
+
+.arcade-panel::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  background: var(--panel-bg);
+  clip-path: polygon(
+    11.4px 0,
+    100% 0,
+    100% calc(100% - 11.4px),
+    calc(100% - 11.4px) 100%,
+    0 100%,
+    0 11.4px
+  );
 }
 
 .arcade-panel-accent {
-  border-top: 3px solid var(--arcade-gold);
+  --panel-border: rgba(250, 204, 21, 0.72);
+}
+
+.arcade-panel-accent::before {
+  inset: 3px 1.5px 1.5px 1.5px;
 }
 
 .arcade-btn-frame {
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -81,8 +103,9 @@ body {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.07em;
-  border: 1px solid rgba(148, 163, 184, 0.28);
-  background: #151b28;
+  --btn-border: rgba(148, 163, 184, 0.45);
+  --btn-bg: #151b28;
+  background: var(--btn-border);
   color: #e2e8f0;
   clip-path: polygon(
     10px 0,
@@ -92,68 +115,70 @@ body {
     0 100%,
     0 10px
   );
-  transition:
-    background-color 90ms ease,
-    color 90ms ease,
-    border-color 90ms ease;
+  transition: color 90ms ease;
   cursor: pointer;
   user-select: none;
 }
 
+.arcade-btn-frame::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  background: var(--btn-bg);
+  clip-path: polygon(
+    9.4px 0,
+    100% 0,
+    100% calc(100% - 9.4px),
+    calc(100% - 9.4px) 100%,
+    0 100%,
+    0 9.4px
+  );
+  transition: background-color 90ms ease;
+}
+
 .arcade-btn-frame:hover {
-  background: #1f293d;
-  border-color: rgba(250, 204, 21, 0.65);
+  --btn-border: rgba(250, 204, 21, 0.8);
+  --btn-bg: #1f293d;
   color: #ffffff;
 }
 
 .arcade-btn-frame.is-focused {
-  background: var(--arcade-gold);
-  border-color: #fef08a;
+  --btn-border: #fef08a;
+  --btn-bg: var(--arcade-gold);
   color: #090b10;
-  box-shadow: inset 4px 0 0 #dc2626;
 }
 
 .arcade-btn-frame.is-focused:hover {
-  background: #fde047;
+  --btn-border: #ffffff;
+  --btn-bg: #fde047;
   color: #090b10;
 }
 
 .arcade-btn-primary {
-  background: var(--arcade-gold);
-  border-color: #fef08a;
+  --btn-border: #fef08a;
+  --btn-bg: var(--arcade-gold);
   color: #090b10;
-  box-shadow: inset 0 -3px 0 #b45309;
 }
 
-.arcade-btn-primary:hover {
-  background: #fde047;
-  color: #090b10;
-  border-color: #ffffff;
-}
-
+.arcade-btn-primary:hover,
 .arcade-btn-primary.is-focused {
-  background: #fde047;
+  --btn-border: #ffffff;
+  --btn-bg: #fde047;
   color: #090b10;
-  box-shadow:
-    inset 4px 0 0 #dc2626,
-    inset 0 -3px 0 #b45309;
 }
 
 .arcade-btn-secondary {
-  background: #0e7490;
-  border-color: #22d3ee;
+  --btn-border: #22d3ee;
+  --btn-bg: #0e7490;
   color: #ecfeff;
-  box-shadow: inset 0 -3px 0 #155e75;
 }
 
 .arcade-btn-secondary:hover,
 .arcade-btn-secondary.is-focused {
-  background: #22d3ee;
-  border-color: #cffafe;
+  --btn-border: #cffafe;
+  --btn-bg: #22d3ee;
   color: #082f49;
-  box-shadow:
-    inset 4px 0 0 #facc15,
-    inset 0 -3px 0 #0e7490;
 }
 
 .arcade-tab {
@@ -184,7 +209,7 @@ body {
 
 .arcade-row {
   background: rgba(15, 20, 31, 0.85);
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  border: 1px solid rgba(148, 163, 184, 0.22);
   border-left: 3px solid transparent;
   transition:
     background-color 90ms ease,
@@ -193,31 +218,49 @@ body {
 
 .arcade-row.is-focused {
   background: rgba(250, 204, 21, 0.11);
-  border-color: rgba(250, 204, 21, 0.55);
+  border-color: rgba(250, 204, 21, 0.6);
   border-left-color: var(--arcade-gold);
 }
 
 .arcade-switch {
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   width: 56px;
   height: 22px;
-  padding: 2px;
-  background: #0b0e16;
-  border: 1px solid #334155;
+  padding: 3px;
+  --sw-border: #475569;
+  --sw-bg: #0b0e16;
+  background: var(--sw-border);
   clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
 }
 
+.arcade-switch::before {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  z-index: -1;
+  background: var(--sw-bg);
+  clip-path: polygon(
+    4.4px 0,
+    100% 0,
+    100% calc(100% - 4.4px),
+    calc(100% - 4.4px) 100%,
+    0 100%,
+    0 4.4px
+  );
+}
+
 .arcade-switch.is-on {
-  border-color: var(--arcade-cyan);
-  background: rgba(34, 211, 238, 0.15);
+  --sw-border: var(--arcade-cyan);
+  --sw-bg: #0a2530;
 }
 
 .arcade-switch-thumb {
   width: 24px;
   height: 16px;
-  background: #475569;
+  background: #64748b;
   transition:
     transform 100ms ease,
     background-color 100ms ease;
@@ -234,7 +277,7 @@ body {
   appearance: none;
   height: 10px;
   background: #0b0e16;
-  border: 1px solid #334155;
+  border: 1px solid #475569;
   outline: none;
   cursor: pointer;
 }
@@ -292,17 +335,34 @@ body {
 }
 
 .keycap {
-  background: #171d2b;
-  border: 1px solid #3f4a63;
-  border-bottom: 2px solid #090b10;
+  position: relative;
+  isolation: isolate;
+  --key-border: #4b5875;
+  --key-bg: #171d2b;
+  background: var(--key-border);
   color: #f8fafc;
   clip-path: polygon(3px 0, 100% 0, 100% calc(100% - 3px), calc(100% - 3px) 100%, 0 100%, 0 3px);
 }
 
+.keycap::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 2px 1px;
+  z-index: -1;
+  background: var(--key-bg);
+  clip-path: polygon(
+    2.6px 0,
+    100% 0,
+    100% calc(100% - 2.6px),
+    calc(100% - 2.6px) 100%,
+    0 100%,
+    0 2.6px
+  );
+}
+
 .keycap-accent {
-  background: var(--arcade-gold);
-  border-color: #fef08a;
-  border-bottom-color: #b45309;
+  --key-border: #b45309;
+  --key-bg: var(--arcade-gold);
   color: #090b10;
 }
 

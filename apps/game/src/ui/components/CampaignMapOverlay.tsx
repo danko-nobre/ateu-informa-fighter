@@ -244,16 +244,15 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                   </Show>
 
                   <div
-                    class="relative overflow-hidden border-2 flex items-center justify-center transition-colors"
+                    class="relative overflow-hidden p-[2px] flex items-center justify-center transition-colors"
                     classList={{
                       "w-11 h-11 sm:w-13 sm:h-13": Boolean(node.isBoss),
                       "w-9 h-9 sm:w-11 sm:h-11": !node.isBoss,
-                      "border-amber-300 bg-amber-950/90 shadow-[0_0_16px_rgba(251,191,36,0.7)]":
-                        isCurrent(),
-                      "border-emerald-400/80 bg-[#0d111a]": isCleared(),
-                      "border-slate-500/80 bg-[#0b0f18] group-hover:border-amber-300":
-                        !isCurrent() && !isCleared(),
-                      "ring-2 ring-cyan-400": isInspected() && !isCurrent(),
+                      "bg-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.7)]": isCurrent(),
+                      "bg-emerald-400/90": isCleared(),
+                      "bg-cyan-400": isInspected() && !isCurrent() && !isCleared(),
+                      "bg-slate-500/80 group-hover:bg-amber-300":
+                        !isCurrent() && !isCleared() && !isInspected(),
                     }}
                     style={{
                       "clip-path":
@@ -261,20 +260,28 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                     }}
                   >
                     <div
-                      class="w-full h-full"
+                      class="w-full h-full bg-[#0b0f18] overflow-hidden relative"
                       style={{
-                        "background-image": `url('${meta.url}')`,
-                        "background-size": `${meta.cols * 100}% ${meta.rows * 100}%`,
-                        "background-position": "0 0",
+                        "clip-path":
+                          "polygon(5.2px 0, 100% 0, 100% calc(100% - 5.2px), calc(100% - 5.2px) 100%, 0 100%, 0 5.2px)",
                       }}
-                    />
-                    <Show when={isCleared()}>
-                      <div class="absolute inset-0 bg-emerald-950/65 flex items-center justify-center">
-                        <span class="text-[11px] font-black text-emerald-300 tracking-wider">
-                          KO
-                        </span>
-                      </div>
-                    </Show>
+                    >
+                      <div
+                        class="w-full h-full"
+                        style={{
+                          "background-image": `url('${meta.url}')`,
+                          "background-size": `${meta.cols * 100}% ${meta.rows * 100}%`,
+                          "background-position": "0 0",
+                        }}
+                      />
+                      <Show when={isCleared()}>
+                        <div class="absolute inset-0 bg-emerald-950/65 flex items-center justify-center">
+                          <span class="text-[11px] font-black text-emerald-300 tracking-wider">
+                            KO
+                          </span>
+                        </div>
+                      </Show>
+                    </div>
                   </div>
                 </div>
 
@@ -332,7 +339,7 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
       <div class="absolute bottom-2.5 left-2.5 right-2.5 z-10 flex items-end justify-between gap-2.5 pointer-events-none">
         <Show when={inspectedNode()}>
           {(node) => (
-            <div class="arcade-panel pointer-events-auto flex items-center gap-2.5 border-l-4 border-l-amber-400 p-2 sm:p-2.5 max-w-md">
+            <div class="arcade-panel arcade-panel-accent pointer-events-auto flex items-center gap-2.5 p-2 sm:p-2.5 max-w-md">
               <div class="w-12 h-12 sm:w-14 sm:h-14 bg-black/80 border border-slate-600 overflow-hidden shrink-0">
                 <div
                   class="w-full h-full"

@@ -142,20 +142,26 @@ function StepperRow(props: StepperRowProps) {
       <div class="inline-flex items-center gap-1.5">
         <button
           type="button"
+          aria-label={`Anterior ${props.label}`}
           onClick={() => props.onStep(-1)}
-          class="w-6 h-6 bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-xs font-black cursor-pointer"
+          class="w-6 h-6 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-slate-200 cursor-pointer"
         >
-          ◀
+          <svg viewBox="0 0 10 10" class="w-2.5 h-2.5 fill-current" aria-hidden="true">
+            <polygon points="8,1 2,5 8,9" />
+          </svg>
         </button>
         <span class="min-w-28 text-center font-display text-xs font-extrabold uppercase tracking-wide text-amber-300">
           {props.displayValue}
         </span>
         <button
           type="button"
+          aria-label={`Próximo ${props.label}`}
           onClick={() => props.onStep(1)}
-          class="w-6 h-6 bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-xs font-black cursor-pointer"
+          class="w-6 h-6 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-slate-200 cursor-pointer"
         >
-          ▶
+          <svg viewBox="0 0 10 10" class="w-2.5 h-2.5 fill-current" aria-hidden="true">
+            <polygon points="2,1 8,5 2,9" />
+          </svg>
         </button>
       </div>
     </div>

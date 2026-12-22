@@ -92,26 +92,35 @@ export function drawNameplate(
   ctx.font = `italic 900 ${size}px ${HUD_FONT}`;
   const textW = ctx.measureText(label).width;
   const padX = 12;
-  const boxW = textW + padX * 2;
+  const boxW = textW + padX * 2 + 6;
   const boxH = size + 7;
+  const skew = align === "left" ? 6 : -6;
   const bx = align === "left" ? x : x - boxW;
   const by = y - boxH / 2;
 
-  traceSlantedRect(ctx, bx, by, boxW, boxH, align === "left" ? 6 : -6);
-  ctx.fillStyle = "rgba(9, 11, 16, 0.88)";
+  traceSlantedRect(ctx, bx, by, boxW, boxH, skew);
+  ctx.fillStyle = "rgba(9, 11, 16, 0.9)";
   ctx.fill();
-  ctx.strokeStyle = "rgba(255, 255, 255, 0.22)";
+
+  ctx.save();
+  traceSlantedRect(ctx, bx, by, boxW, boxH, skew);
+  ctx.clip();
+  const barX = align === "left" ? bx : bx + boxW - 6;
+  traceSlantedRect(ctx, barX, by, 6, boxH, skew);
+  ctx.fillStyle = accentColor;
+  ctx.fill();
+  ctx.restore();
+
+  traceSlantedRect(ctx, bx, by, boxW, boxH, skew);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
   ctx.lineWidth = 1.5;
   ctx.stroke();
-
-  const barX = align === "left" ? bx + 2 : bx + boxW - 5;
-  ctx.fillStyle = accentColor;
-  ctx.fillRect(barX, by + 2, 4, boxH - 4);
 
   ctx.textAlign = align;
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#f8fafc";
-  ctx.fillText(label, align === "left" ? bx + padX + 2 : bx + boxW - padX - 2, y + 0.5);
+  const textX = align === "left" ? bx + padX + 4 + skew * 0.5 : bx + boxW - padX - 4 + skew * 0.5;
+  ctx.fillText(label, textX, y + 0.5);
   ctx.restore();
 }
 
@@ -152,13 +161,14 @@ export function drawArcadeLifeBar(ctx: CanvasRenderingContext2D, opts: LifeBarOp
 
   if (dispW > currW) {
     const dx = fillFrom === "right" ? x + (w - dispW) : x;
+    traceSlantedRect(ctx, dx, y, dispW, h, skew);
     ctx.fillStyle = "#f97316";
-    ctx.fillRect(dx - 8, y, dispW + 16, h);
+    ctx.fill();
   }
 
   if (currW > 0) {
     const cx = fillFrom === "right" ? x + (w - currW) : x;
-    const grad = ctx.createLinearGradient(x, y, x + w, y);
+    const grad = ctx.createLinearGradient(x + Math.min(0, skew), y, x + w + Math.max(0, skew), y);
     if (danger) {
       const pulse = Math.floor(tick / 8) % 2 === 0;
       grad.addColorStop(0, pulse ? "#ef4444" : "#dc2626");
@@ -167,11 +177,16 @@ export function drawArcadeLifeBar(ctx: CanvasRenderingContext2D, opts: LifeBarOp
       grad.addColorStop(0, opts.accentStart);
       grad.addColorStop(1, opts.accentEnd);
     }
+    traceSlantedRect(ctx, cx, y, currW, h, skew);
     ctx.fillStyle = grad;
-    ctx.fillRect(cx - (fillFrom === "right" ? 0 : 8), y, currW + 12, h);
+    ctx.fill();
 
-    ctx.fillStyle = "rgba(255, 255, 255, 0.26)";
-    ctx.fillRect(cx - (fillFrom === "right" ? 0 : 8), y + 1, currW + 12, Math.max(3, h * 0.28));
+    const hiH = Math.max(3, h * 0.28);
+    const hiSkew = skew * (hiH / h);
+    const topShift = skew - hiSkew;
+    traceSlantedRect(ctx, cx + topShift, y, currW, hiH, hiSkew);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+    ctx.fill();
   }
 
   ctx.strokeStyle = "rgba(255, 255, 255, 0.08)";
@@ -223,15 +238,21 @@ export function drawArcadeMeterBar(ctx: CanvasRenderingContext2D, opts: MeterBar
   const fillW = ratio * w;
   if (fillW > 0) {
     const fx = fillFrom === "right" ? x + (w - fillW) : x;
+    traceSlantedRect(ctx, fx, y, fillW, h, skew);
     ctx.fillStyle =
       isFull && opts.maxColor !== opts.color
         ? Math.floor(tick / 6) % 2 === 0
           ? opts.maxColor
           : "#facc15"
         : opts.color;
-    ctx.fillRect(fx - 8, y, fillW + 16, h);
+    ctx.fill();
+
+    const hiH = Math.max(2, h * 0.35);
+    const hiSkew = skew * (hiH / h);
+    const topShift = skew - hiSkew;
+    traceSlantedRect(ctx, fx + topShift, y, fillW, hiH, hiSkew);
     ctx.fillStyle = "rgba(255, 255, 255, 0.3)";
-    ctx.fillRect(fx - 8, y, fillW + 16, Math.max(2, h * 0.35));
+    ctx.fill();
   }
   ctx.restore();
 
@@ -320,16 +341,23 @@ export function drawComboBadge(
   ctx.save();
   const bx = align === "left" ? x : x - 118;
   traceSlantedRect(ctx, bx, y - 16, 118, 34, 8);
-  ctx.fillStyle = "rgba(9, 11, 16, 0.88)";
+  ctx.fillStyle = "rgba(9, 11, 16, 0.9)";
   ctx.fill();
+
+  ctx.save();
+  traceSlantedRect(ctx, bx, y - 16, 118, 34, 8);
+  ctx.clip();
+  traceSlantedRect(ctx, bx, y - 16, 8, 34, 8);
+  ctx.fillStyle = "#ef4444";
+  ctx.fill();
+  ctx.restore();
+
+  traceSlantedRect(ctx, bx, y - 16, 118, 34, 8);
   ctx.strokeStyle = "#facc15";
   ctx.lineWidth = 2;
   ctx.stroke();
 
-  ctx.fillStyle = "#ef4444";
-  ctx.fillRect(bx + 6, y - 13, 5, 28);
-
-  drawHudText(ctx, String(combo), bx + 44, y + 1, 28, "#facc15", "center", true);
-  drawHudText(ctx, "HITS!", bx + 86, y + 3, 14, "#f8fafc", "center", true);
+  drawHudText(ctx, String(combo), bx + 46, y + 1, 28, "#facc15", "center", true);
+  drawHudText(ctx, "HITS!", bx + 88, y + 3, 14, "#f8fafc", "center", true);
   ctx.restore();
 }
