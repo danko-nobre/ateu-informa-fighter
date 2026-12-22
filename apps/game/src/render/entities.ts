@@ -11,6 +11,7 @@ import type {
   VortexEntity,
 } from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
+import { drawEnergyOrb, drawGoldenCoin, drawParticleList } from "./fx";
 
 const FX_CELL = 256;
 
@@ -157,58 +158,33 @@ export function drawProjectiles(
           ctx.fillText(pr.text, 0, -32);
         }
       } else if (pr.kind === "golden_coin") {
-        const spinW = Math.max(8, 22 * Math.abs(Math.cos(tick * 0.28)));
-        ctx.fillStyle = "#facc15";
-        ctx.strokeStyle = "#92400e";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, spinW, 22, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-        if (spinW > 12) {
-          ctx.font = "900 20px monospace";
-          ctx.textAlign = "center";
-          ctx.fillStyle = "#92400e";
-          ctx.fillText("$", 0, 7);
-        }
+        ctx.restore();
+        drawGoldenCoin(ctx, pr.x, pr.y, tick, 22);
+        continue;
       } else {
-        const fxCol =
+        const fxCol: 0 | 1 | 2 =
           pr.kind === "rant" || pr.kind === "ice"
             ? 0
             : pr.kind === "ban" || pr.kind === "sectario"
               ? 1
               : 2;
         const orbSize = pr.kind === "ban" || pr.kind === "sectario" ? 116 : 92;
-        ctx.save();
-        ctx.scale(dir, 1);
-        const pulse = 1 + Math.sin(tick * 0.5) * 0.05;
-        ctx.scale(pulse, pulse);
-        ctx.drawImage(
-          assets.fxAtlas,
-          fxCol * FX_CELL,
-          FX_CELL,
-          FX_CELL,
-          FX_CELL,
-          -orbSize / 2,
-          -orbSize / 2,
-          orbSize,
-          orbSize,
-        );
+        const fontSize = pr.kind === "ban" || pr.kind === "sectario" ? 16 : 13;
         ctx.restore();
-
-        if (pr.text) {
-          ctx.font =
-            pr.kind === "ban" || pr.kind === "sectario"
-              ? "900 16px monospace"
-              : "900 13px monospace";
-          ctx.textAlign = "center";
-          ctx.lineJoin = "round";
-          ctx.lineWidth = 5;
-          ctx.strokeStyle = "#09090b";
-          ctx.strokeText(pr.text, 0, 5);
-          ctx.fillStyle = pr.kind === "rant" ? "#fef08a" : "#ffffff";
-          ctx.fillText(pr.text, 0, 5);
-        }
+        drawEnergyOrb(
+          ctx,
+          assets,
+          pr.x,
+          pr.y,
+          dir,
+          tick,
+          fxCol,
+          orbSize,
+          pr.text,
+          pr.kind === "rant" ? "#fef08a" : "#ffffff",
+          fontSize,
+        );
+        continue;
       }
     }
     ctx.restore();
@@ -216,12 +192,16 @@ export function drawProjectiles(
 }
 
 export function drawParticles(ctx: CanvasRenderingContext2D, particles: readonly Particle[]): void {
-  for (const pt of particles) {
-    ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-    ctx.fillStyle = pt.color;
-    ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
-  }
-  ctx.globalAlpha = 1;
+  drawParticleList(
+    ctx,
+    particles.map((pt) => ({
+      x: pt.x,
+      y: pt.y,
+      size: pt.size,
+      color: pt.color,
+      alpha: pt.life / pt.maxLife,
+    })),
+  );
 }
 
 export function drawVortex(

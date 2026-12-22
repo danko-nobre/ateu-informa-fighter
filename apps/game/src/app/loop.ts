@@ -24,7 +24,8 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
   let prevHeldPadIds = new Set<string>();
 
   function pollGamepadIntoController(): void {
-    const res = controller.gamepad.poll(controller.state.phase === "menu");
+    const overlayActive = controller.isOverlayActive();
+    const res = controller.gamepad.poll(overlayActive);
 
     if (res.connected !== wasGamepadConnected) {
       wasGamepadConnected = res.connected;
@@ -57,65 +58,56 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
       return;
     }
 
-    controller.gamepadInput.left = res.directions.left;
-    controller.gamepadInput.right = res.directions.right;
-    controller.gamepadInput.up = res.directions.up;
-    controller.gamepadInput.down = res.directions.down;
-
     if (res.activeInput) {
       controller.setDetectedInputMode("gamepad");
     }
 
-    const { phase } = controller.state;
-    if (phase === "menu") {
+    if (overlayActive) {
+      controller.gamepadInput.left = false;
+      controller.gamepadInput.right = false;
+      controller.gamepadInput.up = false;
+      controller.gamepadInput.down = false;
+
       if (res.shoulderDelta !== 0) {
         controller.cycleSettingsTab(res.shoulderDelta);
       }
       if (res.navX !== 0 || res.navY !== 0) {
-        controller.navigateMenu(res.navX, res.navY);
+        controller.navigateActiveOverlay(res.navX, res.navY);
       }
-      if (res.confirmPressed) controller.confirmMenu();
-      else if (res.cancelPressed) controller.backMenu();
-      return;
-    }
-
-    if (phase === "tower") {
-      if (res.confirmPressed || res.quickStartPressed) controller.startCurrentTowerFight();
-      else if (res.cancelPressed) controller.goMenu();
-      return;
-    }
-
-    if (phase === "match_end") {
-      if (res.confirmPressed) {
-        if (controller.state.lastResult?.canAdvanceTower) controller.advanceTower();
-        else controller.rematch();
+      if (res.pausePressed && controller.uiStore.ui.paused) {
+        controller.resumeFromPause();
+      } else if (res.confirmPressed || res.quickStartPressed) {
+        controller.confirmActiveOverlay();
       } else if (res.cancelPressed) {
-        controller.goMenu();
+        controller.backActiveOverlay();
       }
       return;
     }
+
+    const { phase } = controller.state;
+
+    if (res.pausePressed && controller.isPausable()) {
+      controller.togglePause();
+      return;
+    }
+
+    controller.gamepadInput.left = res.directions.left;
+    controller.gamepadInput.right = res.directions.right;
+    controller.gamepadInput.up =
+      phase === "fight" ? res.directions.up || res.jumpHeld : res.directions.up;
+    controller.gamepadInput.down = res.directions.down;
 
     if (phase === "brawler") {
-      if (res.pausePressed) {
-        controller.goMenu();
-        return;
+      if (res.jumpPressed) {
+        controller.triggerBrawlerJumpAction();
       }
-      if (controller.brawler.phase === "fight") {
-        if (res.fightAction) {
-          controller.performPlayerAction(res.fightAction);
-        }
-      } else if (controller.brawler.phase !== "travel") {
-        if (res.confirmPressed) controller.confirmBrawlerOverlay();
-        else if (res.cancelPressed) controller.goMenu();
+      if (controller.brawler.phase === "fight" && res.fightAction) {
+        controller.performPlayerAction(res.fightAction);
       }
       return;
     }
 
     if (phase === "fight") {
-      if (res.pausePressed) {
-        controller.goMenu();
-        return;
-      }
       if (
         res.qtePressed &&
         controller.state.screenCrack &&
@@ -132,16 +124,16 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
 
   const unbindKeyboard = bindKeyboardInput(controller.keyboardInput, {
     getPhase: () => controller.state.phase,
+    isOverlayActive: () => controller.isOverlayActive(),
     onDesktopActivity: () => controller.setDetectedInputMode("desktop"),
     onKeyCastDown: (key) => controller.recordKeycastPress("key", key.toLowerCase(), key),
     onKeyCastUp: (key) => controller.recordKeycastRelease("key", key.toLowerCase()),
     onKeyCastClear: () => controller.clearKeycast(),
-    onMenuNavigate: (dx, dy) => controller.navigateMenu(dx, dy),
-    onMenuConfirm: () => controller.confirmMenu(),
-    onMenuBack: () => controller.backMenu(),
-    onTowerConfirm: () => controller.startCurrentTowerFight(),
-    onBrawlerConfirm: () => controller.confirmBrawlerOverlay(),
-    onEscape: () => controller.goMenu(),
+    onOverlayNavigate: (dx, dy) => controller.navigateActiveOverlay(dx, dy),
+    onOverlayConfirm: () => controller.confirmActiveOverlay(),
+    onOverlayBack: () => controller.backActiveOverlay(),
+    onPauseToggle: () => controller.togglePause(),
+    onBrawlerJump: () => controller.triggerBrawlerJumpAction(),
     onFightAction: (action) => controller.performPlayerAction(action),
     onQteOrAction: (action) => controller.triggerQteOrAction(action),
   });
@@ -154,7 +146,7 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     wasGamepadConnected = true;
     controller.setDetectedInputMode("gamepad");
     controller.pushSystemChat(
-      "🎮 Controle conectado! (D-Pad/Stick + X/A Soco, B Chute, Y Xingar, R1/R2 BAN)",
+      "🎮 Controle conectado! (D-Pad/Stick Mover • A Pular • X Soco • B Chute • Y Xingar • R1/R2 Ultimate • Start Pausa)",
       { name: "SISTEMA", color: "#34d399" },
     );
   }
@@ -201,12 +193,14 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     let steps = 0;
     while (stepAccumulator >= STEP_MS && steps < MAX_STEPS_PER_FRAME) {
       pollGamepadIntoController();
-      if (controller.state.phase === "brawler") {
-        stepBrawler(controller.brawler, controller.getCombinedInput(), controller.rng);
-      } else {
-        stepGame(controller.state, controller.getCombinedInput(), controller.rng);
+      if (!controller.uiStore.ui.paused) {
+        if (controller.state.phase === "brawler") {
+          stepBrawler(controller.brawler, controller.getCombinedInput(), controller.rng);
+        } else {
+          stepGame(controller.state, controller.getCombinedInput(), controller.rng);
+        }
+        controller.flushEvents();
       }
-      controller.flushEvents();
       stepAccumulator -= STEP_MS;
       steps++;
     }

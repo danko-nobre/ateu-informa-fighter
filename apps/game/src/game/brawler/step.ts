@@ -25,6 +25,8 @@ const STEP_SEC = 1 / 60;
 const BASE_MAX_HP = 160;
 const PLAYER_SPEED_X = 248;
 const PLAYER_SPEED_Y = 176;
+const JUMP_VELOCITY = 13.6;
+const JUMP_GRAVITY = 0.78;
 const ENERGY_REGEN_PER_SEC = 8.5;
 
 function clamp(v: number, min: number, max: number): number {
@@ -51,6 +53,8 @@ function createPlayer(x: number, perks: readonly BrawlerPerkId[]): BrawlerPlayer
     id: "pedro",
     x,
     y: 445,
+    z: 0,
+    vz: 0,
     facing: 1,
     hp: s.maxHp,
     maxHp: s.maxHp,
@@ -139,6 +143,21 @@ function spawnBurst(
   }
 }
 
+function spawnAfterimage(state: BrawlerState): void {
+  const p = state.player;
+  state.afterimages.push({
+    sheetKey: p.id,
+    anim: p.anim,
+    x: p.x,
+    y: p.y,
+    z: p.z,
+    facing: p.facing,
+    drawSize: 186,
+    lifeTicks: 12,
+    maxLifeTicks: 12,
+  });
+}
+
 function spawnFloater(
   state: BrawlerState,
   text: string,
@@ -162,12 +181,14 @@ export function createBrawlerState(): BrawlerState {
   return {
     phase: "intro",
     stageIndex: 0,
+    previousStageIndex: 0,
     unlocks: 0,
     perks: [],
     xp: 0,
     kos: 0,
     cameraX: 0,
     tick: 0,
+    hitstopTicks: 0,
     shake: 0,
     flashTicks: 0,
     clearWaitTicks: 0,
@@ -179,6 +200,7 @@ export function createBrawlerState(): BrawlerState {
     enemies: [],
     projectiles: [],
     particles: [],
+    afterimages: [],
     floaters: [],
     events: [],
   };
@@ -201,17 +223,20 @@ export function buildBrawlerCheckpoint(state: Readonly<BrawlerState>): BrawlerCh
 
 export function startBrawlerCampaign(state: BrawlerState, rng: Rng): void {
   state.stageIndex = 0;
+  state.previousStageIndex = 0;
   state.unlocks = 0;
   state.perks = [];
   state.xp = 0;
   state.kos = 0;
   state.cameraX = 0;
   state.tick = 0;
+  state.hitstopTicks = 0;
   state.shake = 0;
   state.flashTicks = 0;
   state.clearWaitTicks = 0;
   state.projectiles = [];
   state.particles = [];
+  state.afterimages = [];
   state.floaters = [];
   state.player = createPlayer(145, []);
   launchBrawlerWave(state, 0, true, rng);
@@ -222,12 +247,15 @@ export function restoreBrawlerCheckpoint(
   checkpoint: Readonly<BrawlerCheckpoint>,
 ): void {
   state.stageIndex = clamp(checkpoint.stageIndex, 0, BRAWLER_STAGE_COUNT - 1);
+  state.previousStageIndex = state.stageIndex;
   state.unlocks = clamp(checkpoint.unlocks, 0, BRAWLER_STAGE_COUNT - 1);
   state.perks = checkpoint.perks.slice();
   state.xp = checkpoint.xp;
   state.kos = checkpoint.kos;
+  state.hitstopTicks = 0;
   state.projectiles = [];
   state.particles = [];
+  state.afterimages = [];
   state.floaters = [];
   state.enemies = [];
   const base = state.stageIndex * BRAWLER_ZONE_WIDTH;
@@ -254,6 +282,8 @@ export function launchBrawlerWave(
   } else {
     state.player.x = clamp(state.player.x, base + 75, base + 275);
     state.player.y = 445;
+    state.player.z = 0;
+    state.player.vz = 0;
     state.player.action = null;
     state.player.attackLockTicks = 0;
     state.player.anim = "idle";
@@ -300,12 +330,45 @@ export function chooseBrawlerPerk(state: BrawlerState, perkId: BrawlerPerkId): v
   pushEvent(state, { type: "sfx", id: "towerStep" });
 }
 
+export function triggerBrawlerJump(state: BrawlerState): boolean {
+  if (state.phase !== "fight" && state.phase !== "travel") return false;
+  const p = state.player;
+  if (p.z > 0 || p.hurtTicks > 0 || p.action) return false;
+  p.vz = JUMP_VELOCITY;
+  p.anim = "jump";
+  pushEvent(state, { type: "sfx", id: "jump" });
+  return true;
+}
+
 export function triggerBrawlerAction(state: BrawlerState, action: ActionType, rng: Rng): boolean {
   if (state.phase !== "fight") return false;
   const p = state.player;
   if (p.action || p.attackLockTicks > 0 || p.hurtTicks > 0) return false;
 
   const stats = computeStats(state.perks);
+
+  if (p.z > 0 && (action === "punch" || action === "kick")) {
+    p.action = {
+      kind: "kick",
+      durationTicks: 20,
+      activeTick: 4,
+      damage: 26,
+      reach: 136,
+      depth: 62,
+      knockback: 54,
+      radius: 0,
+      energyCost: 0,
+      anim: "jump_kick",
+      tick: 0,
+      hasHit: false,
+    };
+    p.anim = "jump_kick";
+    spawnAfterimage(state);
+    pushEvent(state, { type: "sfx", id: "whiff" });
+    return true;
+  }
+
+  if (p.z > 0) return false;
 
   if (action === "punch") {
     p.action = {
@@ -373,6 +436,7 @@ export function triggerBrawlerAction(state: BrawlerState, action: ActionType, rn
       hasHit: false,
     };
     p.anim = "special";
+    spawnAfterimage(state);
     const rant = PEDRO_RANTS[Math.floor(rng() * PEDRO_RANTS.length)] ?? PEDRO_RANTS[0];
     if (rant) {
       setBanner(state, `Pedro Ivo: ${rant.text}`, 125);
@@ -408,6 +472,7 @@ export function triggerBrawlerAction(state: BrawlerState, action: ActionType, rn
       hasHit: false,
     };
     p.anim = "super";
+    spawnAfterimage(state);
     setBanner(state, "Pedro Ivo: BAN HAMMER DA LIVE!!", 130);
     pushEvent(state, { type: "sfx", id: "superFlash" });
     pushEvent(state, { type: "voice", id: "pedro_banido" });
@@ -440,6 +505,7 @@ export function triggerBrawlerAction(state: BrawlerState, action: ActionType, rn
       hasHit: false,
     };
     p.anim = "super";
+    spawnAfterimage(state);
     setBanner(state, "Pedro Ivo: CALMA É O CARALHO!! NINGUÉM VAI PAUTAR ESSE CANAL!!", 190);
     pushEvent(state, { type: "sfx", id: "hyperCutin" });
     pushEvent(state, { type: "voice", id: "pedro_calma" });
@@ -470,13 +536,15 @@ function hurtEnemy(
   enemy.anim = "hurt";
   enemy.knockVx = dir * 145;
 
-  spawnBurst(state, enemy.x, enemy.y - 74, enemy.color, 11, 5, rng);
+  spawnBurst(state, enemy.x, enemy.y - 74, "#facc15", 8, 6, rng);
+  spawnBurst(state, enemy.x, enemy.y - 74, enemy.color, 9, 5, rng);
   spawnFloater(state, `-${dealt}`, enemy.x, enemy.y - 115, "#fef08a");
 
   state.player.energy = Math.min(100, state.player.energy + 4.5);
   state.player.combo += 1;
   state.player.comboTicks = 110;
   state.shake = Math.min(9, state.shake + 2.8);
+  state.hitstopTicks = Math.max(state.hitstopTicks, dealt >= 24 ? 5 : 3);
 
   if (enemy.hp <= 0) {
     enemy.deadTicks = 0;
@@ -484,8 +552,9 @@ function hurtEnemy(
     enemy.mode = "dead";
     state.xp += enemy.xp;
     state.kos += 1;
+    state.hitstopTicks = 10;
     spawnFloater(state, `+${enemy.xp} XP`, enemy.x, enemy.y - 152, "#86efac");
-    spawnBurst(state, enemy.x, enemy.y - 60, "#fde68a", 20, 7, rng);
+    spawnBurst(state, enemy.x, enemy.y - 60, "#fde68a", 24, 8, rng);
     pushEvent(state, { type: "sfx", id: "ko" });
   }
 }
@@ -587,15 +656,38 @@ function stepPlayer(state: BrawlerState, input: Readonly<DirectionalInput>, rng:
   if (p.comboTicks === 0) p.combo = 0;
   p.energy = Math.min(100, p.energy + ENERGY_REGEN_PER_SEC * STEP_SEC);
 
+  if (p.z > 0 || p.vz > 0) {
+    p.z += p.vz;
+    p.vz -= JUMP_GRAVITY;
+    if (p.z <= 0) {
+      p.z = 0;
+      p.vz = 0;
+      if (p.action && p.action.anim === "jump_kick") {
+        p.action = null;
+      }
+    }
+  }
+
+  const dx = Number(input.right) - Number(input.left);
+  const dy = Number(input.down) - Number(input.up);
+  const base = state.stageIndex * BRAWLER_ZONE_WIDTH;
+  const maxX =
+    state.phase === "travel"
+      ? (state.stageIndex + 1) * BRAWLER_ZONE_WIDTH + 200
+      : (state.stageIndex + 1) * BRAWLER_ZONE_WIDTH - 44;
+
   if (p.action) {
     p.action.tick += 1;
+    if (p.z > 0 && dx !== 0) {
+      p.x = clamp(p.x + dx * PLAYER_SPEED_X * 0.72 * STEP_SEC, Math.max(44, base + 44), maxX);
+    }
     if (!p.action.hasHit && p.action.tick >= p.action.activeTick) {
       p.action.hasHit = true;
       executePlayerAction(state, p.action, rng);
     }
     if (p.action && p.action.tick >= p.action.durationTicks) {
       p.action = null;
-      p.anim = "idle";
+      p.anim = p.z > 0 ? "jump" : "idle";
     }
     return;
   }
@@ -605,8 +697,6 @@ function stepPlayer(state: BrawlerState, input: Readonly<DirectionalInput>, rng:
     return;
   }
 
-  const dx = Number(input.right) - Number(input.left);
-  const dy = Number(input.down) - Number(input.up);
   if (dx !== 0) p.facing = dx > 0 ? 1 : -1;
 
   let vx = dx;
@@ -616,17 +706,12 @@ function stepPlayer(state: BrawlerState, input: Readonly<DirectionalInput>, rng:
     vy *= 0.7071;
   }
 
-  const base = state.stageIndex * BRAWLER_ZONE_WIDTH;
-  const maxX =
-    state.phase === "travel"
-      ? (state.stageIndex + 1) * BRAWLER_ZONE_WIDTH + 200
-      : (state.stageIndex + 1) * BRAWLER_ZONE_WIDTH - 44;
-
   p.x = clamp(p.x + vx * PLAYER_SPEED_X * STEP_SEC, Math.max(44, base + 44), maxX);
   p.y = clamp(p.y + vy * PLAYER_SPEED_Y * STEP_SEC, BRAWLER_LANE_TOP, BRAWLER_LANE_BOTTOM);
-  p.anim = dx !== 0 || dy !== 0 ? "walk" : "idle";
+  p.anim = p.z > 0 ? "jump" : dx !== 0 || dy !== 0 ? "walk" : "idle";
 
   if (state.phase === "travel" && p.x >= (state.stageIndex + 1) * BRAWLER_ZONE_WIDTH + 160) {
+    state.previousStageIndex = state.stageIndex;
     state.stageIndex = Math.min(state.stageIndex + 1, BRAWLER_STAGE_COUNT - 1);
     state.cameraX = clamp(
       state.stageIndex * BRAWLER_ZONE_WIDTH,
@@ -676,6 +761,7 @@ function executeEnemyAttack(state: BrawlerState, enemy: BrawlerEnemy, rng: Rng):
   const depth = enemy.attackKind === "doll" ? 94 : enemy.attackKind === "slam" ? 84 : 54;
 
   if (
+    state.player.z < 52 &&
     Math.abs(dx) < radius &&
     Math.abs(dy) < depth &&
     (enemy.attackKind === "doll" || enemy.attackKind === "slam" || dx * enemy.facing >= -42)
@@ -820,7 +906,11 @@ function stepProjectiles(state: BrawlerState, rng: Rng): void {
           break;
         }
       }
-    } else if (Math.abs(state.player.x - pr.x) < 40 && Math.abs(state.player.y - pr.y) < 44) {
+    } else if (
+      state.player.z < 52 &&
+      Math.abs(state.player.x - pr.x) < 40 &&
+      Math.abs(state.player.y - pr.y) < 44
+    ) {
       hurtPlayer(state, pr.damage, Math.sign(pr.vx), rng);
       pr.lifeTicks = 0;
     }
@@ -860,6 +950,11 @@ export function stepBrawler(
   state.shake = Math.max(0, state.shake - 0.58);
   state.flashTicks = Math.max(0, state.flashTicks - 1);
 
+  if (state.hitstopTicks > 0) {
+    state.hitstopTicks -= 1;
+    return;
+  }
+
   for (const pt of state.particles) {
     pt.x += pt.vx * STEP_SEC;
     pt.y += pt.vy * STEP_SEC;
@@ -867,6 +962,11 @@ export function stepBrawler(
     pt.lifeTicks -= 1;
   }
   state.particles = state.particles.filter((pt) => pt.lifeTicks > 0);
+
+  for (const ai of state.afterimages) {
+    ai.lifeTicks -= 1;
+  }
+  state.afterimages = state.afterimages.filter((ai) => ai.lifeTicks > 0);
 
   for (const fl of state.floaters) {
     fl.y -= 42 * STEP_SEC;

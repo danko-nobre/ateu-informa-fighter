@@ -7,6 +7,8 @@ export type BrawlerPerkId = "forca" | "vigor" | "recarga" | "especial";
 export type BrawlerActorAnim =
   | "idle"
   | "walk"
+  | "jump"
+  | "jump_kick"
   | "punch"
   | "kick"
   | "special"
@@ -75,6 +77,8 @@ export interface BrawlerPlayer {
   readonly id: SheetKey;
   x: number;
   y: number;
+  z: number;
+  vz: number;
   facing: 1 | -1;
   hp: number;
   maxHp: number;
@@ -156,15 +160,29 @@ export interface BrawlerCheckpoint {
   readonly kos: number;
 }
 
+export interface BrawlerAfterimage {
+  readonly sheetKey: SheetKey;
+  readonly anim: BrawlerActorAnim;
+  readonly x: number;
+  readonly y: number;
+  readonly z: number;
+  readonly facing: 1 | -1;
+  readonly drawSize: number;
+  lifeTicks: number;
+  readonly maxLifeTicks: number;
+}
+
 export interface BrawlerState {
   phase: BrawlerPhase;
   stageIndex: number;
+  previousStageIndex: number;
   unlocks: number;
   perks: BrawlerPerkId[];
   xp: number;
   kos: number;
   cameraX: number;
   tick: number;
+  hitstopTicks: number;
   shake: number;
   flashTicks: number;
   clearWaitTicks: number;
@@ -176,6 +194,7 @@ export interface BrawlerState {
   enemies: BrawlerEnemy[];
   projectiles: BrawlerProjectile[];
   particles: BrawlerParticle[];
+  afterimages: BrawlerAfterimage[];
   floaters: BrawlerFloater[];
   events: GameEvent[];
 }

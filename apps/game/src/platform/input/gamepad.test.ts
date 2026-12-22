@@ -84,4 +84,18 @@ describe("gamepad reader", () => {
     expect(res.directions.up).toBe(true);
     expect(res.navY).toBe(-1);
   });
+
+  it("maps A (button 0) to jump and X (button 2) to punch during gameplay", () => {
+    const reader = createGamepadReader();
+    setNavigatorPads([mockPad({ index: 0, pressed: [0] })]);
+    const jumpRes = reader.poll(false);
+    expect(jumpRes.jumpPressed).toBe(true);
+    expect(jumpRes.jumpHeld).toBe(true);
+    expect(jumpRes.fightAction).toBeNull();
+
+    setNavigatorPads([mockPad({ index: 0, pressed: [2] })]);
+    const punchRes = reader.poll(false);
+    expect(punchRes.jumpHeld).toBe(false);
+    expect(punchRes.fightAction).toBe("punch");
+  });
 });

@@ -15,7 +15,7 @@ export function TouchControls(props: TouchControlsProps) {
   let stickPointerId: number | null = null;
 
   const isVisible = () => {
-    if (!isTouchControlsEnabled(ui()) || !isInMatchPhase(ui().phase)) return false;
+    if (ui().paused || !isTouchControlsEnabled(ui()) || !isInMatchPhase(ui().phase)) return false;
     if (ui().phase === "brawler") {
       return ui().brawlerPhase === "fight" || ui().brawlerPhase === "travel";
     }
@@ -92,10 +92,10 @@ export function TouchControls(props: TouchControlsProps) {
         <button
           id="landscapeMenuBtn"
           type="button"
-          onClick={() => props.controller.goMenu()}
+          onClick={() => props.controller.togglePause()}
           class="hidden px-2.5 py-1 rounded-md bg-black/65 border border-white/25 text-[11px] font-bold text-white"
         >
-          Menu
+          Pausa
         </button>
       </div>
 

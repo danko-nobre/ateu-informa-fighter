@@ -8,6 +8,7 @@ import { ControlsHudBar } from "./components/ControlsHudBar";
 import { KeycastOverlay } from "./components/KeycastOverlay";
 import { LiveChat } from "./components/LiveChat";
 import { MenuOverlay } from "./components/MenuOverlay";
+import { PauseOverlay } from "./components/PauseOverlay";
 import { ResultOverlay } from "./components/ResultOverlay";
 import { TouchControls } from "./components/TouchControls";
 import { TowerOverlay } from "./components/TowerOverlay";
@@ -57,6 +58,7 @@ export function App(props: AppProps) {
             <TowerOverlay controller={props.controller} />
             <BrawlerOverlay controller={props.controller} />
             <ResultOverlay controller={props.controller} />
+            <PauseOverlay controller={props.controller} />
           </div>
         </div>
 

@@ -14,16 +14,23 @@ import type { AudioSettings, ControlPreference } from "../platform/settings";
 import type { KeycastChip } from "./keycast";
 
 export type MenuScreen = "root" | "play" | "quick_select" | "settings";
+type PauseScreen = "root" | "settings";
 export type SettingsTab = "sound" | "music" | "controls" | "other";
 
 export interface UiStoreState {
   phase: GamePhase;
   gameMode: GameMode;
+  paused: boolean;
+  pauseScreen: PauseScreen;
+  pauseFocusIndex: number;
   menuScreen: MenuScreen;
   settingsTab: SettingsTab;
   menuFocusIndex: number;
+  overlayFocusIndex: number;
+  mapInspectedIndex: number;
   selectedOppIndex: number;
   currentOppIndex: number;
+  previousOppIndex: number;
   difficulty: Difficulty;
   stagePreference: StagePreference;
   muted: boolean;
@@ -38,6 +45,7 @@ export interface UiStoreState {
   lastResult: MatchResultSummary | null;
   brawlerPhase: BrawlerPhase;
   brawlerStageIndex: number;
+  brawlerPrevStageIndex: number;
   brawlerUnlocks: number;
   brawlerXp: number;
   brawlerKos: number;
@@ -78,11 +86,17 @@ export function createUiStore(
   const [ui, setUi] = createStore<UiStoreState>({
     phase: "menu",
     gameMode: "arcade",
+    paused: false,
+    pauseScreen: "root",
+    pauseFocusIndex: 0,
     menuScreen: "root",
     settingsTab: "sound",
     menuFocusIndex: 0,
+    overlayFocusIndex: 0,
+    mapInspectedIndex: 0,
     selectedOppIndex: 0,
     currentOppIndex: 0,
+    previousOppIndex: 0,
     difficulty: "normal",
     stagePreference: "auto",
     muted: false,
@@ -97,6 +111,7 @@ export function createUiStore(
     lastResult: null,
     brawlerPhase: "intro",
     brawlerStageIndex: 0,
+    brawlerPrevStageIndex: 0,
     brawlerUnlocks: 0,
     brawlerXp: 0,
     brawlerKos: 0,

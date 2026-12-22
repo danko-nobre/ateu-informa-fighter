@@ -21,7 +21,9 @@ test("menu, tower and result overlays have a dark background", async ({ page }) 
   }
 });
 
-test("arcade mode: menu -> play -> tower -> fight -> ESC back to menu", async ({ page }) => {
+test("arcade mode: menu -> play -> tower -> fight -> ESC pauses and resumes -> menu", async ({
+  page,
+}) => {
   await page.goto("/");
   await page.click("#menuPlayBtn");
   await page.click("#startArcadeBtn");
@@ -42,6 +44,16 @@ test("arcade mode: menu -> play -> tower -> fight -> ESC back to menu", async ({
   }
 
   await page.keyboard.press("Escape");
+  await expect(page.locator("#pauseOverlay")).toBeVisible();
+  expect(await page.evaluate(() => window.__game?.state.phase)).toBe("fight");
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#pauseOverlay")).toBeHidden();
+  expect(await page.evaluate(() => window.__game?.state.phase)).toBe("fight");
+
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#pauseOverlay")).toBeVisible();
+  await page.click("#pauseMenuBtn");
   await expect(page.locator("#menuOverlay")).toBeVisible();
   expect(await page.evaluate(() => window.__game?.state.phase)).toBe("menu");
 });

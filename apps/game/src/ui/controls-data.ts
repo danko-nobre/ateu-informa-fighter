@@ -29,11 +29,11 @@ const KEYBOARD_CONTROLS: ControlHintGroups = {
 const GAMEPAD_CONTROLS: ControlHintGroups = {
   move: [
     { keys: ["D-Pad", "Stick"], label: "Mover" },
+    { keys: ["A"], label: "Pular" },
     { keys: ["Trás"], label: "Defender" },
-    { keys: ["↓"], label: "Abaixar" },
   ],
   actions: [
-    { keys: ["X", "A"], label: "Soco" },
+    { keys: ["X"], label: "Soco" },
     { keys: ["B"], label: "Chute" },
     { keys: ["Y"], label: "Xingar" },
     { keys: ["R1", "R2"], label: "Ultimate", isSuper: true },

@@ -16,6 +16,8 @@ interface GamepadPollResult {
   readonly quickStartPressed: boolean;
   readonly cancelPressed: boolean;
   readonly pausePressed: boolean;
+  readonly jumpHeld: boolean;
+  readonly jumpPressed: boolean;
   readonly fightAction: ActionType | null;
   readonly qtePressed: boolean;
   readonly heldButtons: readonly PadCastButton[];
@@ -150,6 +152,8 @@ export function createGamepadReader(): GamepadReader {
           quickStartPressed: false,
           cancelPressed: false,
           pausePressed: false,
+          jumpHeld: false,
+          jumpPressed: false,
           fightAction: null,
           qtePressed: false,
           heldButtons: [],
@@ -202,7 +206,9 @@ export function createGamepadReader(): GamepadReader {
 
       const shoulderDelta: -1 | 0 | 1 = justPressed(4) ? -1 : justPressed(5) ? 1 : 0;
 
-      const punchPress = justPressed(2) || justPressed(0);
+      const jumpHeld = isPressed(0);
+      const jumpPressed = justPressed(0);
+      const punchPress = justPressed(2);
       const kickPress = justPressed(1);
       const specPress = justPressed(3);
       const superPress = justPressed(5) || justPressed(7);
@@ -238,6 +244,8 @@ export function createGamepadReader(): GamepadReader {
         quickStartPressed,
         cancelPressed,
         pausePressed,
+        jumpHeld,
+        jumpPressed,
         fightAction,
         qtePressed: punchPress || superPress,
         heldButtons,

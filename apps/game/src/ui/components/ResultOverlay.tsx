@@ -1,4 +1,5 @@
 import type { GameController } from "../../app/controller";
+import { getEffectiveInputMode } from "../../app/store";
 import { PEDRO_PORTRAIT_URL } from "../../platform/assets";
 
 interface ResultOverlayProps {
@@ -8,6 +9,16 @@ interface ResultOverlayProps {
 export function ResultOverlay(props: ResultOverlayProps) {
   const ui = () => props.controller.uiStore.ui;
   const result = () => ui().lastResult;
+  const canAdvance = () => Boolean(result()?.canAdvanceTower);
+  const effectiveMode = () => getEffectiveInputMode(ui());
+
+  const rematchIdx = () => (canAdvance() ? 1 : 0);
+  const menuIdx = () => (canAdvance() ? 2 : 1);
+
+  const navLegend = () =>
+    effectiveMode() === "gamepad"
+      ? "←→ Escolher • A Confirmar • B Menu"
+      : "←→ Escolher • Enter Confirmar • Esc Menu";
 
   return (
     <div
@@ -54,29 +65,45 @@ export function ResultOverlay(props: ResultOverlayProps) {
         <button
           id="nextFightBtn"
           type="button"
+          onMouseEnter={() => props.controller.setOverlayFocusIndex(0)}
           onClick={() => props.controller.advanceTower()}
-          class="px-5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-neutral-950 font-black text-xs sm:text-sm shadow-[0_3px_0_#92400e] cursor-pointer"
-          classList={{ hidden: !result()?.canAdvanceTower }}
+          class="px-5 py-2 rounded-lg bg-amber-400 hover:bg-amber-300 text-neutral-950 font-black text-xs sm:text-sm shadow-[0_3px_0_#92400e] cursor-pointer transition"
+          classList={{
+            hidden: !canAdvance(),
+            "ring-2 ring-white scale-[1.04]": canAdvance() && ui().overlayFocusIndex === 0,
+          }}
         >
           PRÓXIMA BATALHA
         </button>
         <button
           id="rematchBtn"
           type="button"
+          onMouseEnter={() => props.controller.setOverlayFocusIndex(rematchIdx())}
           onClick={() => props.controller.rematch()}
-          class="px-4 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 border border-neutral-600 text-white font-bold text-xs sm:text-sm cursor-pointer"
+          class="px-4 py-2 rounded-lg bg-neutral-800 hover:bg-neutral-700 border border-neutral-600 text-white font-bold text-xs sm:text-sm cursor-pointer transition"
+          classList={{
+            "ring-2 ring-amber-300 border-amber-300 bg-amber-400/20":
+              ui().overlayFocusIndex === rematchIdx(),
+          }}
         >
           REVANCHE
         </button>
         <button
           id="backMenuBtn"
           type="button"
+          onMouseEnter={() => props.controller.setOverlayFocusIndex(menuIdx())}
           onClick={() => props.controller.goMenu()}
-          class="px-4 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 font-bold text-xs sm:text-sm cursor-pointer"
+          class="px-4 py-2 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 font-bold text-xs sm:text-sm cursor-pointer transition"
+          classList={{
+            "ring-2 ring-amber-300 border-amber-300 text-white":
+              ui().overlayFocusIndex === menuIdx(),
+          }}
         >
           MENU
         </button>
       </div>
+
+      <div class="text-[10px] font-mono text-white/45">{navLegend()}</div>
     </div>
   );
 }

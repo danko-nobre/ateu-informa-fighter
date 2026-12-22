@@ -4,11 +4,14 @@ import {
   chooseBrawlerPerk,
   createBrawlerState,
   drainBrawlerEvents,
+  getBrawlerStage,
   launchBrawlerWave,
   restoreBrawlerCheckpoint,
   startBrawlerCampaign,
   triggerBrawlerAction,
+  triggerBrawlerJump,
 } from "../game/brawler/step";
+import { BRAWLER_STAGE_COUNT } from "../game/brawler/stages";
 import type { BrawlerPerkId, BrawlerState } from "../game/brawler/types";
 import { handleScreenCrackQteInput } from "../game/combat";
 import { MAX_METER } from "../game/constants";
@@ -76,21 +79,31 @@ export interface GameController {
   setMenuScreen(screen: MenuScreen): void;
   setSettingsTab(tab: SettingsTab): void;
   setMenuFocusIndex(index: number): void;
-  navigateMenu(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void;
+  setPauseFocusIndex(index: number): void;
+  setOverlayFocusIndex(index: number): void;
+  setMapInspectedIndex(index: number): void;
+  isOverlayActive(): boolean;
+  isPausable(): boolean;
+  togglePause(): void;
+  resumeFromPause(): void;
+  openPauseSettings(): void;
+  restartFromPause(): void;
+  navigateActiveOverlay(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void;
+  confirmActiveOverlay(): void;
+  backActiveOverlay(): void;
   cycleSettingsTab(delta: -1 | 1): void;
-  confirmMenu(): void;
   backMenu(): void;
   selectOpponent(index: number): void;
   setDifficulty(difficulty: Difficulty): void;
   setStagePreference(stage: StagePreference): void;
-  openArcadeTower(stageIdx: number): void;
+  openArcadeTower(stageIdx: number, fromIdx?: number): void;
   openBrawlerMode(): void;
   startNewBrawler(): void;
   continueBrawlerCheckpoint(): void;
   startCurrentBrawlerWave(): void;
   pickBrawlerPerk(perkId: BrawlerPerkId): void;
   retryBrawlerStage(): void;
-  confirmBrawlerOverlay(): void;
+  triggerBrawlerJumpAction(): void;
   startQuickMatch(): void;
   startCurrentTowerFight(): void;
   rematch(): void;
@@ -190,12 +203,31 @@ export function createGameController(): GameController {
     uiStore.pushChat(text, resolved, delta);
   }
 
+  function clearDirectionalInputs(): void {
+    keyboardInput.left = false;
+    keyboardInput.right = false;
+    keyboardInput.up = false;
+    keyboardInput.down = false;
+    touchInput.left = false;
+    touchInput.right = false;
+    touchInput.up = false;
+    touchInput.down = false;
+    gamepadInput.left = false;
+    gamepadInput.right = false;
+    gamepadInput.up = false;
+    gamepadInput.down = false;
+  }
+
   function syncUiFromState(): void {
     const { ui, setUi } = uiStore;
+    const prevPhase = ui.phase;
+    const prevBrawlerPhase = ui.brawlerPhase;
+
     if (ui.phase !== state.phase) setUi("phase", state.phase);
     if (ui.gameMode !== state.gameMode) setUi("gameMode", state.gameMode);
-    if (ui.currentOppIndex !== state.currentOppIndex)
+    if (ui.currentOppIndex !== state.currentOppIndex) {
       setUi("currentOppIndex", state.currentOppIndex);
+    }
     if (ui.selectedOppIndex !== state.selectedOppIndex) {
       setUi("selectedOppIndex", state.selectedOppIndex);
     }
@@ -209,9 +241,32 @@ export function createGameController(): GameController {
 
     if (ui.brawlerPhase !== brawler.phase) setUi("brawlerPhase", brawler.phase);
     if (ui.brawlerStageIndex !== brawler.stageIndex) setUi("brawlerStageIndex", brawler.stageIndex);
+    if (ui.brawlerPrevStageIndex !== brawler.previousStageIndex) {
+      setUi("brawlerPrevStageIndex", brawler.previousStageIndex);
+    }
     if (ui.brawlerUnlocks !== brawler.unlocks) setUi("brawlerUnlocks", brawler.unlocks);
     if (ui.brawlerXp !== brawler.xp) setUi("brawlerXp", brawler.xp);
     if (ui.brawlerKos !== brawler.kos) setUi("brawlerKos", brawler.kos);
+
+    if (prevPhase !== state.phase) {
+      setUi("overlayFocusIndex", 0);
+      if (state.phase === "tower") {
+        setUi("mapInspectedIndex", state.currentOppIndex);
+      } else if (state.phase === "brawler") {
+        setUi("mapInspectedIndex", brawler.stageIndex);
+      }
+      if (!isPausable() && ui.paused) {
+        setUi("paused", false);
+        setUi("pauseScreen", "root");
+      }
+    }
+
+    if (prevBrawlerPhase !== brawler.phase) {
+      setUi("overlayFocusIndex", 0);
+      if (brawler.phase === "intro") {
+        setUi("mapInspectedIndex", brawler.stageIndex);
+      }
+    }
 
     document.body.classList.toggle("in-fight", isInMatchPhase(state.phase));
   }
@@ -252,6 +307,70 @@ export function createGameController(): GameController {
 
   function setMenuFocusIndex(index: number): void {
     uiStore.setUi("menuFocusIndex", Math.max(0, index));
+  }
+
+  function setPauseFocusIndex(index: number): void {
+    uiStore.setUi("pauseFocusIndex", Math.max(0, index));
+  }
+
+  function setOverlayFocusIndex(index: number): void {
+    uiStore.setUi("overlayFocusIndex", Math.max(0, index));
+  }
+
+  function setMapInspectedIndex(index: number): void {
+    uiStore.setUi("mapInspectedIndex", Math.max(0, index));
+  }
+
+  function isPausable(): boolean {
+    if (
+      state.phase === "fight" ||
+      state.phase === "intro" ||
+      state.phase === "round_end" ||
+      state.phase === "wo_cutscene"
+    ) {
+      return true;
+    }
+    return state.phase === "brawler" && (brawler.phase === "fight" || brawler.phase === "travel");
+  }
+
+  function isOverlayActive(): boolean {
+    if (uiStore.ui.paused) return true;
+    if (state.phase === "menu" || state.phase === "tower" || state.phase === "match_end") {
+      return true;
+    }
+    return state.phase === "brawler" && brawler.phase !== "fight" && brawler.phase !== "travel";
+  }
+
+  function togglePause(): void {
+    if (uiStore.ui.paused) {
+      resumeFromPause();
+      return;
+    }
+    if (!isPausable()) return;
+    clearDirectionalInputs();
+    uiStore.setUi("paused", true);
+    uiStore.setUi("pauseScreen", "root");
+    uiStore.setUi("pauseFocusIndex", 0);
+  }
+
+  function resumeFromPause(): void {
+    clearDirectionalInputs();
+    uiStore.setUi("paused", false);
+    uiStore.setUi("pauseScreen", "root");
+  }
+
+  function openPauseSettings(): void {
+    uiStore.setUi("pauseScreen", "settings");
+    uiStore.setUi("menuFocusIndex", 0);
+  }
+
+  function restartFromPause(): void {
+    resumeFromPause();
+    if (state.phase === "brawler") {
+      retryBrawlerStage();
+    } else {
+      startMatchMode(state.gameMode, state.currentOppIndex);
+    }
   }
 
   function settingsItemCount(tab: SettingsTab): number {
@@ -322,6 +441,8 @@ export function createGameController(): GameController {
     if (screen === "quick_select") {
       if (dx !== 0) {
         selectOpponent(state.selectedOppIndex + dx);
+      } else if (dy !== 0) {
+        selectOpponent(state.selectedOppIndex + dy * 5);
       }
       return;
     }
@@ -338,7 +459,10 @@ export function createGameController(): GameController {
   }
 
   function cycleSettingsTab(delta: -1 | 1): void {
-    if (uiStore.ui.menuScreen !== "settings") return;
+    const inSettings =
+      (uiStore.ui.paused && uiStore.ui.pauseScreen === "settings") ||
+      (state.phase === "menu" && uiStore.ui.menuScreen === "settings");
+    if (!inSettings) return;
     setSettingsTab(stepList(SETTINGS_TABS, uiStore.ui.settingsTab, delta));
   }
 
@@ -353,7 +477,7 @@ export function createGameController(): GameController {
     }
 
     if (screen === "play") {
-      if (idx === 0) openArcadeTower(0);
+      if (idx === 0) openArcadeTower(0, 0);
       else if (idx === 1) openBrawlerMode();
       else if (idx === 2) setMenuScreen("quick_select");
       else setMenuScreen("root");
@@ -374,9 +498,192 @@ export function createGameController(): GameController {
   }
 
   function backMenu(): void {
+    if (uiStore.ui.paused && uiStore.ui.pauseScreen === "settings") {
+      uiStore.setUi("pauseScreen", "root");
+      return;
+    }
     const screen = uiStore.ui.menuScreen;
     if (screen === "quick_select") setMenuScreen("play");
     else if (screen === "play" || screen === "settings") setMenuScreen("root");
+  }
+
+  function navigateActiveOverlay(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void {
+    if (uiStore.ui.paused) {
+      if (uiStore.ui.pauseScreen === "settings") {
+        const count = settingsItemCount(uiStore.ui.settingsTab);
+        if (dy !== 0) {
+          uiStore.setUi("menuFocusIndex", (uiStore.ui.menuFocusIndex + dy + count) % count);
+        } else if (dx !== 0) {
+          adjustSettingsItem(dx);
+        }
+        return;
+      }
+      if (dy !== 0) {
+        uiStore.setUi("pauseFocusIndex", (uiStore.ui.pauseFocusIndex + dy + 4) % 4);
+      }
+      return;
+    }
+
+    if (state.phase === "menu") {
+      navigateMenu(dx, dy);
+      return;
+    }
+
+    if (state.phase === "tower") {
+      if (dx !== 0) {
+        const next = (uiStore.ui.mapInspectedIndex + dx + OPPONENTS.length) % OPPONENTS.length;
+        uiStore.setUi("mapInspectedIndex", next);
+      } else if (dy !== 0) {
+        uiStore.setUi("overlayFocusIndex", (uiStore.ui.overlayFocusIndex + dy + 2) % 2);
+      }
+      return;
+    }
+
+    if (state.phase === "match_end") {
+      const count = state.lastResult?.canAdvanceTower ? 3 : 2;
+      const step = dx !== 0 ? dx : dy;
+      if (step !== 0) {
+        uiStore.setUi("overlayFocusIndex", (uiStore.ui.overlayFocusIndex + step + count) % count);
+      }
+      return;
+    }
+
+    if (state.phase === "brawler") {
+      if (brawler.phase === "intro") {
+        const actionCount = brawler.stageIndex === 0 && uiStore.ui.brawlerHasCheckpoint ? 3 : 2;
+        if (dx !== 0) {
+          const next =
+            (uiStore.ui.mapInspectedIndex + dx + BRAWLER_STAGE_COUNT) % BRAWLER_STAGE_COUNT;
+          uiStore.setUi("mapInspectedIndex", next);
+        } else if (dy !== 0) {
+          uiStore.setUi(
+            "overlayFocusIndex",
+            (uiStore.ui.overlayFocusIndex + dy + actionCount) % actionCount,
+          );
+        }
+        return;
+      }
+
+      if (brawler.phase === "perk") {
+        const step = dx !== 0 ? dx : dy;
+        if (step !== 0) {
+          uiStore.setUi("overlayFocusIndex", (uiStore.ui.overlayFocusIndex + step + 2) % 2);
+        }
+        return;
+      }
+
+      if (brawler.phase === "lost") {
+        const step = dx !== 0 ? dx : dy;
+        if (step !== 0) {
+          uiStore.setUi("overlayFocusIndex", (uiStore.ui.overlayFocusIndex + step + 3) % 3);
+        }
+        return;
+      }
+
+      if (brawler.phase === "won") {
+        const step = dx !== 0 ? dx : dy;
+        if (step !== 0) {
+          uiStore.setUi("overlayFocusIndex", (uiStore.ui.overlayFocusIndex + step + 2) % 2);
+        }
+      }
+    }
+  }
+
+  function confirmActiveOverlay(): void {
+    if (uiStore.ui.paused) {
+      if (uiStore.ui.pauseScreen === "settings") {
+        const tab = uiStore.ui.settingsTab;
+        const idx = uiStore.ui.menuFocusIndex;
+        if (
+          (tab === "sound" && (idx === 3 || idx === 5)) ||
+          tab === "other" ||
+          tab === "controls"
+        ) {
+          adjustSettingsItem(1);
+        }
+        return;
+      }
+      const pIdx = uiStore.ui.pauseFocusIndex;
+      if (pIdx === 0) resumeFromPause();
+      else if (pIdx === 1) restartFromPause();
+      else if (pIdx === 2) openPauseSettings();
+      else goMenu();
+      return;
+    }
+
+    if (state.phase === "menu") {
+      confirmMenu();
+      return;
+    }
+
+    if (state.phase === "tower") {
+      if (uiStore.ui.overlayFocusIndex === 0) startMatchMode("arcade", state.currentOppIndex);
+      else goMenu();
+      return;
+    }
+
+    if (state.phase === "match_end") {
+      const canAdv = Boolean(state.lastResult?.canAdvanceTower);
+      const idx = uiStore.ui.overlayFocusIndex;
+      if (canAdv) {
+        if (idx === 0) openArcadeTower(state.currentOppIndex + 1, state.currentOppIndex);
+        else if (idx === 1) startMatchMode(state.gameMode, state.currentOppIndex);
+        else goMenu();
+      } else {
+        if (idx === 0) startMatchMode(state.gameMode, state.currentOppIndex);
+        else goMenu();
+      }
+      return;
+    }
+
+    if (state.phase === "brawler") {
+      const idx = uiStore.ui.overlayFocusIndex;
+      if (brawler.phase === "intro") {
+        const hasCp = brawler.stageIndex === 0 && uiStore.ui.brawlerHasCheckpoint;
+        if (idx === 0) startCurrentBrawlerWave();
+        else if (hasCp && idx === 1) continueBrawlerCheckpoint();
+        else goMenu();
+        return;
+      }
+      if (brawler.phase === "perk") {
+        const stage = getBrawlerStage(brawler.stageIndex);
+        const perk = stage.perks[idx] ?? stage.perks[0];
+        if (perk) pickBrawlerPerk(perk.id);
+        return;
+      }
+      if (brawler.phase === "lost") {
+        if (idx === 0) retryBrawlerStage();
+        else if (idx === 1) startNewBrawler();
+        else goMenu();
+        return;
+      }
+      if (brawler.phase === "won") {
+        if (idx === 0) startNewBrawler();
+        else goMenu();
+      }
+    }
+  }
+
+  function backActiveOverlay(): void {
+    if (uiStore.ui.paused) {
+      if (uiStore.ui.pauseScreen === "settings") {
+        uiStore.setUi("pauseScreen", "root");
+      } else {
+        resumeFromPause();
+      }
+      return;
+    }
+
+    if (state.phase === "menu") {
+      backMenu();
+      return;
+    }
+
+    if (state.phase === "brawler" && brawler.phase === "perk") {
+      return;
+    }
+
+    goMenu();
   }
 
   function selectOpponent(index: number): void {
@@ -395,9 +702,13 @@ export function createGameController(): GameController {
     uiStore.setUi("stagePreference", stage);
   }
 
-  function openArcadeTower(stageIdx: number): void {
+  function openArcadeTower(stageIdx: number, fromIdx = stageIdx): void {
     audio.music.setTrack("classic");
+    uiStore.setUi("paused", false);
+    uiStore.setUi("previousOppIndex", Math.max(0, fromIdx));
+    uiStore.setUi("overlayFocusIndex", 0);
     openTower(state, stageIdx);
+    uiStore.setUi("mapInspectedIndex", state.currentOppIndex);
     flushEvents();
   }
 
@@ -406,6 +717,10 @@ export function createGameController(): GameController {
     state.phase = "brawler";
     brawler.phase = "intro";
     brawler.stageIndex = 0;
+    brawler.previousStageIndex = 0;
+    uiStore.setUi("paused", false);
+    uiStore.setUi("overlayFocusIndex", 0);
+    uiStore.setUi("mapInspectedIndex", 0);
     uiStore.setUi("brawlerHasCheckpoint", Boolean(loadBrawlerCheckpoint()));
     audio.music.setTrack("nile");
     flushEvents();
@@ -457,21 +772,26 @@ export function createGameController(): GameController {
     flushEvents();
   }
 
-  function confirmBrawlerOverlay(): void {
+  function triggerBrawlerJumpAction(): void {
     if (state.phase !== "brawler") return;
-    if (brawler.phase === "intro") startCurrentBrawlerWave();
-    else if (brawler.phase === "lost") retryBrawlerStage();
-    else if (brawler.phase === "won") startNewBrawler();
+    triggerBrawlerJump(brawler);
+    flushEvents();
   }
 
   function startMatchMode(mode: GameMode, oppIdx: number): void {
     audio.music.setTrack("classic");
+    uiStore.setUi("paused", false);
+    uiStore.setUi("pauseScreen", "root");
+    clearDirectionalInputs();
     startMatch(state, mode, oppIdx);
     flushEvents();
   }
 
   function goMenu(): void {
     audio.music.setTrack("classic");
+    uiStore.setUi("paused", false);
+    uiStore.setUi("pauseScreen", "root");
+    clearDirectionalInputs();
     returnToMenu(state);
     uiStore.setUi("menuScreen", "root");
     uiStore.setUi("menuFocusIndex", 0);
@@ -630,9 +950,19 @@ export function createGameController(): GameController {
     setMenuScreen,
     setSettingsTab,
     setMenuFocusIndex,
-    navigateMenu,
+    setPauseFocusIndex,
+    setOverlayFocusIndex,
+    setMapInspectedIndex,
+    isOverlayActive,
+    isPausable,
+    togglePause,
+    resumeFromPause,
+    openPauseSettings,
+    restartFromPause,
+    navigateActiveOverlay,
+    confirmActiveOverlay,
+    backActiveOverlay,
     cycleSettingsTab,
-    confirmMenu,
     backMenu,
     selectOpponent,
     setDifficulty,
@@ -644,11 +974,11 @@ export function createGameController(): GameController {
     startCurrentBrawlerWave,
     pickBrawlerPerk,
     retryBrawlerStage,
-    confirmBrawlerOverlay,
+    triggerBrawlerJumpAction,
     startQuickMatch: () => startMatchMode("quick", state.selectedOppIndex),
     startCurrentTowerFight: () => startMatchMode("arcade", state.currentOppIndex),
     rematch: () => startMatchMode(state.gameMode, state.currentOppIndex),
-    advanceTower: () => openArcadeTower(state.currentOppIndex + 1),
+    advanceTower: () => openArcadeTower(state.currentOppIndex + 1, state.currentOppIndex),
     goMenu,
     toggleMute,
     toggleMusic,

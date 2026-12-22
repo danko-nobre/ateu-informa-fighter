@@ -5,6 +5,7 @@ import {
   startBrawlerCampaign,
   stepBrawler,
   triggerBrawlerAction,
+  triggerBrawlerJump,
 } from "./step";
 
 const FIXED_RNG = () => 0.42;
@@ -54,5 +55,18 @@ describe("brawler 60 Hz simulation", () => {
     chooseBrawlerPerk(state, "forca");
     expect(state.phase).toBe("travel");
     expect(state.perks).toContain("forca");
+  });
+
+  it("supports 2.5D jump and airborne jump kick", () => {
+    const state = createBrawlerState();
+    startBrawlerCampaign(state, FIXED_RNG);
+
+    expect(triggerBrawlerJump(state)).toBe(true);
+    stepBrawler(state, NO_INPUT, FIXED_RNG);
+    expect(state.player.z).toBeGreaterThan(0);
+    expect(state.player.anim).toBe("jump");
+
+    expect(triggerBrawlerAction(state, "punch", FIXED_RNG)).toBe(true);
+    expect(state.player.anim).toBe("jump_kick");
   });
 });

@@ -3,16 +3,16 @@ import { detectIsMobileDevice } from "./device";
 
 export interface KeyboardBindingCallbacks {
   getPhase(): GamePhase;
+  isOverlayActive(): boolean;
   onDesktopActivity(): void;
   onKeyCastDown(key: string): void;
   onKeyCastUp(key: string): void;
   onKeyCastClear(): void;
-  onMenuNavigate(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void;
-  onMenuConfirm(): void;
-  onMenuBack(): void;
-  onTowerConfirm(): void;
-  onBrawlerConfirm(): void;
-  onEscape(): void;
+  onOverlayNavigate(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void;
+  onOverlayConfirm(): void;
+  onOverlayBack(): void;
+  onPauseToggle(): void;
+  onBrawlerJump(): void;
   onFightAction(action: ActionType): void;
   onQteOrAction(action: ActionType): void;
 }
@@ -46,34 +46,23 @@ export function bindKeyboardInput(
     const phase = callbacks.getPhase();
     const k = e.key.toLowerCase();
 
-    if (phase === "menu") {
+    if (callbacks.isOverlayActive()) {
       if (PREVENTED_KEYS.has(k) || k === "enter" || k === "escape" || k === "backspace") {
         e.preventDefault();
       }
-      if (k === "arrowup" || k === "w") callbacks.onMenuNavigate(0, -1);
-      else if (k === "arrowdown" || k === "s") callbacks.onMenuNavigate(0, 1);
-      else if (k === "arrowleft" || k === "a") callbacks.onMenuNavigate(-1, 0);
-      else if (k === "arrowright" || k === "d") callbacks.onMenuNavigate(1, 0);
-      else if (!e.repeat && (k === "enter" || k === " ")) callbacks.onMenuConfirm();
-      else if (!e.repeat && (k === "escape" || k === "backspace")) callbacks.onMenuBack();
-      return;
-    }
-
-    if (phase === "tower" && !e.repeat && (e.key === "Enter" || e.key === " ")) {
-      e.preventDefault();
-      callbacks.onTowerConfirm();
-      return;
-    }
-
-    if (phase === "brawler" && !e.repeat && e.key === "Enter") {
-      e.preventDefault();
-      callbacks.onBrawlerConfirm();
+      if (k === "arrowup" || k === "w") callbacks.onOverlayNavigate(0, -1);
+      else if (k === "arrowdown" || k === "s") callbacks.onOverlayNavigate(0, 1);
+      else if (k === "arrowleft" || k === "a") callbacks.onOverlayNavigate(-1, 0);
+      else if (k === "arrowright" || k === "d") callbacks.onOverlayNavigate(1, 0);
+      else if (!e.repeat && (k === "enter" || k === " ")) callbacks.onOverlayConfirm();
+      else if (!e.repeat && (k === "escape" || k === "backspace")) callbacks.onOverlayBack();
       return;
     }
 
     if (e.key === "Escape" && !e.repeat) {
+      e.preventDefault();
       clearKeys();
-      callbacks.onEscape();
+      callbacks.onPauseToggle();
       return;
     }
 
@@ -89,6 +78,11 @@ export function bindKeyboardInput(
     if (k === "s" || k === "arrowdown") keys.down = true;
 
     if (e.repeat) return;
+
+    if (phase === "brawler" && (k === "i" || k === "shift")) {
+      callbacks.onBrawlerJump();
+      return;
+    }
 
     if (k === "j" || k === "z") callbacks.onQteOrAction("punch");
     else if (k === "k" || k === "x") callbacks.onFightAction("kick");

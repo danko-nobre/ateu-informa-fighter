@@ -8,6 +8,7 @@ import type { BrawlerActorAnim, BrawlerEnemy, BrawlerState } from "../game/brawl
 import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
 import type { Rng, SheetKey } from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
+import { drawEnergyOrb, drawGoldenCoin, drawParticleList } from "./fx";
 
 const WALK_SEQUENCE = [1, 2, 3, 2] as const;
 
@@ -21,6 +22,10 @@ function getBrawlerFrame(anim: BrawlerActorAnim, tick: number): number {
       return 0;
     case "walk":
       return WALK_SEQUENCE[Math.floor(tick / 6) % 4] ?? 0;
+    case "jump":
+      return 4;
+    case "jump_kick":
+      return 5;
     case "punch":
       return 8;
     case "kick":
@@ -194,6 +199,7 @@ interface DrawableActor {
   readonly sheetKey: SheetKey;
   readonly x: number;
   readonly y: number;
+  readonly z: number;
   readonly facing: 1 | -1;
   readonly anim: BrawlerActorAnim;
   readonly drawSize: number;
@@ -208,6 +214,41 @@ interface DrawableActor {
   readonly color: string;
   readonly boss: boolean;
   readonly showLabel: boolean;
+}
+
+function drawAfterimages(
+  ctx: CanvasRenderingContext2D,
+  state: Readonly<BrawlerState>,
+  assets: RenderAssets,
+): void {
+  for (const ai of state.afterimages) {
+    const img = assets.sprites[ai.sheetKey];
+    const meta = assets.spriteMeta[ai.sheetKey];
+    if (!isImageReady(img)) continue;
+    const x = ai.x - state.cameraX;
+    const depthRatio = (ai.y - BRAWLER_LANE_TOP) / (BRAWLER_LANE_BOTTOM - BRAWLER_LANE_TOP);
+    const size = ai.drawSize * (0.88 + depthRatio * 0.16);
+    const frame = getBrawlerFrame(ai.anim, state.tick);
+    const col = frame % meta.cols;
+    const row = Math.floor(frame / meta.cols);
+    ctx.save();
+    ctx.globalAlpha = (ai.lifeTicks / ai.maxLifeTicks) * 0.36;
+    ctx.filter = "brightness(1.4) saturate(1.8)";
+    ctx.translate(Math.round(x), Math.round(ai.y - ai.z));
+    ctx.scale(ai.facing, 1);
+    ctx.drawImage(
+      img,
+      col * meta.cell,
+      row * meta.cell,
+      meta.cell,
+      meta.cell,
+      -size / 2,
+      -size + 8,
+      size,
+      size,
+    );
+    ctx.restore();
+  }
 }
 
 function drawActor(
@@ -225,12 +266,13 @@ function drawActor(
   const scaleDepth = 0.88 + depthRatio * 0.16;
   const size = actor.drawSize * scaleDepth;
   const fade = actor.dead ? Math.max(0.16, 1 - Math.max(0, actor.deadTicks - 22) * 0.015) : 1;
+  const shadowScale = Math.max(0.55, 1 - actor.z * 0.004);
 
   ctx.save();
-  ctx.globalAlpha = fade * 0.42;
+  ctx.globalAlpha = fade * 0.42 * shadowScale;
   ctx.fillStyle = "#3b2018";
   ctx.beginPath();
-  ctx.ellipse(x, y + 2, size * 0.27, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(x, y + 2, size * 0.27 * shadowScale, 9 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 
@@ -244,7 +286,7 @@ function drawActor(
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    ctx.translate(Math.round(x), Math.round(y));
+    ctx.translate(Math.round(x), Math.round(y - actor.z));
     ctx.scale(actor.facing, 1);
     ctx.globalAlpha =
       actor.isPlayer && actor.invulnTicks > 0 && Math.floor(tick / 3) % 2 === 0 ? 0.5 : fade;
@@ -267,11 +309,12 @@ function drawActor(
 
   if (actor.isPlayer) {
     if (!actor.dead) {
+      const markerY = y - actor.z - size;
       ctx.fillStyle = "#78e9ff";
       ctx.beginPath();
-      ctx.moveTo(x - 8, y - size - 10);
-      ctx.lineTo(x + 8, y - size - 10);
-      ctx.lineTo(x, y - size - 1);
+      ctx.moveTo(x - 8, markerY - 10);
+      ctx.lineTo(x + 8, markerY - 10);
+      ctx.lineTo(x, markerY - 1);
       ctx.fill();
     }
     return;
@@ -285,36 +328,34 @@ function drawActor(
   }
 }
 
-function drawProjectiles(ctx: CanvasRenderingContext2D, state: Readonly<BrawlerState>): void {
+function drawProjectiles(
+  ctx: CanvasRenderingContext2D,
+  state: Readonly<BrawlerState>,
+  assets: RenderAssets,
+): void {
   for (const pr of state.projectiles) {
     const x = pr.x - state.cameraX;
-    const y = pr.y - 62;
+    const y = pr.y - 68;
     const dir = Math.sign(pr.vx) || 1;
-    ctx.save();
-    ctx.translate(x, y);
     if (pr.kind === "coin") {
-      const spinW = Math.max(7, 16 * Math.abs(Math.cos(state.tick * 0.3)));
-      ctx.fillStyle = "#facc15";
-      ctx.strokeStyle = "#92400e";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, spinW, 17, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      if (spinW > 10) {
-        drawText(ctx, "$", 0, 1, 18, "#92400e", "center");
-      }
+      drawGoldenCoin(ctx, x, y, state.tick, 19);
     } else {
-      ctx.fillStyle = pr.owner === "player" ? "#7dd3fc" : "#fb923c";
-      ctx.globalAlpha = 0.72;
-      ctx.fillRect(-dir * 36 - 10, -9, 44, 18);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = "#fffbeb";
-      ctx.fillRect(-10, -12, 22, 24);
-      const label = pr.kind === "word" ? "FATOS" : pr.kind === "note" ? "NOTA" : "SECTÁRIO";
-      drawText(ctx, label, 0, 0, 12, pr.owner === "player" ? "#bae6fd" : "#fed7aa", "center");
+      const fxCol: 0 | 1 | 2 = pr.kind === "word" ? 0 : pr.kind === "sectario" ? 1 : 2;
+      const label = pr.kind === "word" ? "FATOS!" : pr.kind === "note" ? "NOTA!" : "SECTÁRIO!";
+      drawEnergyOrb(
+        ctx,
+        assets,
+        x,
+        y,
+        dir,
+        state.tick,
+        fxCol,
+        pr.kind === "sectario" ? 104 : 86,
+        label,
+        pr.owner === "player" ? "#fef08a" : "#ffffff",
+        13,
+      );
     }
-    ctx.restore();
   }
 }
 
@@ -322,12 +363,16 @@ function drawParticlesAndFloaters(
   ctx: CanvasRenderingContext2D,
   state: Readonly<BrawlerState>,
 ): void {
-  for (const pt of state.particles) {
-    ctx.globalAlpha = clamp(pt.lifeTicks / pt.maxLifeTicks, 0, 1);
-    ctx.fillStyle = pt.color;
-    ctx.fillRect(Math.round(pt.x - state.cameraX), Math.round(pt.y), pt.size, pt.size);
-  }
-  ctx.globalAlpha = 1;
+  drawParticleList(
+    ctx,
+    state.particles.map((pt) => ({
+      x: pt.x - state.cameraX,
+      y: pt.y,
+      size: pt.size,
+      color: pt.color,
+      alpha: pt.lifeTicks / pt.maxLifeTicks,
+    })),
+  );
   for (const fl of state.floaters) {
     ctx.globalAlpha = clamp(fl.lifeTicks / 20, 0, 1);
     drawText(ctx, fl.text, fl.x - state.cameraX, fl.y, 18, fl.color, "center");
@@ -408,12 +453,14 @@ export function renderBrawler(
   for (const enemy of state.enemies) {
     drawWarning(ctx, enemy, state.cameraX, state.tick);
   }
+  drawAfterimages(ctx, state, assets);
 
   const actors: DrawableActor[] = [
     {
       sheetKey: state.player.id,
       x: state.player.x,
       y: state.player.y,
+      z: state.player.z,
       facing: state.player.facing,
       anim: state.player.anim,
       drawSize: 186,
@@ -433,6 +480,7 @@ export function renderBrawler(
       sheetKey: e.id as SheetKey,
       x: e.x,
       y: e.y,
+      z: 0,
       facing: e.facing,
       anim: e.anim,
       drawSize: e.drawSize,
@@ -455,7 +503,7 @@ export function renderBrawler(
     drawActor(ctx, actor, state.cameraX, state.tick, assets);
   }
 
-  drawProjectiles(ctx, state);
+  drawProjectiles(ctx, state, assets);
   drawParticlesAndFloaters(ctx, state);
   ctx.restore();
 
