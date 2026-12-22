@@ -10,17 +10,11 @@ import type { ChiptuneStep, ChiptuneTrack, ScaleMode } from "./types";
 
 const FFT_SIZE = 2048;
 const BAND_EDGES = [150, 400, 1200, 3500, 7000, 11025] as const;
-const ASYNC_STEP_CHUNK = 48;
+const PROGRESS_STEP_STRIDE = 48;
 
 export interface AnalysisProgress {
   readonly phase: "bpm" | "channels" | "quantize";
   readonly ratio: number;
-}
-
-function yieldToBrowser(): Promise<void> {
-  return new Promise((resolve) => {
-    setTimeout(resolve, 0);
-  });
 }
 
 function estimateBpm(samples: Float32Array, sampleRate: number): number {
@@ -285,37 +279,18 @@ export function analyzeAudioToChiptune(
   sampleRate: number,
   title: string,
   scaleOverride: ScaleMode = "auto",
-): ChiptuneTrack {
-  const state = createAnalysisState(monoSamples, sampleRate);
-  for (let s = 0; s < state.stepCount; s++) {
-    processAnalysisStep(state, monoSamples, sampleRate, s);
-  }
-  return finalizeAnalysis(state, title, scaleOverride);
-}
-
-export async function analyzeAudioToChiptuneAsync(
-  monoSamples: Float32Array,
-  sampleRate: number,
-  title: string,
-  scaleOverride: ScaleMode = "auto",
   onProgress?: (progress: AnalysisProgress) => void,
-): Promise<ChiptuneTrack> {
+): ChiptuneTrack {
   onProgress?.({ phase: "bpm", ratio: 0 });
-  await yieldToBrowser();
   const state = createAnalysisState(monoSamples, sampleRate);
   onProgress?.({ phase: "channels", ratio: 0 });
-  await yieldToBrowser();
-
   for (let s = 0; s < state.stepCount; s++) {
     processAnalysisStep(state, monoSamples, sampleRate, s);
-    if ((s + 1) % ASYNC_STEP_CHUNK === 0 || s === state.stepCount - 1) {
+    if ((s + 1) % PROGRESS_STEP_STRIDE === 0 || s === state.stepCount - 1) {
       onProgress?.({ phase: "channels", ratio: (s + 1) / state.stepCount });
-      await yieldToBrowser();
     }
   }
-
   onProgress?.({ phase: "quantize", ratio: 1 });
-  await yieldToBrowser();
   return finalizeAnalysis(state, title, scaleOverride);
 }
 

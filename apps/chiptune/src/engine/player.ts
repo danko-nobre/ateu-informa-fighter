@@ -9,6 +9,7 @@ export interface StudioPlayer {
   isPlaying(): boolean;
   readWaveform(target: Uint8Array<ArrayBuffer>): void;
   decodeAudio(data: ArrayBuffer): Promise<AudioBuffer>;
+  createAudioBuffer(left: Float32Array, right: Float32Array, sampleRate: number): AudioBuffer;
   dispose(): void;
 }
 
@@ -132,6 +133,13 @@ export function createStudioPlayer(): StudioPlayer {
     async decodeAudio(data) {
       const ac = ensureContext();
       return ac.decodeAudioData(data.slice(0));
+    },
+    createAudioBuffer(left, right, sampleRate) {
+      const ac = ensureContext();
+      const buf = ac.createBuffer(2, left.length, sampleRate);
+      buf.getChannelData(0).set(left);
+      buf.getChannelData(1).set(right);
+      return buf;
     },
     dispose() {
       stopSource();

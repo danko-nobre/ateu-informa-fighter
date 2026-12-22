@@ -1,307 +1,387 @@
 import { midiToFreq } from "./fft";
-import type { ChiptuneParams, ChiptuneTrack, DutyCycle } from "./types";
+import type { ChiptuneParams, ChiptuneTrack } from "./types";
 
 const RENDER_SAMPLE_RATE = 44100;
-const HARMONIC_COUNT = 32;
+const PROGRESS_STEP_STRIDE = 48;
 
-function createPulseWave(ctx: BaseAudioContext, duty: DutyCycle): PeriodicWave {
-  const real = new Float32Array(HARMONIC_COUNT + 1);
-  const imag = new Float32Array(HARMONIC_COUNT + 1);
-  for (let n = 1; n <= HARMONIC_COUNT; n++) {
-    imag[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * duty);
-  }
-  return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+const NES_TRIANGLE_TABLE = new Float32Array([
+  15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
+  13, 14, 15,
+]).map((v) => v / 7.5 - 1);
+
+export interface RenderedPcm {
+  readonly left: Float32Array;
+  readonly right: Float32Array;
+  readonly sampleRate: number;
 }
 
-function createSteppedTriangleWave(ctx: BaseAudioContext): PeriodicWave {
-  const real = new Float32Array(HARMONIC_COUNT + 1);
-  const imag = new Float32Array(HARMONIC_COUNT + 1);
-  for (let n = 1; n <= HARMONIC_COUNT; n += 2) {
-    const sign = ((n - 1) / 2) % 2 === 0 ? 1 : -1;
-    imag[n] = (sign * 8) / (Math.PI * Math.PI * n * n);
-  }
-  return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+interface BiquadState {
+  b0: number;
+  b1: number;
+  b2: number;
+  a1: number;
+  a2: number;
+  z1: number;
+  z2: number;
 }
 
-function createLfsrNoiseBuffer(ctx: BaseAudioContext, durationSec: number): AudioBuffer {
-  const length = Math.max(1, Math.floor(ctx.sampleRate * durationSec));
-  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  let lfsr = 0x7fff;
-  let hold = 0;
-  for (let i = 0; i < length; i++) {
-    if (i % 4 === 0) {
-      const bit = ((lfsr >> 0) ^ (lfsr >> 1)) & 1;
-      lfsr = (lfsr >> 1) | (bit << 14);
-      hold = (lfsr & 1) === 1 ? 0.9 : -0.9;
-    }
-    data[i] = hold;
-  }
-  return buffer;
+function normalizeBiquad(
+  b0: number,
+  b1: number,
+  b2: number,
+  a0: number,
+  a1: number,
+  a2: number,
+): BiquadState {
+  return {
+    b0: b0 / a0,
+    b1: b1 / a0,
+    b2: b2 / a0,
+    a1: a1 / a0,
+    a2: a2 / a0,
+    z1: 0,
+    z2: 0,
+  };
 }
 
-function buildBitcrushedGhost(
-  ctx: BaseAudioContext,
-  source: AudioBuffer,
-  startSec: number,
-  endSec: number,
-  tempoScale: number,
-  bitDepth: number,
-): AudioBuffer {
-  const srcRate = source.sampleRate;
-  const startSample = Math.max(0, Math.floor(startSec * srcRate));
-  const endSample = Math.min(source.length, Math.floor(endSec * srcRate));
-  const span = Math.max(1, endSample - startSample);
-  const outLen = Math.max(1, Math.floor((span / tempoScale / srcRate) * ctx.sampleRate));
-  const out = ctx.createBuffer(1, outLen, ctx.sampleRate);
-  const dst = out.getChannelData(0);
-  const ch0 = source.getChannelData(0);
-  const ch1 = source.numberOfChannels > 1 ? source.getChannelData(1) : ch0;
+function createBiquad(
+  type: "lowpass" | "highpass" | "bandpass" | "peaking",
+  freq: number,
+  q: number,
+  sampleRate: number,
+  gainDb = 0,
+): BiquadState {
+  const w0 = (2 * Math.PI * Math.max(10, Math.min(sampleRate * 0.45, freq))) / sampleRate;
+  const cosW0 = Math.cos(w0);
+  const sinW0 = Math.sin(w0);
+  const alpha = sinW0 / (2 * Math.max(0.1, q));
 
-  const levels = Math.pow(2, Math.max(3, Math.min(12, bitDepth))) - 1;
-  const holdStep = Math.max(2, Math.round(ctx.sampleRate / 11025));
-  let held = 0;
-
-  for (let i = 0; i < outLen; i++) {
-    if (i % holdStep === 0) {
-      const srcIdx = Math.min(endSample - 1, startSample + Math.floor((i / outLen) * span));
-      const mono = 0.5 * ((ch0[srcIdx] ?? 0) + (ch1[srcIdx] ?? 0));
-      held = Math.round(mono * levels) / levels;
-    }
-    dst[i] = held;
+  if (type === "lowpass") {
+    return normalizeBiquad(
+      (1 - cosW0) * 0.5,
+      1 - cosW0,
+      (1 - cosW0) * 0.5,
+      1 + alpha,
+      -2 * cosW0,
+      1 - alpha,
+    );
   }
-
-  return out;
+  if (type === "highpass") {
+    return normalizeBiquad(
+      (1 + cosW0) * 0.5,
+      -(1 + cosW0),
+      (1 + cosW0) * 0.5,
+      1 + alpha,
+      -2 * cosW0,
+      1 - alpha,
+    );
+  }
+  if (type === "bandpass") {
+    return normalizeBiquad(alpha, 0, -alpha, 1 + alpha, -2 * cosW0, 1 - alpha);
+  }
+  const amp = Math.pow(10, gainDb / 40);
+  return normalizeBiquad(
+    1 + alpha * amp,
+    -2 * cosW0,
+    1 - alpha * amp,
+    1 + alpha / amp,
+    -2 * cosW0,
+    1 - alpha / amp,
+  );
 }
 
-export async function renderChiptuneBuffer(
+function stepBiquad(f: BiquadState, x: number): number {
+  const y = f.b0 * x + f.z1;
+  f.z1 = f.b1 * x - f.a1 * y + f.z2;
+  f.z2 = f.b2 * x - f.a2 * y;
+  return y;
+}
+
+function polyBlep(phase: number, dt: number): number {
+  if (phase < dt) {
+    const t = phase / dt;
+    return t + t - t * t - 1;
+  }
+  if (phase > 1 - dt) {
+    const t = (phase - 1) / dt;
+    return t * t + t + t + 1;
+  }
+  return 0;
+}
+
+function samplePulse(phase: number, dt: number, duty: number): number {
+  const raw = phase < duty ? 1 : -1;
+  const shifted = phase >= duty ? phase - duty : phase + 1 - duty;
+  return raw + polyBlep(phase, dt) - polyBlep(shifted, dt);
+}
+
+function sampleSaw(phase: number, dt: number): number {
+  return 2 * phase - 1 - polyBlep(phase, dt);
+}
+
+function sampleNesTriangle(phase: number): number {
+  const idx = Math.floor(phase * 32) & 31;
+  return NES_TRIANGLE_TABLE[idx] ?? 0;
+}
+
+function softLimit(x: number): number {
+  const drive = x * 1.15;
+  return Math.tanh(drive) * 0.94;
+}
+
+export function renderChiptunePcm(
   track: Readonly<ChiptuneTrack>,
   params: Readonly<ChiptuneParams>,
-  originalBuffer: AudioBuffer | null,
-): Promise<AudioBuffer> {
+  originalMono: Float32Array | null,
+  originalSampleRate: number,
+  onProgress?: (ratio: number) => void,
+): RenderedPcm {
+  const sr = RENDER_SAMPLE_RATE;
+  const invSr = 1 / sr;
   const startSec = Math.max(0, Math.min(params.loopStartSec, track.durationSec - 0.5));
   const endSec = Math.max(startSec + 0.5, Math.min(params.loopEndSec, track.durationSec));
   const tempoScale = Math.max(0.75, Math.min(1.35, params.tempoScale));
   const outDuration = Math.max(0.5, (endSec - startSec) / tempoScale);
-  const frameCount = Math.ceil(outDuration * RENDER_SAMPLE_RATE);
+  const frameCount = Math.ceil(outDuration * sr);
 
-  const ctx = new OfflineAudioContext(2, frameCount, RENDER_SAMPLE_RATE);
+  const left = new Float32Array(frameCount);
+  const right = new Float32Array(frameCount);
 
-  const master = ctx.createGain();
-  master.gain.value = 0.85;
+  const leadVol = params.mutes.lead ? 0 : params.volumes.lead * 0.27;
+  const arpVol = params.mutes.arp ? 0 : params.volumes.arp * 0.17;
+  const bassVol = params.mutes.bass ? 0 : params.volumes.bass * 0.34;
+  const drumVol = params.mutes.drums ? 0 : params.volumes.drums * 0.42;
 
-  const hp = ctx.createBiquadFilter();
-  hp.type = "highpass";
-  hp.frequency.value = 55;
+  const leadL = leadVol * 0.82;
+  const leadR = leadVol * 0.62;
+  const arpL = arpVol * 0.56;
+  const arpR = arpVol * 0.88;
 
-  const presence = ctx.createBiquadFilter();
-  presence.type = "peaking";
-  presence.frequency.value = 1900;
-  presence.Q.value = 0.85;
-  presence.gain.value = params.presenceBoostDb;
+  const bassLp = createBiquad("lowpass", params.bassWave === "triangle4bit" ? 520 : 900, 0.707, sr);
+  const snareBp = createBiquad("bandpass", 1850, 0.85, sr);
+  const hatHp = createBiquad("highpass", 6500, 0.707, sr);
 
-  const comp = ctx.createDynamicsCompressor();
-  comp.threshold.value = -10;
-  comp.knee.value = 8;
-  comp.ratio.value = 5;
-  comp.attack.value = 0.004;
-  comp.release.value = 0.1;
-
-  master.connect(hp);
-  hp.connect(presence);
-  presence.connect(comp);
-  comp.connect(ctx.destination);
-
-  const leadGain = ctx.createGain();
-  leadGain.gain.value = params.mutes.lead ? 0 : params.volumes.lead * 0.28;
-  const leadPan = ctx.createStereoPanner();
-  leadPan.pan.value = -0.14;
-  leadGain.connect(leadPan);
-  leadPan.connect(master);
-
-  const arpGain = ctx.createGain();
-  arpGain.gain.value = params.mutes.arp ? 0 : params.volumes.arp * 0.18;
-  const arpPan = ctx.createStereoPanner();
-  arpPan.pan.value = 0.22;
-  arpGain.connect(arpPan);
-  arpPan.connect(master);
-
-  const bassGain = ctx.createGain();
-  bassGain.gain.value = params.mutes.bass ? 0 : params.volumes.bass * 0.34;
-  const bassLp = ctx.createBiquadFilter();
-  bassLp.type = "lowpass";
-  bassLp.frequency.value = params.bassWave === "triangle4bit" ? 520 : 900;
-  bassGain.connect(bassLp);
-  bassLp.connect(master);
-
-  const drumGain = ctx.createGain();
-  drumGain.gain.value = params.mutes.drums ? 0 : params.volumes.drums * 0.38;
-  drumGain.connect(master);
-
-  const leadWave = createPulseWave(ctx, params.dutyCycle);
-  const arpWave = createPulseWave(ctx, 0.125);
-  const triWave = createSteppedTriangleWave(ctx);
-  const noiseBuf = createLfsrNoiseBuffer(ctx, 0.22);
-
-  const stepDur = track.stepDurationSec / tempoScale;
+  const stepDurSec = track.stepDurationSec / tempoScale;
+  const arpStepSamples = Math.max(
+    64,
+    Math.floor(sr / Math.max(10, Math.min(48, params.arpRateHz))),
+  );
   const filteredSteps = track.steps.filter((s) => s.timeSec >= startSec && s.timeSec < endSec);
+
+  let leadPhase = 0;
+  let arpPhase = 0;
+  let bassPhase = 0;
+  let kickPhase = 0;
+  let kickLeft = 0;
+  let kickLen = 1;
+  let kickAmp = 0;
+  let snareLeft = 0;
+  let snareLen = 1;
+  let snareAmp = 0;
+  let hatLeft = 0;
+  let hatLen = 1;
+  let hatAmp = 0;
+  let lfsr = 0x7fff;
+  let noiseHold = 0;
+  let noiseTick = 0;
+
+  const kickSamplesTotal = Math.floor(0.11 * sr);
+  const snareSamplesTotal = Math.floor(0.11 * sr);
+  const hatSamplesTotal = Math.floor(0.036 * sr);
+  const attackSamples = Math.max(1, Math.floor(0.005 * sr));
+
+  onProgress?.(0);
 
   for (let i = 0; i < filteredSteps.length; i++) {
     const step = filteredSteps[i];
     if (!step) continue;
-    const t = (step.timeSec - startSec) / tempoScale;
 
-    if (!params.mutes.lead && step.leadMidi !== null && step.leadVel > 0.05) {
-      const osc = ctx.createOscillator();
-      const env = ctx.createGain();
-      osc.setPeriodicWave(leadWave);
-      osc.frequency.setValueAtTime(midiToFreq(step.leadMidi), t);
+    const sStart = Math.max(0, Math.floor(((step.timeSec - startSec) / tempoScale) * sr));
+    const sEnd = Math.min(frameCount, Math.floor(sStart + stepDurSec * sr));
+    const sLen = Math.max(1, sEnd - sStart);
 
-      const dur = stepDur * 0.94;
-      const peak = Math.max(0.25, step.leadVel);
-      env.gain.setValueAtTime(0.0001, t);
-      env.gain.linearRampToValueAtTime(peak, t + 0.006);
-      env.gain.exponentialRampToValueAtTime(peak * 0.68, t + dur * 0.72);
-      env.gain.linearRampToValueAtTime(0.0001, t + dur);
+    const hasLead = leadVol > 0 && step.leadMidi !== null && step.leadVel > 0.05;
+    const leadDt = hasLead && step.leadMidi !== null ? midiToFreq(step.leadMidi) * invSr : 0;
+    const leadPeak = hasLead ? Math.max(0.25, step.leadVel) : 0;
+    const leadActiveLen = Math.floor(sLen * 0.94);
 
-      osc.connect(env);
-      env.connect(leadGain);
-      osc.start(t);
-      osc.stop(t + dur + 0.005);
-    }
+    const hasArp = arpVol > 0 && step.arpNotes.length > 0 && step.arpVel > 0.05;
+    const arpCount = step.arpNotes.length;
+    const arpActiveLen = Math.floor(sLen * 0.9);
+    const arpDts = hasArp ? step.arpNotes.map((m) => midiToFreq(m) * invSr) : [];
 
-    if (!params.mutes.arp && step.arpNotes.length > 0 && step.arpVel > 0.05) {
-      const osc = ctx.createOscillator();
-      const env = ctx.createGain();
-      osc.setPeriodicWave(arpWave);
+    const hasBass = bassVol > 0 && step.bassMidi !== null && step.bassVel > 0.05;
+    const bassDt = hasBass && step.bassMidi !== null ? midiToFreq(step.bassMidi) * invSr : 0;
+    const bassPeak = hasBass ? Math.max(0.35, step.bassVel) : 0;
+    const bassActiveLen = Math.floor(sLen * 0.92);
 
-      const arpInterval = 1 / Math.max(10, Math.min(48, params.arpRateHz));
-      const subSteps = Math.max(1, Math.floor(stepDur / arpInterval));
-      for (let sub = 0; sub < subSteps; sub++) {
-        const midi = step.arpNotes[sub % step.arpNotes.length] ?? 62;
-        osc.frequency.setValueAtTime(midiToFreq(midi), t + sub * arpInterval);
-      }
-
-      const dur = stepDur * 0.9;
-      env.gain.setValueAtTime(0.0001, t);
-      env.gain.linearRampToValueAtTime(step.arpVel, t + 0.005);
-      env.gain.linearRampToValueAtTime(0.0001, t + dur);
-
-      osc.connect(env);
-      env.connect(arpGain);
-      osc.start(t);
-      osc.stop(t + dur + 0.005);
-    }
-
-    if (!params.mutes.bass && step.bassMidi !== null && step.bassVel > 0.05) {
-      const osc = ctx.createOscillator();
-      const env = ctx.createGain();
-      if (params.bassWave === "triangle4bit") {
-        osc.setPeriodicWave(triWave);
-      } else {
-        osc.type = params.bassWave === "saw" ? "sawtooth" : "square";
-      }
-      osc.frequency.setValueAtTime(midiToFreq(step.bassMidi), t);
-
-      const dur = stepDur * 0.92;
-      const peak = Math.max(0.35, step.bassVel);
-      env.gain.setValueAtTime(0.0001, t);
-      env.gain.linearRampToValueAtTime(peak, t + 0.005);
-      env.gain.exponentialRampToValueAtTime(peak * 0.5, t + dur);
-
-      osc.connect(env);
-      env.connect(bassGain);
-      osc.start(t);
-      osc.stop(t + dur + 0.005);
-    }
-
-    if (!params.mutes.drums) {
+    if (drumVol > 0) {
       if (step.kick > 0.1) {
-        const osc = ctx.createOscillator();
-        const env = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(165, t);
-        osc.frequency.exponentialRampToValueAtTime(42, t + 0.085);
-        env.gain.setValueAtTime(step.kick * 1.15, t);
-        env.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
-        osc.connect(env);
-        env.connect(drumGain);
-        osc.start(t);
-        osc.stop(t + 0.12);
+        kickLeft = kickSamplesTotal;
+        kickLen = kickSamplesTotal;
+        kickAmp = step.kick * 1.15;
+        kickPhase = 0;
       }
-
       if (step.snare > 0.1) {
-        const src = ctx.createBufferSource();
-        src.buffer = noiseBuf;
-        const bp = ctx.createBiquadFilter();
-        bp.type = "bandpass";
-        bp.frequency.value = 1850;
-        bp.Q.value = 0.8;
-        const env = ctx.createGain();
-        env.gain.setValueAtTime(step.snare * 0.72, t);
-        env.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
-        src.connect(bp);
-        bp.connect(env);
-        env.connect(drumGain);
-        src.start(t);
-        src.stop(t + 0.12);
+        snareLeft = snareSamplesTotal;
+        snareLen = snareSamplesTotal;
+        snareAmp = step.snare * 0.72;
       }
-
       if (step.hat > 0.1) {
-        const src = ctx.createBufferSource();
-        src.buffer = noiseBuf;
-        const hatHp = ctx.createBiquadFilter();
-        hatHp.type = "highpass";
-        hatHp.frequency.value = 6500;
-        const env = ctx.createGain();
-        env.gain.setValueAtTime(step.hat * 0.36, t);
-        env.gain.exponentialRampToValueAtTime(0.001, t + 0.035);
-        src.connect(hatHp);
-        hatHp.connect(env);
-        env.connect(drumGain);
-        src.start(t);
-        src.stop(t + 0.04);
+        hatLeft = hatSamplesTotal;
+        hatLen = hatSamplesTotal;
+        hatAmp = step.hat * 0.36;
       }
     }
-  }
 
-  if (originalBuffer && params.originalBlend > 0.01) {
-    const ghost = buildBitcrushedGhost(
-      ctx,
-      originalBuffer,
-      startSec,
-      endSec,
-      tempoScale,
-      params.bitDepth,
-    );
-    const src = ctx.createBufferSource();
-    src.buffer = ghost;
-    const bp = ctx.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.frequency.value = 1350;
-    bp.Q.value = 0.65;
-    const g = ctx.createGain();
-    g.gain.value = params.originalBlend * 0.6;
-    src.connect(bp);
-    bp.connect(g);
-    g.connect(master);
-    src.start(0);
-  }
+    for (let j = 0; j < sLen; j++) {
+      const idx = sStart + j;
+      let mixL = left[idx] ?? 0;
+      let mixR = right[idx] ?? 0;
 
-  const rendered = await ctx.startRendering();
-  const fadeSamples = Math.min(
-    Math.floor(RENDER_SAMPLE_RATE * 0.012),
-    Math.floor(rendered.length / 4),
-  );
-  for (let ch = 0; ch < rendered.numberOfChannels; ch++) {
-    const data = rendered.getChannelData(ch);
-    for (let i = 0; i < fadeSamples; i++) {
-      const k = i / fadeSamples;
-      data[i] = (data[i] ?? 0) * k;
-      const tail = rendered.length - 1 - i;
-      data[tail] = (data[tail] ?? 0) * k;
+      if (hasLead && j < leadActiveLen) {
+        leadPhase += leadDt;
+        if (leadPhase >= 1) leadPhase -= 1;
+        let env = leadPeak;
+        if (j < attackSamples) {
+          env *= j / attackSamples;
+        } else {
+          const prog = (j - attackSamples) / Math.max(1, leadActiveLen - attackSamples);
+          env *= prog < 0.72 ? 1 - prog * 0.44 : Math.max(0, 0.68 * (1 - (prog - 0.72) / 0.28));
+        }
+        const sample = samplePulse(leadPhase, leadDt, params.dutyCycle) * env;
+        mixL += sample * leadL;
+        mixR += sample * leadR;
+      }
+
+      if (hasArp && j < arpActiveLen) {
+        const arpIdx = Math.floor(j / arpStepSamples) % arpCount;
+        const dt = arpDts[arpIdx] ?? 0;
+        arpPhase += dt;
+        if (arpPhase >= 1) arpPhase -= 1;
+        const env =
+          j < attackSamples
+            ? step.arpVel * (j / attackSamples)
+            : step.arpVel * (1 - (j - attackSamples) / Math.max(1, arpActiveLen - attackSamples));
+        const sample = samplePulse(arpPhase, dt, 0.125) * env;
+        mixL += sample * arpL;
+        mixR += sample * arpR;
+      }
+
+      let bassRaw = 0;
+      if (hasBass && j < bassActiveLen) {
+        bassPhase += bassDt;
+        if (bassPhase >= 1) bassPhase -= 1;
+        const env =
+          j < attackSamples
+            ? bassPeak * (j / attackSamples)
+            : bassPeak *
+              (1 - 0.5 * ((j - attackSamples) / Math.max(1, bassActiveLen - attackSamples)));
+        if (params.bassWave === "triangle4bit") {
+          bassRaw = sampleNesTriangle(bassPhase) * env;
+        } else if (params.bassWave === "saw") {
+          bassRaw = sampleSaw(bassPhase, bassDt) * env;
+        } else {
+          bassRaw = samplePulse(bassPhase, bassDt, 0.5) * env;
+        }
+      }
+      if (bassVol > 0) {
+        const bassOut = stepBiquad(bassLp, bassRaw) * bassVol;
+        mixL += bassOut;
+        mixR += bassOut;
+      }
+
+      if (drumVol > 0) {
+        let drumSample = 0;
+        if (kickLeft > 0) {
+          const kProg = 1 - kickLeft / kickLen;
+          const kFreq = 42 + 123 * Math.exp(-kProg * 5.2);
+          kickPhase += kFreq * invSr;
+          if (kickPhase >= 1) kickPhase -= 1;
+          const tri = 1 - 4 * Math.abs(kickPhase - 0.5);
+          drumSample += tri * kickAmp * Math.exp(-kProg * 6.5);
+          kickLeft--;
+        }
+
+        if (snareLeft > 0 || hatLeft > 0) {
+          if ((noiseTick & 3) === 0) {
+            const bit = ((lfsr >> 0) ^ (lfsr >> 1)) & 1;
+            lfsr = (lfsr >> 1) | (bit << 14);
+            noiseHold = (lfsr & 1) === 1 ? 0.9 : -0.9;
+          }
+          noiseTick++;
+
+          if (snareLeft > 0) {
+            const sProg = 1 - snareLeft / snareLen;
+            drumSample += stepBiquad(snareBp, noiseHold) * snareAmp * Math.exp(-sProg * 6.2);
+            snareLeft--;
+          }
+          if (hatLeft > 0) {
+            const hProg = 1 - hatLeft / hatLen;
+            drumSample += stepBiquad(hatHp, noiseHold) * hatAmp * Math.exp(-hProg * 7.5);
+            hatLeft--;
+          }
+        }
+
+        const dOut = drumSample * drumVol;
+        mixL += dOut;
+        mixR += dOut;
+      }
+
+      left[idx] = mixL;
+      right[idx] = mixR;
+    }
+
+    if ((i + 1) % PROGRESS_STEP_STRIDE === 0 || i === filteredSteps.length - 1) {
+      onProgress?.(((i + 1) / Math.max(1, filteredSteps.length)) * 0.78);
     }
   }
 
-  return rendered;
+  if (originalMono && originalSampleRate > 0 && params.originalBlend > 0.01) {
+    const srcStart = Math.max(0, Math.floor(startSec * originalSampleRate));
+    const srcEnd = Math.min(originalMono.length, Math.floor(endSec * originalSampleRate));
+    const span = Math.max(1, srcEnd - srcStart);
+    const levels = Math.pow(2, Math.max(3, Math.min(12, params.bitDepth))) - 1;
+    const holdStep = Math.max(2, Math.round(sr / 11025));
+    const ghostBp = createBiquad("bandpass", 1350, 0.65, sr);
+    const ghostGain = params.originalBlend * 0.55;
+    let held = 0;
+
+    for (let i = 0; i < frameCount; i++) {
+      if (i % holdStep === 0) {
+        const srcIdx = Math.min(srcEnd - 1, srcStart + Math.floor((i / frameCount) * span));
+        const raw = originalMono[srcIdx] ?? 0;
+        held = Math.round(raw * levels) / levels;
+      }
+      const filtered = stepBiquad(ghostBp, held) * ghostGain;
+      left[i] = (left[i] ?? 0) + filtered;
+      right[i] = (right[i] ?? 0) + filtered;
+    }
+  }
+  onProgress?.(0.88);
+
+  const hpL = createBiquad("highpass", 55, 0.707, sr);
+  const hpR = createBiquad("highpass", 55, 0.707, sr);
+  const eqL = createBiquad("peaking", 1900, 0.85, sr, params.presenceBoostDb);
+  const eqR = createBiquad("peaking", 1900, 0.85, sr, params.presenceBoostDb);
+
+  const fadeSamples = Math.min(Math.floor(sr * 0.012), Math.floor(frameCount / 4));
+  for (let i = 0; i < frameCount; i++) {
+    let l = softLimit(stepBiquad(eqL, stepBiquad(hpL, (left[i] ?? 0) * 0.92)));
+    let r = softLimit(stepBiquad(eqR, stepBiquad(hpR, (right[i] ?? 0) * 0.92)));
+    if (i < fadeSamples) {
+      const k = i / fadeSamples;
+      l *= k;
+      r *= k;
+    } else if (i >= frameCount - fadeSamples) {
+      const k = (frameCount - 1 - i) / fadeSamples;
+      l *= k;
+      r *= k;
+    }
+    left[i] = l;
+    right[i] = r;
+  }
+
+  onProgress?.(1);
+  return { left, right, sampleRate: sr };
 }

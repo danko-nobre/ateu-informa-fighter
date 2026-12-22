@@ -1,8 +1,7 @@
 import { createSignal, For, onCleanup, onMount, Show } from "solid-js";
-import { analyzeAudioToChiptuneAsync, createValeDoNiloDemoTrack } from "../engine/analyzer";
+import { createValeDoNiloDemoTrack } from "../engine/analyzer";
 import { createStudioPlayer } from "../engine/player";
 import { CHIPTUNE_PRESETS, createParamsFromPreset } from "../engine/presets";
-import { renderChiptuneBuffer } from "../engine/synth";
 import type {
   BassWaveMode,
   ChannelMutes,
@@ -14,6 +13,7 @@ import type {
   ScaleMode,
 } from "../engine/types";
 import { audioBufferToWavBlob } from "../engine/wav-encoder";
+import { createChiptuneWorkerClient } from "../engine/worker-client";
 import { VisualizerCanvas } from "./VisualizerCanvas";
 
 const BAND_LABELS = ["<150Hz", "150-400", "400-1.2k", "1.2-3.5k", "3.5-7k", "7k+"] as const;
@@ -72,11 +72,10 @@ function mixToMono(buffer: AudioBuffer): Float32Array {
 
 export function App() {
   const player = createStudioPlayer();
+  const worker = createChiptuneWorkerClient();
   let fileInputRef: HTMLInputElement | undefined;
   let originalBuffer: AudioBuffer | null = null;
   let chiptuneBuffer: AudioBuffer | null = null;
-  let originalMono: Float32Array | null = null;
-  let originalSampleRate = 44100;
   let jobSeq = 0;
 
   const [track, setTrack] = createSignal<ChiptuneTrack | null>(null);
@@ -105,6 +104,7 @@ export function App() {
     }, 80);
     onCleanup(() => {
       window.clearInterval(timer);
+      worker.dispose();
       player.dispose();
     });
     void loadDemoRiff();
@@ -120,14 +120,24 @@ export function App() {
     setLoadJob({
       title: nextTrack.title,
       stageIndex: 3,
-      stageLabel: "Sintetizando 4 canais chiptune e equalizando...",
-      percent: 86,
+      stageLabel: "Sintetizando 4 canais chiptune no Web Worker...",
+      percent: 82,
     });
     setStatus("Sintetizando 4 canais chiptune (Lead • Arp • Bass • Drums)...");
-    await nextFrame();
     try {
-      const rendered = await renderChiptuneBuffer(nextTrack, nextParams, originalBuffer);
+      const pcm = await worker.renderTrack(nextTrack, nextParams, hasOriginal(), (ratio) => {
+        if (seq !== jobSeq) return;
+        const pct = Math.round(82 + ratio * 17);
+        const sPct = Math.round(ratio * 100);
+        setLoadJob({
+          title: nextTrack.title,
+          stageIndex: 3,
+          stageLabel: `Sintetizando 4 canais e equalizando (${sPct}%)...`,
+          percent: pct,
+        });
+      });
       if (seq !== jobSeq) return;
+      const rendered = player.createAudioBuffer(pcm.left, pcm.right, pcm.sampleRate);
       chiptuneBuffer = rendered;
       setHasRendered(true);
       setDirty(false);
@@ -159,7 +169,8 @@ export function App() {
     player.setBuffer(null, true);
     originalBuffer = null;
     chiptuneBuffer = null;
-    originalMono = null;
+    await worker.clearSource();
+    if (seq !== jobSeq) return;
     setHasOriginal(false);
     setHasRendered(false);
     setHasUserTrack(false);
@@ -179,7 +190,6 @@ export function App() {
     player.setBuffer(null, true);
     originalBuffer = null;
     chiptuneBuffer = null;
-    originalMono = null;
 
     setHasUserTrack(true);
     setHasOriginal(false);
@@ -195,7 +205,7 @@ export function App() {
       title: cleanTitle,
       stageIndex: 0,
       stageLabel: "Lendo e decodificando o arquivo de áudio...",
-      percent: 10,
+      percent: 8,
     });
     setStatus(`Lendo "${file.name}"...`);
 
@@ -208,8 +218,8 @@ export function App() {
       setLoadJob({
         title: cleanTitle,
         stageIndex: 0,
-        stageLabel: "Decodificando PCM e preparando análise espectral...",
-        percent: 22,
+        stageLabel: "Decodificando PCM e enviando para o Web Worker...",
+        percent: 18,
       });
       await nextFrame();
 
@@ -217,46 +227,41 @@ export function App() {
       if (seq !== jobSeq) return;
 
       originalBuffer = decoded;
-      originalMono = mixToMono(decoded);
-      originalSampleRate = decoded.sampleRate;
+      const mono = mixToMono(decoded);
+      await worker.setSource(mono, decoded.sampleRate);
+      if (seq !== jobSeq) return;
       setHasOriginal(true);
 
-      const analyzed = await analyzeAudioToChiptuneAsync(
-        originalMono,
-        originalSampleRate,
-        cleanTitle,
-        params().scaleMode,
-        (progress) => {
-          if (seq !== jobSeq) return;
-          if (progress.phase === "bpm") {
-            setLoadJob({
-              title: cleanTitle,
-              stageIndex: 1,
-              stageLabel: "Detectando BPM e estrutura rítmica...",
-              percent: 30,
-            });
-            setStatus("Detectando BPM e estrutura rítmica...");
-          } else if (progress.phase === "channels") {
-            const pct = Math.round(34 + progress.ratio * 44);
-            const chPct = Math.round(progress.ratio * 100);
-            setLoadJob({
-              title: cleanTitle,
-              stageIndex: 2,
-              stageLabel: `Extraindo melodia, arpejo, baixo e bateria (${chPct}%)...`,
-              percent: pct,
-            });
-            setStatus(`Extraindo 4 canais chiptune (${chPct}%)...`);
-          } else {
-            setLoadJob({
-              title: cleanTitle,
-              stageIndex: 2,
-              stageLabel: "Quantizando notas na tonalidade detectada...",
-              percent: 82,
-            });
-            setStatus("Quantizando notas na tonalidade detectada...");
-          }
-        },
-      );
+      const analyzed = await worker.analyzeSource(cleanTitle, params().scaleMode, (progress) => {
+        if (seq !== jobSeq) return;
+        if (progress.phase === "bpm") {
+          setLoadJob({
+            title: cleanTitle,
+            stageIndex: 1,
+            stageLabel: "Detectando BPM e estrutura rítmica...",
+            percent: 28,
+          });
+          setStatus("Detectando BPM e estrutura rítmica...");
+        } else if (progress.phase === "channels") {
+          const pct = Math.round(32 + progress.ratio * 46);
+          const chPct = Math.round(progress.ratio * 100);
+          setLoadJob({
+            title: cleanTitle,
+            stageIndex: 2,
+            stageLabel: `Extraindo melodia, arpejo, baixo e bateria (${chPct}%)...`,
+            percent: pct,
+          });
+          setStatus(`Extraindo 4 canais chiptune (${chPct}%)...`);
+        } else if (progress.phase === "quantize") {
+          setLoadJob({
+            title: cleanTitle,
+            stageIndex: 2,
+            stageLabel: "Quantizando notas na tonalidade detectada...",
+            percent: 80,
+          });
+          setStatus("Quantizando notas na tonalidade detectada...");
+        }
+      });
       if (seq !== jobSeq) return;
 
       const nextParams: ChiptuneParams = {
@@ -318,34 +323,28 @@ export function App() {
     if (!t) return;
     const seq = ++jobSeq;
     let activeTrack = t;
-    if (originalMono) {
+    if (hasOriginal()) {
       setBusy(true);
-      activeTrack = await analyzeAudioToChiptuneAsync(
-        originalMono,
-        originalSampleRate,
-        t.title,
-        params().scaleMode,
-        (progress) => {
-          if (seq !== jobSeq) return;
-          if (progress.phase === "channels") {
-            const pct = Math.round(20 + progress.ratio * 60);
-            const chPct = Math.round(progress.ratio * 100);
-            setLoadJob({
-              title: t.title,
-              stageIndex: 2,
-              stageLabel: `Recalculando 4 canais com nova escala (${chPct}%)...`,
-              percent: pct,
-            });
-          } else if (progress.phase === "quantize") {
-            setLoadJob({
-              title: t.title,
-              stageIndex: 2,
-              stageLabel: "Quantizando notas na escala selecionada...",
-              percent: 82,
-            });
-          }
-        },
-      );
+      activeTrack = await worker.analyzeSource(t.title, params().scaleMode, (progress) => {
+        if (seq !== jobSeq) return;
+        if (progress.phase === "channels") {
+          const pct = Math.round(20 + progress.ratio * 58);
+          const chPct = Math.round(progress.ratio * 100);
+          setLoadJob({
+            title: t.title,
+            stageIndex: 2,
+            stageLabel: `Recalculando 4 canais com nova escala (${chPct}%)...`,
+            percent: pct,
+          });
+        } else if (progress.phase === "quantize") {
+          setLoadJob({
+            title: t.title,
+            stageIndex: 2,
+            stageLabel: "Quantizando notas na escala selecionada...",
+            percent: 80,
+          });
+        }
+      });
       if (seq !== jobSeq) return;
       setTrack(activeTrack);
     }
