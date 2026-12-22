@@ -4,6 +4,3 @@ dist/
 .DS_Store
 test-results/
 playwright-report/
-.venv/
-__pycache__/
-tools/chiptune/out/
