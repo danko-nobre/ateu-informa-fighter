@@ -16,20 +16,22 @@ const SCALE_INTERVALS: Record<Exclude<ScaleMode, "auto">, readonly number[]> = {
   chromatic: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
 };
 
-export function getNoteName(pitchClass: number): string {
+export interface FftPlan {
+  readonly size: number;
+  readonly bitRev: Uint32Array;
+  readonly cos: Float64Array;
+  readonly sin: Float64Array;
+  readonly re: Float64Array;
+  readonly im: Float64Array;
+  readonly window: Float32Array;
+}
+
+function getNoteName(pitchClass: number): string {
   return NOTE_NAMES[((pitchClass % 12) + 12) % 12] ?? "C";
 }
 
 export function getScaleIntervals(mode: Exclude<ScaleMode, "auto">): readonly number[] {
   return SCALE_INTERVALS[mode];
-}
-
-export function createHannWindow(size: number): Float32Array {
-  const win = new Float32Array(size);
-  for (let i = 0; i < size; i++) {
-    win[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (size - 1)));
-  }
-  return win;
 }
 
 export function downsampleByTwo(samples: Float32Array): Float32Array {
@@ -41,12 +43,48 @@ export function downsampleByTwo(samples: Float32Array): Float32Array {
   return out;
 }
 
-function fftRadix2(re: Float64Array, im: Float64Array): void {
-  const n = re.length;
-  for (let i = 1, j = 0; i < n; i++) {
-    let bit = n >> 1;
-    for (; j & bit; bit >>= 1) j ^= bit;
-    j ^= bit;
+export function createFftPlan(size: number): FftPlan {
+  const bitRev = new Uint32Array(size);
+  const bits = Math.round(Math.log2(size));
+  for (let i = 0; i < size; i++) {
+    let x = i;
+    let r = 0;
+    for (let b = 0; b < bits; b++) {
+      r = (r << 1) | (x & 1);
+      x >>= 1;
+    }
+    bitRev[i] = r;
+  }
+
+  const half = size >> 1;
+  const cos = new Float64Array(half);
+  const sin = new Float64Array(half);
+  for (let i = 0; i < half; i++) {
+    const angle = (-2 * Math.PI * i) / size;
+    cos[i] = Math.cos(angle);
+    sin[i] = Math.sin(angle);
+  }
+
+  const window = new Float32Array(size);
+  for (let i = 0; i < size; i++) {
+    window[i] = 0.5 * (1 - Math.cos((2 * Math.PI * i) / (size - 1)));
+  }
+
+  return {
+    size,
+    bitRev,
+    cos,
+    sin,
+    re: new Float64Array(size),
+    im: new Float64Array(size),
+    window,
+  };
+}
+
+function runFftInPlace(plan: FftPlan): void {
+  const { size: n, bitRev, cos, sin, re, im } = plan;
+  for (let i = 0; i < n; i++) {
+    const j = bitRev[i] ?? i;
     if (i < j) {
       const tr = re[i] ?? 0;
       re[i] = re[j] ?? 0;
@@ -56,60 +94,72 @@ function fftRadix2(re: Float64Array, im: Float64Array): void {
       im[j] = ti;
     }
   }
+
   for (let len = 2; len <= n; len <<= 1) {
     const half = len >> 1;
-    const angle = (-2 * Math.PI) / len;
-    const wRe = Math.cos(angle);
-    const wIm = Math.sin(angle);
+    const step = n / len;
     for (let i = 0; i < n; i += len) {
-      let curRe = 1;
-      let curIm = 0;
       for (let j = 0; j < half; j++) {
-        const uRe = re[i + j] ?? 0;
-        const uIm = im[i + j] ?? 0;
-        const kRe = re[i + j + half] ?? 0;
-        const kIm = im[i + j + half] ?? 0;
-        const vRe = kRe * curRe - kIm * curIm;
-        const vIm = kRe * curIm + kIm * curRe;
-        re[i + j] = uRe + vRe;
-        im[i + j] = uIm + vIm;
-        re[i + j + half] = uRe - vRe;
-        im[i + j + half] = uIm - vIm;
-        const nextRe = curRe * wRe - curIm * wIm;
-        curIm = curRe * wIm + curIm * wRe;
-        curRe = nextRe;
+        const tw = j * step;
+        const wRe = cos[tw] ?? 1;
+        const wIm = sin[tw] ?? 0;
+        const idxA = i + j;
+        const idxB = idxA + half;
+        const uRe = re[idxA] ?? 0;
+        const uIm = im[idxA] ?? 0;
+        const kRe = re[idxB] ?? 0;
+        const kIm = im[idxB] ?? 0;
+        const vRe = kRe * wRe - kIm * wIm;
+        const vIm = kRe * wIm + kIm * wRe;
+        re[idxA] = uRe + vRe;
+        im[idxA] = uIm + vIm;
+        re[idxB] = uRe - vRe;
+        im[idxB] = uIm - vIm;
       }
     }
   }
 }
 
-export function computeMagnitudeSpectrum(
-  samples: Float32Array,
+export function computeStereoMagnitudeSpectra(
+  plan: FftPlan,
+  left: Float32Array,
+  right: Float32Array,
   offset: number,
-  window: Float32Array,
-): Float64Array {
-  const n = window.length;
-  const re = new Float64Array(n);
-  const im = new Float64Array(n);
+  magL: Float64Array,
+  magR: Float64Array,
+): void {
+  const { size: n, re, im, window } = plan;
+  const len = left.length;
   for (let i = 0; i < n; i++) {
     const idx = offset + i;
-    const s = idx >= 0 && idx < samples.length ? (samples[idx] ?? 0) : 0;
-    re[i] = s * (window[i] ?? 0);
+    const w = window[i] ?? 0;
+    if (idx >= 0 && idx < len) {
+      re[i] = (left[idx] ?? 0) * w;
+      im[i] = (right[idx] ?? 0) * w;
+    } else {
+      re[i] = 0;
+      im[i] = 0;
+    }
   }
-  fftRadix2(re, im);
-  const half = n >> 1;
-  const mag = new Float64Array(half);
-  for (let k = 0; k < half; k++) {
-    mag[k] = Math.hypot(re[k] ?? 0, im[k] ?? 0);
-  }
-  return mag;
-}
 
-export function interpolateMagnitude(mag: Float64Array, bin: number): number {
-  const i = Math.floor(bin);
-  if (i < 1 || i >= mag.length - 2) return 0;
-  const frac = bin - i;
-  return (mag[i] ?? 0) * (1 - frac) + (mag[i + 1] ?? 0) * frac;
+  runFftInPlace(plan);
+
+  const half = n >> 1;
+  magL[0] = Math.abs(re[0] ?? 0);
+  magR[0] = Math.abs(im[0] ?? 0);
+  for (let k = 1; k < half; k++) {
+    const nk = n - k;
+    const rk = re[k] ?? 0;
+    const ik = im[k] ?? 0;
+    const rnk = re[nk] ?? 0;
+    const ink = im[nk] ?? 0;
+    const lRe = 0.5 * (rk + rnk);
+    const lIm = 0.5 * (ik - ink);
+    const rRe = 0.5 * (ik + ink);
+    const rIm = -0.5 * (rk - rnk);
+    magL[k] = Math.hypot(lRe, lIm);
+    magR[k] = Math.hypot(rRe, rIm);
+  }
 }
 
 export function midiToFreq(midi: number): number {

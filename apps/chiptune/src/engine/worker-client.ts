@@ -8,7 +8,7 @@ interface WorkerProgressEvent {
 }
 
 export interface ChiptuneWorkerClient {
-  setSource(mid: Float32Array, side: Float32Array | null, sampleRate: number): Promise<void>;
+  setSource(left: Float32Array, right: Float32Array | null, sampleRate: number): Promise<void>;
   clearSource(): Promise<void>;
   analyzeSource(
     title: string,
@@ -73,11 +73,11 @@ export function createChiptuneWorkerClient(): ChiptuneWorkerClient {
   }
 
   return {
-    async setSource(mid, side, sampleRate) {
+    async setSource(left, right, sampleRate) {
       const id = nextId++;
-      const transfers: Transferable[] = [mid.buffer];
-      if (side) transfers.push(side.buffer);
-      await send({ id, kind: "set-source", mid, side, sampleRate }, transfers);
+      const transfers: Transferable[] = [left.buffer];
+      if (right) transfers.push(right.buffer);
+      await send({ id, kind: "set-source", left, right, sampleRate }, transfers);
     },
     async clearSource() {
       const id = nextId++;

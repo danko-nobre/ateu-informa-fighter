@@ -20,26 +20,35 @@ export interface ChiptuneStep {
   readonly timeSec: number;
   readonly leadMidi: number | null;
   readonly leadVel: number;
-  readonly leadTie: boolean;
   readonly arpNotes: readonly number[];
   readonly arpVel: number;
-  readonly chordLabel: string;
   readonly bassMidi: number | null;
   readonly bassVel: number;
   readonly kick: number;
   readonly snare: number;
   readonly hat: number;
-  readonly energy: number;
+}
+
+export interface PolyFrameData {
+  readonly hopSec: number;
+  readonly midiLo: number;
+  readonly midiCount: number;
+  readonly frameCount: number;
+  readonly ampsL: Uint8Array;
+  readonly ampsR: Uint8Array;
+  readonly kick: Uint8Array;
+  readonly snare: Uint8Array;
+  readonly hat: Uint8Array;
 }
 
 export interface ChiptuneTrack {
   readonly title: string;
   readonly durationSec: number;
   readonly bpm: number;
-  readonly beatPhase: number;
   readonly stepDurationSec: number;
   readonly key: DetectedKey;
   readonly steps: readonly ChiptuneStep[];
+  readonly poly: PolyFrameData;
   readonly spectralBands: readonly number[];
 }
 
@@ -63,7 +72,7 @@ export interface ChiptuneParams {
   readonly dutyCycle: DutyCycle;
   readonly bassWave: BassWaveMode;
   readonly scaleMode: ScaleMode;
-  readonly arpRateHz: number;
+  readonly maxVoices: number;
   readonly tempoScale: number;
   readonly bitDepth: number;
   readonly originalBlend: number;

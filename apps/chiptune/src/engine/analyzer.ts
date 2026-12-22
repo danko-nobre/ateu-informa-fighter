@@ -1,52 +1,37 @@
 import {
-  computeMagnitudeSpectrum,
-  createHannWindow,
+  computeStereoMagnitudeSpectra,
+  createFftPlan,
   detectMusicalKey,
   downsampleByTwo,
-  getNoteName,
   getScaleIntervals,
-  interpolateMagnitude,
   midiToFreq,
-  snapMidiToScale,
 } from "./fft";
-import type { ChiptuneStep, ChiptuneTrack, ScaleMode } from "./types";
+import type { ChiptuneStep, ChiptuneTrack, PolyFrameData, ScaleMode } from "./types";
 
 const FFT_SIZE = 4096;
+const POLY_HOP_SEC = 0.03;
+const MIDI_LO = 36;
+const MIDI_HI = 81;
+const MIDI_COUNT = MIDI_HI - MIDI_LO + 1;
 const BAND_EDGES = [150, 400, 1200, 3500, 7000, 11025] as const;
-const PROGRESS_STEP_STRIDE = 48;
-const MELODY_MIDI_LO = 60;
-const MELODY_MIDI_HI = 83;
-const MELODY_NOTE_COUNT = MELODY_MIDI_HI - MELODY_MIDI_LO + 1;
-const HARMONIC_WEIGHTS = [1.0, 0.88, 0.72, 0.52, 0.36] as const;
-const CHORD_BLOCK_STEPS = 8;
+const HARM_SEMITONES = [12, 19, 24, 28, 31] as const;
+const HARM_DECAY = [0.75, 0.55, 0.4, 0.3, 0.22] as const;
+const PROGRESS_FRAME_STRIDE = 96;
 
 export interface AnalysisProgress {
   readonly phase: "bpm" | "channels" | "quantize";
   readonly ratio: number;
 }
 
-interface ChordDef {
-  readonly root: number;
-  readonly notes: readonly [number, number, number];
-  readonly label: string;
+interface SemiBin {
+  readonly lo: number;
+  readonly hi: number;
+  readonly midi: number;
 }
 
-const ALL_CHORDS: readonly ChordDef[] = Array.from({ length: 12 }, (_, r) => [
-  {
-    root: r,
-    notes: [r, (r + 4) % 12, (r + 7) % 12] as const,
-    label: getNoteName(r),
-  },
-  {
-    root: r,
-    notes: [r, (r + 3) % 12, (r + 7) % 12] as const,
-    label: `${getNoteName(r)}m`,
-  },
-]).flat();
-
-function estimateBpm(samples: Float32Array, sampleRate: number): number {
+function estimateBpm(left: Float32Array, right: Float32Array, sampleRate: number): number {
   const hop = Math.max(1, Math.floor(sampleRate * 0.02));
-  const frameCount = Math.floor(samples.length / hop);
+  const frameCount = Math.floor(left.length / hop);
   if (frameCount < 60) return 128;
 
   const env = new Float32Array(frameCount);
@@ -54,7 +39,7 @@ function estimateBpm(samples: Float32Array, sampleRate: number): number {
     let sum = 0;
     const base = i * hop;
     for (let j = 0; j < hop; j++) {
-      const v = samples[base + j] ?? 0;
+      const v = ((left[base + j] ?? 0) + (right[base + j] ?? 0)) * 0.5;
       sum += v * v;
     }
     env[i] = Math.sqrt(sum / hop);
@@ -99,338 +84,402 @@ function bandEnergy(mag: Float64Array, sampleRate: number, loHz: number, hiHz: n
   return Math.sqrt(sum / Math.max(1, hi - lo + 1));
 }
 
-function detectBeatPhase(lowE: readonly number[]): number {
-  let bestPhase = 0;
-  let bestScore = -1;
-  for (let p = 0; p < 8; p++) {
-    let score = 0;
-    for (let s = p; s < lowE.length; s += 8) {
-      score += lowE[s] ?? 0;
-    }
-    if (score > bestScore) {
-      bestScore = score;
-      bestPhase = p;
-    }
-  }
-  return bestPhase;
-}
+function buildStepsFromPoly(
+  poly: PolyFrameData,
+  durationSec: number,
+  stepDurationSec: number,
+): ChiptuneStep[] {
+  const stepCount = Math.max(1, Math.floor(durationSec / stepDurationSec));
+  const steps: ChiptuneStep[] = [];
 
-function trackMelodyViterbi(
-  salienceFrames: readonly Float64Array[],
-  salienceEnergies: readonly number[],
-  scaleRoot: number,
-  scaleIntervals: readonly number[],
-): (number | null)[] {
-  const stepCount = salienceFrames.length;
-  if (stepCount === 0) return [];
+  for (let s = 0; s < stepCount; s++) {
+    const timeSec = s * stepDurationSec;
+    const fIdx = Math.max(
+      0,
+      Math.min(poly.frameCount - 1, Math.floor((timeSec + stepDurationSec * 0.5) / poly.hopSec)),
+    );
+    const fStart = Math.max(0, Math.floor(timeSec / poly.hopSec));
+    const fEnd = Math.min(
+      poly.frameCount - 1,
+      Math.floor((timeSec + stepDurationSec) / poly.hopSec),
+    );
+    const row = fIdx * poly.midiCount;
 
-  const inScaleWeight = new Float64Array(MELODY_NOTE_COUNT);
-  for (let idx = 0; idx < MELODY_NOTE_COUNT; idx++) {
-    const midi = MELODY_MIDI_LO + idx;
-    const rel = (((midi - scaleRoot) % 12) + 12) % 12;
-    const scaleBoost = scaleIntervals.includes(rel) ? 1.3 : 0.94;
-    const centerDist = Math.abs(midi - 71) / 14;
-    inScaleWeight[idx] = scaleBoost * Math.max(0.55, 1.16 - centerDist * 0.3);
-  }
+    let leadMidi: number | null = null;
+    let leadVel = 0;
+    let bassMidi: number | null = null;
+    let bassVel = 0;
+    const arpNotes: number[] = [];
+    let arpMax = 0;
 
-  const dpPrev = new Float64Array(MELODY_NOTE_COUNT);
-  const dpCurr = new Float64Array(MELODY_NOTE_COUNT);
-  const backPtr = new Int16Array(stepCount * MELODY_NOTE_COUNT);
-
-  const firstSal = salienceFrames[0];
-  if (firstSal) {
-    for (let j = 0; j < MELODY_NOTE_COUNT; j++) {
-      dpPrev[j] = (firstSal[j] ?? 0) * (inScaleWeight[j] ?? 1);
-    }
-  }
-
-  for (let s = 1; s < stepCount; s++) {
-    const sal = salienceFrames[s];
-    const rowOffset = s * MELODY_NOTE_COUNT;
-    for (let j = 0; j < MELODY_NOTE_COUNT; j++) {
-      let bestVal = -1e9;
-      let bestP = j;
-      for (let p = 0; p < MELODY_NOTE_COUNT; p++) {
-        const diff = Math.abs(j - p);
-        let trans: number;
-        if (diff === 0) trans = 0.09;
-        else if (diff <= 2) trans = -0.04;
-        else if (diff <= 4) trans = -0.09;
-        else if (diff <= 7) trans = -0.18;
-        else if (diff === 12) trans = -0.55;
-        else trans = -0.22 - diff * 0.05;
-        const val = (dpPrev[p] ?? 0) + trans;
-        if (val > bestVal) {
-          bestVal = val;
-          bestP = p;
+    for (let i = poly.midiCount - 1; i >= 0; i--) {
+      const a = Math.max(poly.ampsL[row + i] ?? 0, poly.ampsR[row + i] ?? 0) / 255;
+      if (a < 0.08) continue;
+      const midi = poly.midiLo + i;
+      if (midi <= 52) {
+        if (a > bassVel) {
+          bassMidi = midi;
+          bassVel = a;
         }
-      }
-      dpCurr[j] = bestVal + (sal?.[j] ?? 0) * (inScaleWeight[j] ?? 1);
-      backPtr[rowOffset + j] = bestP;
-    }
-    dpPrev.set(dpCurr);
-  }
-
-  let cur = 0;
-  for (let j = 1; j < MELODY_NOTE_COUNT; j++) {
-    if ((dpPrev[j] ?? 0) > (dpPrev[cur] ?? 0)) cur = j;
-  }
-
-  const avgEnergy = salienceEnergies.reduce((a, b) => a + b, 0) / Math.max(1, stepCount);
-  const raw: (number | null)[] = new Array(stepCount).fill(null);
-  for (let s = stepCount - 1; s >= 0; s--) {
-    raw[s] = (salienceEnergies[s] ?? 0) > avgEnergy * 0.24 ? MELODY_MIDI_LO + cur : null;
-    cur = backPtr[s * MELODY_NOTE_COUNT + cur] ?? cur;
-  }
-
-  for (let s = 1; s < stepCount - 1; s++) {
-    if (raw[s] !== raw[s - 1] && raw[s] !== raw[s + 1]) {
-      raw[s] = raw[s - 1] ?? null;
-    }
-  }
-  return raw;
-}
-
-function detectHalfBarChords(
-  stepChromas: readonly Float64Array[],
-  beatPhase: number,
-  keyRoot: number,
-  scaleIntervals: readonly number[],
-  fallbackChord: ChordDef,
-): ChordDef[] {
-  const stepCount = stepChromas.length;
-  const blockCount = Math.ceil((stepCount - beatPhase) / CHORD_BLOCK_STEPS) + 1;
-  const chords: ChordDef[] = [];
-
-  for (let b = 0; b < blockCount; b++) {
-    const sA = Math.max(0, beatPhase + (b - 1) * CHORD_BLOCK_STEPS);
-    const sB = Math.min(stepCount, beatPhase + b * CHORD_BLOCK_STEPS);
-    if (sB <= sA) {
-      chords.push(fallbackChord);
-      continue;
-    }
-    const sum = new Float64Array(12);
-    for (let s = sA; s < sB; s++) {
-      const ch = stepChromas[s];
-      if (!ch) continue;
-      for (let k = 0; k < 12; k++) {
-        sum[k] = (sum[k] ?? 0) + (ch[k] ?? 0);
+      } else if (leadMidi === null && a >= 0.2) {
+        leadMidi = midi;
+        leadVel = a;
+      } else if (arpNotes.length < 4) {
+        arpNotes.push(midi);
+        if (a > arpMax) arpMax = a;
       }
     }
-    const total = sum.reduce((a, v) => a + v, 0) || 1;
-    let best = fallbackChord;
-    let bestScore = -1e9;
-    for (const chord of ALL_CHORDS) {
-      const [n0, n1, n2] = chord.notes;
-      const fit = ((sum[n0] ?? 0) * 1.35 + (sum[n1] ?? 0) + (sum[n2] ?? 0) * 1.1) / total;
-      const diatonicCount = chord.notes.filter((n) =>
-        scaleIntervals.includes((((n - keyRoot) % 12) + 12) % 12),
-      ).length;
-      const diatonicBonus = diatonicCount === 3 ? 0.16 : diatonicCount === 2 ? 0 : -0.18;
-      const score = fit + diatonicBonus;
-      if (score > bestScore) {
-        bestScore = score;
-        best = chord;
-      }
+
+    let kick = 0;
+    let snare = 0;
+    let hat = 0;
+    for (let f = fStart; f <= fEnd; f++) {
+      kick = Math.max(kick, (poly.kick[f] ?? 0) / 255);
+      snare = Math.max(snare, (poly.snare[f] ?? 0) / 255);
+      hat = Math.max(hat, (poly.hat[f] ?? 0) / 255);
     }
-    chords.push(best);
+
+    steps.push({
+      index: s,
+      timeSec,
+      leadMidi,
+      leadVel,
+      arpNotes,
+      arpVel: arpMax,
+      bassMidi,
+      bassVel,
+      kick,
+      snare,
+      hat,
+    });
   }
 
-  return chords;
+  return steps;
 }
 
 export function analyzeAudioToChiptune(
-  midSamples: Float32Array,
+  leftInput: Float32Array,
   sampleRate: number,
   title: string,
   scaleOverride: ScaleMode = "auto",
   onProgress?: (progress: AnalysisProgress) => void,
-  sideSamples: Float32Array | null = null,
+  rightInput: Float32Array | null = null,
 ): ChiptuneTrack {
-  let workMid = midSamples;
-  let workSide = sideSamples;
+  let workL = leftInput;
+  let workR = rightInput ?? leftInput;
   let workRate = sampleRate;
-  while (workRate > 32000 && workMid.length >= 4096) {
-    workMid = downsampleByTwo(workMid);
-    workSide = workSide ? downsampleByTwo(workSide) : null;
+  while (workRate > 32000 && workL.length >= 4096) {
+    workL = downsampleByTwo(workL);
+    workR = rightInput ? downsampleByTwo(workR) : workL;
     workRate /= 2;
   }
 
   onProgress?.({ phase: "bpm", ratio: 0 });
-  const durationSec = workMid.length / workRate;
-  const bpm = estimateBpm(workMid, workRate);
+  const durationSec = workL.length / workRate;
+  const bpm = estimateBpm(workL, workR, workRate);
   const stepDurationSec = 60 / bpm / 4;
-  const stepCount = Math.max(1, Math.floor(durationSec / stepDurationSec));
-  const window = createHannWindow(FFT_SIZE);
 
+  const plan = createFftPlan(FFT_SIZE);
+  const halfFft = FFT_SIZE >> 1;
+  const hopSamples = Math.max(1, Math.floor(POLY_HOP_SEC * workRate));
+  const frameCount = Math.max(1, Math.floor(workL.length / hopSamples));
+
+  const semiBins: SemiBin[] = [];
+  for (let i = 0; i < MIDI_COUNT; i++) {
+    const midi = MIDI_LO + i;
+    const fLo = midiToFreq(midi - 0.42);
+    const fHi = midiToFreq(midi + 0.42);
+    semiBins.push({
+      lo: Math.max(1, Math.floor((fLo * FFT_SIZE) / workRate)),
+      hi: Math.min(halfFft - 2, Math.ceil((fHi * FFT_SIZE) / workRate)),
+      midi,
+    });
+  }
+
+  const magL = new Float64Array(halfFft);
+  const magR = new Float64Array(halfFft);
+  const magM = new Float64Array(halfFft);
+  const sharpL = new Float64Array(halfFft);
+  const sharpR = new Float64Array(halfFft);
+
+  const rawPeaksL = new Float32Array(frameCount * MIDI_COUNT);
+  const rawPeaksR = new Float32Array(frameCount * MIDI_COUNT);
   const globalChroma = new Float64Array(12);
   const bands = [0, 0, 0, 0, 0, 0];
-  const salienceFrames: Float64Array[] = [];
-  const salienceEnergies: number[] = [];
-  const stepChromas: Float64Array[] = [];
-  const vocalBandE: number[] = [];
-  const lowE: number[] = [];
-  const fullRms: number[] = [];
+
+  const kickFlux = new Float32Array(frameCount);
+  const snareFlux = new Float32Array(frameCount);
+  const hatFlux = new Float32Array(frameCount);
+  let prevLow = 0;
+  let prevMid = 0;
+  let prevHigh = 0;
 
   onProgress?.({ phase: "channels", ratio: 0 });
 
-  for (let s = 0; s < stepCount; s++) {
-    const center = Math.floor((s + 0.5) * stepDurationSec * workRate);
-    const offset = center - (FFT_SIZE >> 1);
-    const midMag = computeMagnitudeSpectrum(workMid, offset, window);
-    const sideMag = workSide ? computeMagnitudeSpectrum(workSide, offset, window) : null;
+  for (let f = 0; f < frameCount; f++) {
+    const center = f * hopSamples + (hopSamples >> 1);
+    computeStereoMagnitudeSpectra(plan, workL, workR, center - halfFft, magL, magR);
 
-    for (let k = 1; k < midMag.length; k++) {
-      const m = midMag[k] ?? 0;
-      const m2 = m * m;
-      const freq = (k * workRate) / FFT_SIZE;
-      for (let b = 0; b < BAND_EDGES.length; b++) {
-        if (freq < (BAND_EDGES[b] ?? 11025)) {
-          bands[b] = (bands[b] ?? 0) + m2;
-          break;
+    for (let k = 0; k < halfFft; k++) {
+      const m = ((magL[k] ?? 0) + (magR[k] ?? 0)) * 0.5;
+      magM[k] = m;
+      if (k > 0) {
+        const freq = (k * workRate) / FFT_SIZE;
+        const m2 = m * m;
+        for (let b = 0; b < BAND_EDGES.length; b++) {
+          if (freq < (BAND_EDGES[b] ?? 11025)) {
+            bands[b] = (bands[b] ?? 0) + m2;
+            break;
+          }
         }
       }
     }
 
-    const vocalMag = new Float64Array(midMag.length);
-    if (sideMag) {
-      for (let k = 0; k < midMag.length; k++) {
-        vocalMag[k] = Math.max(0, (midMag[k] ?? 0) - (sideMag[k] ?? 0) * 0.9);
-      }
-    } else {
-      vocalMag.set(midMag);
+    sharpL.fill(0);
+    sharpR.fill(0);
+    let winSumL = 0;
+    let winSumR = 0;
+    for (let k = 0; k < 15 && k < halfFft; k++) {
+      winSumL += magL[k] ?? 0;
+      winSumR += magR[k] ?? 0;
+    }
+    for (let k = 7; k < halfFft - 7; k++) {
+      sharpL[k] = Math.max(0, (magL[k] ?? 0) - (winSumL / 15) * 0.85);
+      sharpR[k] = Math.max(0, (magR[k] ?? 0) - (winSumR / 15) * 0.85);
+      winSumL += (magL[k + 8] ?? 0) - (magL[k - 7] ?? 0);
+      winSumR += (magR[k + 8] ?? 0) - (magR[k - 7] ?? 0);
     }
 
-    const sharp = new Float64Array(vocalMag.length);
-    for (let k = 8; k < vocalMag.length - 8; k++) {
-      let localAvg = 0;
-      for (let d = -8; d <= 8; d++) {
-        localAvg += vocalMag[k + d] ?? 0;
+    const rowOffset = f * MIDI_COUNT;
+    for (let i = 0; i < MIDI_COUNT; i++) {
+      const b = semiBins[i];
+      if (!b) continue;
+      let pkL = 0;
+      let pkR = 0;
+      for (let k = b.lo; k <= b.hi; k++) {
+        const vl = sharpL[k] ?? 0;
+        const vr = sharpR[k] ?? 0;
+        if (vl > pkL) pkL = vl;
+        if (vr > pkR) pkR = vr;
       }
-      sharp[k] = Math.max(0, (vocalMag[k] ?? 0) - (localAvg / 17) * 0.85);
-    }
-
-    const sal = new Float64Array(MELODY_NOTE_COUNT);
-    let maxSal = 0;
-    for (let idx = 0; idx < MELODY_NOTE_COUNT; idx++) {
-      const midi = MELODY_MIDI_LO + idx;
-      const f0 = midiToFreq(midi);
-      let score = 0;
-      for (let h = 0; h < HARMONIC_WEIGHTS.length; h++) {
-        const bin = (f0 * (h + 1) * FFT_SIZE) / workRate;
-        if (bin >= sharp.length - 2) break;
-        score += (HARMONIC_WEIGHTS[h] ?? 0) * interpolateMagnitude(sharp, bin);
-      }
-      sal[idx] = score;
-      if (score > maxSal) maxSal = score;
-    }
-    if (maxSal > 0) {
-      for (let idx = 0; idx < MELODY_NOTE_COUNT; idx++) {
-        sal[idx] = (sal[idx] ?? 0) / maxSal;
+      rawPeaksL[rowOffset + i] = pkL;
+      rawPeaksR[rowOffset + i] = pkR;
+      if (b.midi >= 43 && b.midi <= 76) {
+        const avg = (pkL + pkR) * 0.5;
+        const pc = b.midi % 12;
+        globalChroma[pc] = (globalChroma[pc] ?? 0) + avg * avg;
       }
     }
-    salienceFrames.push(sal);
-    salienceEnergies.push(maxSal);
 
-    const ch = new Float64Array(12);
-    for (let m = 43; m <= 76; m++) {
-      const bin = (midiToFreq(m) * FFT_SIZE) / workRate;
-      const v =
-        interpolateMagnitude(midMag, bin) +
-        (sideMag ? interpolateMagnitude(sideMag, bin) * 0.65 : 0);
-      const pc = m % 12;
-      const e = v * v;
-      ch[pc] = (ch[pc] ?? 0) + e;
-      globalChroma[pc] = (globalChroma[pc] ?? 0) + e;
-    }
-    stepChromas.push(ch);
+    const low = bandEnergy(magM, workRate, 42, 130);
+    const mid = bandEnergy(magM, workRate, 1500, 4500);
+    const high = bandEnergy(magM, workRate, 6000, 10500);
+    kickFlux[f] = Math.max(0, low - prevLow * 1.15);
+    snareFlux[f] = Math.max(0, mid - prevMid * 1.22);
+    hatFlux[f] = Math.max(0, high - prevHigh * 1.18);
+    prevLow = low;
+    prevMid = mid;
+    prevHigh = high;
 
-    vocalBandE.push(bandEnergy(vocalMag, workRate, 300, 2200));
-    lowE.push(bandEnergy(midMag, workRate, 45, 135));
-    fullRms.push(bandEnergy(midMag, workRate, 60, 5000));
-
-    if ((s + 1) % PROGRESS_STEP_STRIDE === 0 || s === stepCount - 1) {
-      onProgress?.({ phase: "channels", ratio: (s + 1) / stepCount });
+    if ((f + 1) % PROGRESS_FRAME_STRIDE === 0 || f === frameCount - 1) {
+      onProgress?.({ phase: "channels", ratio: ((f + 1) / frameCount) * 0.82 });
     }
   }
 
-  onProgress?.({ phase: "quantize", ratio: 1 });
+  onProgress?.({ phase: "quantize", ratio: 0.85 });
 
   const detectedKey = detectMusicalKey(globalChroma);
   const activeMode = scaleOverride === "auto" ? detectedKey.mode : scaleOverride;
   const scaleIntervals = getScaleIntervals(activeMode);
-  const beatPhase = detectBeatPhase(lowE);
 
-  const leadTrack = trackMelodyViterbi(
-    salienceFrames,
-    salienceEnergies,
-    detectedKey.root,
-    scaleIntervals,
-  );
-  const fallbackChord =
-    ALL_CHORDS[detectedKey.root * 2 + (activeMode === "major" ? 0 : 1)] ?? ALL_CHORDS[0];
-  if (!fallbackChord) {
-    throw new Error("Missing chord catalog");
-  }
-  const blockChords = detectHalfBarChords(
-    stepChromas,
-    beatPhase,
-    detectedKey.root,
-    scaleIntervals,
-    fallbackChord,
-  );
-
-  const avgVocalE = vocalBandE.reduce((a, b) => a + b, 0) / Math.max(1, stepCount);
-  const avgRms = fullRms.reduce((a, b) => a + b, 0) / Math.max(1, stepCount);
-
-  const steps: ChiptuneStep[] = [];
-  let phraseRun = 0;
-
-  for (let s = 0; s < stepCount; s++) {
-    const rawLead = leadTrack[s] ?? null;
-    const leadMidi =
-      rawLead !== null ? snapMidiToScale(rawLead, detectedKey.root, activeMode) : null;
-    const prevLead = steps[s - 1]?.leadMidi ?? null;
-    const vocalFlux = (vocalBandE[s] ?? 0) - (vocalBandE[s - 1] ?? 0);
-    const shouldRetrigger = phraseRun >= 2 && vocalFlux > avgVocalE * 0.38;
-    const leadTie = leadMidi !== null && leadMidi === prevLead && phraseRun < 8 && !shouldRetrigger;
-    phraseRun = leadMidi === null ? 0 : leadTie ? phraseRun + 1 : 1;
-
-    const blockIdx = Math.floor((s - beatPhase) / CHORD_BLOCK_STEPS) + 1;
-    const chord =
-      blockChords[Math.max(0, Math.min(blockChords.length - 1, blockIdx))] ?? fallbackChord;
-    const arpNotes = chord.notes.map((n) => (n < 7 ? 48 + n : 48 + n));
-
-    const rel16 = (((s - beatPhase) % 16) + 16) % 16;
-    const rel8 = rel16 % 8;
-
-    let rootMidi = 36 + chord.root;
-    if (rootMidi > 44) rootMidi -= 12;
-    const bassMidi = rel8 === 2 || rel8 === 6 ? rootMidi + 12 : rootMidi;
-
-    const dyn = Math.min(1.25, Math.max(0.18, (fullRms[s] ?? 0) / (avgRms + 1e-6)));
-    const kick = rel8 === 0 || rel16 === 10 ? 0.95 * dyn : 0;
-    const snare = rel8 === 4 ? 0.9 * dyn : 0;
-    const hat = rel8 % 2 === 0 ? (rel8 % 4 === 0 ? 0.55 : 0.32) * dyn : 0;
-
-    steps.push({
-      index: s,
-      timeSec: s * stepDurationSec,
-      leadMidi,
-      leadVel: leadMidi !== null ? Math.min(1, Math.max(0.55, dyn * 0.9)) : 0,
-      leadTie,
-      arpNotes,
-      arpVel: Math.min(1, Math.max(0.35, dyn * 0.72)),
-      chordLabel: chord.label,
-      bassMidi,
-      bassVel: Math.min(1, Math.max(0.45, dyn * 0.85)),
-      kick,
-      snare,
-      hat,
-      energy: dyn,
-    });
+  const keyWeight = new Float32Array(MIDI_COUNT);
+  for (let i = 0; i < MIDI_COUNT; i++) {
+    const midi = MIDI_LO + i;
+    const rel = (((midi - detectedKey.root) % 12) + 12) % 12;
+    keyWeight[i] = activeMode === "chromatic" ? 1 : scaleIntervals.includes(rel) ? 1.25 : 0.78;
   }
 
+  const pickedL = new Float32Array(frameCount * MIDI_COUNT);
+  const pickedR = new Float32Array(frameCount * MIDI_COUNT);
+  const rem = new Float64Array(MIDI_COUNT);
+  const eL = new Float64Array(MIDI_COUNT);
+  const eR = new Float64Array(MIDI_COUNT);
+
+  const pickRange = (
+    rowOffset: number,
+    loMidi: number,
+    hiMidi: number,
+    maxVoices: number,
+    minRatio: number,
+  ): void => {
+    const i0 = loMidi - MIDI_LO;
+    const i1 = hiMidi - MIDI_LO;
+    let peakRef = 0;
+    for (let v = 0; v < maxVoices; v++) {
+      let bestIdx = -1;
+      let bestSal = 0;
+      for (let i = i0; i <= i1; i++) {
+        const base = rem[i] ?? 0;
+        if (base <= 4) continue;
+        let sal = base;
+        for (let h = 0; h < HARM_SEMITONES.length; h++) {
+          const hi = i + (HARM_SEMITONES[h] ?? 12);
+          if (hi < MIDI_COUNT) {
+            sal += (rem[hi] ?? 0) * (HARM_DECAY[h] ?? 0.3) * 0.55;
+          }
+        }
+        if (sal > bestSal) {
+          bestSal = sal;
+          bestIdx = i;
+        }
+      }
+      if (bestIdx < 0) break;
+      if (v === 0) peakRef = bestSal;
+      if (bestSal < peakRef * minRatio || bestSal < 10) break;
+
+      const baseVal = rem[bestIdx] ?? 0;
+      const vL = eL[bestIdx] ?? 0;
+      const vR = eR[bestIdx] ?? 0;
+      const totalLR = vL + vR + 1e-6;
+      const amp = Math.sqrt(bestSal);
+      pickedL[rowOffset + bestIdx] = amp * (0.4 + (vL / totalLR) * 1.2);
+      pickedR[rowOffset + bestIdx] = amp * (0.4 + (vR / totalLR) * 1.2);
+
+      rem[bestIdx] = 0;
+      if (bestIdx > 0) rem[bestIdx - 1] = (rem[bestIdx - 1] ?? 0) * 0.15;
+      if (bestIdx + 1 < MIDI_COUNT) rem[bestIdx + 1] = (rem[bestIdx + 1] ?? 0) * 0.15;
+      for (let h = 0; h < HARM_SEMITONES.length; h++) {
+        const hi = bestIdx + (HARM_SEMITONES[h] ?? 12);
+        if (hi < MIDI_COUNT) {
+          rem[hi] = Math.max(0, (rem[hi] ?? 0) - baseVal * (HARM_DECAY[h] ?? 0.3));
+        }
+      }
+    }
+  };
+
+  let globalMaxRms = 1;
+  for (let f = 0; f < frameCount; f++) {
+    const rowOffset = f * MIDI_COUNT;
+    for (let i = 0; i < MIDI_COUNT; i++) {
+      const kw = keyWeight[i] ?? 1;
+      const vl = (rawPeaksL[rowOffset + i] ?? 0) * kw;
+      const vr = (rawPeaksR[rowOffset + i] ?? 0) * kw;
+      eL[i] = vl;
+      eR[i] = vr;
+      rem[i] = (vl + vr) * 0.5;
+    }
+
+    pickRange(rowOffset, 36, 52, 1, 0.5);
+    pickRange(rowOffset, 53, 81, 5, 0.28);
+
+    let sumSq = 0;
+    for (let i = 0; i < MIDI_COUNT; i++) {
+      const pl = pickedL[rowOffset + i] ?? 0;
+      const pr = pickedR[rowOffset + i] ?? 0;
+      sumSq += pl * pl + pr * pr;
+    }
+    const rms = Math.sqrt(sumSq);
+    if (rms > globalMaxRms) globalMaxRms = rms;
+  }
+
+  const ampsL = new Uint8Array(frameCount * MIDI_COUNT);
+  const ampsR = new Uint8Array(frameCount * MIDI_COUNT);
+  const prevEL = new Float32Array(MIDI_COUNT);
+  const prevER = new Float32Array(MIDI_COUNT);
+  const normDiv = globalMaxRms * 0.45;
+
+  for (let f = 0; f < frameCount; f++) {
+    const rowOffset = f * MIDI_COUNT;
+    for (let i = 0; i < MIDI_COUNT; i++) {
+      const midi = MIDI_LO + i;
+      const hasPrev =
+        f > 0 &&
+        (pickedL[(f - 1) * MIDI_COUNT + i] ?? 0) + (pickedR[(f - 1) * MIDI_COUNT + i] ?? 0) > 0;
+      const hasNext =
+        f + 1 < frameCount &&
+        (pickedL[(f + 1) * MIDI_COUNT + i] ?? 0) + (pickedR[(f + 1) * MIDI_COUNT + i] ?? 0) > 0;
+      const hasPrev2 =
+        f > 1 &&
+        (pickedL[(f - 2) * MIDI_COUNT + i] ?? 0) + (pickedR[(f - 2) * MIDI_COUNT + i] ?? 0) > 0;
+      const hasNext2 =
+        f + 2 < frameCount &&
+        (pickedL[(f + 2) * MIDI_COUNT + i] ?? 0) + (pickedR[(f + 2) * MIDI_COUNT + i] ?? 0) > 0;
+      const stable =
+        midi > 72
+          ? (hasPrev && hasNext) || (hasPrev && hasPrev2) || (hasNext && hasNext2)
+          : hasPrev || hasNext;
+
+      const tL = stable ? (pickedL[rowOffset + i] ?? 0) / normDiv : 0;
+      const tR = stable ? (pickedR[rowOffset + i] ?? 0) / normDiv : 0;
+
+      const nextL =
+        tL > (prevEL[i] ?? 0)
+          ? (prevEL[i] ?? 0) + (tL - (prevEL[i] ?? 0)) * 0.75
+          : (prevEL[i] ?? 0) * 0.56;
+      const nextR =
+        tR > (prevER[i] ?? 0)
+          ? (prevER[i] ?? 0) + (tR - (prevER[i] ?? 0)) * 0.75
+          : (prevER[i] ?? 0) * 0.56;
+      prevEL[i] = nextL;
+      prevER[i] = nextR;
+      ampsL[rowOffset + i] = Math.min(255, Math.round(Math.min(1, nextL) * 255));
+      ampsR[rowOffset + i] = Math.min(255, Math.round(Math.min(1, nextR) * 255));
+    }
+  }
+
+  const avgK = kickFlux.reduce((a, b) => a + b, 0) / Math.max(1, frameCount);
+  const avgS = snareFlux.reduce((a, b) => a + b, 0) / Math.max(1, frameCount);
+  const avgH = hatFlux.reduce((a, b) => a + b, 0) / Math.max(1, frameCount);
+  const kick = new Uint8Array(frameCount);
+  const snare = new Uint8Array(frameCount);
+  const hat = new Uint8Array(frameCount);
+
+  let lastK = -10;
+  let lastS = -10;
+  let lastH = -10;
+  for (let f = 1; f < frameCount - 1; f++) {
+    const kf = kickFlux[f] ?? 0;
+    if (
+      kf > avgK * 1.75 &&
+      kf >= (kickFlux[f - 1] ?? 0) &&
+      kf >= (kickFlux[f + 1] ?? 0) &&
+      f - lastK >= 4
+    ) {
+      lastK = f;
+      kick[f] = Math.min(255, Math.round(Math.min(1, kf / (avgK * 3.8 + 1e-6)) * 255));
+    }
+
+    const sf = snareFlux[f] ?? 0;
+    if (
+      sf > avgS * 1.95 &&
+      sf >= (snareFlux[f - 1] ?? 0) &&
+      sf >= (snareFlux[f + 1] ?? 0) &&
+      f - lastS >= 5
+    ) {
+      lastS = f;
+      snare[f] = Math.min(255, Math.round(Math.min(1, sf / (avgS * 4.2 + 1e-6)) * 255));
+    }
+
+    const hf = hatFlux[f] ?? 0;
+    if (hf > avgH * 1.7 && f - lastH >= 2) {
+      lastH = f;
+      hat[f] = Math.min(255, Math.round(Math.min(1, hf / (avgH * 3.8 + 1e-6)) * 255));
+    }
+  }
+
+  const poly: PolyFrameData = {
+    hopSec: POLY_HOP_SEC,
+    midiLo: MIDI_LO,
+    midiCount: MIDI_COUNT,
+    frameCount,
+    ampsL,
+    ampsR,
+    kick,
+    snare,
+    hat,
+  };
+
+  const steps = buildStepsFromPoly(poly, durationSec, stepDurationSec);
   const bandTotal = bands.reduce((a, b) => a + b, 0) || 1;
   const modeLabel =
     activeMode === "major"
@@ -441,11 +490,12 @@ export function analyzeAudioToChiptune(
           ? "Frígio"
           : "Cromática";
 
+  onProgress?.({ phase: "quantize", ratio: 1 });
+
   return {
     title,
     durationSec,
     bpm,
-    beatPhase,
     stepDurationSec,
     key: {
       ...detectedKey,
@@ -453,6 +503,7 @@ export function analyzeAudioToChiptune(
       label: `${detectedKey.rootName} ${modeLabel}`,
     },
     steps,
+    poly,
     spectralBands: bands.map((v) => Math.round((1000 * v) / bandTotal) / 10),
   };
 }
@@ -460,8 +511,9 @@ export function analyzeAudioToChiptune(
 export function createValeDoNiloDemoTrack(): ChiptuneTrack {
   const bpm = 154;
   const stepDurationSec = 60 / bpm / 4;
-  const bars = 8;
-  const totalSteps = bars * 16;
+  const totalSteps = 128;
+  const durationSec = totalSteps * stepDurationSec;
+  const frameCount = Math.ceil(durationSec / POLY_HOP_SEC);
 
   const leadPattern: readonly (number | null)[] = [
     62,
@@ -497,52 +549,77 @@ export function createValeDoNiloDemoTrack(): ChiptuneTrack {
     62,
     null,
   ];
-  const chordCycle: readonly {
-    readonly label: string;
-    readonly root: number;
-    readonly notes: readonly number[];
-  }[] = [
-    { label: "Dm", root: 2, notes: [50, 53, 57] },
-    { label: "Dm", root: 2, notes: [50, 53, 57] },
-    { label: "D#", root: 3, notes: [51, 55, 58] },
-    { label: "A", root: 9, notes: [57, 61, 64] },
+  const chords: readonly (readonly [number, number, number])[] = [
+    [50, 53, 57],
+    [50, 53, 57],
+    [51, 55, 58],
+    [57, 61, 64],
   ];
+  const bassRoots = [38, 38, 39, 45] as const;
 
-  const steps: ChiptuneStep[] = [];
-  for (let i = 0; i < totalSteps; i++) {
-    const leadMidi = leadPattern[i % leadPattern.length] ?? null;
-    const prevLead = steps[i - 1]?.leadMidi ?? null;
-    const chord = chordCycle[Math.floor(i / 8) % chordCycle.length] ?? chordCycle[0];
-    if (!chord) continue;
-    const rootMidi = 36 + chord.root;
-    const rel8 = i % 8;
-    const bassMidi = rel8 === 2 || rel8 === 6 ? rootMidi + 12 : rootMidi;
-    steps.push({
-      index: i,
-      timeSec: i * stepDurationSec,
-      leadMidi,
-      leadVel: leadMidi !== null ? 0.9 : 0,
-      leadTie: leadMidi !== null && leadMidi === prevLead && i % 2 === 1,
-      arpNotes: chord.notes,
-      arpVel: 0.72,
-      chordLabel: chord.label,
-      bassMidi,
-      bassVel: 0.88,
-      kick: i % 8 === 0 || i % 16 === 10 ? 0.95 : 0,
-      snare: i % 8 === 4 ? 0.88 : 0,
-      hat: i % 2 === 0 ? (i % 4 === 0 ? 0.55 : 0.3) : 0,
-      energy: 1,
-    });
+  const ampsL = new Uint8Array(frameCount * MIDI_COUNT);
+  const ampsR = new Uint8Array(frameCount * MIDI_COUNT);
+  const kick = new Uint8Array(frameCount);
+  const snare = new Uint8Array(frameCount);
+  const hat = new Uint8Array(frameCount);
+
+  let prevStep = -1;
+  for (let f = 0; f < frameCount; f++) {
+    const t = f * POLY_HOP_SEC;
+    const step = Math.min(totalSteps - 1, Math.floor(t / stepDurationSec));
+    const row = f * MIDI_COUNT;
+    const leadMidi = leadPattern[step % leadPattern.length] ?? null;
+    const chordIdx = Math.floor(step / 8) % chords.length;
+    const chord = chords[chordIdx] ?? [50, 53, 57];
+    const rootMidi = bassRoots[chordIdx] ?? 38;
+    const bassMidi = step % 4 === 2 ? rootMidi + 12 : rootMidi;
+
+    if (leadMidi !== null && leadMidi >= MIDI_LO && leadMidi <= MIDI_HI) {
+      const idx = leadMidi - MIDI_LO;
+      ampsL[row + idx] = 225;
+      ampsR[row + idx] = 205;
+    }
+    for (const cm of chord) {
+      if (cm >= MIDI_LO && cm <= MIDI_HI) {
+        const idx = cm - MIDI_LO;
+        ampsL[row + idx] = Math.max(ampsL[row + idx] ?? 0, 125);
+        ampsR[row + idx] = Math.max(ampsR[row + idx] ?? 0, 145);
+      }
+    }
+    if (bassMidi >= MIDI_LO && bassMidi <= MIDI_HI) {
+      const idx = bassMidi - MIDI_LO;
+      ampsL[row + idx] = 210;
+      ampsR[row + idx] = 210;
+    }
+
+    if (step !== prevStep) {
+      if (step % 8 === 0 || step % 16 === 10) kick[f] = 235;
+      if (step % 8 === 4) snare[f] = 220;
+      if (step % 2 === 0) hat[f] = step % 4 === 0 ? 180 : 110;
+      prevStep = step;
+    }
   }
+
+  const poly: PolyFrameData = {
+    hopSec: POLY_HOP_SEC,
+    midiLo: MIDI_LO,
+    midiCount: MIDI_COUNT,
+    frameCount,
+    ampsL,
+    ampsR,
+    kick,
+    snare,
+    hat,
+  };
 
   return {
     title: "Demo — Tema Faraó 154 BPM (Frígio)",
-    durationSec: totalSteps * stepDurationSec,
+    durationSec,
     bpm,
-    beatPhase: 0,
     stepDurationSec,
     key: { root: 2, rootName: "D", mode: "phrygian", label: "D Frígio" },
-    steps,
+    steps: buildStepsFromPoly(poly, durationSec, stepDurationSec),
+    poly,
     spectralBands: [35.9, 13.8, 30.2, 14.7, 3.9, 1.5],
   };
 }

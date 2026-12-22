@@ -6,8 +6,8 @@ export type WorkerRequest =
   | {
       readonly id: number;
       readonly kind: "set-source";
-      readonly mid: Float32Array;
-      readonly side: Float32Array | null;
+      readonly left: Float32Array;
+      readonly right: Float32Array | null;
       readonly sampleRate: number;
     }
   | {
@@ -64,8 +64,8 @@ interface WorkerScope {
 
 const workerSelf = self as unknown as WorkerScope;
 
-let cachedMid: Float32Array | null = null;
-let cachedSide: Float32Array | null = null;
+let cachedLeft: Float32Array | null = null;
+let cachedRight: Float32Array | null = null;
 let cachedSampleRate = 44100;
 
 function post(msg: WorkerResponse, transfer: Transferable[] = []): void {
@@ -76,28 +76,28 @@ workerSelf.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const req = event.data;
   try {
     if (req.kind === "set-source") {
-      cachedMid = req.mid;
-      cachedSide = req.side;
+      cachedLeft = req.left;
+      cachedRight = req.right;
       cachedSampleRate = req.sampleRate;
       post({ id: req.id, kind: "ack" });
       return;
     }
 
     if (req.kind === "clear-source") {
-      cachedMid = null;
-      cachedSide = null;
+      cachedLeft = null;
+      cachedRight = null;
       cachedSampleRate = 44100;
       post({ id: req.id, kind: "ack" });
       return;
     }
 
     if (req.kind === "analyze") {
-      if (!cachedMid) {
+      if (!cachedLeft) {
         post({ id: req.id, kind: "error", message: "Nenhuma faixa carregada no worker." });
         return;
       }
       const track = analyzeAudioToChiptune(
-        cachedMid,
+        cachedLeft,
         cachedSampleRate,
         req.title,
         req.scaleMode,
@@ -109,7 +109,7 @@ workerSelf.onmessage = (event: MessageEvent<WorkerRequest>) => {
             ratio: progress.ratio,
           });
         },
-        cachedSide,
+        cachedRight,
       );
       post({ id: req.id, kind: "analyzed", track });
       return;
@@ -118,7 +118,8 @@ workerSelf.onmessage = (event: MessageEvent<WorkerRequest>) => {
     const rendered = renderChiptunePcm(
       req.track,
       req.params,
-      req.useOriginalGhost ? cachedMid : null,
+      req.useOriginalGhost ? cachedLeft : null,
+      req.useOriginalGhost ? cachedRight : null,
       cachedSampleRate,
       (ratio) => {
         post({ id: req.id, kind: "progress", phase: "synth", ratio });

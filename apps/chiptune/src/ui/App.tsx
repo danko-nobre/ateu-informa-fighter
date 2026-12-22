@@ -63,23 +63,13 @@ function formatTime(sec: number): string {
   return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
 }
 
-function extractMidSide(buffer: AudioBuffer): { mid: Float32Array; side: Float32Array | null } {
-  const len = buffer.length;
-  const mid = new Float32Array(len);
-  const ch0 = buffer.getChannelData(0);
-  if (buffer.numberOfChannels < 2) {
-    mid.set(ch0);
-    return { mid, side: null };
-  }
-  const ch1 = buffer.getChannelData(1);
-  const side = new Float32Array(len);
-  for (let i = 0; i < len; i++) {
-    const l = ch0[i] ?? 0;
-    const r = ch1[i] ?? 0;
-    mid[i] = (l + r) * 0.5;
-    side[i] = (l - r) * 0.5;
-  }
-  return { mid, side };
+function copyStereoChannels(buffer: AudioBuffer): {
+  left: Float32Array;
+  right: Float32Array | null;
+} {
+  const left = new Float32Array(buffer.getChannelData(0));
+  const right = buffer.numberOfChannels > 1 ? new Float32Array(buffer.getChannelData(1)) : null;
+  return { left, right };
 }
 
 export function App() {
@@ -88,6 +78,7 @@ export function App() {
   let fileInputRef: HTMLInputElement | undefined;
   let originalBuffer: AudioBuffer | null = null;
   let chiptuneBuffer: AudioBuffer | null = null;
+  let analyzedScaleMode: ScaleMode = "auto";
   let jobSeq = 0;
 
   const [track, setTrack] = createSignal<ChiptuneTrack | null>(null);
@@ -239,12 +230,13 @@ export function App() {
       if (seq !== jobSeq) return;
 
       originalBuffer = decoded;
-      const { mid, side } = extractMidSide(decoded);
-      await worker.setSource(mid, side, decoded.sampleRate);
+      const { left, right } = copyStereoChannels(decoded);
+      await worker.setSource(left, right, decoded.sampleRate);
       if (seq !== jobSeq) return;
       setHasOriginal(true);
 
-      const analyzed = await worker.analyzeSource(cleanTitle, params().scaleMode, (progress) => {
+      const requestedScale = params().scaleMode;
+      const analyzed = await worker.analyzeSource(cleanTitle, requestedScale, (progress) => {
         if (seq !== jobSeq) return;
         if (progress.phase === "bpm") {
           setLoadJob({
@@ -275,6 +267,7 @@ export function App() {
         }
       });
       if (seq !== jobSeq) return;
+      analyzedScaleMode = requestedScale;
 
       const nextParams: ChiptuneParams = {
         ...params(),
@@ -335,9 +328,10 @@ export function App() {
     if (!t) return;
     const seq = ++jobSeq;
     let activeTrack = t;
-    if (hasOriginal()) {
+    if (hasOriginal() && params().scaleMode !== analyzedScaleMode) {
       setBusy(true);
-      activeTrack = await worker.analyzeSource(t.title, params().scaleMode, (progress) => {
+      const requestedScale = params().scaleMode;
+      activeTrack = await worker.analyzeSource(t.title, requestedScale, (progress) => {
         if (seq !== jobSeq) return;
         if (progress.phase === "channels") {
           const pct = Math.round(20 + progress.ratio * 58);
@@ -345,19 +339,20 @@ export function App() {
           setLoadJob({
             title: t.title,
             stageIndex: 2,
-            stageLabel: `Recalculando 4 canais com nova escala (${chPct}%)...`,
+            stageLabel: `Recalculando espectro com nova escala (${chPct}%)...`,
             percent: pct,
           });
         } else if (progress.phase === "quantize") {
           setLoadJob({
             title: t.title,
             stageIndex: 2,
-            stageLabel: "Quantizando notas na escala selecionada...",
+            stageLabel: "Quantizando vozes na escala selecionada...",
             percent: 80,
           });
         }
       });
       if (seq !== jobSeq) return;
+      analyzedScaleMode = requestedScale;
       setTrack(activeTrack);
     }
     await renderCurrent(activeTrack, params(), false, seq);
@@ -400,7 +395,16 @@ export function App() {
   function exportPatternJson(): void {
     const t = track();
     if (!t) return;
-    const blob = new Blob([JSON.stringify({ track: t, params: params() }, null, 2)], {
+    const summary = {
+      title: t.title,
+      durationSec: t.durationSec,
+      bpm: t.bpm,
+      stepDurationSec: t.stepDurationSec,
+      key: t.key,
+      spectralBands: t.spectralBands,
+      steps: t.steps,
+    };
+    const blob = new Blob([JSON.stringify({ track: summary, params: params() }, null, 2)], {
       type: "application/json",
     });
     const url = URL.createObjectURL(blob);
@@ -416,8 +420,8 @@ export function App() {
     readonly label: string;
     readonly color: string;
   }[] = [
-    { key: "lead", label: "CH1 • LEAD (FM/PULSO)", color: "#facc15" },
-    { key: "arp", label: "CH2 • ACORDES / ARP", color: "#22d3ee" },
+    { key: "lead", label: "CH1 • LEAD (MELODIA)", color: "#facc15" },
+    { key: "arp", label: "CH2 • HARMONIA / RIFFS", color: "#22d3ee" },
     { key: "bass", label: "CH3 • BAIXO", color: "#c084fc" },
     { key: "drums", label: "CH4 • BATERIA", color: "#ef4444" },
   ];
@@ -933,18 +937,18 @@ export function App() {
                 </div>
 
                 <div class="flex items-center justify-between gap-2">
-                  <span class="text-slate-300 font-semibold">Velocidade Arpejo</span>
+                  <span class="text-slate-300 font-semibold">Polifonia Máxima</span>
                   <input
                     type="range"
-                    min={12}
-                    max={44}
-                    step={2}
-                    value={params().arpRateHz}
-                    onInput={(e) => patchParams({ arpRateHz: Number(e.currentTarget.value) })}
+                    min={3}
+                    max={6}
+                    step={1}
+                    value={params().maxVoices}
+                    onInput={(e) => patchParams({ maxVoices: Number(e.currentTarget.value) })}
                     class="arcade-range w-32"
                   />
                   <span class="font-mono text-[11px] text-amber-300 w-12 text-right">
-                    {params().arpRateHz} Hz
+                    {params().maxVoices} vozes
                   </span>
                 </div>
 

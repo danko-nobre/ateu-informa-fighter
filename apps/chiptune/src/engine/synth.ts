@@ -1,8 +1,8 @@
 import { midiToFreq } from "./fft";
-import type { ChiptuneParams, ChiptuneStep, ChiptuneTrack } from "./types";
+import type { ChiptuneParams, ChiptuneTrack } from "./types";
 
 const RENDER_SAMPLE_RATE = 44100;
-const PROGRESS_STEP_STRIDE = 48;
+const PROGRESS_FRAME_STRIDE = 128;
 
 const NES_TRIANGLE_TABLE = new Float32Array([
   15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12,
@@ -23,13 +23,6 @@ interface BiquadState {
   a2: number;
   z1: number;
   z2: number;
-}
-
-interface LeadPhrase {
-  readonly midi: number;
-  readonly startIdx: number;
-  readonly lenSteps: number;
-  readonly vel: number;
 }
 
 function normalizeBiquad(
@@ -131,282 +124,196 @@ function sampleNesTriangle(phase: number): number {
   return NES_TRIANGLE_TABLE[idx] ?? 0;
 }
 
-function buildLeadPhrases(steps: readonly ChiptuneStep[]): LeadPhrase[] {
-  const phrases: LeadPhrase[] = [];
-  for (let i = 0; i < steps.length;) {
-    const s = steps[i];
-    if (!s || s.leadMidi === null || s.leadVel <= 0.05) {
-      i++;
-      continue;
-    }
-    let end = i + 1;
-    while (
-      end < steps.length &&
-      steps[end]?.leadMidi === s.leadMidi &&
-      steps[end]?.leadTie === true &&
-      end - i < 12
-    ) {
-      end++;
-    }
-    phrases.push({
-      midi: s.leadMidi,
-      startIdx: i,
-      lenSteps: end - i,
-      vel: s.leadVel,
-    });
-    i = end;
-  }
-  return phrases;
-}
-
 export function renderChiptunePcm(
   track: Readonly<ChiptuneTrack>,
   params: Readonly<ChiptuneParams>,
-  originalMid: Float32Array | null,
+  originalLeft: Float32Array | null,
+  originalRight: Float32Array | null,
   originalSampleRate: number,
   onProgress?: (ratio: number) => void,
 ): RenderedPcm {
   const sr = RENDER_SAMPLE_RATE;
   const invSr = 1 / sr;
+  const poly = track.poly;
+  const tempoScale = Math.max(0.75, Math.min(1.35, params.tempoScale));
+
   const startSec = Math.max(0, Math.min(params.loopStartSec, track.durationSec - 0.5));
   const endSec = Math.max(startSec + 0.5, Math.min(params.loopEndSec, track.durationSec));
-  const tempoScale = Math.max(0.75, Math.min(1.35, params.tempoScale));
-  const outDuration = Math.max(0.5, (endSec - startSec) / tempoScale);
-  const frameCount = Math.ceil(outDuration * sr);
+  const fStart = Math.max(0, Math.min(poly.frameCount - 1, Math.floor(startSec / poly.hopSec)));
+  const fEnd = Math.max(fStart + 1, Math.min(poly.frameCount, Math.ceil(endSec / poly.hopSec)));
+  const activeFrames = fEnd - fStart;
 
-  const left = new Float32Array(frameCount);
-  const right = new Float32Array(frameCount);
+  const hopOut = Math.max(64, Math.round((poly.hopSec / tempoScale) * sr));
+  const frameCount = activeFrames * hopOut;
+  const outL = new Float32Array(frameCount);
+  const outR = new Float32Array(frameCount);
 
-  const stepDurSec = track.stepDurationSec / tempoScale;
-  const filteredSteps = track.steps.filter((s) => s.timeSec >= startSec && s.timeSec < endSec);
   const isFm16 = params.synthStyle === "fm16";
+  const leadVol = params.mutes.lead ? 0 : params.volumes.lead;
+  const harmVol = params.mutes.arp ? 0 : params.volumes.arp;
+  const bassVol = params.mutes.bass ? 0 : params.volumes.bass;
+  const drumVol = params.mutes.drums ? 0 : params.volumes.drums;
+  const maxUpperVoices = Math.max(2, Math.min(6, params.maxVoices)) - 1;
 
-  const leadVol = params.mutes.lead ? 0 : params.volumes.lead * 0.36;
-  const arpVol = params.mutes.arp ? 0 : params.volumes.arp * (isFm16 ? 0.24 : 0.16);
-  const bassVol = params.mutes.bass ? 0 : params.volumes.bass * 0.38;
-  const drumVol = params.mutes.drums ? 0 : params.volumes.drums * 0.44;
+  const semiDts = new Float64Array(poly.midiCount);
+  for (let i = 0; i < poly.midiCount; i++) {
+    semiDts[i] = midiToFreq(poly.midiLo + i) * invSr;
+  }
+
+  const phases = new Float64Array(poly.midiCount);
+  const modPhases = new Float64Array(poly.midiCount);
+  const curL = new Float32Array(poly.midiCount);
+  const curR = new Float32Array(poly.midiCount);
+  const targetL = new Float32Array(poly.midiCount);
+  const targetR = new Float32Array(poly.midiCount);
+  const upperRanked: number[] = [];
 
   onProgress?.(0);
 
-  if (leadVol > 0) {
-    const phrases = buildLeadPhrases(filteredSteps);
-    const leadL = new Float32Array(frameCount);
-    const leadR = new Float32Array(frameCount);
-    const leadLpL = createBiquad("lowpass", isFm16 ? 5600 : 6800, 0.707, sr);
-    const leadLpR = createBiquad("lowpass", isFm16 ? 5600 : 6800, 0.707, sr);
-    const attSamples = Math.floor((isFm16 ? 0.009 : 0.005) * sr);
-    const relSamples = Math.floor((isFm16 ? 0.032 : 0.018) * sr);
-    const glideSamples = Math.floor(0.018 * sr);
+  for (let fi = 0; fi < activeFrames; fi++) {
+    const f = fStart + fi;
+    const row = f * poly.midiCount;
+    const base = fi * hopOut;
 
-    let prevFreq = 0;
-    let prevEndIdx = -1;
+    targetL.fill(0);
+    targetR.fill(0);
+    upperRanked.length = 0;
 
-    for (const ev of phrases) {
-      const firstStep = filteredSteps[ev.startIdx];
-      if (!firstStep) continue;
-      const targetFreq = midiToFreq(ev.midi);
-      const startFreq = prevEndIdx === ev.startIdx && prevFreq > 0 ? prevFreq : targetFreq;
-      const s0 = Math.max(0, Math.floor(((firstStep.timeSec - startSec) / tempoScale) * sr));
-      const dur = Math.floor(ev.lenSteps * stepDurSec * 0.96 * sr);
-      const s1 = Math.min(frameCount, s0 + dur);
-      let p1 = 0;
-      let p2 = 0;
-      let pM = 0;
-
-      for (let i = s0; i < s1; i++) {
-        const t = i - s0;
-        const tSec = t * invSr;
-        const glide = t < glideSamples ? t / glideSamples : 1;
-        const baseF = startFreq + (targetFreq - startFreq) * glide;
-        const vib =
-          tSec > 0.13
-            ? Math.sin(2 * Math.PI * 5.6 * tSec) * 0.008 * Math.min(1, (tSec - 0.13) * 6)
-            : 0;
-        const f = baseF * (1 + vib);
-        const dt = f * invSr;
-        p1 = (p1 + dt) % 1;
-        p2 = (p2 + dt * 1.004) % 1;
-        pM = (pM + dt * 2) % 1;
-
-        let sample: number;
-        if (isFm16) {
-          const fmIdx = 2.9 * Math.exp(-tSec * 11) + 0.95;
-          const fm = Math.sin(2 * Math.PI * p1 + Math.sin(2 * Math.PI * pM) * fmIdx);
-          const pw =
-            samplePulse(p1, dt, params.dutyCycle) * 0.42 + samplePulse(p2, dt * 1.004, 0.5) * 0.24;
-          sample = fm * 0.56 + pw * 0.44;
-        } else {
-          sample = samplePulse(p1, dt, params.dutyCycle);
-        }
-
-        let env = t < attSamples ? t / attSamples : 0.76 + 0.24 * Math.exp(-tSec * 8);
-        if (t > dur - relSamples) {
-          env *= Math.max(0, (dur - t) / Math.max(1, relSamples));
-        }
-        const sig = sample * env * ev.vel * leadVol;
-        leadL[i] = (leadL[i] ?? 0) + sig * 0.96;
-        leadR[i] = (leadR[i] ?? 0) + sig * 0.9;
-      }
-
-      prevFreq = targetFreq;
-      prevEndIdx = ev.startIdx + ev.lenSteps;
-    }
-
-    for (let i = 0; i < frameCount; i++) {
-      left[i] = (left[i] ?? 0) + stepBiquad(leadLpL, leadL[i] ?? 0);
-      right[i] = (right[i] ?? 0) + stepBiquad(leadLpR, leadR[i] ?? 0);
-    }
-  }
-  onProgress?.(0.26);
-
-  if (arpVol > 0) {
-    const chordL = new Float32Array(frameCount);
-    const chordR = new Float32Array(frameCount);
-    const chordLpL = createBiquad("lowpass", isFm16 ? 2400 : 3800, 0.707, sr);
-    const chordLpR = createBiquad("lowpass", isFm16 ? 2400 : 3800, 0.707, sr);
-    const arpStepSamples = Math.max(
-      64,
-      Math.floor(sr / Math.max(10, Math.min(48, params.arpRateHz))),
-    );
-
-    const stride = 2;
-    for (let idx = 0; idx < filteredSteps.length; idx += stride) {
-      const step = filteredSteps[idx];
-      if (!step || step.arpNotes.length === 0) continue;
-      const s0 = Math.max(0, Math.floor(((step.timeSec - startSec) / tempoScale) * sr));
-      const dur = Math.floor(stride * stepDurSec * 0.9 * sr);
-      const s1 = Math.min(frameCount, s0 + dur);
-      const rel8 = (((step.index - track.beatPhase) % 8) + 8) % 8;
-      const accent = rel8 === 0 || rel8 === 4 ? 1 : 0.62;
-
-      if (isFm16) {
-        const noteFrequencies = step.arpNotes.map((m) => midiToFreq(m));
-        const pA = noteFrequencies.map(() => 0);
-        const pB = noteFrequencies.map(() => 0);
-        for (let i = s0; i < s1; i++) {
-          const tSec = (i - s0) * invSr;
-          const env =
-            Math.min(1, tSec / 0.006) *
-            (0.48 + 0.52 * Math.exp(-tSec * 8)) *
-            accent *
-            step.energy *
-            arpVol;
-          let vL = 0;
-          let vR = 0;
-          for (let k = 0; k < noteFrequencies.length; k++) {
-            const dt = (noteFrequencies[k] ?? 220) * invSr;
-            pA[k] = ((pA[k] ?? 0) + dt) % 1;
-            pB[k] = ((pB[k] ?? 0) + dt * 1.006) % 1;
-            const w1 = sampleSaw(pA[k] ?? 0, dt);
-            const w2 = samplePulse(pB[k] ?? 0, dt * 1.006, 0.25);
-            vL += w1 * 0.6 + w2 * 0.4;
-            vR += w2 * 0.6 + w1 * 0.4;
-          }
-          const scale = env / Math.max(1, noteFrequencies.length);
-          chordL[i] = (chordL[i] ?? 0) + vL * scale;
-          chordR[i] = (chordR[i] ?? 0) + vR * scale;
-        }
+    let topLeadIdx = -1;
+    for (let i = poly.midiCount - 1; i >= 0; i--) {
+      const aL = (poly.ampsL[row + i] ?? 0) / 255;
+      const aR = (poly.ampsR[row + i] ?? 0) / 255;
+      const strength = aL + aR;
+      if (strength < 0.015) continue;
+      const midi = poly.midiLo + i;
+      if (midi <= 52) {
+        targetL[i] = aL * bassVol;
+        targetR[i] = aR * bassVol;
       } else {
-        const dts = step.arpNotes.map((m) => midiToFreq(m + 12) * invSr);
-        let p = 0;
-        for (let i = s0; i < s1; i++) {
-          const j = i - s0;
-          const dt = dts[Math.floor(j / arpStepSamples) % dts.length] ?? 0;
-          p = (p + dt) % 1;
-          const tSec = j * invSr;
-          const env =
-            Math.min(1, tSec / 0.004) *
-            Math.max(0, 1 - j / Math.max(1, dur)) *
-            accent *
-            step.energy *
-            arpVol;
-          const sig = samplePulse(p, dt, 0.125) * env;
-          chordL[i] = (chordL[i] ?? 0) + sig * 0.65;
-          chordR[i] = (chordR[i] ?? 0) + sig * 0.95;
+        if (topLeadIdx < 0 && strength > 0.25) {
+          topLeadIdx = i;
         }
+        upperRanked.push(i);
       }
     }
 
-    for (let i = 0; i < frameCount; i++) {
-      left[i] = (left[i] ?? 0) + stepBiquad(chordLpL, chordL[i] ?? 0);
-      right[i] = (right[i] ?? 0) + stepBiquad(chordLpR, chordR[i] ?? 0);
+    if (upperRanked.length > maxUpperVoices) {
+      upperRanked.sort((a, b) => {
+        if (a === topLeadIdx) return -1;
+        if (b === topLeadIdx) return 1;
+        const sa = (poly.ampsL[row + a] ?? 0) + (poly.ampsR[row + a] ?? 0);
+        const sb = (poly.ampsL[row + b] ?? 0) + (poly.ampsR[row + b] ?? 0);
+        return sb - sa;
+      });
+      upperRanked.length = maxUpperVoices;
     }
-  }
-  onProgress?.(0.52);
 
-  if (bassVol > 0) {
-    const bassBuf = new Float32Array(frameCount);
-    const bassLp = createBiquad(
-      "lowpass",
-      params.bassWave === "triangle4bit" ? 540 : 1200,
-      0.707,
-      sr,
-    );
+    for (const i of upperRanked) {
+      const aL = (poly.ampsL[row + i] ?? 0) / 255;
+      const aR = (poly.ampsR[row + i] ?? 0) / 255;
+      const gain = i === topLeadIdx ? leadVol : harmVol;
+      targetL[i] = aL * gain;
+      targetR[i] = aR * gain;
+    }
 
-    for (let idx = 0; idx < filteredSteps.length; idx += 2) {
-      const step = filteredSteps[idx];
-      if (!step || step.bassMidi === null || step.bassVel <= 0.05) continue;
-      const f0 = midiToFreq(step.bassMidi);
-      const dt = f0 * invSr;
-      const s0 = Math.max(0, Math.floor(((step.timeSec - startSec) / tempoScale) * sr));
-      const dur = Math.floor(2 * stepDurSec * 0.86 * sr);
-      const s1 = Math.min(frameCount, s0 + dur);
-      let pC = 0;
-      let pM = 0;
+    for (let idx = 0; idx < poly.midiCount; idx++) {
+      const tL = targetL[idx] ?? 0;
+      const tR = targetR[idx] ?? 0;
+      let gL = curL[idx] ?? 0;
+      let gR = curR[idx] ?? 0;
+      if (tL < 0.008 && tR < 0.008 && gL < 0.008 && gR < 0.008) {
+        curL[idx] = 0;
+        curR[idx] = 0;
+        continue;
+      }
 
-      for (let i = s0; i < s1; i++) {
-        const tSec = (i - s0) * invSr;
-        pC = (pC + dt) % 1;
-        pM = (pM + dt * 2) % 1;
-        let sample: number;
-        if (params.bassWave === "fm") {
-          const fmIdx = 3.8 * Math.exp(-tSec * 24) + 0.55;
-          sample = Math.sin(2 * Math.PI * pC + Math.sin(2 * Math.PI * pM) * fmIdx);
-        } else if (params.bassWave === "triangle4bit") {
-          sample = sampleNesTriangle(pC);
-        } else if (params.bassWave === "saw") {
-          sample = sampleSaw(pC, dt);
+      const midi = poly.midiLo + idx;
+      const dt = semiDts[idx] ?? 0.01;
+      let ph = phases[idx] ?? 0;
+      let mPh = modPhases[idx] ?? 0;
+      const dGL = (tL - gL) / hopOut;
+      const dGR = (tR - gR) / hopOut;
+      const isTopLead = idx === topLeadIdx;
+
+      for (let j = 0; j < hopOut; j++) {
+        gL += dGL;
+        gR += dGR;
+        ph += dt;
+        if (ph >= 1) ph -= 1;
+
+        let sig: number;
+        if (midi <= 52) {
+          if (params.bassWave === "fm") {
+            mPh += dt * 2;
+            if (mPh >= 1) mPh -= 1;
+            const fm = Math.sin(2 * Math.PI * ph + Math.sin(2 * Math.PI * mPh) * 1.9);
+            const tri = sampleNesTriangle(ph);
+            sig = (fm * 0.6 + tri * 0.4) * 0.55;
+          } else if (params.bassWave === "triangle4bit") {
+            sig = sampleNesTriangle(ph) * 0.62;
+          } else if (params.bassWave === "saw") {
+            sig = sampleSaw(ph, dt) * 0.44;
+          } else {
+            sig = samplePulse(ph, dt, 0.5) * 0.42;
+          }
+        } else if (isTopLead) {
+          if (isFm16) {
+            mPh += dt * 2;
+            if (mPh >= 1) mPh -= 1;
+            const fm = Math.sin(2 * Math.PI * ph + Math.sin(2 * Math.PI * mPh) * 1.8);
+            sig = (fm * 0.55 + samplePulse(ph, dt, params.dutyCycle) * 0.45) * 0.36;
+          } else {
+            sig = samplePulse(ph, dt, params.dutyCycle) * 0.34;
+          }
+        } else if (isFm16) {
+          sig = (sampleSaw(ph, dt) * 0.5 + samplePulse(ph, dt, 0.5) * 0.5) * 0.24;
         } else {
-          sample = samplePulse(pC, dt, 0.5);
+          sig = samplePulse(ph, dt, params.dutyCycle) * 0.22;
         }
-        const env = Math.min(1, tSec / 0.004) * Math.exp(-tSec * 5.2) * step.energy * bassVol;
-        bassBuf[i] = (bassBuf[i] ?? 0) + sample * env;
+
+        outL[base + j] = (outL[base + j] ?? 0) + sig * gL;
+        outR[base + j] = (outR[base + j] ?? 0) + sig * gR;
       }
+
+      phases[idx] = ph;
+      modPhases[idx] = mPh;
+      curL[idx] = tL;
+      curR[idx] = tR;
     }
 
-    for (let i = 0; i < frameCount; i++) {
-      const b = stepBiquad(bassLp, bassBuf[i] ?? 0);
-      left[i] = (left[i] ?? 0) + b;
-      right[i] = (right[i] ?? 0) + b;
+    if ((fi + 1) % PROGRESS_FRAME_STRIDE === 0 || fi === activeFrames - 1) {
+      onProgress?.(((fi + 1) / Math.max(1, activeFrames)) * 0.76);
     }
   }
-  onProgress?.(0.7);
 
   if (drumVol > 0) {
-    const snareBp = createBiquad("bandpass", 1950, 0.75, sr);
+    const snareBp = createBiquad("bandpass", 1900, 0.75, sr);
     const hatHp = createBiquad("highpass", 7200, 0.707, sr);
-    const kickLen = Math.floor(0.12 * sr);
-    const snareLen = Math.floor(0.14 * sr);
-    const hatLen = Math.floor(0.032 * sr);
+    const kickLen = Math.floor(0.115 * sr);
+    const snareLen = Math.floor(0.13 * sr);
+    const hatLen = Math.floor(0.03 * sr);
     let lfsr = 0x7fff;
 
-    for (let idx = 0; idx < filteredSteps.length; idx++) {
-      const step = filteredSteps[idx];
-      if (!step) continue;
-      const s0 = Math.max(0, Math.floor(((step.timeSec - startSec) / tempoScale) * sr));
+    for (let fi = 0; fi < activeFrames; fi++) {
+      const f = fStart + fi;
+      const s0 = fi * hopOut;
 
-      if (step.kick > 0.1) {
+      const kByte = poly.kick[f] ?? 0;
+      if (kByte > 0) {
+        const amp = (kByte / 255) * 0.48 * drumVol;
         let ph = 0;
         for (let j = 0; j < kickLen && s0 + j < frameCount; j++) {
           const t = j * invSr;
           ph += (44 + 145 * Math.exp(-t * 50)) * invSr;
-          const sig = Math.sin(2 * Math.PI * ph) * Math.exp(-t * 28) * step.kick * drumVol;
-          left[s0 + j] = (left[s0 + j] ?? 0) + sig;
-          right[s0 + j] = (right[s0 + j] ?? 0) + sig;
+          const sig = Math.sin(2 * Math.PI * ph) * Math.exp(-t * 28) * amp;
+          outL[s0 + j] = (outL[s0 + j] ?? 0) + sig;
+          outR[s0 + j] = (outR[s0 + j] ?? 0) + sig;
         }
       }
 
-      if (step.snare > 0.1) {
+      const sByte = poly.snare[f] ?? 0;
+      if (sByte > 0) {
+        const amp = (sByte / 255) * 0.38 * drumVol;
         let ph = 0;
         for (let j = 0; j < snareLen && s0 + j < frameCount; j++) {
           const t = j * invSr;
@@ -414,74 +321,80 @@ export function renderChiptunePcm(
           lfsr = (lfsr >> 1) | (bit << 14);
           const n = (lfsr & 1) === 1 ? 1 : -1;
           ph += 205 * invSr;
-          const body = Math.sin(2 * Math.PI * ph) * Math.exp(-t * 36) * 0.45;
-          const noise = stepBiquad(snareBp, n) * Math.exp(-t * 19) * 0.85;
-          const sig = (body + noise) * step.snare * drumVol * 0.85;
-          left[s0 + j] = (left[s0 + j] ?? 0) + sig;
-          right[s0 + j] = (right[s0 + j] ?? 0) + sig;
+          const sig =
+            (Math.sin(2 * Math.PI * ph) * Math.exp(-t * 35) * 0.48 +
+              stepBiquad(snareBp, n) * Math.exp(-t * 19) * 0.85) *
+            amp;
+          outL[s0 + j] = (outL[s0 + j] ?? 0) + sig;
+          outR[s0 + j] = (outR[s0 + j] ?? 0) + sig;
         }
       }
 
-      if (step.hat > 0.1) {
+      const hByte = poly.hat[f] ?? 0;
+      if (hByte > 0) {
+        const amp = (hByte / 255) * 0.16 * drumVol;
         for (let j = 0; j < hatLen && s0 + j < frameCount; j++) {
           const t = j * invSr;
           const bit = ((lfsr >> 0) ^ (lfsr >> 1)) & 1;
           lfsr = (lfsr >> 1) | (bit << 14);
           const n = (lfsr & 1) === 1 ? 1 : -1;
-          const sig = stepBiquad(hatHp, n) * Math.exp(-t * 100) * step.hat * drumVol * 0.45;
-          left[s0 + j] = (left[s0 + j] ?? 0) + sig;
-          right[s0 + j] = (right[s0 + j] ?? 0) + sig;
+          const sig = stepBiquad(hatHp, n) * Math.exp(-t * 100) * amp;
+          outL[s0 + j] = (outL[s0 + j] ?? 0) + sig;
+          outR[s0 + j] = (outR[s0 + j] ?? 0) + sig;
         }
-      }
-
-      if ((idx + 1) % PROGRESS_STEP_STRIDE === 0) {
-        onProgress?.(0.7 + ((idx + 1) / Math.max(1, filteredSteps.length)) * 0.14);
       }
     }
   }
+  onProgress?.(0.84);
 
-  if (originalMid && originalSampleRate > 0 && params.originalBlend > 0.01) {
+  if (originalLeft && originalSampleRate > 0 && params.originalBlend > 0.01) {
+    const srcR = originalRight ?? originalLeft;
     const srcStart = Math.max(0, Math.floor(startSec * originalSampleRate));
-    const srcEnd = Math.min(originalMid.length, Math.floor(endSec * originalSampleRate));
+    const srcEnd = Math.min(originalLeft.length, Math.floor(endSec * originalSampleRate));
     const span = Math.max(1, srcEnd - srcStart);
     const levels = Math.pow(2, Math.max(3, Math.min(12, params.bitDepth))) - 1;
     const holdStep = Math.max(2, Math.round(sr / 11025));
-    const ghostBp = createBiquad("bandpass", 1350, 0.65, sr);
+    const ghostBpL = createBiquad("bandpass", 1350, 0.65, sr);
+    const ghostBpR = createBiquad("bandpass", 1350, 0.65, sr);
     const ghostGain = params.originalBlend * 0.55;
-    let held = 0;
+    let heldL = 0;
+    let heldR = 0;
 
     for (let i = 0; i < frameCount; i++) {
       if (i % holdStep === 0) {
         const srcIdx = Math.min(srcEnd - 1, srcStart + Math.floor((i / frameCount) * span));
-        const raw = originalMid[srcIdx] ?? 0;
-        held = Math.round(raw * levels) / levels;
+        heldL = Math.round((originalLeft[srcIdx] ?? 0) * levels) / levels;
+        heldR = Math.round((srcR[srcIdx] ?? 0) * levels) / levels;
       }
-      const filtered = stepBiquad(ghostBp, held) * ghostGain;
-      left[i] = (left[i] ?? 0) + filtered;
-      right[i] = (right[i] ?? 0) + filtered;
+      outL[i] = (outL[i] ?? 0) + stepBiquad(ghostBpL, heldL) * ghostGain;
+      outR[i] = (outR[i] ?? 0) + stepBiquad(ghostBpR, heldR) * ghostGain;
     }
   }
-  onProgress?.(0.88);
 
   if (isFm16) {
-    const dL = Math.floor(0.13 * sr);
-    const dR = Math.floor(0.175 * sr);
+    const dL = Math.floor(0.12 * sr);
+    const dR = Math.floor(0.165 * sr);
     const startDelay = Math.max(dL, dR);
     for (let i = startDelay; i < frameCount; i++) {
-      left[i] = (left[i] ?? 0) + (right[i - dL] ?? 0) * 0.14;
-      right[i] = (right[i] ?? 0) + (left[i - dR] ?? 0) * 0.14;
+      outL[i] = (outL[i] ?? 0) + (outR[i - dL] ?? 0) * 0.12;
+      outR[i] = (outR[i] ?? 0) + (outL[i - dR] ?? 0) * 0.12;
     }
   }
+  onProgress?.(0.92);
 
   const hpL = createBiquad("highpass", 48, 0.707, sr);
   const hpR = createBiquad("highpass", 48, 0.707, sr);
-  const eqL = createBiquad("peaking", 2100, 0.85, sr, params.presenceBoostDb);
-  const eqR = createBiquad("peaking", 2100, 0.85, sr, params.presenceBoostDb);
+  const lpL = createBiquad("lowpass", isFm16 ? 5800 : 6600, 0.707, sr);
+  const lpR = createBiquad("lowpass", isFm16 ? 5800 : 6600, 0.707, sr);
+  const eqL = createBiquad("peaking", 2000, 0.85, sr, params.presenceBoostDb);
+  const eqR = createBiquad("peaking", 2000, 0.85, sr, params.presenceBoostDb);
   const fadeSamples = Math.min(Math.floor(sr * 0.012), Math.floor(frameCount / 4));
 
   for (let i = 0; i < frameCount; i++) {
-    let l = Math.tanh(stepBiquad(eqL, stepBiquad(hpL, left[i] ?? 0)) * 1.18) * 0.94;
-    let r = Math.tanh(stepBiquad(eqR, stepBiquad(hpR, right[i] ?? 0)) * 1.18) * 0.94;
+    let l =
+      Math.tanh(stepBiquad(eqL, stepBiquad(lpL, stepBiquad(hpL, outL[i] ?? 0))) * 1.25) * 0.94;
+    let r =
+      Math.tanh(stepBiquad(eqR, stepBiquad(lpR, stepBiquad(hpR, outR[i] ?? 0))) * 1.25) * 0.94;
     if (i < fadeSamples) {
       const k = i / fadeSamples;
       l *= k;
@@ -491,10 +404,10 @@ export function renderChiptunePcm(
       l *= k;
       r *= k;
     }
-    left[i] = l;
-    right[i] = r;
+    outL[i] = l;
+    outR[i] = r;
   }
 
   onProgress?.(1);
-  return { left, right, sampleRate: sr };
+  return { left: outL, right: outR, sampleRate: sr };
 }

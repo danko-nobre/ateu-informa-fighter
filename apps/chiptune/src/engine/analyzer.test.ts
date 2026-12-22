@@ -49,7 +49,7 @@ describe("chiptune analyzer, PCM synth, and WAV encoder", () => {
     const demo = createValeDoNiloDemoTrack();
     const params = createParamsFromPreset("arcade16", demo.durationSec);
     const progressPoints: number[] = [];
-    const pcm = renderChiptunePcm(demo, params, null, 44100, (ratio) => {
+    const pcm = renderChiptunePcm(demo, params, null, null, 44100, (ratio) => {
       progressPoints.push(ratio);
     });
 
