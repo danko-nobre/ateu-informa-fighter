@@ -119,12 +119,10 @@ jobs:
         run: |
           VITE_BASE=/ateu-informa-fighter/ VITE_DISABLE_DEBUG_BRIDGE=1 pnpm build:game
           VITE_BASE=/ateu-informa-fighter/lab/ pnpm build:lab
-          VITE_BASE=/ateu-informa-fighter/chiptune/ pnpm build:chiptune
           rm -rf _site
-          mkdir -p _site/lab _site/chiptune
+          mkdir -p _site/lab
           cp -r apps/game/dist/. _site/
           cp -r apps/lab/dist/. _site/lab/
-          cp -r apps/chiptune/dist/. _site/chiptune/
           rm -rf _site/lab/audio
 
       - name: Upload Pages artifact

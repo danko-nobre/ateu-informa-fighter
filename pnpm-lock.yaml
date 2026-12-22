@@ -234,12 +234,6 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
 
-  apps/chiptune:
-    dependencies:
-      solid-js:
-        specifier: ^1.9.21
-        version: 1.9.21
-
   apps/game:
     dependencies:
       solid-js:
