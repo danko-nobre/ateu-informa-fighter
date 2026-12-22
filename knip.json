@@ -12,6 +12,10 @@
     "apps/lab": {
       "entry": ["src/main.tsx"],
       "project": ["src/**/*.{ts,tsx}"]
+    },
+    "apps/chiptune": {
+      "entry": ["src/main.tsx"],
+      "project": ["src/**/*.{ts,tsx}"]
     }
   }
 }
