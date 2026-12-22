@@ -10,6 +10,18 @@ import type { ChiptuneStep, ChiptuneTrack, ScaleMode } from "./types";
 
 const FFT_SIZE = 2048;
 const BAND_EDGES = [150, 400, 1200, 3500, 7000, 11025] as const;
+const ASYNC_STEP_CHUNK = 48;
+
+export interface AnalysisProgress {
+  readonly phase: "bpm" | "channels" | "quantize";
+  readonly ratio: number;
+}
+
+function yieldToBrowser(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+}
 
 function estimateBpm(samples: Float32Array, sampleRate: number): number {
   const hop = Math.max(1, Math.floor(sampleRate * 0.02));
@@ -83,82 +95,110 @@ function bandEnergy(mag: Float64Array, sampleRate: number, loHz: number, hiHz: n
   return Math.sqrt(sum / Math.max(1, hi - lo + 1));
 }
 
-export function analyzeAudioToChiptune(
-  monoSamples: Float32Array,
-  sampleRate: number,
-  title: string,
-  scaleOverride: ScaleMode = "auto",
-): ChiptuneTrack {
+interface AnalysisState {
+  readonly durationSec: number;
+  readonly bpm: number;
+  readonly stepDurationSec: number;
+  readonly stepCount: number;
+  readonly window: Float32Array;
+  readonly globalChroma: Float64Array;
+  readonly bands: number[];
+  readonly rawLead: (number | null)[];
+  readonly rawLeadVel: number[];
+  readonly rawBass: (number | null)[];
+  readonly rawBassVel: number[];
+  readonly rawArpChroma: Float64Array[];
+  readonly lowE: number[];
+  readonly midE: number[];
+  readonly highE: number[];
+}
+
+function createAnalysisState(monoSamples: Float32Array, sampleRate: number): AnalysisState {
   const durationSec = monoSamples.length / sampleRate;
   const bpm = estimateBpm(monoSamples, sampleRate);
   const stepDurationSec = 60 / bpm / 4;
   const stepCount = Math.max(1, Math.floor(durationSec / stepDurationSec));
-  const window = createHannWindow(FFT_SIZE);
+  return {
+    durationSec,
+    bpm,
+    stepDurationSec,
+    stepCount,
+    window: createHannWindow(FFT_SIZE),
+    globalChroma: new Float64Array(12),
+    bands: [0, 0, 0, 0, 0, 0],
+    rawLead: [],
+    rawLeadVel: [],
+    rawBass: [],
+    rawBassVel: [],
+    rawArpChroma: [],
+    lowE: [],
+    midE: [],
+    highE: [],
+  };
+}
 
-  const globalChroma = new Float64Array(12);
-  const bands = [0, 0, 0, 0, 0, 0];
+function processAnalysisStep(
+  state: AnalysisState,
+  monoSamples: Float32Array,
+  sampleRate: number,
+  stepIndex: number,
+): void {
+  const center = Math.floor((stepIndex + 0.5) * state.stepDurationSec * sampleRate);
+  const offset = center - (FFT_SIZE >> 1);
+  const mag = computeMagnitudeSpectrum(monoSamples, offset, state.window);
 
-  const rawLead: (number | null)[] = [];
-  const rawLeadVel: number[] = [];
-  const rawBass: (number | null)[] = [];
-  const rawBassVel: number[] = [];
-  const rawArpChroma: Float64Array[] = [];
-  const lowE: number[] = [];
-  const midE: number[] = [];
-  const highE: number[] = [];
-
-  for (let s = 0; s < stepCount; s++) {
-    const center = Math.floor((s + 0.5) * stepDurationSec * sampleRate);
-    const offset = center - (FFT_SIZE >> 1);
-    const mag = computeMagnitudeSpectrum(monoSamples, offset, window);
-
-    const stepChroma = new Float64Array(12);
-    for (let k = 1; k < mag.length; k++) {
-      const m = mag[k] ?? 0;
-      const m2 = m * m;
-      const freq = (k * sampleRate) / FFT_SIZE;
-      for (let b = 0; b < BAND_EDGES.length; b++) {
-        if (freq < (BAND_EDGES[b] ?? 11025)) {
-          bands[b] = (bands[b] ?? 0) + m2;
-          break;
-        }
-      }
-      if (freq >= 140 && freq <= 1800) {
-        const midi = Math.round(freqToMidi(freq));
-        const pc = ((midi % 12) + 12) % 12;
-        stepChroma[pc] = (stepChroma[pc] ?? 0) + m2;
-        globalChroma[pc] = (globalChroma[pc] ?? 0) + m2;
+  const stepChroma = new Float64Array(12);
+  for (let k = 1; k < mag.length; k++) {
+    const m = mag[k] ?? 0;
+    const m2 = m * m;
+    const freq = (k * sampleRate) / FFT_SIZE;
+    for (let b = 0; b < BAND_EDGES.length; b++) {
+      if (freq < (BAND_EDGES[b] ?? 11025)) {
+        state.bands[b] = (state.bands[b] ?? 0) + m2;
+        break;
       }
     }
-
-    rawArpChroma.push(stepChroma);
-
-    const lead = detectPitchHps(mag, sampleRate, 260, 1750);
-    rawLead.push(lead ? Math.round(freqToMidi(lead.freq)) : null);
-    rawLeadVel.push(lead ? lead.strength : 0);
-
-    const bass = detectPitchHps(mag, sampleRate, 52, 240);
-    rawBass.push(bass ? Math.round(freqToMidi(bass.freq)) : null);
-    rawBassVel.push(bass ? bass.strength : 0);
-
-    lowE.push(bandEnergy(mag, sampleRate, 40, 145));
-    midE.push(bandEnergy(mag, sampleRate, 1300, 4800));
-    highE.push(bandEnergy(mag, sampleRate, 5400, 10500));
+    if (freq >= 140 && freq <= 1800) {
+      const midi = Math.round(freqToMidi(freq));
+      const pc = ((midi % 12) + 12) % 12;
+      stepChroma[pc] = (stepChroma[pc] ?? 0) + m2;
+      state.globalChroma[pc] = (state.globalChroma[pc] ?? 0) + m2;
+    }
   }
 
-  const detectedKey = detectMusicalKey(globalChroma);
+  state.rawArpChroma.push(stepChroma);
+
+  const lead = detectPitchHps(mag, sampleRate, 260, 1750);
+  state.rawLead.push(lead ? Math.round(freqToMidi(lead.freq)) : null);
+  state.rawLeadVel.push(lead ? lead.strength : 0);
+
+  const bass = detectPitchHps(mag, sampleRate, 52, 240);
+  state.rawBass.push(bass ? Math.round(freqToMidi(bass.freq)) : null);
+  state.rawBassVel.push(bass ? bass.strength : 0);
+
+  state.lowE.push(bandEnergy(mag, sampleRate, 40, 145));
+  state.midE.push(bandEnergy(mag, sampleRate, 1300, 4800));
+  state.highE.push(bandEnergy(mag, sampleRate, 5400, 10500));
+}
+
+function finalizeAnalysis(
+  state: AnalysisState,
+  title: string,
+  scaleOverride: ScaleMode,
+): ChiptuneTrack {
+  const detectedKey = detectMusicalKey(state.globalChroma);
   const activeMode = scaleOverride === "auto" ? detectedKey.mode : scaleOverride;
 
-  const smoothedLead = medianSmoothMidis(rawLead);
-  const smoothedBass = medianSmoothMidis(rawBass);
+  const smoothedLead = medianSmoothMidis(state.rawLead);
+  const smoothedBass = medianSmoothMidis(state.rawBass);
 
-  const avgLow = lowE.reduce((a, b) => a + b, 0) / Math.max(1, lowE.length);
-  const avgMid = midE.reduce((a, b) => a + b, 0) / Math.max(1, midE.length);
-  const avgHigh = highE.reduce((a, b) => a + b, 0) / Math.max(1, highE.length);
+  const avgLow = state.lowE.reduce((a, b) => a + b, 0) / Math.max(1, state.lowE.length);
+  const avgMid = state.midE.reduce((a, b) => a + b, 0) / Math.max(1, state.midE.length);
+  const avgHigh = state.highE.reduce((a, b) => a + b, 0) / Math.max(1, state.highE.length);
 
   const steps: ChiptuneStep[] = [];
 
-  for (let s = 0; s < stepCount; s++) {
+  for (let s = 0; s < state.stepCount; s++) {
     const lRaw = smoothedLead[s] ?? null;
     const bRaw = smoothedBass[s] ?? null;
 
@@ -169,7 +209,7 @@ export function analyzeAudioToChiptune(
       while (bassMidi < 36) bassMidi += 12;
     }
 
-    const sc = rawArpChroma[s];
+    const sc = state.rawArpChroma[s];
     const ranked = sc
       ? Array.from(sc)
           .map((v, pc) => ({ pc, v }))
@@ -186,57 +226,97 @@ export function analyzeAudioToChiptune(
       }
     }
 
-    const lFlux = Math.max(0, (lowE[s] ?? 0) - (lowE[s - 1] ?? 0));
-    const mFlux = Math.max(0, (midE[s] ?? 0) - (midE[s - 1] ?? 0));
-    const hFlux = Math.max(0, (highE[s] ?? 0) - (highE[s - 1] ?? 0));
+    const lFlux = Math.max(0, (state.lowE[s] ?? 0) - (state.lowE[s - 1] ?? 0));
+    const mFlux = Math.max(0, (state.midE[s] ?? 0) - (state.midE[s - 1] ?? 0));
+    const hFlux = Math.max(0, (state.highE[s] ?? 0) - (state.highE[s - 1] ?? 0));
 
     const kick =
-      (lowE[s] ?? 0) > avgLow * 1.18 && lFlux > avgLow * 0.25
+      (state.lowE[s] ?? 0) > avgLow * 1.18 && lFlux > avgLow * 0.25
         ? Math.min(1, lFlux / (avgLow * 1.2 + 1e-6))
-        : s % 8 === 0 && (lowE[s] ?? 0) > avgLow * 0.75
+        : s % 8 === 0 && (state.lowE[s] ?? 0) > avgLow * 0.75
           ? 0.65
           : 0;
     const snare =
-      (midE[s] ?? 0) > avgMid * 1.22 && mFlux > avgMid * 0.3
+      (state.midE[s] ?? 0) > avgMid * 1.22 && mFlux > avgMid * 0.3
         ? Math.min(1, mFlux / (avgMid * 1.3 + 1e-6))
-        : s % 8 === 4 && (midE[s] ?? 0) > avgMid * 0.7
+        : s % 8 === 4 && (state.midE[s] ?? 0) > avgMid * 0.7
           ? 0.6
           : 0;
     const hat =
-      (highE[s] ?? 0) > avgHigh * 1.15 && hFlux > avgHigh * 0.2
+      (state.highE[s] ?? 0) > avgHigh * 1.15 && hFlux > avgHigh * 0.2
         ? Math.min(1, hFlux / (avgHigh * 1.2 + 1e-6))
-        : s % 2 === 0 && (highE[s] ?? 0) > avgHigh * 0.55
+        : s % 2 === 0 && (state.highE[s] ?? 0) > avgHigh * 0.55
           ? 0.35
           : 0;
 
     steps.push({
       index: s,
-      timeSec: s * stepDurationSec,
+      timeSec: s * state.stepDurationSec,
       leadMidi,
-      leadVel: rawLeadVel[s] ?? 0,
+      leadVel: state.rawLeadVel[s] ?? 0,
       arpNotes,
-      arpVel: arpNotes.length > 0 ? Math.min(1, Math.max(0.28, (rawLeadVel[s] ?? 0.3) * 0.75)) : 0,
+      arpVel:
+        arpNotes.length > 0 ? Math.min(1, Math.max(0.28, (state.rawLeadVel[s] ?? 0.3) * 0.75)) : 0,
       bassMidi,
-      bassVel: rawBassVel[s] ?? 0,
+      bassVel: state.rawBassVel[s] ?? 0,
       kick,
       snare,
       hat,
     });
   }
 
-  const bandTotal = bands.reduce((a, b) => a + b, 0) || 1;
+  const bandTotal = state.bands.reduce((a, b) => a + b, 0) || 1;
   return {
     title,
-    durationSec,
-    bpm,
-    stepDurationSec,
+    durationSec: state.durationSec,
+    bpm: state.bpm,
+    stepDurationSec: state.stepDurationSec,
     key: {
       ...detectedKey,
       mode: activeMode,
     },
     steps,
-    spectralBands: bands.map((v) => Math.round((1000 * v) / bandTotal) / 10),
+    spectralBands: state.bands.map((v) => Math.round((1000 * v) / bandTotal) / 10),
   };
+}
+
+export function analyzeAudioToChiptune(
+  monoSamples: Float32Array,
+  sampleRate: number,
+  title: string,
+  scaleOverride: ScaleMode = "auto",
+): ChiptuneTrack {
+  const state = createAnalysisState(monoSamples, sampleRate);
+  for (let s = 0; s < state.stepCount; s++) {
+    processAnalysisStep(state, monoSamples, sampleRate, s);
+  }
+  return finalizeAnalysis(state, title, scaleOverride);
+}
+
+export async function analyzeAudioToChiptuneAsync(
+  monoSamples: Float32Array,
+  sampleRate: number,
+  title: string,
+  scaleOverride: ScaleMode = "auto",
+  onProgress?: (progress: AnalysisProgress) => void,
+): Promise<ChiptuneTrack> {
+  onProgress?.({ phase: "bpm", ratio: 0 });
+  await yieldToBrowser();
+  const state = createAnalysisState(monoSamples, sampleRate);
+  onProgress?.({ phase: "channels", ratio: 0 });
+  await yieldToBrowser();
+
+  for (let s = 0; s < state.stepCount; s++) {
+    processAnalysisStep(state, monoSamples, sampleRate, s);
+    if ((s + 1) % ASYNC_STEP_CHUNK === 0 || s === state.stepCount - 1) {
+      onProgress?.({ phase: "channels", ratio: (s + 1) / state.stepCount });
+      await yieldToBrowser();
+    }
+  }
+
+  onProgress?.({ phase: "quantize", ratio: 1 });
+  await yieldToBrowser();
+  return finalizeAnalysis(state, title, scaleOverride);
 }
 
 export function createValeDoNiloDemoTrack(): ChiptuneTrack {

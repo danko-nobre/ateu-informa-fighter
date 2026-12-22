@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { analyzeAudioToChiptune, createValeDoNiloDemoTrack } from "./analyzer";
+import {
+  analyzeAudioToChiptune,
+  analyzeAudioToChiptuneAsync,
+  createValeDoNiloDemoTrack,
+} from "./analyzer";
 import { midiToFreq, snapMidiToScale } from "./fft";
 import { encodePcm16Wav } from "./wav-encoder";
 
@@ -46,5 +50,25 @@ describe("chiptune analyzer and WAV encoder", () => {
     const waveTag = String.fromCharCode(wav[8] ?? 0, wav[9] ?? 0, wav[10] ?? 0, wav[11] ?? 0);
     expect(header).toBe("RIFF");
     expect(waveTag).toBe("WAVE");
+  });
+
+  it("reports progress phases and matches sync output in async analysis", async () => {
+    const sr = 22050;
+    const samples = new Float32Array(sr);
+    const freq = midiToFreq(62);
+    for (let i = 0; i < samples.length; i++) {
+      samples[i] = 0.5 * Math.sin((2 * Math.PI * freq * i) / sr);
+    }
+
+    const phases: string[] = [];
+    const asyncTrack = await analyzeAudioToChiptuneAsync(samples, sr, "Async Test", "auto", (p) => {
+      phases.push(p.phase);
+    });
+    const syncTrack = analyzeAudioToChiptune(samples, sr, "Async Test", "auto");
+
+    expect(phases).toContain("bpm");
+    expect(phases).toContain("channels");
+    expect(phases).toContain("quantize");
+    expect(asyncTrack).toEqual(syncTrack);
   });
 });
