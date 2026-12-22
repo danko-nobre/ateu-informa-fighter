@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ALL_STATES, LAB_CHARACTERS, resolveSequenceStep, SEQUENCE_PRESETS } from "./presets";
 
 describe("lab presets and sequence resolver", () => {
-  it("includes Pedro Ivo and all 9 arcade opponents", () => {
-    expect(LAB_CHARACTERS.length).toBe(10);
+  it("includes Pedro Ivo and all 10 arcade opponents", () => {
+    expect(LAB_CHARACTERS.length).toBe(11);
     expect(LAB_CHARACTERS[0]?.id).toBe("pedro");
   });
 

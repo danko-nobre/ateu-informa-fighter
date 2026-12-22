@@ -11,6 +11,7 @@ export interface KeyboardBindingCallbacks {
   onMenuConfirm(): void;
   onMenuBack(): void;
   onTowerConfirm(): void;
+  onBrawlerConfirm(): void;
   onEscape(): void;
   onFightAction(action: ActionType): void;
   onQteOrAction(action: ActionType): void;
@@ -64,13 +65,19 @@ export function bindKeyboardInput(
       return;
     }
 
+    if (phase === "brawler" && !e.repeat && e.key === "Enter") {
+      e.preventDefault();
+      callbacks.onBrawlerConfirm();
+      return;
+    }
+
     if (e.key === "Escape" && !e.repeat) {
       clearKeys();
       callbacks.onEscape();
       return;
     }
 
-    if (phase !== "fight") return;
+    if (phase !== "fight" && phase !== "brawler") return;
 
     if (PREVENTED_KEYS.has(k)) {
       e.preventDefault();
@@ -87,7 +94,7 @@ export function bindKeyboardInput(
     else if (k === "k" || k === "x") callbacks.onFightAction("kick");
     else if (k === "l" || k === "c") callbacks.onFightAction("special");
     else if (k === "u" || k === "v" || k === " ") callbacks.onQteOrAction("super");
-    else if (k === "t") callbacks.onFightAction("taunt");
+    else if (k === "t" || (phase === "brawler" && k === "q")) callbacks.onFightAction("taunt");
   }
 
   function onKeyUp(e: KeyboardEvent): void {

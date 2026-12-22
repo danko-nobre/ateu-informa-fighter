@@ -2,6 +2,7 @@ import { onCleanup, onMount } from "solid-js";
 import type { GameController } from "../app/controller";
 import { startGameLoop } from "../app/loop";
 import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
+import { BrawlerOverlay } from "./components/BrawlerOverlay";
 import { ChannelBar } from "./components/ChannelBar";
 import { ControlsHudBar } from "./components/ControlsHudBar";
 import { KeycastOverlay } from "./components/KeycastOverlay";
@@ -54,6 +55,7 @@ export function App(props: AppProps) {
             <KeycastOverlay controller={props.controller} />
             <MenuOverlay controller={props.controller} />
             <TowerOverlay controller={props.controller} />
+            <BrawlerOverlay controller={props.controller} />
             <ResultOverlay controller={props.controller} />
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { createStore } from "solid-js/store";
+import type { BrawlerPhase } from "../game/brawler/types";
 import type {
   ChatAuthor,
   ChatMessage,
@@ -35,6 +36,12 @@ export interface UiStoreState {
   isShortViewport: boolean;
   superReady: boolean;
   lastResult: MatchResultSummary | null;
+  brawlerPhase: BrawlerPhase;
+  brawlerStageIndex: number;
+  brawlerUnlocks: number;
+  brawlerXp: number;
+  brawlerKos: number;
+  brawlerHasCheckpoint: boolean;
   chatMessages: ChatMessage[];
   viewerCount: number;
 }
@@ -43,7 +50,13 @@ const MAX_CHAT_MESSAGES = 50;
 const MIN_VIEWER_COUNT = 1200;
 
 export function isInMatchPhase(phase: GamePhase): boolean {
-  return phase === "fight" || phase === "intro" || phase === "round_end" || phase === "wo_cutscene";
+  return (
+    phase === "fight" ||
+    phase === "intro" ||
+    phase === "round_end" ||
+    phase === "wo_cutscene" ||
+    phase === "brawler"
+  );
 }
 
 export function getEffectiveInputMode(ui: Readonly<UiStoreState>): InputDeviceMode {
@@ -82,6 +95,12 @@ export function createUiStore(
     isShortViewport: typeof window !== "undefined" ? window.innerHeight < 520 : false,
     superReady: false,
     lastResult: null,
+    brawlerPhase: "intro",
+    brawlerStageIndex: 0,
+    brawlerUnlocks: 0,
+    brawlerXp: 0,
+    brawlerKos: 0,
+    brawlerHasCheckpoint: false,
     chatMessages: [],
     viewerCount: 4812,
   });

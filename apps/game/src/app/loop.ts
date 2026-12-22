@@ -1,8 +1,10 @@
+import { stepBrawler } from "../game/brawler/step";
 import { ARENA_HEIGHT, ARENA_WIDTH, MAX_STEPS_PER_FRAME, STEP_MS } from "../game/constants";
 import { stepGame } from "../game/step";
 import { subscribeFullscreenChange } from "../platform/fullscreen";
 import { detectIsMobileDevice } from "../platform/input/device";
 import { bindKeyboardInput } from "../platform/input/keyboard";
+import { renderBrawler } from "../render/brawler-renderer";
 import { renderGame } from "../render/renderer";
 import type { GameController } from "./controller";
 
@@ -93,6 +95,22 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
       return;
     }
 
+    if (phase === "brawler") {
+      if (res.pausePressed) {
+        controller.goMenu();
+        return;
+      }
+      if (controller.brawler.phase === "fight") {
+        if (res.fightAction) {
+          controller.performPlayerAction(res.fightAction);
+        }
+      } else if (controller.brawler.phase !== "travel") {
+        if (res.confirmPressed) controller.confirmBrawlerOverlay();
+        else if (res.cancelPressed) controller.goMenu();
+      }
+      return;
+    }
+
     if (phase === "fight") {
       if (res.pausePressed) {
         controller.goMenu();
@@ -122,6 +140,7 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     onMenuConfirm: () => controller.confirmMenu(),
     onMenuBack: () => controller.backMenu(),
     onTowerConfirm: () => controller.startCurrentTowerFight(),
+    onBrawlerConfirm: () => controller.confirmBrawlerOverlay(),
     onEscape: () => controller.goMenu(),
     onFightAction: (action) => controller.performPlayerAction(action),
     onQteOrAction: (action) => controller.triggerQteOrAction(action),
@@ -182,7 +201,11 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     let steps = 0;
     while (stepAccumulator >= STEP_MS && steps < MAX_STEPS_PER_FRAME) {
       pollGamepadIntoController();
-      stepGame(controller.state, controller.getCombinedInput(), controller.rng);
+      if (controller.state.phase === "brawler") {
+        stepBrawler(controller.brawler, controller.getCombinedInput(), controller.rng);
+      } else {
+        stepGame(controller.state, controller.getCombinedInput(), controller.rng);
+      }
       controller.flushEvents();
       stepAccumulator -= STEP_MS;
       steps++;
@@ -194,7 +217,11 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     ctx.setTransform(canvas.width / ARENA_WIDTH, 0, 0, canvas.height / ARENA_HEIGHT, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    renderGame(ctx, controller.state, controller.assets, controller.rng);
+    if (controller.state.phase === "brawler") {
+      renderBrawler(ctx, controller.brawler, controller.assets, controller.rng);
+    } else {
+      renderGame(ctx, controller.state, controller.assets, controller.rng);
+    }
     rafId = requestAnimationFrame(frame);
   }
 

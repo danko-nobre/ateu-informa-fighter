@@ -31,6 +31,13 @@ const NANDO_MUSTANG_LINES = [
   "SHELBY DA SHOPEE!",
 ] as const;
 
+const PAVANATON_COIN_LINES = [
+  "CONTEMPLE MEU CAPITAL!",
+  "CHUVA DE OURO!",
+  "PIRÂMIDE!",
+  "MOEDA DO FARAÓ!",
+] as const;
+
 export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rng): void {
   if (fighter.specialCooldown > 0) return;
 
@@ -163,6 +170,30 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
     emitChat(state, `🚗 NANDO & TEEN JOGARAM O MUSTANG FALSO: "${label}"`, {
       name: "mestres_do_mustang",
       color: "#eab308",
+    });
+    return;
+  }
+
+  if (opp.specialType === "golden_coin") {
+    const label = pickRandom(PAVANATON_COIN_LINES, rng);
+    addSpeech(state, fighter.side, label, "#fef9c3", "#a16207");
+    emitSfx(state, "special");
+    state.projectiles.push({
+      owner: fighter.side,
+      x: fighter.x + fighter.facing * 52,
+      y: fighter.y - 84,
+      vx: fighter.facing * 10.4,
+      vy: 0,
+      w: 56,
+      h: 56,
+      dmg: 12,
+      text: "$",
+      kind: "golden_coin",
+      life: 100,
+    });
+    emitChat(state, `🪙 PAVANATON ARREMESSOU OURO DO FARAÓ: "${label}"`, {
+      name: "farao_do_capital",
+      color: "#facc15",
     });
     return;
   }

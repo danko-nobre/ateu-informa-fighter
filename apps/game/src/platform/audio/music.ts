@@ -1,6 +1,11 @@
 import { assetUrl } from "../asset-url";
 
-const MUSIC_SRC = assetUrl("/audio/music/pixelated_pursuit.mp3?v=1");
+export type MusicTrack = "classic" | "nile";
+
+const MUSIC_TRACKS: Record<MusicTrack, string> = {
+  classic: assetUrl("/audio/music/pixelated_pursuit.mp3?v=1"),
+  nile: assetUrl("/audio/music/trilha_nilo.mp3?v=1"),
+};
 const MAX_MUSIC_GAIN = 0.5;
 const UNLOCK_EVENTS = ["pointerdown", "keydown", "touchstart"] as const;
 
@@ -9,6 +14,7 @@ export interface MusicPlayer {
   readonly playing: boolean;
   readonly looping: boolean;
   readonly volume: number;
+  setTrack(track: MusicTrack): void;
   setVolume(volume: number): void;
   toggle(): boolean;
   sync(): void;
@@ -20,7 +26,8 @@ export function createMusicPlayer(
   initialVolume: number,
   onVolumeChange: (volume: number) => void,
 ): MusicPlayer {
-  const el = typeof Audio !== "undefined" ? new Audio(MUSIC_SRC) : null;
+  const el = typeof Audio !== "undefined" ? new Audio(MUSIC_TRACKS.classic) : null;
+  let currentTrack: MusicTrack = "classic";
   let unlocked = false;
   let volume = Math.max(0, Math.min(1, initialVolume));
   let lastNonZeroVolume = volume > 0 ? volume : 0.7;
@@ -67,6 +74,15 @@ export function createMusicPlayer(
   }
   document.addEventListener("visibilitychange", sync);
 
+  function setTrack(track: MusicTrack): void {
+    if (!el || currentTrack === track) return;
+    currentTrack = track;
+    el.pause();
+    el.src = MUSIC_TRACKS[track];
+    el.currentTime = 0;
+    sync();
+  }
+
   function setVolume(next: number): void {
     volume = Math.max(0, Math.min(1, next));
     if (volume > 0) lastNonZeroVolume = volume;
@@ -76,6 +92,7 @@ export function createMusicPlayer(
 
   return {
     sync,
+    setTrack,
     setVolume,
     toggle() {
       if (volume > 0) {

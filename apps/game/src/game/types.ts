@@ -1,6 +1,7 @@
 export type OpponentId =
   | "velho_fascista"
   | "nando_duo"
+  | "pavanaton"
   | "tijolo"
   | "f50"
   | "krupskaia"
@@ -25,12 +26,13 @@ export type SheetKey = "pedro" | OpponentId;
 export type StageId = "kremlin" | "training";
 export type StagePreference = "auto" | StageId;
 export type Difficulty = "easy" | "normal" | "hard";
-export type GameMode = "arcade" | "quick";
+export type GameMode = "arcade" | "quick" | "brawler";
 export type InputDeviceMode = "desktop" | "mobile" | "gamepad";
 
 export type GamePhase =
   | "menu"
   | "tower"
+  | "brawler"
   | "intro"
   | "fight"
   | "wo_cutscene"
@@ -68,6 +70,7 @@ type SpecialType =
   | "lecture"
   | "pipe_smoke"
   | "fake_mustang"
+  | "golden_coin"
   | "sectario_wave"
   | "siberia";
 
@@ -285,6 +288,7 @@ export type SuperCutinPayload =
   | { kind: "f50_barrage" }
   | { kind: "velho_fascista_super" }
   | { kind: "nando_duo_super" }
+  | { kind: "pavanaton_super" }
   | { kind: "lider_stampede" }
   | { kind: "lider_crack" }
   | { kind: "stalin_vargas_plan" }

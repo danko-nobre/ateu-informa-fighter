@@ -52,6 +52,31 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "Dois olavistas no cavalinho tentando vender curso com um Mustang de fibra de vidro batido! Ninguém vai pautar esse canal!",
   },
   {
+    id: "pavanaton",
+    name: "PAVANATON — FARAÓ DO CAPITAL",
+    shortName: "PAVANATON",
+    handle: "@farao_do_capital",
+    stage: "training",
+    color: "#eab308",
+    hp: 108,
+    speed: 3.9,
+    aggr: 0.58,
+    specialName: "MOEDA DO FARAÓ!!",
+    specialType: "golden_coin",
+    projText: "CAPITAL!!",
+    taunts: [
+      "CONTEMPLE MEU CAPITAL!!",
+      "A VIDA COMEÇA NO MEU ÚTERO!!",
+      "SOU ESPECIALISTA EM CAPITALISMO!!",
+      "PIRÂMIDE DE ARGUMENTOS!!",
+      "OLHA ESSE OURO TODO!!",
+    ],
+    winQuote:
+      "Contemple meu capital e minha extraordinária teoria do útero! Ninguém vence o Faraó do Vale do Nilo!",
+    pedroWinQuote:
+      "Ouro de mentira não substitui argumento, Faraó! Mais um olavista charlatão desmontado ao vivo no canal!",
+  },
+  {
     id: "tijolo",
     name: "TIJOLO DA REVOLUÇÃO",
     shortName: "TIJOLO",
@@ -216,9 +241,9 @@ export const ARCADE_CHAPTERS: readonly ArcadeChapter[] = [
     id: "olavismo",
     number: 1,
     title: "Olavismo",
-    subtitle: "A era do cachimbo, das conspirações e do Mustang réplica",
+    subtitle: "A era do cachimbo, das conspirações, do Mustang réplica e do Faraó do Capital",
     accent: "#a16207",
-    opponentIds: ["velho_fascista", "nando_duo"],
+    opponentIds: ["velho_fascista", "nando_duo", "pavanaton"],
   },
   {
     id: "esquerdismo",

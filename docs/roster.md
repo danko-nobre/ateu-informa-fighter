@@ -6,14 +6,15 @@
 - 12 xingamentos sorteados no especial (`L`), cada um sincronizado com seu clipe de voz e orbe de energia, além de despedidas de vitória com voz própria.
 - Ultimate **BANIDO DA LIVE** com cut-in estilo arcade e sequência de 3 projéteis de banimento.
 
-## Modo Arcade — Capítulos (4 capítulos, 9 batalhas)
+## Modo Arcade — Capítulos (4 capítulos, 10 batalhas)
 
-Todos os 10 lutadores do jogo (Pedro Ivo + 9 oponentes) usam o spritesheet unificado `4×4` (16 poses de `256×256` com walk cycle alternado e pulo neutro dedicado).
+Todos os 11 lutadores do jogo (Pedro Ivo + 10 oponentes) usam o spritesheet unificado `4×4` (16 poses de `256×256` com walk cycle alternado e pulo neutro dedicado).
 
 | Capítulo           | Batalha | Oponente                       | Cenário padrão | HP base | Especial                                                        | Ultimate / Evento                                         |
 | ------------------ | ------- | ------------------------------ | -------------- | ------- | --------------------------------------------------------------- | --------------------------------------------------------- |
 | **1. Olavismo**    | a       | Velho Fascista Morto           | Sala Branca    | 96      | Baforada Globalista (conspirações aleatórias)                   | **Curso do Além** (4 rajadas negacionistas)               |
 | **1. Olavismo**    | b       | Nando Moura & Nando Moura Teen | Sala Branca    | 104     | Mustang Falso (carro de fibra de vidro batido)                  | **Mestres do Capitalismo** (frota de 3 Mustangs)          |
+| **1. Olavismo**    | c       | Pavanaton — Faraó do Capital   | Sala Branca    | 108     | Moeda do Faraó (projétil giratório `$`)                         | **Teoria do Útero** (chuva de 4 moedas de ouro)           |
 | **2. Esquerdismo** | a       | Tijolo da Revolução            | Praça Vermelha | 108     | Caça F-50 + livro _O Capital_                                   | **TCHHHHIIIIIO!!** (Cacatua Gigante)                      |
 | **2. Esquerdismo** | b       | Caça F-50                      | Praça Vermelha | 112     | Rajada dupla de mísseis                                         | **Bombardeio BASED** (5 bombas + flood no chat)           |
 | **2. Esquerdismo** | c       | Krupskaiaboladona              | Sala Branca    | 116     | Nota de Repúdio                                                 | **Cancelamento em Massa** (2 threads)                     |
@@ -35,3 +36,4 @@ Referência visual com todas as 16 poses, linha de chão e linha aérea: [`sprit
 
 - **Praça Vermelha (`kremlin`):** imagem pixel art `public/stages/praca_vermelha/background.jpg` com scrim superior para contraste do HUD.
 - **Sala Branca (`training`):** grade arquitetônica minimalista desenhada diretamente no Canvas 2D.
+- **Vale do Nilo (`vale_do_nilo`):** panorama horizontal `public/stages/vale_do_nilo/background.webp` usado no modo **Briga de Rua** com 4 zonas contínuas (`Margens do Nilo`, `Portal dos Escribas`, `Guarda do Templo` e `Palácio do Faraó`).

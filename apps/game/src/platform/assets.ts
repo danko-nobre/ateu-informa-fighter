@@ -33,6 +33,12 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     rows: 4,
     cell: 256,
   },
+  pavanaton: {
+    url: assetUrl("/sprites/fighters/pavanaton.png?v=1"),
+    cols: 4,
+    rows: 4,
+    cell: 256,
+  },
   grande_lider: {
     url: assetUrl("/sprites/fighters/grande_lider.png?v=10"),
     cols: 4,
@@ -63,6 +69,7 @@ export function createAssetStore(): RenderAssets {
     capitao_burnout: loadImage(SPRITE_META.capitao_burnout.url),
     velho_fascista: loadImage(SPRITE_META.velho_fascista.url),
     nando_duo: loadImage(SPRITE_META.nando_duo.url),
+    pavanaton: loadImage(SPRITE_META.pavanaton.url),
     grande_lider: loadImage(SPRITE_META.grande_lider.url),
     stalin_vargas: loadImage(SPRITE_META.stalin_vargas.url),
   };
@@ -72,6 +79,7 @@ export function createAssetStore(): RenderAssets {
     sprites,
     pedroPortrait: loadImage(PEDRO_PORTRAIT_URL),
     pracaStage: loadImage(assetUrl("/stages/praca_vermelha/background.jpg?v=7")),
+    nileStage: loadImage(assetUrl("/stages/vale_do_nilo/background.webp?v=1")),
     fxAtlas: loadImage(assetUrl("/sprites/fx/atlas.png?v=7")),
   };
 }

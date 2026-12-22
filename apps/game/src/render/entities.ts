@@ -156,6 +156,21 @@ export function drawProjectiles(
           ctx.fillStyle = "#facc15";
           ctx.fillText(pr.text, 0, -32);
         }
+      } else if (pr.kind === "golden_coin") {
+        const spinW = Math.max(8, 22 * Math.abs(Math.cos(tick * 0.28)));
+        ctx.fillStyle = "#facc15";
+        ctx.strokeStyle = "#92400e";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, spinW, 22, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        if (spinW > 12) {
+          ctx.font = "900 20px monospace";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#92400e";
+          ctx.fillText("$", 0, 7);
+        }
       } else {
         const fxCol =
           pr.kind === "rant" || pr.kind === "ice"

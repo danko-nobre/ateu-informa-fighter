@@ -126,6 +126,18 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     return;
   }
 
+  if (opp.id === "pavanaton") {
+    startHyperCutin(
+      state,
+      fighter,
+      "TEORIA DO ÚTERO!!",
+      "CHUVA DE OURO DO FARAÓ DO CAPITAL!!",
+      "#ca8a04",
+      { kind: "pavanaton_super" },
+    );
+    return;
+  }
+
   if (opp.id === "grande_lider") {
     if (rng() < 0.25) {
       startHyperCutin(
@@ -333,6 +345,35 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
             text: cars[i] ?? "MUSTANG FAKE!",
             kind: "fake_mustang",
             life: 110,
+          },
+        });
+      }
+      return;
+    }
+
+    case "pavanaton_super": {
+      addSpeech(state, fighter.side, "A VIDA COMEÇA NO MEU ÚTERO!!", "#fef9c3", "#a16207", 115);
+      emitSfx(state, "thunder");
+      emitChat(state, "👑 PAVANATON ATIVOU A TEORIA DO ÚTERO + CHUVA DE OURO DO FARAÓ!!", {
+        name: "farao_do_capital",
+        color: "#facc15",
+      });
+      for (let i = 0; i < 4; i++) {
+        scheduleAction(state, i * 9, {
+          kind: "spawn_projectile",
+          sfx: "special",
+          projectile: {
+            owner: fighter.side,
+            x: fighter.x + fighter.facing * (50 + i * 16),
+            y: fighter.y - 56 - (i % 3) * 34,
+            vx: fighter.facing * (10.4 + i * 0.7),
+            vy: 0,
+            w: 56,
+            h: 56,
+            dmg: 12,
+            text: "$",
+            kind: "golden_coin",
+            life: 100,
           },
         });
       }

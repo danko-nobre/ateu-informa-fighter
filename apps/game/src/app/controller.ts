@@ -1,4 +1,15 @@
 import { triggerAction } from "../game/actions";
+import {
+  buildBrawlerCheckpoint,
+  chooseBrawlerPerk,
+  createBrawlerState,
+  drainBrawlerEvents,
+  launchBrawlerWave,
+  restoreBrawlerCheckpoint,
+  startBrawlerCampaign,
+  triggerBrawlerAction,
+} from "../game/brawler/step";
+import type { BrawlerPerkId, BrawlerState } from "../game/brawler/types";
 import { handleScreenCrackQteInput } from "../game/combat";
 import { MAX_METER } from "../game/constants";
 import { drainEvents } from "../game/events";
@@ -18,6 +29,11 @@ import type {
 } from "../game/types";
 import { createAssetStore } from "../platform/assets";
 import { createAudioSystem, type AudioSystem } from "../platform/audio/index";
+import {
+  clearBrawlerCheckpoint,
+  loadBrawlerCheckpoint,
+  saveBrawlerCheckpoint,
+} from "../platform/brawler-checkpoint";
 import { toggleElementFullscreen } from "../platform/fullscreen";
 import { detectIsMobileDevice } from "../platform/input/device";
 import { createGamepadReader, type GamepadReader } from "../platform/input/gamepad";
@@ -45,6 +61,7 @@ const VOLUME_STEP = 0.05;
 
 export interface GameController {
   readonly state: GameState;
+  readonly brawler: BrawlerState;
   readonly audio: AudioSystem;
   readonly assets: RenderAssets;
   readonly gamepad: GamepadReader;
@@ -67,6 +84,13 @@ export interface GameController {
   setDifficulty(difficulty: Difficulty): void;
   setStagePreference(stage: StagePreference): void;
   openArcadeTower(stageIdx: number): void;
+  openBrawlerMode(): void;
+  startNewBrawler(): void;
+  continueBrawlerCheckpoint(): void;
+  startCurrentBrawlerWave(): void;
+  pickBrawlerPerk(perkId: BrawlerPerkId): void;
+  retryBrawlerStage(): void;
+  confirmBrawlerOverlay(): void;
   startQuickMatch(): void;
   startCurrentTowerFight(): void;
   rematch(): void;
@@ -108,6 +132,7 @@ function clampVolume(value: number): number {
 export function createGameController(): GameController {
   const rng: Rng = () => Math.random();
   const state = createGameState();
+  const brawler = createBrawlerState();
   const persisted = loadPersistedSettings();
   const keycastLog = createKeycastLog();
 
@@ -176,14 +201,23 @@ export function createGameController(): GameController {
     }
     if (ui.lastResult !== state.lastResult) setUi("lastResult", state.lastResult);
 
-    const ready = state.p1.meter >= MAX_METER;
+    const ready =
+      state.phase === "brawler"
+        ? brawler.unlocks >= 2 && brawler.player.energy >= 32 && brawler.player.banCd <= 0
+        : state.p1.meter >= MAX_METER;
     if (ui.superReady !== ready) setUi("superReady", ready);
+
+    if (ui.brawlerPhase !== brawler.phase) setUi("brawlerPhase", brawler.phase);
+    if (ui.brawlerStageIndex !== brawler.stageIndex) setUi("brawlerStageIndex", brawler.stageIndex);
+    if (ui.brawlerUnlocks !== brawler.unlocks) setUi("brawlerUnlocks", brawler.unlocks);
+    if (ui.brawlerXp !== brawler.xp) setUi("brawlerXp", brawler.xp);
+    if (ui.brawlerKos !== brawler.kos) setUi("brawlerKos", brawler.kos);
 
     document.body.classList.toggle("in-fight", isInMatchPhase(state.phase));
   }
 
   function flushEvents(): void {
-    const events = drainEvents(state);
+    const events = [...drainEvents(state), ...drainBrawlerEvents(brawler)];
     for (const ev of events) {
       switch (ev.type) {
         case "sfx":
@@ -279,7 +313,7 @@ export function createGameController(): GameController {
 
     if (screen === "play") {
       if (dy !== 0) {
-        const next = (uiStore.ui.menuFocusIndex + dy + 3) % 3;
+        const next = (uiStore.ui.menuFocusIndex + dy + 4) % 4;
         uiStore.setUi("menuFocusIndex", next);
       }
       return;
@@ -320,7 +354,8 @@ export function createGameController(): GameController {
 
     if (screen === "play") {
       if (idx === 0) openArcadeTower(0);
-      else if (idx === 1) setMenuScreen("quick_select");
+      else if (idx === 1) openBrawlerMode();
+      else if (idx === 2) setMenuScreen("quick_select");
       else setMenuScreen("root");
       return;
     }
@@ -361,16 +396,82 @@ export function createGameController(): GameController {
   }
 
   function openArcadeTower(stageIdx: number): void {
+    audio.music.setTrack("classic");
     openTower(state, stageIdx);
     flushEvents();
   }
 
+  function openBrawlerMode(): void {
+    state.gameMode = "brawler";
+    state.phase = "brawler";
+    brawler.phase = "intro";
+    brawler.stageIndex = 0;
+    uiStore.setUi("brawlerHasCheckpoint", Boolean(loadBrawlerCheckpoint()));
+    audio.music.setTrack("nile");
+    flushEvents();
+  }
+
+  function startNewBrawler(): void {
+    clearBrawlerCheckpoint();
+    uiStore.setUi("brawlerHasCheckpoint", false);
+    startBrawlerCampaign(brawler, rng);
+    flushEvents();
+  }
+
+  function continueBrawlerCheckpoint(): void {
+    const cp = loadBrawlerCheckpoint();
+    if (!cp) {
+      startNewBrawler();
+      return;
+    }
+    restoreBrawlerCheckpoint(brawler, cp);
+    flushEvents();
+  }
+
+  function startCurrentBrawlerWave(): void {
+    if (brawler.stageIndex === 0 && brawler.enemies.length === 0) {
+      startNewBrawler();
+      return;
+    }
+    launchBrawlerWave(brawler, brawler.stageIndex, false, rng);
+    flushEvents();
+  }
+
+  function pickBrawlerPerk(perkId: BrawlerPerkId): void {
+    chooseBrawlerPerk(brawler, perkId);
+    saveBrawlerCheckpoint(buildBrawlerCheckpoint(brawler));
+    uiStore.setUi("brawlerHasCheckpoint", true);
+    flushEvents();
+  }
+
+  function retryBrawlerStage(): void {
+    if (brawler.stageIndex === 0) {
+      startNewBrawler();
+      return;
+    }
+    const cp = loadBrawlerCheckpoint();
+    if (cp) {
+      restoreBrawlerCheckpoint(brawler, cp);
+    }
+    launchBrawlerWave(brawler, brawler.stageIndex, true, rng);
+    flushEvents();
+  }
+
+  function confirmBrawlerOverlay(): void {
+    if (state.phase !== "brawler") return;
+    if (brawler.phase === "intro") startCurrentBrawlerWave();
+    else if (brawler.phase === "lost") retryBrawlerStage();
+    else if (brawler.phase === "won") startNewBrawler();
+  }
+
   function startMatchMode(mode: GameMode, oppIdx: number): void {
+    audio.music.setTrack("classic");
     startMatch(state, mode, oppIdx);
     flushEvents();
   }
 
   function goMenu(): void {
+    audio.music.setTrack("classic");
     returnToMenu(state);
     uiStore.setUi("menuScreen", "root");
     uiStore.setUi("menuFocusIndex", 0);
@@ -465,11 +566,20 @@ export function createGameController(): GameController {
   }
 
   function performPlayerAction(action: ActionType): void {
+    if (state.phase === "brawler") {
+      triggerBrawlerAction(brawler, action, rng);
+      flushEvents();
+      return;
+    }
     triggerAction(state, state.p1, action, getCombinedInput(), rng);
     flushEvents();
   }
 
   function triggerQteOrAction(action: ActionType): void {
+    if (state.phase === "brawler") {
+      performPlayerAction(action);
+      return;
+    }
     if (
       (action === "punch" || action === "super") &&
       handleScreenCrackQteInput(state, getCombinedInput(), rng)
@@ -505,6 +615,7 @@ export function createGameController(): GameController {
 
   return {
     state,
+    brawler,
     audio,
     assets,
     gamepad,
@@ -527,6 +638,13 @@ export function createGameController(): GameController {
     setDifficulty,
     setStagePreference,
     openArcadeTower,
+    openBrawlerMode,
+    startNewBrawler,
+    continueBrawlerCheckpoint,
+    startCurrentBrawlerWave,
+    pickBrawlerPerk,
+    retryBrawlerStage,
+    confirmBrawlerOverlay,
     startQuickMatch: () => startMatchMode("quick", state.selectedOppIndex),
     startCurrentTowerFight: () => startMatchMode("arcade", state.currentOppIndex),
     rematch: () => startMatchMode(state.gameMode, state.currentOppIndex),

@@ -12,6 +12,7 @@ export interface RenderAssets {
   readonly sprites: Record<SheetKey, HTMLImageElement>;
   readonly pedroPortrait: HTMLImageElement;
   readonly pracaStage: HTMLImageElement;
+  readonly nileStage: HTMLImageElement;
   readonly fxAtlas: HTMLImageElement;
 }
 

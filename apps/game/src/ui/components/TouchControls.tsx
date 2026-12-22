@@ -14,7 +14,13 @@ export function TouchControls(props: TouchControlsProps) {
   let stickBaseRef: HTMLDivElement | undefined;
   let stickPointerId: number | null = null;
 
-  const isVisible = () => isTouchControlsEnabled(ui()) && isInMatchPhase(ui().phase);
+  const isVisible = () => {
+    if (!isTouchControlsEnabled(ui()) || !isInMatchPhase(ui().phase)) return false;
+    if (ui().phase === "brawler") {
+      return ui().brawlerPhase === "fight" || ui().brawlerPhase === "travel";
+    }
+    return true;
+  };
 
   function resetStick(): void {
     stickPointerId = null;

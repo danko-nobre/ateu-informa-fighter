@@ -102,11 +102,11 @@ export function MenuOverlay(props: MenuOverlayProps) {
               </button>
 
               <button
-                id="openQuickSelectBtn"
+                id="startBrawlerBtn"
                 type="button"
                 onMouseEnter={() => props.controller.setMenuFocusIndex(1)}
-                onClick={() => props.controller.setMenuScreen("quick_select")}
-                class="w-full py-2.5 px-5 rounded-lg font-bold text-sm tracking-wide transition cursor-pointer"
+                onClick={() => props.controller.openBrawlerMode()}
+                class="w-full py-2.5 px-5 rounded-lg font-black text-sm tracking-wide transition cursor-pointer"
                 classList={{
                   "bg-amber-400 text-neutral-950 shadow-[0_3px_0_#92400e] ring-2 ring-amber-200":
                     ui().menuFocusIndex === 1,
@@ -114,18 +114,34 @@ export function MenuOverlay(props: MenuOverlayProps) {
                     ui().menuFocusIndex !== 1,
                 }}
               >
+                BRIGA DE RUA — VALE DO NILO
+              </button>
+
+              <button
+                id="openQuickSelectBtn"
+                type="button"
+                onMouseEnter={() => props.controller.setMenuFocusIndex(2)}
+                onClick={() => props.controller.setMenuScreen("quick_select")}
+                class="w-full py-2.5 px-5 rounded-lg font-bold text-sm tracking-wide transition cursor-pointer"
+                classList={{
+                  "bg-amber-400 text-neutral-950 shadow-[0_3px_0_#92400e] ring-2 ring-amber-200":
+                    ui().menuFocusIndex === 2,
+                  "bg-neutral-900 text-white border border-neutral-700 hover:bg-neutral-800":
+                    ui().menuFocusIndex !== 2,
+                }}
+              >
                 LUTA RÁPIDA
               </button>
 
               <button
                 type="button"
-                onMouseEnter={() => props.controller.setMenuFocusIndex(2)}
+                onMouseEnter={() => props.controller.setMenuFocusIndex(3)}
                 onClick={() => props.controller.backMenu()}
                 class="w-full py-1.5 px-4 rounded-lg text-xs font-bold transition cursor-pointer"
                 classList={{
-                  "bg-white/15 text-white border border-amber-400": ui().menuFocusIndex === 2,
+                  "bg-white/15 text-white border border-amber-400": ui().menuFocusIndex === 3,
                   "bg-neutral-900/70 text-neutral-400 border border-white/10 hover:text-white":
-                    ui().menuFocusIndex !== 2,
+                    ui().menuFocusIndex !== 3,
                 }}
               >
                 Voltar
