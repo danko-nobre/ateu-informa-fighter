@@ -1,7 +1,7 @@
 import type { OpponentId } from "../types";
 import type { BrawlerEnemyConfig, BrawlerStageDef } from "./types";
 
-export const BRAWLER_ZONE_WIDTH = 995;
+export const BRAWLER_ZONE_WIDTH = 960;
 export const BRAWLER_STAGE_COUNT = 4;
 export const BRAWLER_WORLD_WIDTH = BRAWLER_ZONE_WIDTH * BRAWLER_STAGE_COUNT;
 export const BRAWLER_LANE_TOP = 365;

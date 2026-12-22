@@ -28,7 +28,7 @@
 
 ## Modo Briga de Rua — Vale do Nilo (Beat 'em Up 2.5D)
 
-- **Estrutura:** 4 zonas sequenciais de scroll horizontal (`995px` por zona, `3980px` totais) com faixa de movimento em profundidade (`Y` entre `365` e `504`) e ordenação de sprites por profundidade.
+- **Estrutura:** 4 zonas sequenciais de scroll horizontal (`960px` por zona, `3840px` totais) com câmera travada na tela durante cada onda, avanço com indicador `GO! →` na borda direita e faixa de movimento em profundidade (`Y` entre `365` e `504`).
 - **Progressão e poderes:** Pedro começa com Soco (`J`) e Chute (`K`) e desbloqueia **Xingar / Refutação** (`L`, projétil à distância), **Ban Hammer** (`Espaço`, dano em área) e **Ultimate: Calma é o Caralho** (`T`/`Q`, ataque massivo em área) ao vencer as Zonas 1, 2 e 3.
 - **Aprimoramentos e checkpoint:** após cada uma das 3 primeiras zonas, o jogador escolhe um de dois aprimoramentos (dano físico `+15%`, vida máxima `+30`, recarga `-20%` ou dano especial `+25%`), recuperando parte do HP e salvando checkpoint local (`platform/brawler-checkpoint.ts`).
 - **Telegraph de chefes:** inimigos e chefes (`Grande Líder` na Zona 3 e `Pavanaton` na Zona 4) exibem zonas de aviso no chão antes de ataques em área (`SECTÁRIO!`, `TEORIA DO ÚTERO!`) e faixas de aviso antes de projéteis.

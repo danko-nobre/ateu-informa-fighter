@@ -619,15 +619,20 @@ function stepPlayer(state: BrawlerState, input: Readonly<DirectionalInput>, rng:
   const base = state.stageIndex * BRAWLER_ZONE_WIDTH;
   const maxX =
     state.phase === "travel"
-      ? (state.stageIndex + 1) * BRAWLER_ZONE_WIDTH + 125
-      : (state.stageIndex + 1) * BRAWLER_ZONE_WIDTH - 38;
+      ? (state.stageIndex + 1) * BRAWLER_ZONE_WIDTH + 200
+      : (state.stageIndex + 1) * BRAWLER_ZONE_WIDTH - 44;
 
-  p.x = clamp(p.x + vx * PLAYER_SPEED_X * STEP_SEC, Math.max(40, base + 35), maxX);
+  p.x = clamp(p.x + vx * PLAYER_SPEED_X * STEP_SEC, Math.max(44, base + 44), maxX);
   p.y = clamp(p.y + vy * PLAYER_SPEED_Y * STEP_SEC, BRAWLER_LANE_TOP, BRAWLER_LANE_BOTTOM);
   p.anim = dx !== 0 || dy !== 0 ? "walk" : "idle";
 
-  if (state.phase === "travel" && p.x >= (state.stageIndex + 1) * BRAWLER_ZONE_WIDTH + 65) {
+  if (state.phase === "travel" && p.x >= (state.stageIndex + 1) * BRAWLER_ZONE_WIDTH + 160) {
     state.stageIndex = Math.min(state.stageIndex + 1, BRAWLER_STAGE_COUNT - 1);
+    state.cameraX = clamp(
+      state.stageIndex * BRAWLER_ZONE_WIDTH,
+      0,
+      BRAWLER_WORLD_WIDTH - ARENA_WIDTH,
+    );
     state.phase = "intro";
   }
 }
@@ -893,6 +898,17 @@ export function stepBrawler(
     }
   }
 
-  const targetCam = clamp(state.player.x - 335, 0, BRAWLER_WORLD_WIDTH - ARENA_WIDTH);
-  state.cameraX += (targetCam - state.cameraX) * 0.12;
+  const zoneCam = clamp(
+    state.stageIndex * BRAWLER_ZONE_WIDTH,
+    0,
+    BRAWLER_WORLD_WIDTH - ARENA_WIDTH,
+  );
+  const nextZoneCam = clamp(
+    (state.stageIndex + 1) * BRAWLER_ZONE_WIDTH,
+    0,
+    BRAWLER_WORLD_WIDTH - ARENA_WIDTH,
+  );
+  const targetCam =
+    state.phase === "travel" ? clamp(state.player.x - 220, zoneCam, nextZoneCam) : zoneCam;
+  state.cameraX += (targetCam - state.cameraX) * 0.14;
 }

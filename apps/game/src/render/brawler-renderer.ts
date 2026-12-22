@@ -3,7 +3,6 @@ import {
   BRAWLER_LANE_TOP,
   BRAWLER_STAGES,
   BRAWLER_WORLD_WIDTH,
-  BRAWLER_ZONE_WIDTH,
 } from "../game/brawler/stages";
 import type { BrawlerActorAnim, BrawlerEnemy, BrawlerState } from "../game/brawler/types";
 import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
@@ -113,34 +112,39 @@ function drawBackground(
 }
 
 function drawGate(ctx: CanvasRenderingContext2D, state: Readonly<BrawlerState>): void {
-  if (state.phase !== "fight" && state.phase !== "travel") return;
-  const x = (state.stageIndex + 1) * BRAWLER_ZONE_WIDTH - 28 - state.cameraX;
-  if (state.phase === "fight" && x >= 0 && x <= ARENA_WIDTH) {
-    ctx.save();
-    ctx.fillStyle = "rgba(215, 65, 48, 0.28)";
-    ctx.fillRect(x, BRAWLER_LANE_TOP - 8, 7, BRAWLER_LANE_BOTTOM - BRAWLER_LANE_TOP + 18);
-    ctx.strokeStyle = "rgba(234, 101, 85, 0.65)";
-    ctx.setLineDash([5, 7]);
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x - 5, BRAWLER_LANE_TOP - 16, 17, BRAWLER_LANE_BOTTOM - BRAWLER_LANE_TOP + 38);
-    ctx.restore();
-    drawText(
-      ctx,
-      "BLOQUEADO",
-      Math.min(ARENA_WIDTH - 65, x - 2),
-      BRAWLER_LANE_TOP - 26,
-      13,
-      "#ffae9e",
-      "center",
-    );
-  } else if (state.phase === "travel") {
-    const gx = clamp(x, 40, ARENA_WIDTH - 52);
-    ctx.save();
-    ctx.globalAlpha = 0.78 + 0.22 * Math.sin(state.tick * 0.14);
-    drawText(ctx, "GO!", gx, 316, 28, "#fff2b0", "center");
-    drawText(ctx, "→", gx, 348, 38, "#facc15", "center");
-    ctx.restore();
-  }
+  if (state.phase !== "travel") return;
+  const blinkOn = Math.floor(state.tick / 18) % 2 === 0;
+  const pulseX = Math.sin(state.tick * 0.18) * 6;
+  const gx = ARENA_WIDTH - 76 + pulseX;
+  const gy = 218;
+
+  ctx.save();
+  ctx.globalAlpha = blinkOn ? 1 : 0.45;
+  ctx.fillStyle = "rgba(17, 13, 22, 0.78)";
+  ctx.strokeStyle = "#facc15";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(gx - 46, gy - 30, 92, 62, 10);
+  ctx.fill();
+  ctx.stroke();
+
+  drawText(ctx, "GO!", gx - 2, gy - 8, 24, "#fef08a", "center");
+
+  ctx.fillStyle = "#facc15";
+  ctx.strokeStyle = "#120e10";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(gx - 24, gy + 12);
+  ctx.lineTo(gx + 6, gy + 12);
+  ctx.lineTo(gx + 6, gy + 5);
+  ctx.lineTo(gx + 26, gy + 16);
+  ctx.lineTo(gx + 6, gy + 27);
+  ctx.lineTo(gx + 6, gy + 20);
+  ctx.lineTo(gx - 24, gy + 20);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
 }
 
 function drawWarning(
