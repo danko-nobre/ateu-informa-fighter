@@ -6,7 +6,8 @@ export type WorkerRequest =
   | {
       readonly id: number;
       readonly kind: "set-source";
-      readonly mono: Float32Array;
+      readonly mid: Float32Array;
+      readonly side: Float32Array | null;
       readonly sampleRate: number;
     }
   | {
@@ -63,7 +64,8 @@ interface WorkerScope {
 
 const workerSelf = self as unknown as WorkerScope;
 
-let cachedMono: Float32Array | null = null;
+let cachedMid: Float32Array | null = null;
+let cachedSide: Float32Array | null = null;
 let cachedSampleRate = 44100;
 
 function post(msg: WorkerResponse, transfer: Transferable[] = []): void {
@@ -74,26 +76,28 @@ workerSelf.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const req = event.data;
   try {
     if (req.kind === "set-source") {
-      cachedMono = req.mono;
+      cachedMid = req.mid;
+      cachedSide = req.side;
       cachedSampleRate = req.sampleRate;
       post({ id: req.id, kind: "ack" });
       return;
     }
 
     if (req.kind === "clear-source") {
-      cachedMono = null;
+      cachedMid = null;
+      cachedSide = null;
       cachedSampleRate = 44100;
       post({ id: req.id, kind: "ack" });
       return;
     }
 
     if (req.kind === "analyze") {
-      if (!cachedMono) {
+      if (!cachedMid) {
         post({ id: req.id, kind: "error", message: "Nenhuma faixa carregada no worker." });
         return;
       }
       const track = analyzeAudioToChiptune(
-        cachedMono,
+        cachedMid,
         cachedSampleRate,
         req.title,
         req.scaleMode,
@@ -105,6 +109,7 @@ workerSelf.onmessage = (event: MessageEvent<WorkerRequest>) => {
             ratio: progress.ratio,
           });
         },
+        cachedSide,
       );
       post({ id: req.id, kind: "analyzed", track });
       return;
@@ -113,7 +118,7 @@ workerSelf.onmessage = (event: MessageEvent<WorkerRequest>) => {
     const rendered = renderChiptunePcm(
       req.track,
       req.params,
-      req.useOriginalGhost ? cachedMono : null,
+      req.useOriginalGhost ? cachedMid : null,
       cachedSampleRate,
       (ratio) => {
         post({ id: req.id, kind: "progress", phase: "synth", ratio });

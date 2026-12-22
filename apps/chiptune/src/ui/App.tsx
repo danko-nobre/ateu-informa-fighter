@@ -11,6 +11,7 @@ import type {
   ChiptuneTrack,
   DutyCycle,
   ScaleMode,
+  SynthStyle,
 } from "../engine/types";
 import { audioBufferToWavBlob } from "../engine/wav-encoder";
 import { createChiptuneWorkerClient } from "../engine/worker-client";
@@ -22,7 +23,12 @@ const DUTY_OPTIONS: readonly { readonly value: DutyCycle; readonly label: string
   { value: 0.25, label: "25%" },
   { value: 0.5, label: "50%" },
 ];
+const STYLE_OPTIONS: readonly { readonly value: SynthStyle; readonly label: string }[] = [
+  { value: "fm16", label: "16-Bit FM" },
+  { value: "pulse8", label: "8-Bit Pulse" },
+];
 const BASS_OPTIONS: readonly { readonly value: BassWaveMode; readonly label: string }[] = [
+  { value: "fm", label: "FM Slap" },
   { value: "triangle4bit", label: "Tri 4-bit" },
   { value: "saw", label: "Saw" },
   { value: "square", label: "Square" },
@@ -57,17 +63,23 @@ function formatTime(sec: number): string {
   return `${String(m).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
 }
 
-function mixToMono(buffer: AudioBuffer): Float32Array {
+function extractMidSide(buffer: AudioBuffer): { mid: Float32Array; side: Float32Array | null } {
   const len = buffer.length;
-  const out = new Float32Array(len);
-  const channels = buffer.numberOfChannels;
-  for (let ch = 0; ch < channels; ch++) {
-    const data = buffer.getChannelData(ch);
-    for (let i = 0; i < len; i++) {
-      out[i] = (out[i] ?? 0) + (data[i] ?? 0) / channels;
-    }
+  const mid = new Float32Array(len);
+  const ch0 = buffer.getChannelData(0);
+  if (buffer.numberOfChannels < 2) {
+    mid.set(ch0);
+    return { mid, side: null };
   }
-  return out;
+  const ch1 = buffer.getChannelData(1);
+  const side = new Float32Array(len);
+  for (let i = 0; i < len; i++) {
+    const l = ch0[i] ?? 0;
+    const r = ch1[i] ?? 0;
+    mid[i] = (l + r) * 0.5;
+    side[i] = (l - r) * 0.5;
+  }
+  return { mid, side };
 }
 
 export function App() {
@@ -227,8 +239,8 @@ export function App() {
       if (seq !== jobSeq) return;
 
       originalBuffer = decoded;
-      const mono = mixToMono(decoded);
-      await worker.setSource(mono, decoded.sampleRate);
+      const { mid, side } = extractMidSide(decoded);
+      await worker.setSource(mid, side, decoded.sampleRate);
       if (seq !== jobSeq) return;
       setHasOriginal(true);
 
@@ -404,10 +416,10 @@ export function App() {
     readonly label: string;
     readonly color: string;
   }[] = [
-    { key: "lead", label: "CH1 • LEAD (PULSO)", color: "#facc15" },
-    { key: "arp", label: "CH2 • ARPEJO", color: "#22d3ee" },
+    { key: "lead", label: "CH1 • LEAD (FM/PULSO)", color: "#facc15" },
+    { key: "arp", label: "CH2 • ACORDES / ARP", color: "#22d3ee" },
     { key: "bass", label: "CH3 • BAIXO", color: "#c084fc" },
-    { key: "drums", label: "CH4 • BATERIA LFSR", color: "#ef4444" },
+    { key: "drums", label: "CH4 • BATERIA", color: "#ef4444" },
   ];
 
   return (
@@ -828,6 +840,29 @@ export function App() {
               </div>
 
               <div class="space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-slate-300 font-semibold">Motor de Síntese</span>
+                  <div class="flex gap-1">
+                    <For each={STYLE_OPTIONS}>
+                      {(opt) => (
+                        <button
+                          type="button"
+                          onClick={() => patchParams({ synthStyle: opt.value })}
+                          class="px-2 py-0.5 text-[11px] font-mono border cursor-pointer"
+                          classList={{
+                            "bg-amber-400 text-black border-amber-200 font-bold":
+                              params().synthStyle === opt.value,
+                            "bg-[#0b0e16] text-slate-300 border-slate-700":
+                              params().synthStyle !== opt.value,
+                          }}
+                        >
+                          {opt.label}
+                        </button>
+                      )}
+                    </For>
+                  </div>
+                </div>
+
                 <div class="flex items-center justify-between gap-2">
                   <span class="text-slate-300 font-semibold">Pulso (Duty Cycle)</span>
                   <div class="flex gap-1">
