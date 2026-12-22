@@ -30,14 +30,14 @@ export function MenuOverlay(props: MenuOverlayProps) {
   return (
     <div
       id="menuOverlay"
-      class="absolute inset-0 z-20 bg-[#090b10]/[0.94] flex flex-col items-center justify-between p-3 sm:p-5 text-white overflow-y-auto subtle-scroll"
+      class="absolute inset-0 z-20 bg-[#090b10]/[0.94] flex flex-col items-center p-3 sm:p-4 text-white overflow-y-auto subtle-scroll"
       style={{
         "background-image":
           "repeating-linear-gradient(-35deg, rgba(250,204,21,0.025) 0 12px, transparent 12px 28px), radial-gradient(ellipse at 50% 30%, rgba(23,31,48,0.86) 0%, rgba(9,11,16,0.92) 75%)",
       }}
       classList={{ hidden: ui().phase !== "menu" }}
     >
-      <div class="w-full flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-slate-400 select-none">
+      <div class="w-full flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-slate-400 select-none shrink-0">
         <span class="inline-flex items-center gap-1.5">
           <span class="w-2 h-2 bg-red-500 live-dot" />
           ARCADE EDITION
@@ -45,20 +45,16 @@ export function MenuOverlay(props: MenuOverlayProps) {
         <span>v{APP_VERSION}</span>
       </div>
 
-      <div class="flex justify-center py-0.5">
+      <div class="flex justify-center pt-1 pb-2 shrink-0">
         <img
           src={assetUrl("/logo.png?v=7")}
           id="menuLogo"
           alt="Ateu Informa Fighter II"
-          class="w-auto object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.95)] select-none"
-          classList={{
-            "h-14 sm:h-24": ui().menuScreen === "root" || ui().menuScreen === "play",
-            "h-10 sm:h-14": ui().menuScreen === "quick_select" || ui().menuScreen === "settings",
-          }}
+          class="h-12 sm:h-16 w-auto object-contain drop-shadow-[0_6px_14px_rgba(0,0,0,0.95)] select-none"
         />
       </div>
 
-      <div class="w-full flex flex-col items-center justify-center my-1.5">
+      <div class="w-full flex-1 min-h-0 flex flex-col items-center justify-start pt-1 sm:pt-2">
         <Switch>
           <Match when={ui().menuScreen === "root"}>
             <div class="w-full max-w-xs flex flex-col gap-2">
@@ -257,7 +253,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
 
       <div
         id="kbGuideRow"
-        class="w-full max-w-3xl flex flex-col items-center gap-1 text-center"
+        class="w-full max-w-3xl flex flex-col items-center gap-1 text-center pt-2 shrink-0"
         classList={{
           hidden:
             (effectiveMode() === "mobile" && ui().isShortViewport) ||
