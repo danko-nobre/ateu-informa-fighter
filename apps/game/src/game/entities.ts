@@ -10,7 +10,14 @@ import {
 } from "./state";
 import type { DirectionalInput, GameState, ProjectileKind, Rng } from "./types";
 
-const HEAVY_PROJECTILE_KINDS: readonly ProjectileKind[] = ["ban", "missile", "sectario", "ice"];
+const HEAVY_PROJECTILE_KINDS: readonly ProjectileKind[] = [
+  "ban",
+  "missile",
+  "sectario",
+  "ice",
+  "fake_mustang",
+  "shopee_box",
+];
 
 export function updateScheduledTasks(state: GameState, rng: Rng): void {
   for (let i = state.scheduled.length - 1; i >= 0; i--) {
@@ -173,14 +180,18 @@ export function updateEntities(
         state,
         owner,
         target,
-        owner.furyTimer > 0 ? 19 : 14,
+        sw.dmg ?? (owner.furyTimer > 0 ? 19 : 14),
         10,
         -8.5,
         true,
-        true,
+        !sw.color,
         playerInput,
         rng,
       );
+      if (sw.drainMeter && target.state === "hurt") {
+        target.meter = Math.max(0, target.meter - sw.drainMeter);
+        addFloatingText(state, target.x, target.y - 178, "ANALFABETO! -PISTOLA", "#c084fc", 16);
+      }
     }
     if (sw.r >= sw.maxR) state.shockwaves.splice(i, 1);
   }
@@ -235,11 +246,64 @@ export function updateEntities(
     }
   }
 
+  if (state.conspiracyWeb) {
+    const cw = state.conspiracyWeb;
+    cw.timer--;
+    const owner = getFighterBySide(state, cw.owner);
+    const target = getOpponentFighter(state, cw.owner);
+    for (const td of cw.tendrils) {
+      if (td.delay > 0) {
+        td.delay--;
+        if (td.delay === 0) {
+          td.x = Math.max(85, Math.min(ARENA_WIDTH - 85, target.x + (rng() * 70 - 35)));
+        }
+        continue;
+      }
+      if (td.telegraph > 0) {
+        td.telegraph--;
+        if (td.telegraph === 0) {
+          emitSfx(state, "crack");
+          state.shake = Math.max(state.shake, 11);
+          spawnParticles(state, rng, td.x, GROUND_Y - 12, "#dc2626", 18, 7.5);
+        }
+        continue;
+      }
+      if (td.active > 0) {
+        td.active--;
+        if (
+          !td.hasHit &&
+          state.phase === "fight" &&
+          Math.abs(target.x - td.x) < 46 &&
+          target.y > GROUND_Y - 165
+        ) {
+          td.hasHit = true;
+          applyDamage(state, owner, target, 11, 5.5, -7.5, true, false, playerInput, rng);
+          if (target.state === "hurt") {
+            target.meter = Math.max(0, target.meter - 12);
+            addFloatingText(state, td.x, GROUND_Y - 190, td.label, "#ef4444", 17);
+          }
+        }
+      }
+    }
+    if (cw.timer <= 0) {
+      state.conspiracyWeb = null;
+    }
+  }
+
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const pr = state.projectiles[i];
     if (!pr) continue;
     pr.x += pr.vx;
-    pr.y += pr.vy;
+    if (pr.drag) {
+      pr.vx *= pr.drag;
+      if (Math.abs(pr.vx) < 0.25) pr.vx = 0;
+    }
+    if (pr.waveAmp && pr.waveFreq) {
+      pr.age = (pr.age ?? 0) + 1;
+      pr.y = (pr.baseY ?? pr.y) + Math.sin(pr.age * pr.waveFreq) * pr.waveAmp;
+    } else {
+      pr.y += pr.vy;
+    }
     if (pr.gravity) pr.vy += pr.gravity;
     pr.life--;
 
@@ -259,7 +323,7 @@ export function updateEntities(
         7.8,
         pr.kind === "ban" ? -5.2 : 0,
         HEAVY_PROJECTILE_KINDS.includes(pr.kind),
-        false,
+        pr.kind === "fake_mustang",
         playerInput,
         rng,
       );
@@ -267,12 +331,44 @@ export function updateEntities(
         target.frozenTimer = 85;
         addFloatingText(state, target.x, target.y - 175, "CONGELADO NA SIBERIA!", "#38bdf8", 18);
       }
+      if (pr.drainMeter && target.state === "hurt") {
+        target.meter = Math.max(0, target.meter - pr.drainMeter);
+        addFloatingText(state, target.x, target.y - 172, "-PISTOLA!", "#c084fc", 16);
+      }
+      if (pr.shatterOnHit) {
+        const dir = Math.sign(pr.vx) || 1;
+        emitSfx(state, "crack");
+        spawnParticles(state, rng, pr.x, pr.y, "#f97316", 20, 7.5);
+        spawnParticles(state, rng, pr.x, pr.y, "#94a3b8", 14, 6.5);
+        addFloatingText(state, pr.x, pr.y - 54, "DESMONTOU!!", "#facc15", 19);
+        const parts = ["CAPÔ DE FIBRA!", "RODA SHOPEE!"] as const;
+        for (let p = 0; p < parts.length; p++) {
+          state.projectiles.push({
+            owner: pr.owner,
+            x: pr.x,
+            y: pr.y - 12,
+            vx: (p === 0 ? -1 : 1) * dir * (3.8 + p * 1.4),
+            vy: -7.6 - p * 1.5,
+            gravity: 0.34,
+            w: 40,
+            h: 30,
+            dmg: 6,
+            text: parts[p] ?? "FIBRA!",
+            kind: "mustang_part",
+            life: 65,
+          });
+        }
+      }
       state.projectiles.splice(i, 1);
       continue;
     }
 
     if (pr.y >= GROUND_Y + 6) {
-      spawnParticles(state, rng, pr.x, GROUND_Y, "#f97316", 12, 5.5);
+      const groundColor = pr.kind === "shopee_box" ? "#fb923c" : "#f97316";
+      spawnParticles(state, rng, pr.x, GROUND_Y, groundColor, 14, 6);
+      if (pr.kind === "shopee_box") {
+        addFloatingText(state, pr.x, GROUND_Y - 46, pr.text, "#fb923c", 14);
+      }
       state.projectiles.splice(i, 1);
       continue;
     }

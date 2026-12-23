@@ -1,6 +1,7 @@
-import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
+import { ARENA_HEIGHT, ARENA_WIDTH, GROUND_Y } from "../game/constants";
 import type {
   CockatooEntity,
+  ConspiracyWebEntity,
   JetEntity,
   Particle,
   Projectile,
@@ -157,6 +158,78 @@ export function drawProjectiles(
           ctx.fillStyle = "#facc15";
           ctx.fillText(pr.text, 0, -32);
         }
+      } else if (pr.kind === "guitar_note") {
+        const pulse = 1 + Math.sin(tick * 0.45) * 0.12;
+        ctx.save();
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
+        ctx.beginPath();
+        ctx.arc(0, 0, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 20, tick * 0.2, tick * 0.2 + Math.PI * 1.4);
+        ctx.stroke();
+        ctx.font = "900 28px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = "#090b10";
+        ctx.strokeText(pr.text, 0, 1);
+        ctx.fillStyle = "#facc15";
+        ctx.fillText(pr.text, 0, 1);
+        ctx.restore();
+      } else if (pr.kind === "shopee_box") {
+        ctx.save();
+        ctx.rotate(Math.sin(tick * 0.25) * 0.14);
+        ctx.fillStyle = "#c27838";
+        ctx.strokeStyle = "#29180a";
+        ctx.lineWidth = 3;
+        ctx.fillRect(-26, -24, 52, 48);
+        ctx.strokeRect(-26, -24, 52, 48);
+        ctx.fillStyle = "#f97316";
+        ctx.fillRect(-26, -6, 52, 11);
+        ctx.fillRect(-6, -24, 12, 48);
+        ctx.fillStyle = "#fef3c7";
+        ctx.fillRect(-20, -19, 16, 10);
+        ctx.fillStyle = "#fff";
+        ctx.font = "900 13px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("S", 0, 0);
+        ctx.restore();
+        if (pr.text) {
+          ctx.font = "900 11px monospace";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "#090b10";
+          ctx.strokeText(pr.text, 0, -32);
+          ctx.fillStyle = "#fb923c";
+          ctx.fillText(pr.text, 0, -32);
+        }
+      } else if (pr.kind === "mustang_part") {
+        ctx.save();
+        ctx.rotate(tick * 0.35 * dir);
+        ctx.fillStyle = "#64748b";
+        ctx.strokeStyle = "#090b10";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-20, -8);
+        ctx.lineTo(16, -12);
+        ctx.lineTo(22, 6);
+        ctx.lineTo(-14, 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = "#f97316";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-6, -9);
+        ctx.lineTo(4, 2);
+        ctx.lineTo(-2, 9);
+        ctx.stroke();
+        ctx.restore();
       } else if (pr.kind === "golden_coin") {
         ctx.restore();
         drawGoldenCoin(ctx, pr.x, pr.y, tick, 22);
@@ -238,20 +311,110 @@ export function drawShockwaves(
   shockwaves: readonly ShockwaveEntity[],
 ): void {
   for (const sw of shockwaves) {
+    const outerColor = sw.color ?? "#ef4444";
+    const innerColor = sw.color ? "#f5d0fe" : "#fef08a";
     ctx.save();
     ctx.globalAlpha = Math.max(0, 1 - sw.r / sw.maxR);
-    ctx.strokeStyle = "#ef4444";
+    ctx.strokeStyle = outerColor;
     ctx.lineWidth = 10;
     ctx.beginPath();
     ctx.ellipse(sw.x, sw.y - 6, sw.r, sw.r * 0.28, 0, Math.PI, 0);
     ctx.stroke();
-    ctx.strokeStyle = "#fef08a";
+    ctx.strokeStyle = innerColor;
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.ellipse(sw.x, sw.y - 6, sw.r * 0.85, sw.r * 0.22, 0, Math.PI, 0);
     ctx.stroke();
     ctx.restore();
   }
+}
+
+const CONSPIRACY_PINS = [
+  { x: 140, y: 122, label: "FORO DE SP" },
+  { x: 350, y: 92, label: "GEORGE SOROS" },
+  { x: 580, y: 118, label: "FETO NA PEPSI" },
+  { x: 805, y: 96, label: "TERRA PLANA?" },
+  { x: 475, y: 186, label: "GRAMSCISMO" },
+] as const;
+
+export function drawConspiracyWeb(
+  ctx: CanvasRenderingContext2D,
+  web: Readonly<ConspiracyWebEntity>,
+  tick: number,
+): void {
+  const fade = Math.min(1, web.timer / 24);
+  ctx.save();
+  ctx.globalAlpha = fade * 0.88;
+
+  ctx.fillStyle = "rgba(18, 10, 16, 0.32)";
+  ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+
+  ctx.strokeStyle = "rgba(239, 68, 68, 0.72)";
+  ctx.lineWidth = 2;
+  for (let i = 0; i < CONSPIRACY_PINS.length; i++) {
+    const a = CONSPIRACY_PINS[i];
+    const b = CONSPIRACY_PINS[(i + 1) % CONSPIRACY_PINS.length];
+    const c = CONSPIRACY_PINS[(i + 2) % CONSPIRACY_PINS.length];
+    if (!a || !b || !c) continue;
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(c.x, c.y);
+    ctx.stroke();
+  }
+
+  for (const pin of CONSPIRACY_PINS) {
+    ctx.fillStyle = "#fef3c7";
+    ctx.strokeStyle = "#1c1917";
+    ctx.lineWidth = 2;
+    ctx.fillRect(pin.x - 52, pin.y - 12, 104, 22);
+    ctx.strokeRect(pin.x - 52, pin.y - 12, 104, 22);
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.arc(pin.x, pin.y - 12, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#1c1917";
+    ctx.font = "900 10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(pin.label, pin.x, pin.y + 3);
+  }
+
+  for (const td of web.tendrils) {
+    if (td.delay > 0) continue;
+    if (td.telegraph > 0) {
+      const pulse = 0.5 + 0.5 * Math.sin(tick * 0.7);
+      ctx.fillStyle = `rgba(239, 68, 68, ${0.25 + pulse * 0.45})`;
+      ctx.beginPath();
+      ctx.ellipse(td.x, GROUND_Y, 44, 12, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "900 12px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("⚠ CONSPIRAÇÃO!", td.x, GROUND_Y - 18);
+    } else if (td.active > 0) {
+      const ratio = Math.min(1, td.active / 12);
+      const height = 195 * ratio;
+      ctx.strokeStyle = "#dc2626";
+      ctx.lineWidth = 14;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(td.x, GROUND_Y);
+      ctx.quadraticCurveTo(td.x - 24, GROUND_Y - height * 0.45, td.x + 12, GROUND_Y - height);
+      ctx.stroke();
+      ctx.strokeStyle = "#fca5a5";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(td.x, GROUND_Y);
+      ctx.quadraticCurveTo(td.x + 22, GROUND_Y - height * 0.5, td.x - 8, GROUND_Y - height * 0.92);
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
 }
 
 export function drawTanks(ctx: CanvasRenderingContext2D, tanks: readonly TankEntity[]): void {

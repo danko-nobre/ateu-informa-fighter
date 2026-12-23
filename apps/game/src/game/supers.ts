@@ -106,8 +106,8 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     startHyperCutin(
       state,
       fighter,
-      "CURSO DO ALÉM!!",
-      "BAFORADA NEGACIONISTA + CHUVA DE CONSPIRAÇÃO!!",
+      "A GRANDE CONSPIRAÇÃO!!",
+      "FIOS DO FORO DE SP + TENTÁCULOS DO MARXISMO CULTURAL!!",
       "#57534e",
       { kind: "velho_fascista_super" },
     );
@@ -118,8 +118,8 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     startHyperCutin(
       state,
       fighter,
-      "MESTRES DO CAPITALISMO!!",
-      "FROTA DE MUSTANGS FALSOS + RIFF DE GUITARRA!!",
+      "APOCALIPSE DO MUSTANG!!",
+      "UNBOXING DA SHOPEE + EU AVISEI QUE ERA DE FIBRA DE VIDRO!!",
       "#a16207",
       { kind: "nando_duo_super" },
     );
@@ -279,75 +279,111 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
     }
 
     case "velho_fascista_super": {
-      addSpeech(state, fighter.side, "OS GLOBALISTAS MENTIRAM!!", "#f5f5f4", "#44403c", 115);
+      addSpeech(
+        state,
+        fighter.side,
+        "VOCÊ NÃO ESTÁ PREPARADO PARA ESTA CONVERSA!!",
+        "#f5f5f4",
+        "#44403c",
+        125,
+      );
       emitSfx(state, "thunder");
+      state.shake = 18;
       emitChat(
         state,
-        "💀 VELHO FASCISTA MORTO ABRIU LIVE DO ALÉM FALANDO DE FETO NA PEPSI E ANTI-VACINA!!",
+        "🕸️ VELHO FASCISTA ATIVOU A GRANDE CONSPIRAÇÃO!! DESVIE DOS TENTÁCULOS DO MARXISMO CULTURAL!",
         {
           name: "guru_do_cachimbo",
           color: "#a8a29e",
         },
       );
-      const theories = [
-        "FETO NA PEPSI!",
-        "VACINA É CHIP!",
-        "PANDEMIA É FARSA!",
-        "GLOBALISTAS!!",
+      const targetX = fighter.isPlayer ? state.p2.x : state.p1.x;
+      const tendrilLabels = [
+        "MARXISMO CULTURAL!",
+        "FORO DE SP!",
+        "GEORGE SOROS!",
+        "IMBECIL COLETIVO!",
       ] as const;
-      for (let i = 0; i < theories.length; i++) {
-        scheduleAction(state, i * 8, {
-          kind: "spawn_projectile",
-          sfx: "special",
-          projectile: {
-            owner: fighter.side,
-            x: fighter.x + fighter.facing * (52 + i * 16),
-            y: fighter.y - 60 - (i % 3) * 32,
-            vx: fighter.facing * (9.8 + i * 0.7),
-            vy: 0,
-            w: 118,
-            h: 40,
-            dmg: 11,
-            text: theories[i] ?? "GLOBALISTAS!!",
-            kind: "pipe_smoke",
-            life: 100,
-          },
-        });
-      }
+      const offsets = [0, -115, 115, 0] as const;
+      state.conspiracyWeb = {
+        owner: fighter.side,
+        timer: 185,
+        maxTimer: 185,
+        tendrils: tendrilLabels.map((label, idx) => ({
+          x: Math.max(95, Math.min(ARENA_WIDTH - 95, targetX + (offsets[idx] ?? 0))),
+          delay: idx * 28,
+          telegraph: 28,
+          active: 22,
+          hasHit: false,
+          label,
+        })),
+      };
       return;
     }
 
     case "nando_duo_super": {
-      addSpeech(state, fighter.side, "COMPRE MEU CURSO!!", "#fef08a", "#78350f", 115);
+      addSpeech(
+        state,
+        fighter.side,
+        "EU AVISEI QUE ERA DE FIBRA DE VIDRO, CARA!!",
+        "#fef08a",
+        "#78350f",
+        125,
+      );
       emitSfx(state, "jet");
       emitChat(
         state,
-        "🚗🎸 NANDO & TEEN CHAMARAM A FROTA DE MUSTANGS DE FIBRA DE VIDRO!! NÃO É OPALA!!",
+        "📦🚗 UNBOXING DA SHOPEE + MUSTANG DE FIBRA DE VIDRO EM VELOCIDADE ABSURDA!!",
         {
           name: "mestres_do_mustang",
           color: "#eab308",
         },
       );
-      const cars = ["MUSTANG FAKE!", "OPALA 67!", "FIBRA DE VIDRO!"] as const;
-      for (let i = 0; i < cars.length; i++) {
-        scheduleAction(state, i * 16, {
+      const boxes = [
+        "GUITARRA R$49,90!",
+        "PEDAL FAKE!",
+        "CURSO DE ROCK!",
+        "GARANTIA SHOPEE!",
+      ] as const;
+      for (let i = 0; i < boxes.length; i++) {
+        const dropX = 140 + i * 215 + (rng() * 50 - 25);
+        scheduleAction(state, i * 10, {
           kind: "spawn_projectile",
-          sfx: "jet",
+          sfx: "whiff",
           projectile: {
             owner: fighter.side,
-            x: fighter.facing < 0 ? ARENA_WIDTH + 70 : -70,
-            y: GROUND_Y - 28,
-            vx: fighter.facing * (11.2 + i * 0.8),
-            vy: 0,
-            w: 112,
-            h: 44,
-            dmg: 13,
-            text: cars[i] ?? "MUSTANG FAKE!",
-            kind: "fake_mustang",
-            life: 110,
+            x: dropX,
+            y: -26,
+            vx: fighter.facing * 1.4,
+            vy: 6.2,
+            gravity: 0.24,
+            w: 58,
+            h: 54,
+            dmg: 9,
+            text: boxes[i] ?? "SHOPEE!",
+            kind: "shopee_box",
+            life: 95,
           },
         });
       }
+      scheduleAction(state, 46, {
+        kind: "spawn_projectile",
+        sfx: "jet",
+        projectile: {
+          owner: fighter.side,
+          x: fighter.facing < 0 ? ARENA_WIDTH + 80 : -80,
+          y: GROUND_Y - 30,
+          vx: fighter.facing * 14.5,
+          vy: 0,
+          shatterOnHit: true,
+          w: 132,
+          h: 52,
+          dmg: 16,
+          text: "FIBRA DE VIDRO!!",
+          kind: "fake_mustang",
+          life: 110,
+        },
+      });
       return;
     }
 

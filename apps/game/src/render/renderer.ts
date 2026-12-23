@@ -3,6 +3,7 @@ import type { GameState, Rng } from "../game/types";
 import type { RenderAssets } from "./assets-types";
 import {
   drawCockatoos,
+  drawConspiracyWeb,
   drawJets,
   drawParticles,
   drawProjectiles,
@@ -60,6 +61,10 @@ export function renderGame(
 
   if (state.vortex) {
     drawVortex(ctx, state.vortex, state.tick);
+  }
+
+  if (state.conspiracyWeb) {
+    drawConspiracyWeb(ctx, state.conspiracyWeb, state.tick);
   }
 
   drawShockwaves(ctx, state.shockwaves);

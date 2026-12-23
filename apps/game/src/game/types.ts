@@ -82,6 +82,9 @@ export type ProjectileKind =
   | "sectario"
   | "ice"
   | "ban"
+  | "guitar_note"
+  | "shopee_box"
+  | "mustang_part"
   | SpecialType;
 
 export type SfxId =
@@ -213,6 +216,13 @@ export interface Projectile {
   vx: number;
   vy: number;
   gravity?: number;
+  drag?: number;
+  waveAmp?: number;
+  waveFreq?: number;
+  baseY?: number;
+  age?: number;
+  drainMeter?: number;
+  shatterOnHit?: boolean;
   w: number;
   h: number;
   dmg: number;
@@ -348,6 +358,25 @@ export interface ShockwaveEntity {
   r: number;
   maxR: number;
   hasHit: boolean;
+  color?: string;
+  dmg?: number;
+  drainMeter?: number;
+}
+
+export interface ConspiracyTendril {
+  x: number;
+  delay: number;
+  telegraph: number;
+  active: number;
+  hasHit: boolean;
+  label: string;
+}
+
+export interface ConspiracyWebEntity {
+  owner: FighterSide;
+  timer: number;
+  maxTimer: number;
+  tendrils: ConspiracyTendril[];
 }
 
 export interface TankEntity {
@@ -415,6 +444,7 @@ export interface GameState {
   cockatoos: CockatooEntity[];
   stampede: StampedeEntity[];
   screenCrack: ScreenCrack | null;
+  conspiracyWeb: ConspiracyWebEntity | null;
   vortex: VortexEntity | null;
   shockwaves: ShockwaveEntity[];
   tanks: TankEntity[];

@@ -1,7 +1,14 @@
 import { ARENA_WIDTH, GROUND_Y } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
 import { PEDRO_RANTS } from "./roster";
-import { addSpeech, pickRandom, scheduleAction, spawnAfterimage } from "./state";
+import {
+  addFloatingText,
+  addSpeech,
+  pickRandom,
+  scheduleAction,
+  spawnAfterimage,
+  spawnParticles,
+} from "./state";
 import type { Fighter, GameState, Rng } from "./types";
 
 const GRANDE_LIDER_ACCUSATIONS = [
@@ -17,18 +24,25 @@ const GRANDE_LIDER_ACCUSATIONS = [
 ] as const;
 
 const VELHO_FASCISTA_CONSPIRACIES = [
-  "GLOBALISTAS!!",
   "FETO NA PEPSI!!",
   "VACINA É CHIP!!",
-  "PANDEMIA É FARSA!!",
+  "TERRA PLANA?!",
+  "FORO DE SP!!",
   "GRAMSCISMO!!",
 ] as const;
 
 const NANDO_MUSTANG_LINES = [
-  "MUSTANG FAKE!",
+  "MUSTANG DA SHOPEE!",
   "NÃO É OPALA!",
-  "FIBRA DE VIDRO!",
-  "SHELBY DA SHOPEE!",
+  "A FIBRA AGUENTA!",
+  "SHELBY FAKE!",
+] as const;
+
+const NANDO_RIFF_LINES = [
+  "QUE PORCARIA É ESSA?!",
+  "REVIEW NOTA ZERO!!",
+  "SOLO DA INDIGNAÇÃO!!",
+  "WAGNER, AUMENTA O SOM!!",
 ] as const;
 
 const PAVANATON_COIN_LINES = [
@@ -127,50 +141,122 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
   }
 
   if (opp.specialType === "pipe_smoke") {
-    const conspiracy = pickRandom(VELHO_FASCISTA_CONSPIRACIES, rng);
-    addSpeech(state, fighter.side, conspiracy, "#f5f5f4", "#44403c");
-    emitSfx(state, "special");
-    state.projectiles.push({
-      owner: fighter.side,
-      x: fighter.x + fighter.facing * 52,
-      y: fighter.y - 84,
-      vx: fighter.facing * 9.2,
-      vy: 0,
-      w: 118,
-      h: 40,
-      dmg: 12,
-      text: conspiracy,
-      kind: "pipe_smoke",
-      life: 100,
-    });
-    emitChat(state, `💀 VELHO FASCISTA MORTO BAFOROU: "${conspiracy}"`, {
-      name: "guru_do_cachimbo",
-      color: "#a8a29e",
-    });
+    if (rng() < 0.58) {
+      const conspiracy = pickRandom(VELHO_FASCISTA_CONSPIRACIES, rng);
+      addSpeech(state, fighter.side, conspiracy, "#f5f5f4", "#44403c");
+      emitSfx(state, "special");
+      state.projectiles.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 54,
+        y: fighter.y - 84,
+        vx: fighter.facing * 8.4,
+        vy: 0,
+        drag: 0.962,
+        drainMeter: 12,
+        w: 112,
+        h: 54,
+        dmg: 11,
+        text: conspiracy,
+        kind: "pipe_smoke",
+        life: 125,
+      });
+      emitChat(state, `💀 VELHO FASCISTA MORTO SOLTOU NUVEM TÓXICA: "${conspiracy}"`, {
+        name: "guru_do_cachimbo",
+        color: "#a8a29e",
+      });
+    } else {
+      addSpeech(state, fighter.side, "VAI ESTUDAR, SEU ANIMAL!!", "#f5f5f4", "#581c87", 95);
+      emitSfx(state, "thunder");
+      state.shake = 10;
+      const heal = Math.min(5, fighter.maxHp - fighter.hp);
+      if (heal > 0) {
+        fighter.hp += heal;
+        addFloatingText(
+          state,
+          fighter.x,
+          fighter.y - 178,
+          `OLAVÃO TEM RAZÃO +${heal} HP`,
+          "#c084fc",
+          15,
+        );
+      }
+      state.shockwaves.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 26,
+        y: GROUND_Y,
+        r: 22,
+        maxR: 215,
+        hasHit: false,
+        color: "#a855f7",
+        dmg: 10,
+        drainMeter: 14,
+      });
+      spawnParticles(state, rng, fighter.x, fighter.y - 90, "#a855f7", 18, 6.5);
+      emitChat(state, '💀 VELHO FASCISTA BERROU: "VAI ESTUDAR, SEU ANIMAL!!" (-PISTOLA)', {
+        name: "guru_do_cachimbo",
+        color: "#c084fc",
+      });
+    }
     return;
   }
 
   if (opp.specialType === "fake_mustang") {
-    const label = pickRandom(NANDO_MUSTANG_LINES, rng);
-    addSpeech(state, fighter.side, label, "#fef08a", "#78350f");
-    emitSfx(state, "jet");
-    state.projectiles.push({
-      owner: fighter.side,
-      x: fighter.x + fighter.facing * 58,
-      y: GROUND_Y - 28,
-      vx: fighter.facing * 10.6,
-      vy: 0,
-      w: 112,
-      h: 44,
-      dmg: 13,
-      text: label,
-      kind: "fake_mustang",
-      life: 98,
-    });
-    emitChat(state, `🚗 NANDO & TEEN JOGARAM O MUSTANG FALSO: "${label}"`, {
-      name: "mestres_do_mustang",
-      color: "#eab308",
-    });
+    if (rng() < 0.5) {
+      const label = pickRandom(NANDO_MUSTANG_LINES, rng);
+      addSpeech(state, fighter.side, label, "#fef08a", "#78350f");
+      emitSfx(state, "jet");
+      state.projectiles.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 58,
+        y: GROUND_Y - 28,
+        vx: fighter.facing * 10.4,
+        vy: 0,
+        shatterOnHit: true,
+        w: 112,
+        h: 44,
+        dmg: 13,
+        text: label,
+        kind: "fake_mustang",
+        life: 98,
+      });
+      emitChat(state, `🚗 NANDO & TEEN JOGARAM O MUSTANG DE FIBRA: "${label}"`, {
+        name: "mestres_do_mustang",
+        color: "#eab308",
+      });
+    } else {
+      const shout = pickRandom(NANDO_RIFF_LINES, rng);
+      addSpeech(state, fighter.side, shout, "#fef08a", "#9a3412", 95);
+      emitSfx(state, "special");
+      const notes = ["♪", "♫", "⚡"] as const;
+      for (let i = 0; i < notes.length; i++) {
+        const baseY = fighter.y - 84 - (i % 2) * 18;
+        scheduleAction(state, i * 8, {
+          kind: "spawn_projectile",
+          sfx: "whiff",
+          projectile: {
+            owner: fighter.side,
+            x: fighter.x + fighter.facing * 52,
+            y: baseY,
+            baseY,
+            vx: fighter.facing * (9.2 + i * 0.5),
+            vy: 0,
+            waveAmp: 34,
+            waveFreq: 0.22,
+            age: i * 4,
+            w: 44,
+            h: 44,
+            dmg: 7,
+            text: notes[i] ?? "♪",
+            kind: "guitar_note",
+            life: 96,
+          },
+        });
+      }
+      emitChat(state, `🎸 NANDO SOLOU A GUITARRA DE R$ 49,90: "${shout}"`, {
+        name: "mestres_do_mustang",
+        color: "#facc15",
+      });
+    }
     return;
   }
 

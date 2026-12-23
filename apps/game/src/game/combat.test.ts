@@ -178,40 +178,63 @@ describe("combat rules", () => {
     expect(state.projectiles.some((pr) => pr.kind === "ban")).toBe(true);
   });
 
-  it("triggers Velho Fascista Morto pipe smoke special and super barrage", () => {
+  it("triggers Velho Fascista Morto smoke trap, shockwave special, and conspiracy web ultimate", () => {
     const state = createFightState(getOpponentIndexById("velho_fascista"));
     expect(state.p2.opp?.id).toBe("velho_fascista");
-    triggerAction(state, state.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    triggerAction(state, state.p2, "special", NEUTRAL_INPUT, () => 0.2);
     expect(state.projectiles.some((pr) => pr.kind === "pipe_smoke")).toBe(true);
+
+    state.p2.state = "idle";
+    state.p2.specialCooldown = 0;
+    state.p2.hp = 60;
+    triggerAction(state, state.p2, "special", NEUTRAL_INPUT, () => 0.9);
+    expect(state.shockwaves.length).toBeGreaterThan(0);
+    expect(state.p2.hp).toBeGreaterThan(60);
 
     state.projectiles.length = 0;
     state.p2.state = "idle";
     state.p2.meter = MAX_METER;
     triggerAction(state, state.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
     expect(state.superCutin?.payload.kind).toBe("velho_fascista_super");
-    for (let i = 0; i < 95; i++) {
+    for (let i = 0; i < 65; i++) {
       stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
     }
     expect(state.superCutin).toBeNull();
-    expect(state.projectiles.some((pr) => pr.kind === "pipe_smoke")).toBe(true);
+    expect(state.conspiracyWeb).not.toBeNull();
+    expect(state.conspiracyWeb?.tendrils.length).toBe(4);
   });
 
-  it("triggers Nando & Teen fake mustang special and super convoy", () => {
+  it("triggers Nando & Teen mustang special, guitar riff special, and Shopee unboxing ultimate", () => {
     const state = createFightState(getOpponentIndexById("nando_duo"));
     expect(state.p2.opp?.id).toBe("nando_duo");
-    triggerAction(state, state.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    triggerAction(state, state.p2, "special", NEUTRAL_INPUT, () => 0.2);
     expect(state.projectiles.some((pr) => pr.kind === "fake_mustang")).toBe(true);
 
     state.projectiles.length = 0;
     state.p2.state = "idle";
+    state.p2.specialCooldown = 0;
+    triggerAction(state, state.p2, "special", NEUTRAL_INPUT, () => 0.8);
+    for (let i = 0; i < 12; i++) {
+      stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    }
+    expect(state.projectiles.some((pr) => pr.kind === "guitar_note")).toBe(true);
+
+    state.projectiles.length = 0;
+    state.scheduled.length = 0;
+    state.p2.state = "idle";
     state.p2.meter = MAX_METER;
     triggerAction(state, state.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
     expect(state.superCutin?.payload.kind).toBe("nando_duo_super");
-    for (let i = 0; i < 95; i++) {
+    let sawShopeeBox = false;
+    let sawMustang = false;
+    for (let i = 0; i < 120; i++) {
       stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+      if (state.projectiles.some((pr) => pr.kind === "shopee_box")) sawShopeeBox = true;
+      if (state.projectiles.some((pr) => pr.kind === "fake_mustang")) sawMustang = true;
     }
     expect(state.superCutin).toBeNull();
-    expect(state.projectiles.some((pr) => pr.kind === "fake_mustang")).toBe(true);
+    expect(sawShopeeBox).toBe(true);
+    expect(sawMustang).toBe(true);
   });
 
   it("blocks Pedro special and ultimate immediately while Grande Lider screen crack is active", () => {
