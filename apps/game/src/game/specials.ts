@@ -310,6 +310,68 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
     return;
   }
 
+  if (opp.specialType === "templar_lore") {
+    emitSfx(state, "special");
+    if (rng() < 0.55) {
+      addSpeech(state, fighter.side, "SAMURAI É INFERIOR A CAVALEIRO!!", "#fef9c3", "#991b1b", 95);
+      state.stampede.push({
+        owner: fighter.side,
+        sheetKey: "brasao_armas",
+        x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+        y: GROUND_Y,
+        vx: fighter.facing * 9.8,
+        hasHit: false,
+      });
+      state.projectiles.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 48,
+        y: fighter.y - 96,
+        vx: fighter.facing * 7.6,
+        vy: -4.2,
+        gravity: 0.22,
+        w: 54,
+        h: 40,
+        dmg: 10,
+        text: "MITOLOGIA!",
+        kind: "book",
+        life: 96,
+      });
+      emitChat(state, '⚔️ BRASÃO DE ARMAS INVOCOU CAVALEIRO MEDIEVAL: "SAMURAI É INFERIOR!!"', {
+        name: "brasao_de_armas",
+        color: "#ef4444",
+      });
+    } else {
+      fighter.meter = Math.min(100, fighter.meter + 8);
+      addSpeech(state, fighter.side, "FONTE: CONFIA NO PAI!!", "#fef9c3", "#7f1d1d", 95);
+      const citations = ["FONTE: CONFIA!", "IMPÉRIO!", "MITOLOGIA!"] as const;
+      for (let i = 0; i < citations.length; i++) {
+        scheduleAction(state, i * 7, {
+          kind: "spawn_projectile",
+          sfx: "whiff",
+          projectile: {
+            owner: fighter.side,
+            x: fighter.x + fighter.facing * 46,
+            y: fighter.y - 94,
+            vx: fighter.facing * (6.8 + i * 1.6),
+            vy: -4.8 - i * 1.1,
+            gravity: 0.24,
+            w: 50,
+            h: 38,
+            dmg: 8,
+            text: citations[i] ?? "FONTE!",
+            kind: "book",
+            life: 95,
+          },
+        });
+      }
+      emitChat(state, '📚 BRASÃO DESPEJOU REFERÊNCIAS BIBLIOGRÁFICAS: "FONTE: CONFIA NO PAI!!"', {
+        name: "brasao_de_armas",
+        color: "#f87171",
+      });
+    }
+    return;
+  }
+
   if (opp.specialType === "walltext") {
     emitSfx(state, "special");
     if (rng() < 0.55) {

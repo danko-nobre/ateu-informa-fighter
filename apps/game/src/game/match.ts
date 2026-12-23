@@ -69,6 +69,7 @@ export function startRound(state: GameState): void {
   state.stampede = [];
   state.screenCrack = null;
   state.conspiracyWeb = null;
+  state.historyRewrite = null;
   state.vortex = null;
   state.shockwaves = [];
   state.tanks = [];

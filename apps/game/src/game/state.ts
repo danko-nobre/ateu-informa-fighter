@@ -88,6 +88,7 @@ export function createGameState(): GameState {
     stampede: [],
     screenCrack: null,
     conspiracyWeb: null,
+    historyRewrite: null,
     vortex: null,
     shockwaves: [],
     tanks: [],

@@ -290,6 +290,13 @@ export function updateEntities(
     }
   }
 
+  if (state.historyRewrite) {
+    state.historyRewrite.timer--;
+    if (state.historyRewrite.timer <= 0) {
+      state.historyRewrite = null;
+    }
+  }
+
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const pr = state.projectiles[i];
     if (!pr) continue;

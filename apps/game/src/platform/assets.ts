@@ -39,14 +39,20 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     rows: 4,
     cell: 256,
   },
+  brasao_armas: {
+    url: assetUrl("/sprites/fighters/brasao_armas.png?v=1"),
+    cols: 4,
+    rows: 4,
+    cell: 256,
+  },
   grande_lider: {
-    url: assetUrl("/sprites/fighters/grande_lider.png?v=10"),
+    url: assetUrl("/sprites/fighters/grande_lider.png?v=11"),
     cols: 4,
     rows: 4,
     cell: 256,
   },
   stalin_vargas: {
-    url: assetUrl("/sprites/fighters/stalin_vargas.png?v=17"),
+    url: assetUrl("/sprites/fighters/stalin_vargas.png?v=18"),
     cols: 4,
     rows: 4,
     cell: 256,
@@ -70,6 +76,7 @@ export function createAssetStore(): RenderAssets {
     velho_fascista: loadImage(SPRITE_META.velho_fascista.url),
     nando_duo: loadImage(SPRITE_META.nando_duo.url),
     pavanaton: loadImage(SPRITE_META.pavanaton.url),
+    brasao_armas: loadImage(SPRITE_META.brasao_armas.url),
     grande_lider: loadImage(SPRITE_META.grande_lider.url),
     stalin_vargas: loadImage(SPRITE_META.stalin_vargas.url),
   };

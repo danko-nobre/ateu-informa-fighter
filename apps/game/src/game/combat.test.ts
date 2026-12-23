@@ -273,6 +273,24 @@ describe("combat rules", () => {
     triggerAction(pav, pav.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
     for (let i = 0; i < 65; i++) stepGame(pav, NEUTRAL_INPUT, FIXED_RNG);
     expect(pav.shockwaves.length).toBeGreaterThan(0);
+
+    const brasao = createFightState(getOpponentIndexById("brasao_armas"));
+    const hpBefore = brasao.p2.hp;
+    applyDamage(brasao, brasao.p1, brasao.p2, 12, 6, 0, true, false, NEUTRAL_INPUT, () => 0.05);
+    expect(brasao.p2.hp).toBe(hpBefore);
+    expect(brasao.p2.meter).toBeGreaterThan(0);
+
+    brasao.p2.state = "idle";
+    triggerAction(brasao, brasao.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    expect(brasao.stampede.some((s) => s.sheetKey === "brasao_armas")).toBe(true);
+    expect(brasao.projectiles.some((pr) => pr.kind === "book")).toBe(true);
+
+    brasao.p2.state = "idle";
+    brasao.p2.meter = MAX_METER;
+    triggerAction(brasao, brasao.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(brasao.superCutin?.payload.kind).toBe("brasao_history");
+    for (let i = 0; i < 65; i++) stepGame(brasao, NEUTRAL_INPUT, FIXED_RNG);
+    expect(brasao.historyRewrite).not.toBeNull();
   });
 
   it("blocks Pedro special and ultimate immediately while Grande Lider screen crack is active", () => {

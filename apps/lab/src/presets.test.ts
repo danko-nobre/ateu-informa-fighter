@@ -1,9 +1,10 @@
+import { OPPONENTS } from "@ateu-informa-fighter/game/game/roster";
 import { describe, expect, it } from "vitest";
 import { ALL_STATES, LAB_CHARACTERS, resolveSequenceStep, SEQUENCE_PRESETS } from "./presets";
 
 describe("lab presets and sequence resolver", () => {
-  it("includes Pedro Ivo and all 10 arcade opponents", () => {
-    expect(LAB_CHARACTERS.length).toBe(11);
+  it("includes Pedro Ivo and every arcade opponent", () => {
+    expect(LAB_CHARACTERS.length).toBe(OPPONENTS.length + 1);
     expect(LAB_CHARACTERS[0]?.id).toBe("pedro");
   });
 

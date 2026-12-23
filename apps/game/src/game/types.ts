@@ -2,6 +2,7 @@ export type OpponentId =
   | "velho_fascista"
   | "nando_duo"
   | "pavanaton"
+  | "brasao_armas"
   | "tijolo"
   | "f50"
   | "krupskaia"
@@ -71,6 +72,7 @@ type SpecialType =
   | "pipe_smoke"
   | "fake_mustang"
   | "golden_coin"
+  | "templar_lore"
   | "sectario_wave"
   | "siberia";
 
@@ -304,6 +306,7 @@ export type SuperCutinPayload =
   | { kind: "velho_fascista_super" }
   | { kind: "nando_duo_super" }
   | { kind: "pavanaton_super" }
+  | { kind: "brasao_history" }
   | { kind: "lider_stampede" }
   | { kind: "lider_crack" }
   | { kind: "stalin_vargas_plan" }
@@ -385,6 +388,12 @@ export interface ConspiracyWebEntity {
   tendrils: ConspiracyTendril[];
 }
 
+export interface HistoryRewriteEntity {
+  owner: FighterSide;
+  timer: number;
+  maxTimer: number;
+}
+
 export interface TankEntity {
   owner: FighterSide;
   x: number;
@@ -451,6 +460,7 @@ export interface GameState {
   stampede: StampedeEntity[];
   screenCrack: ScreenCrack | null;
   conspiracyWeb: ConspiracyWebEntity | null;
+  historyRewrite: HistoryRewriteEntity | null;
   vortex: VortexEntity | null;
   shockwaves: ShockwaveEntity[];
   tanks: TankEntity[];

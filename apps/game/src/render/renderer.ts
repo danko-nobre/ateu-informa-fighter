@@ -4,6 +4,7 @@ import type { RenderAssets } from "./assets-types";
 import {
   drawCockatoos,
   drawConspiracyWeb,
+  drawHistoryRewrite,
   drawJets,
   drawParticles,
   drawProjectiles,
@@ -65,6 +66,10 @@ export function renderGame(
 
   if (state.conspiracyWeb) {
     drawConspiracyWeb(ctx, state.conspiracyWeb, state.tick);
+  }
+
+  if (state.historyRewrite) {
+    drawHistoryRewrite(ctx, state.historyRewrite);
   }
 
   drawShockwaves(ctx, state.shockwaves);

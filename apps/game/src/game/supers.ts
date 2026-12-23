@@ -138,6 +138,18 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     return;
   }
 
+  if (opp.id === "brasao_armas") {
+    startHyperCutin(
+      state,
+      fighter,
+      "A HISTÓRIA NÃO CONTADA!!",
+      "A DITADURA NUNCA EXISTIU • EU TRABALHO SOZINHO!!",
+      "#991b1b",
+      { kind: "brasao_history" },
+    );
+    return;
+  }
+
   if (opp.id === "grande_lider") {
     if (rng() < 0.25) {
       startHyperCutin(
@@ -436,6 +448,68 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
             text: "$",
             kind: "golden_coin",
             life: 110,
+          },
+        });
+      }
+      return;
+    }
+
+    case "brasao_history": {
+      addSpeech(
+        state,
+        fighter.side,
+        "EU TRABALHO SOZINHO!! A DITADURA NUNCA EXISTIU!!",
+        "#fef9c3",
+        "#7f1d1d",
+        130,
+      );
+      emitSfx(state, "thunder");
+      state.shake = 18;
+      state.historyRewrite = {
+        owner: fighter.side,
+        timer: 165,
+        maxTimer: 165,
+      };
+      emitChat(
+        state,
+        '📖 BRASÃO REESCREVEU A HISTÓRIA: "NÃO ENCONTRAMOS EVIDÊNCIAS DE QUE ESSE PERSONAGEM PARTICIPOU DA LUTA!"',
+        {
+          name: "brasao_de_armas",
+          color: "#ef4444",
+        },
+      );
+      for (const k of [0, 1]) {
+        scheduleAction(state, k * 24, {
+          kind: "spawn_stampede",
+          entry: {
+            owner: fighter.side,
+            sheetKey: "brasao_armas",
+            x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+            y: GROUND_Y,
+            vx: fighter.facing * (8.6 + k * 1.4),
+            hasHit: false,
+          },
+        });
+      }
+      const chapters = ["PESQUISA!", "ROTEIRO!", "EDIÇÃO!", "DIREÇÃO!"] as const;
+      for (let i = 0; i < chapters.length; i++) {
+        const dropX = 135 + i * 215 + (rng() * 44 - 22);
+        scheduleAction(state, i * 11, {
+          kind: "spawn_projectile",
+          sfx: "whiff",
+          projectile: {
+            owner: fighter.side,
+            x: dropX,
+            y: -26,
+            vx: fighter.facing * 1.5,
+            vy: 6.4,
+            gravity: 0.22,
+            w: 54,
+            h: 44,
+            dmg: 10,
+            text: chapters[i] ?? "FONTE!",
+            kind: "book",
+            life: 96,
           },
         });
       }

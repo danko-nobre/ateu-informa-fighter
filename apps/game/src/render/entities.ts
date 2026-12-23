@@ -2,6 +2,7 @@ import { ARENA_HEIGHT, ARENA_WIDTH, GROUND_Y } from "../game/constants";
 import type {
   CockatooEntity,
   ConspiracyWebEntity,
+  HistoryRewriteEntity,
   JetEntity,
   Particle,
   Projectile,
@@ -400,6 +401,41 @@ export function drawConspiracyWeb(
     }
   }
 
+  ctx.restore();
+}
+
+export function drawHistoryRewrite(
+  ctx: CanvasRenderingContext2D,
+  rewrite: Readonly<HistoryRewriteEntity>,
+): void {
+  const fade = Math.min(1, rewrite.timer / 24);
+  ctx.save();
+  ctx.globalAlpha = fade * 0.9;
+
+  ctx.fillStyle = "rgba(245, 222, 179, 0.24)";
+  ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+
+  ctx.strokeStyle = "rgba(120, 53, 15, 0.55)";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(18, 86, ARENA_WIDTH - 36, ARENA_HEIGHT - 104);
+
+  ctx.fillStyle = "rgba(254, 243, 199, 0.92)";
+  ctx.strokeStyle = "#991b1b";
+  ctx.lineWidth = 3;
+  ctx.fillRect(ARENA_WIDTH / 2 - 340, 102, 680, 54);
+  ctx.strokeRect(ARENA_WIDTH / 2 - 340, 102, 680, 54);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#991b1b";
+  ctx.font = "900 13px monospace";
+  ctx.fillText("REGISTRO HISTÓRICO OFICIAL • FONTE: CONFIA NO PAI", ARENA_WIDTH / 2, 122);
+  ctx.fillStyle = "#1c1917";
+  ctx.font = "900 12px monospace";
+  ctx.fillText(
+    '"NÃO ENCONTRAMOS EVIDÊNCIAS DE QUE ESSE PERSONAGEM PARTICIPOU DA LUTA."',
+    ARENA_WIDTH / 2,
+    144,
+  );
   ctx.restore();
 }
 

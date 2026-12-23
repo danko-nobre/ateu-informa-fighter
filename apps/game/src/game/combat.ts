@@ -236,6 +236,31 @@ export function applyDamage(
     return;
   }
 
+  if (
+    !defender.isPlayer &&
+    defender.opp?.id === "brasao_armas" &&
+    dmg >= 8 &&
+    defender.hp > dmg &&
+    rng() < 0.16
+  ) {
+    defender.state = "block";
+    defender.stateTimer = 0;
+    defender.stateDur = 14;
+    defender.meter = Math.min(MAX_METER, defender.meter + 12);
+    emitSfx(state, "block");
+    spawnParticles(state, rng, hitX, hitY, "#facc15", 14, 5.5);
+    addSpeech(
+      state,
+      defender.side,
+      "NÃO EXISTIU!! FONTE: CONFIA NO PAI!!",
+      "#fef9c3",
+      "#991b1b",
+      85,
+    );
+    addFloatingText(state, defender.x, defender.y - 178, "NÃO EXISTIU! (+REF)", "#facc15", 17);
+    return;
+  }
+
   defender.hp = Math.max(0, defender.hp - dmg);
   defender.vx = (attacker.x < defender.x ? 1 : -1) * knockX;
   if (knockY) defender.vy = knockY;

@@ -57,7 +57,7 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
   {
     oppId: "velho_fascista",
     code: "1a",
-    x: 96,
+    x: 84,
     y: 334,
     briefing:
       "Direto do além com cachimbo em brasa, espalhando conspirações sobre fetos na Pepsi, vacina e pandemia.",
@@ -65,18 +65,27 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
   {
     oppId: "nando_duo",
     code: "1b",
-    x: 186,
-    y: 256,
+    x: 152,
+    y: 258,
     briefing:
       "A dupla olavista no cavalinho tenta atropelar o canal com um Mustang de fibra de vidro batido e riffs de guitarra.",
   },
   {
     oppId: "pavanaton",
     code: "1c",
-    x: 248,
-    y: 328,
+    x: 204,
+    y: 356,
     briefing:
       "O Faraó do Capital chega coberto de ouro com sua pirâmide de argumentos e teorias absurdas sobre o início da vida.",
+  },
+  {
+    oppId: "brasao_armas",
+    code: "1d",
+    x: 254,
+    y: 256,
+    isBoss: true,
+    briefing:
+      "Elmo templário, terno preto e Mitologia Soviética embaixo do braço: nega a ditadura, invoca cavaleiros e reescreve a história.",
   },
   {
     oppId: "tijolo",
