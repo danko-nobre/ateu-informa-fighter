@@ -11,19 +11,19 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     hp: 96,
     speed: 3.6,
     aggr: 0.48,
-    specialName: "BAFORADA DO COF!!",
+    specialName: "BAFORADA FILOSÓFICA!!",
     specialType: "pipe_smoke",
     projText: "GLOBALISTAS!!",
     taunts: [
       "VOCÊ É BURRO, MAS NÃO PRECISA CONTINUAR SENDO!",
       "VOCÊ É UM ANALFABETO FUNCIONAL!!",
       "A PEPSI USA FETOS ABORTADOS!!",
-      "A TERRA É PLANA?! VOCÊ NÃO ESTÁ PREPARADO!",
+      "A TERRA É PLANA!",
       "TUDO CULPA DO FORO DE SÃO PAULO!!",
       "COMPRE MEU CURSO DO ALÉM!!",
     ],
     winQuote:
-      "Você não está preparado para esta conversa! Tudo faz parte do Foro de São Paulo — agora assine o COF do além e pare de tomar Pepsi!",
+      "Você não está preparado para esta conversa! Tudo faz parte do Foro de São Paulo - agora assine o COF do além e pare de tomar Pepsi!",
     pedroWinQuote:
       "Anos desmontando esse charlatanismo olavista no canal: negou pandemia, negou vacina, falou de feto na Pepsi e hoje só sobrou o cachimbo!",
   },
@@ -44,15 +44,14 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "PARA DE APERTAR MEU SACO, SUPER TEEN!!",
       "QUE PORCARIA É ESSA?!",
       "TÁ NA GARANTIA DA SHOPEE!!",
-      "WAGNER, PEGA A GUITARRA!!",
+      "SUPER TEEN, PEGA A GUITARRA!!",
       "A FIBRA DE VIDRO AGUENTA!!",
-      "REVIEW NOTA ZERO!!",
       "NÃO É OPALA, É MUSTANG!!",
     ],
     winQuote:
-      "Review nota zero! Mais um produto reprovado! Wagner, pode embalar que eu avisei que era de fibra de vidro!",
+      "Review nota zero! Mais um produto reprovado! Super Teen, pode embalar que eu avisei que era de fibra de vidro!",
     pedroWinQuote:
-      "Dois olavistas no cavalinho tentando vender curso com um Mustang de fibra de vidro batido! Ninguém vai pautar esse canal!",
+      "Dois olavistas no cavalinho tentando vender curso com um Mustang de fibra de vidro batido! Não é possível!",
   },
   {
     id: "pavanaton",
@@ -89,13 +88,12 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     hp: 114,
     speed: 3.9,
     aggr: 0.62,
-    specialName: "SAMURAI É INFERIOR!!",
+    specialName: "FONTE: CONFIA NO PAI!!",
     specialType: "templar_lore",
     projText: "FONTE: CONFIA!",
     taunts: [
       "BOM MESMO ERA NO BRASIL IMPÉRIO...",
       "NÃO EXISTIU DITADURA!!",
-      "SAMURAI É INFERIOR A CAVALEIRO!!",
       "A ESCRAVIDÃO É CULPA DOS AFRICANOS!!",
       "OS ESPARTANOS ERAM GAYS E EU PROVO!!",
       "FONTE: CONFIA NO PAI!!",
@@ -104,7 +102,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     winQuote:
       "Eu gostaria de agradecer ao meu melhor amigo, parceiro e sócio... eu mesmo. Não encontramos evidências de que você participou desta luta.",
     pedroWinQuote:
-      "Revisionismo histórico de YouTube vestido de templário! Ditadura não existiu, escravidão é culpa dos africanos e a fonte é 'confia no pai' — vai estudar história de verdade!",
+      'Revisionismo histórico de YouTube vestido de templário! Fica aí dizendo que "Ditadura não existiu" e que "escravidão é culpa dos africanos", mas a fonte é \'confia\' - vai estudar história de verdade!',
   },
   {
     id: "tijolo",
@@ -121,7 +119,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     projText: "O CAPITAL!",
     taunts: ["BASED!", "MOGGADO!", "LULA NEOLIBERAL!", "NUNCA FEZ NADA!", "CHAMEI A CACATUA!"],
     winQuote:
-      "Moggado! O governo Lula é neoliberal e nunca fez nada — agora segura a Cacatua vindo apaziguar depois que eu já bati!",
+      "Moggado! O governo Lula é neoliberal e nunca fez nada pelo povo brasileiro - agora segura a Cacatua vindo apaziguar depois que eu já te espanquei!",
     pedroWinQuote:
       "Moleque de DCE que nunca leu Lênin, surfa no antipetismo e ainda chama a Cacatua pra fingir que é o adulto na sala!",
   },
@@ -142,7 +140,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     winQuote:
       "Superioridade aérea no Twitter! Mais um nome da esquerda fritado a mísseis de antipetismo!",
     pedroWinQuote:
-      "Ficam 24 horas no Twitter repetindo discurso do MBL de 2013 achando que vão fazer revolução de caça F-50! Youtuber é sensível a view!",
+      "Ficam 24 horas no Twitter repetindo discurso do MBL de 2013 achando que vão fazer revolução de caça F-50!",
   },
   {
     id: "krupskaia",
@@ -164,7 +162,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "ISSO É CONCILIAÇÃO!",
     ],
     winQuote:
-      "Já subi thread de 64 tweets com foto de anime destruindo sua reputação — ou lambe o Grande Líder ou tá cancelado!",
+      "Já subi thread de 64 tweets com foto de anime destruindo sua reputação - ou lambe as bolas do Grande Líder ou tá cancelado!",
     pedroWinQuote:
       "A tática de sempre: fritam qualquer figura da esquerda que não bajula o caudilho, fingindo revolução no DCE! Ninguém vai pautar esse canal!",
   },
@@ -181,11 +179,11 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     specialName: "RATIO + L + RGB!",
     specialType: "ratio",
     projText: "RATIO + L",
-    taunts: ["PRINTADO PRO DISCORD!", "UWU REVOLUÇÃO!", "VOU DESINSCREVER!", "VAI CHORAR?"],
+    taunts: ["PRINTADO PRO DISCORD!", "UwU REVOLUÇÃO!", "VOU DESINSCREVER!", "VAI CHORAR?"],
     winQuote:
-      "Printei pro Discord e organizei desinscrição em massa! Ratio + L, conciliação não passa aqui UwU!",
+      "Printei pro Discord e organizei desinscrição em massa lá no Reddit! Ratio + L, conciliação não passa aqui UwU!",
     pedroWinQuote:
-      "Moleque de foto de anime que jura que vai pegar em armas mas nunca leu Lênin — e acha que ameaçar desinscrição vai pautar esse canal!",
+      "Moleque de foto de anime que jura que vai pegar em armas mas nunca leu Lênin - e acha que ameaçar desinscrição vai pautar esse canal!",
   },
   {
     id: "capitao_burnout",
@@ -209,7 +207,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     winQuote:
       "Pessoal, eu sou o adulto na sala... não vou me meter em briga de internet porque tô sem bateria.",
     pedroWinQuote:
-      "Tomou facada nas costas do Grande Líder, fingiu que era o adulto na sala e me largou segurando a porrada sozinho! Conciliador não — vendido! Tô usando o argumento filosófico de Xenofonte!",
+      "Tomou facada nas costas do Grande Líder, fingiu que era o adulto na sala e me largou segurando a porrada sozinho! Conciliador não - vendido! Tô usando o argumento filosófico de Xenofonte!",
   },
   {
     id: "grande_lider",
@@ -228,7 +226,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "CARL SCHMITT É GIGANTE!",
       "NEOLIBERAL!",
       "E O PATÊ HEIN?!",
-      "LULA NEOLIBERAL!",
+      "LULA É NEOLIBERAL!",
       "ISSO É DESVIO ELEITOREIRO!",
       "RACHE IMEDIATAMENTE!",
       "FALTA LÍDER!",
@@ -262,7 +260,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     winQuote:
       "O Plano Quinquenal do caudilhismo prevaleceu! Quem não baixar a bola pro Grande Líder vai pra Sibéria com CLT!",
     pedroWinQuote:
-      "ZERADO!! Quatro anos desmontando olavismo, esquerdismo infantil, covardia de adulto na sala e caudilhismo oportunista! E de vez em quando a gente fala grego. Beijo no coração de todos, falou, valeu, até mais!",
+      "ZERADO!! Quatro anos desmontando olavismo, esquerdismo infantil, covardia de adulto na sala e caudilhismo oportunista! Beijo no coração de todos, falou, valeu, até mais!",
   },
 ];
 
@@ -337,7 +335,7 @@ export const PEDRO_RANTS: readonly PedroRant[] = [
     orb: "TE ESFAQUEAR!!!",
   },
   { text: "CÍNICO DO CARALHO!!!", voice: "pedro_cinico", orb: "CÍNICO DO CARALHO!" },
-  { text: "CADELA DO YOUTUBER!", voice: "pedro_cadela", orb: "CADELA DO YOUTUBER!" },
+  { text: "CADELA DE YOUTUBER!", voice: "pedro_cadela", orb: "CADELA DE YOUTUBER!" },
 ];
 
 export const CHAT_NICKS: readonly ChatAuthor[] = [

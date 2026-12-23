@@ -12,7 +12,7 @@ import { addFloatingText, addSpeech, getFighterBySide, pickRandom, scheduleActio
 import type { Fighter, GameState, Rng, SheetKey, SuperCutinPayload } from "./types";
 
 const COCKATOO_LINES = [
-  "PAREM DE BRIGAR IMEDIATAMENTE!! (DEPOIS QUE EU JÁ BATI!!)",
+  "PAREM DE BRIGAR IMEDIATAMENTE!!",
   "SOU O ADULTO NA SALA!! VESTE A CAMISADE!!",
   "VAMOS APAZIGUAR OS ÂNIMOS AGORA QUE SÓ UM LADO APANHOU!!",
 ] as const;
@@ -189,7 +189,7 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     startHyperCutin(
       state,
       fighter,
-      "BOTNET UWU + RATIO!!",
+      "BOTNET UwU + RATIO!!",
       "CHUVA DE TECLADOS RGB + RAID DO DISCORD!!",
       "#9333ea",
       { kind: "stalin_kawaii_super" },
@@ -455,14 +455,7 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
     }
 
     case "brasao_history": {
-      addSpeech(
-        state,
-        fighter.side,
-        "EU TRABALHO SOZINHO!! A DITADURA NUNCA EXISTIU!!",
-        "#fef9c3",
-        "#7f1d1d",
-        130,
-      );
+      addSpeech(state, fighter.side, "A DITADURA NUNCA EXISTIU!!", "#fef9c3", "#7f1d1d", 130);
       emitSfx(state, "thunder");
       state.shake = 18;
       state.historyRewrite = {

@@ -15,7 +15,7 @@ const GRANDE_LIDER_ACCUSATIONS = [
   "CARL SCHMITT É GIGANTE!",
   "NEOLIBERAL!",
   "E O PATÊ HEIN?!",
-  "LULA NEOLIBERAL!",
+  "LULA É NEOLIBERAL!",
   "ISSO É DESVIO ELEITOREIRO!",
   "RACHE IMEDIATAMENTE!",
   "FALTA LÍDER!",
@@ -41,9 +41,8 @@ const NANDO_MUSTANG_LINES = [
 const NANDO_RIFF_LINES = [
   "PARA DE APERTAR MEU SACO, SUPER TEEN!!",
   "QUE PORCARIA É ESSA?!",
-  "REVIEW NOTA ZERO!!",
   "SOLO DA INDIGNAÇÃO!!",
-  "WAGNER, AUMENTA O SOM!!",
+  "SUPER TEEN, AUMENTA O SOM!!",
 ] as const;
 
 const PAVANATON_COIN_LINES = [
@@ -313,7 +312,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
   if (opp.specialType === "templar_lore") {
     emitSfx(state, "special");
     if (rng() < 0.55) {
-      addSpeech(state, fighter.side, "SAMURAI É INFERIOR A CAVALEIRO!!", "#fef9c3", "#991b1b", 95);
+      addSpeech(state, fighter.side, "FONTE: CONFIA NO PAI!!", "#fef9c3", "#991b1b", 95);
       state.stampede.push({
         owner: fighter.side,
         sheetKey: "brasao_armas",
@@ -439,7 +438,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         life: 92,
       });
     } else {
-      addSpeech(state, fighter.side, "SPAM NO X!! L + RATIO + UWU!!", "#f5d0fe", "#6b21a8");
+      addSpeech(state, fighter.side, "SPAM NO X!! L + RATIO + UwU!!", "#f5d0fe", "#6b21a8");
       const tags = ["L!", "RATIO!", "UWU!"] as const;
       for (let i = 0; i < tags.length; i++) {
         scheduleAction(state, i * 6, {
