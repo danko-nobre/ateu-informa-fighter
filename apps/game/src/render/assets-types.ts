@@ -14,6 +14,7 @@ export interface RenderAssets {
   readonly pracaStage: HTMLImageElement;
   readonly nileStage: HTMLImageElement;
   readonly fxAtlas: HTMLImageElement;
+  readonly fxSpecials: HTMLImageElement;
 }
 
 export function isImageReady(img: HTMLImageElement | undefined): img is HTMLImageElement {

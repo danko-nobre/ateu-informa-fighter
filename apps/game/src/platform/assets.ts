@@ -8,15 +8,15 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
   pedro: { url: assetUrl("/sprites/fighters/pedro.png?v=11"), cols: 4, rows: 4, cell: 256 },
   tijolo: { url: assetUrl("/sprites/fighters/tijolo.png?v=11"), cols: 4, rows: 4, cell: 256 },
   f50: { url: assetUrl("/sprites/fighters/f50.png?v=11"), cols: 4, rows: 4, cell: 256 },
-  krupskaia: { url: assetUrl("/sprites/fighters/krupskaia.png?v=22"), cols: 4, rows: 4, cell: 256 },
+  krupskaia: { url: assetUrl("/sprites/fighters/krupskaia.png?v=23"), cols: 4, rows: 4, cell: 256 },
   stalin_kawaii: {
-    url: assetUrl("/sprites/fighters/stalin_kawaii.png?v=10"),
+    url: assetUrl("/sprites/fighters/stalin_kawaii.png?v=11"),
     cols: 4,
     rows: 4,
     cell: 256,
   },
   capitao_burnout: {
-    url: assetUrl("/sprites/fighters/capitao_burnout.png?v=10"),
+    url: assetUrl("/sprites/fighters/capitao_burnout.png?v=11"),
     cols: 4,
     rows: 4,
     cell: 256,
@@ -81,5 +81,6 @@ export function createAssetStore(): RenderAssets {
     pracaStage: loadImage(assetUrl("/stages/praca_vermelha/background.jpg?v=7")),
     nileStage: loadImage(assetUrl("/stages/vale_do_nilo/background.webp?v=1")),
     fxAtlas: loadImage(assetUrl("/sprites/fx/atlas.png?v=7")),
+    fxSpecials: loadImage(assetUrl("/sprites/fx/specials.png?v=1")),
   };
 }

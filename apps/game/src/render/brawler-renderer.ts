@@ -359,7 +359,7 @@ function drawProjectiles(
     const y = pr.y - 68;
     const dir = Math.sign(pr.vx) || 1;
     if (pr.kind === "coin") {
-      drawGoldenCoin(ctx, x, y, state.tick, 19);
+      drawGoldenCoin(ctx, assets, x, y, state.tick, 22);
     } else {
       const fxCol: 0 | 1 | 2 = pr.kind === "word" ? 0 : pr.kind === "sectario" ? 1 : 2;
       const label = pr.kind === "word" ? "FATOS!" : pr.kind === "note" ? "NOTA!" : "SECTÁRIO!";

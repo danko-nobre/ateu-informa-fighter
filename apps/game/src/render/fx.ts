@@ -12,14 +12,35 @@ export interface ParticleLike {
 
 export function drawGoldenCoin(
   ctx: CanvasRenderingContext2D,
+  assets: RenderAssets,
   x: number,
   y: number,
   tick: number,
   radius = 22,
 ): void {
-  const spinW = Math.max(radius * 0.36, radius * Math.abs(Math.cos(tick * 0.28)));
+  const spinRatio = Math.max(0.28, Math.abs(Math.cos(tick * 0.22)));
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));
+  if (isImageReady(assets.fxSpecials)) {
+    const size = radius * 2.45;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.scale(spinRatio, 1);
+    ctx.drawImage(
+      assets.fxSpecials,
+      0,
+      FX_CELL,
+      FX_CELL,
+      FX_CELL,
+      -size / 2,
+      -size / 2,
+      size,
+      size,
+    );
+    ctx.restore();
+    return;
+  }
+  const spinW = radius * spinRatio;
   ctx.fillStyle = "#facc15";
   ctx.strokeStyle = "#92400e";
   ctx.lineWidth = Math.max(3, Math.round(radius * 0.18));

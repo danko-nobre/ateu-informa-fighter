@@ -68,7 +68,7 @@ export function renderGame(
   }
 
   drawShockwaves(ctx, state.shockwaves);
-  drawTanks(ctx, state.tanks);
+  drawTanks(ctx, state.tanks, assets);
   drawCockatoos(ctx, state.cockatoos, state.tick, assets);
   drawStampede(ctx, state.stampede, state.tick, assets);
 

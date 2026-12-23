@@ -16,6 +16,46 @@ import { drawEnergyOrb, drawGoldenCoin, drawParticleList } from "./fx";
 
 const FX_CELL = 256;
 
+function drawProjectileLabel(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  y: number,
+  color: string,
+  fontSize = 12,
+): void {
+  if (!text) return;
+  ctx.font = `900 ${fontSize}px monospace`;
+  ctx.textAlign = "center";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 5;
+  ctx.strokeStyle = "#090b10";
+  ctx.strokeText(text, 0, y);
+  ctx.fillStyle = color;
+  ctx.fillText(text, 0, y);
+}
+
+function drawSpecialSprite(
+  ctx: CanvasRenderingContext2D,
+  assets: RenderAssets,
+  col: number,
+  row: number,
+  size: number,
+): boolean {
+  if (!isImageReady(assets.fxSpecials)) return false;
+  ctx.drawImage(
+    assets.fxSpecials,
+    col * FX_CELL,
+    row * FX_CELL,
+    FX_CELL,
+    FX_CELL,
+    -size / 2,
+    -size / 2,
+    size,
+    size,
+  );
+  return true;
+}
+
 export function drawJets(
   ctx: CanvasRenderingContext2D,
   jets: readonly JetEntity[],
@@ -47,305 +87,164 @@ export function drawProjectiles(
     ctx.translate(Math.round(pr.x), Math.round(pr.y));
     const dir = Math.sign(pr.vx) || 1;
 
-    if (ready) {
-      if (pr.kind === "missile") {
-        ctx.rotate(Math.PI / 2);
-        ctx.drawImage(assets.fxAtlas, 3 * FX_CELL, 0, FX_CELL, FX_CELL, -42, -42, 84, 84);
-      } else if (pr.kind === "hmissile") {
-        ctx.scale(dir, 1);
-        ctx.drawImage(assets.fxAtlas, 3 * FX_CELL, 0, FX_CELL, FX_CELL, -44, -44, 88, 88);
-      } else if (pr.kind === "book") {
-        ctx.rotate(tick * 0.22 * dir);
-        ctx.drawImage(assets.fxAtlas, 3 * FX_CELL, FX_CELL, FX_CELL, FX_CELL, -38, -38, 76, 76);
-      } else if (pr.kind === "pipe_smoke") {
-        const pulse = 1 + Math.sin(tick * 0.35) * 0.08;
-        ctx.save();
-        ctx.scale(dir * pulse, pulse);
+    if (pr.kind === "missile" && ready) {
+      ctx.rotate(Math.PI / 2);
+      ctx.drawImage(assets.fxAtlas, 3 * FX_CELL, 0, FX_CELL, FX_CELL, -42, -42, 84, 84);
+    } else if (pr.kind === "hmissile" && ready) {
+      ctx.scale(dir, 1);
+      ctx.drawImage(assets.fxAtlas, 3 * FX_CELL, 0, FX_CELL, FX_CELL, -44, -44, 88, 88);
+    } else if (pr.kind === "book" && ready) {
+      ctx.rotate(tick * 0.22 * dir);
+      ctx.drawImage(assets.fxAtlas, 3 * FX_CELL, FX_CELL, FX_CELL, FX_CELL, -38, -38, 76, 76);
+    } else if (pr.kind === "pipe_smoke") {
+      const pulse = 1 + Math.sin(tick * 0.32) * 0.08;
+      ctx.save();
+      ctx.scale(dir * pulse, pulse);
+      if (!drawSpecialSprite(ctx, assets, 2, 0, 96)) {
         ctx.fillStyle = "rgba(120, 113, 108, 0.52)";
         ctx.beginPath();
         ctx.arc(-28, 4, 22, 0, Math.PI * 2);
         ctx.arc(0, -4, 28, 0, Math.PI * 2);
         ctx.arc(26, 2, 24, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "rgba(214, 211, 209, 0.65)";
-        ctx.beginPath();
-        ctx.arc(-14, -2, 16, 0, Math.PI * 2);
-        ctx.arc(14, -3, 18, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-
-        if (pr.text) {
-          ctx.font = "900 13px monospace";
-          ctx.textAlign = "center";
-          ctx.lineJoin = "round";
-          ctx.lineWidth = 5;
-          ctx.strokeStyle = "#1c1917";
-          ctx.strokeText(pr.text, 0, 5);
-          ctx.fillStyle = "#f5f5f4";
-          ctx.fillText(pr.text, 0, 5);
-        }
-      } else if (pr.kind === "fake_mustang") {
-        ctx.save();
-        ctx.scale(dir, 1);
-
-        ctx.fillStyle = "rgba(156, 163, 175, 0.45)";
-        const puff = (tick % 12) * 1.4;
-        ctx.beginPath();
-        ctx.arc(46 - puff * 0.5, -18 - puff * 0.6, 8 + puff * 0.25, 0, Math.PI * 2);
-        ctx.arc(38 - puff * 0.3, -24 - puff * 0.8, 6 + puff * 0.2, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = "#64748b";
-        ctx.strokeStyle = "#09090b";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(-54, 10);
-        ctx.lineTo(-54, -8);
-        ctx.lineTo(-30, -10);
-        ctx.lineTo(-14, -24);
-        ctx.lineTo(18, -24);
-        ctx.lineTo(30, -10);
-        ctx.lineTo(52, -7);
-        ctx.lineTo(48, 2);
-        ctx.lineTo(54, 10);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(-52, -6, 98, 4);
-        ctx.fillRect(-12, -21, 28, 10);
-
-        ctx.fillStyle = "#38bdf8";
-        ctx.fillRect(-10, -19, 12, 7);
-        ctx.fillRect(5, -19, 10, 7);
-
-        ctx.fillStyle = "#facc15";
-        ctx.fillRect(46, -4, 7, 5);
-        ctx.fillStyle = "#ef4444";
-        ctx.fillRect(-54, -4, 5, 5);
-
-        ctx.strokeStyle = "#f97316";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(42, -9);
-        ctx.lineTo(48, -1);
-        ctx.lineTo(43, 6);
-        ctx.stroke();
-
-        for (const wx of [-32, 28]) {
-          ctx.fillStyle = "#111827";
-          ctx.beginPath();
-          ctx.arc(wx, 12, 11, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "#000";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.fillStyle = "#cbd5e1";
-          ctx.beginPath();
-          ctx.arc(wx, 12, 5, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.restore();
-
-        if (pr.text) {
-          ctx.font = "900 13px monospace";
-          ctx.textAlign = "center";
-          ctx.lineJoin = "round";
-          ctx.lineWidth = 5;
-          ctx.strokeStyle = "#09090b";
-          ctx.strokeText(pr.text, 0, -32);
-          ctx.fillStyle = "#facc15";
-          ctx.fillText(pr.text, 0, -32);
-        }
-      } else if (pr.kind === "guitar_note") {
-        const pulse = 1 + Math.sin(tick * 0.45) * 0.12;
-        ctx.save();
-        ctx.scale(pulse, pulse);
-        ctx.fillStyle = "rgba(250, 204, 21, 0.25)";
-        ctx.beginPath();
-        ctx.arc(0, 0, 24, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#22d3ee";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.arc(0, 0, 20, tick * 0.2, tick * 0.2 + Math.PI * 1.4);
-        ctx.stroke();
-        ctx.font = "900 28px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = "#090b10";
-        ctx.strokeText(pr.text, 0, 1);
-        ctx.fillStyle = "#facc15";
-        ctx.fillText(pr.text, 0, 1);
-        ctx.restore();
-      } else if (pr.kind === "shopee_box") {
-        ctx.save();
-        ctx.rotate(Math.sin(tick * 0.25) * 0.14);
-        ctx.fillStyle = "#c27838";
-        ctx.strokeStyle = "#29180a";
-        ctx.lineWidth = 3;
-        ctx.fillRect(-26, -24, 52, 48);
-        ctx.strokeRect(-26, -24, 52, 48);
-        ctx.fillStyle = "#f97316";
-        ctx.fillRect(-26, -6, 52, 11);
-        ctx.fillRect(-6, -24, 12, 48);
-        ctx.fillStyle = "#fef3c7";
-        ctx.fillRect(-20, -19, 16, 10);
-        ctx.fillStyle = "#fff";
-        ctx.font = "900 13px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("S", 0, 0);
-        ctx.restore();
-        if (pr.text) {
-          ctx.font = "900 11px monospace";
-          ctx.textAlign = "center";
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = "#090b10";
-          ctx.strokeText(pr.text, 0, -32);
-          ctx.fillStyle = "#fb923c";
-          ctx.fillText(pr.text, 0, -32);
-        }
-      } else if (pr.kind === "mustang_part") {
-        ctx.save();
-        ctx.rotate(tick * 0.35 * dir);
-        ctx.fillStyle = "#64748b";
-        ctx.strokeStyle = "#090b10";
-        ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(-20, -8);
-        ctx.lineTo(16, -12);
-        ctx.lineTo(22, 6);
-        ctx.lineTo(-14, 10);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.strokeStyle = "#f97316";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(-6, -9);
-        ctx.lineTo(4, 2);
-        ctx.lineTo(-2, 9);
-        ctx.stroke();
-        ctx.restore();
-      } else if (pr.kind === "mega_wave") {
-        ctx.save();
-        ctx.scale(dir, 1);
-        for (const ring of [0, 1, 2]) {
-          const rad = 16 + ring * 13 + Math.sin(tick * 0.4 + ring) * 3;
-          ctx.strokeStyle = ring === 0 ? "#fde047" : ring === 1 ? "#fb7185" : "#e11d48";
-          ctx.lineWidth = 4 - ring * 0.8;
-          ctx.beginPath();
-          ctx.arc(-10, 0, rad, -Math.PI * 0.42, Math.PI * 0.42);
-          ctx.stroke();
-        }
-        ctx.restore();
-        if (pr.text) {
-          ctx.font = "900 12px monospace";
-          ctx.textAlign = "center";
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = "#090b10";
-          ctx.strokeText(pr.text, 0, -28);
-          ctx.fillStyle = "#fde047";
-          ctx.fillText(pr.text, 0, -28);
-        }
-      } else if (pr.kind === "cancel_tweet") {
-        ctx.save();
-        ctx.fillStyle = "#0f172a";
-        ctx.strokeStyle = "#e11d48";
-        ctx.lineWidth = 2.5;
-        ctx.fillRect(-52, -20, 104, 40);
-        ctx.strokeRect(-52, -20, 104, 40);
-        ctx.fillStyle = "#e11d48";
-        ctx.fillRect(-52, -20, 104, 7);
-        ctx.fillStyle = "#f43f5e";
-        ctx.beginPath();
-        ctx.arc(44, -14, 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#fff";
-        ctx.font = "900 9px monospace";
-        ctx.textAlign = "center";
-        ctx.fillText("X", 44, -11);
-        ctx.font = "900 11px monospace";
-        ctx.fillStyle = "#f8fafc";
-        ctx.fillText(pr.text, 0, 8);
-        ctx.restore();
-      } else if (pr.kind === "rgb_keyboard") {
-        ctx.save();
-        ctx.rotate(tick * 0.28 * dir);
-        ctx.fillStyle = "#18181b";
-        ctx.strokeStyle = "#09090b";
-        ctx.lineWidth = 2.5;
-        ctx.fillRect(-36, -13, 72, 26);
-        ctx.strokeRect(-36, -13, 72, 26);
-        const rgbColors = [
-          "#ef4444",
-          "#facc15",
-          "#22c55e",
-          "#22d3ee",
-          "#a855f7",
-          "#ec4899",
-        ] as const;
-        for (let k = 0; k < 6; k++) {
-          const colorIdx = (k + Math.floor(tick / 3)) % rgbColors.length;
-          ctx.fillStyle = rgbColors[colorIdx] ?? "#22d3ee";
-          ctx.fillRect(-30 + k * 10.5, -8, 8, 6);
-          ctx.fillRect(-30 + k * 10.5, 1, 8, 6);
-        }
-        ctx.restore();
-        if (pr.text) {
-          ctx.font = "900 11px monospace";
-          ctx.textAlign = "center";
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = "#090b10";
-          ctx.strokeText(pr.text, 0, -22);
-          ctx.fillStyle = "#e879f9";
-          ctx.fillText(pr.text, 0, -22);
-        }
-      } else if (pr.kind === "ratio_spam") {
-        ctx.save();
-        ctx.fillStyle = "#581c87";
-        ctx.strokeStyle = "#22d3ee";
-        ctx.lineWidth = 2.5;
-        ctx.fillRect(-36, -13, 72, 26);
-        ctx.strokeRect(-36, -13, 72, 26);
-        ctx.fillStyle = "#fef08a";
-        ctx.font = "900 12px monospace";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(pr.text, 0, 1);
-        ctx.restore();
-      } else if (pr.kind === "golden_coin") {
-        ctx.restore();
-        drawGoldenCoin(ctx, pr.x, pr.y, tick, 22);
-        continue;
-      } else {
-        const fxCol: 0 | 1 | 2 =
-          pr.kind === "rant" || pr.kind === "ice"
-            ? 0
-            : pr.kind === "ban" || pr.kind === "sectario"
-              ? 1
-              : 2;
-        const orbSize = pr.kind === "ban" || pr.kind === "sectario" ? 116 : 92;
-        const fontSize = pr.kind === "ban" || pr.kind === "sectario" ? 16 : 13;
-        ctx.restore();
-        drawEnergyOrb(
-          ctx,
-          assets,
-          pr.x,
-          pr.y,
-          dir,
-          tick,
-          fxCol,
-          orbSize,
-          pr.text,
-          pr.kind === "rant" ? "#fef08a" : "#ffffff",
-          fontSize,
-        );
-        continue;
       }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -44, "#f5f5f4", 12);
+    } else if (pr.kind === "fake_mustang") {
+      const bounce = Math.sin(tick * 0.65) * 2;
+      ctx.save();
+      ctx.translate(0, bounce);
+      ctx.scale(dir, 1);
+      if (!drawSpecialSprite(ctx, assets, 0, 0, 144)) {
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(-52, -16, 104, 28);
+      }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -40, "#facc15", 13);
+    } else if (pr.kind === "guitar_note") {
+      const pulse = 1 + Math.sin(tick * 0.42) * 0.1;
+      ctx.save();
+      ctx.scale(pulse, pulse);
+      ctx.rotate(Math.sin(tick * 0.3) * 0.14);
+      if (!drawSpecialSprite(ctx, assets, 3, 0, 72)) {
+        drawProjectileLabel(ctx, pr.text, 4, "#facc15", 26);
+      }
+      ctx.restore();
+    } else if (pr.kind === "shopee_box") {
+      ctx.save();
+      ctx.rotate(Math.sin(tick * 0.25) * 0.14);
+      if (!drawSpecialSprite(ctx, assets, 1, 0, 82)) {
+        ctx.fillStyle = "#c27838";
+        ctx.fillRect(-26, -24, 52, 48);
+      }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -42, "#fb923c", 11);
+    } else if (pr.kind === "mustang_part") {
+      ctx.save();
+      ctx.rotate(tick * 0.35 * dir);
+      ctx.fillStyle = "#64748b";
+      ctx.strokeStyle = "#090b10";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-20, -8);
+      ctx.lineTo(16, -12);
+      ctx.lineTo(22, 6);
+      ctx.lineTo(-14, 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-6, -9);
+      ctx.lineTo(4, 2);
+      ctx.lineTo(-2, 9);
+      ctx.stroke();
+      ctx.restore();
+    } else if (pr.kind === "mega_wave") {
+      const pulse = 1 + Math.sin(tick * 0.4) * 0.08;
+      ctx.save();
+      ctx.scale(dir * pulse, pulse);
+      if (!drawSpecialSprite(ctx, assets, 2, 1, 98)) {
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(-10, 0, 24, -Math.PI * 0.42, Math.PI * 0.42);
+        ctx.stroke();
+      }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -44, "#fde047", 12);
+    } else if (pr.kind === "cancel_tweet") {
+      ctx.save();
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = "#e11d48";
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(-52, -20, 104, 40);
+      ctx.strokeRect(-52, -20, 104, 40);
+      ctx.fillStyle = "#e11d48";
+      ctx.fillRect(-52, -20, 104, 7);
+      ctx.fillStyle = "#f43f5e";
+      ctx.beginPath();
+      ctx.arc(44, -14, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "900 9px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("X", 44, -11);
+      ctx.font = "900 11px monospace";
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText(pr.text, 0, 8);
+      ctx.restore();
+    } else if (pr.kind === "rgb_keyboard") {
+      ctx.save();
+      ctx.rotate(tick * 0.26 * dir);
+      if (!drawSpecialSprite(ctx, assets, 3, 1, 96)) {
+        ctx.fillStyle = "#18181b";
+        ctx.fillRect(-36, -13, 72, 26);
+      }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -36, "#e879f9", 11);
+    } else if (pr.kind === "ratio_spam") {
+      ctx.save();
+      ctx.fillStyle = "#581c87";
+      ctx.strokeStyle = "#22d3ee";
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(-36, -13, 72, 26);
+      ctx.strokeRect(-36, -13, 72, 26);
+      ctx.fillStyle = "#fef08a";
+      ctx.font = "900 12px monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(pr.text, 0, 1);
+      ctx.restore();
+    } else if (pr.kind === "golden_coin") {
+      ctx.restore();
+      drawGoldenCoin(ctx, assets, pr.x, pr.y, tick, 24);
+      continue;
+    } else if (ready) {
+      const fxCol: 0 | 1 | 2 =
+        pr.kind === "rant" || pr.kind === "ice"
+          ? 0
+          : pr.kind === "ban" || pr.kind === "sectario"
+            ? 1
+            : 2;
+      const orbSize = pr.kind === "ban" || pr.kind === "sectario" ? 116 : 92;
+      const fontSize = pr.kind === "ban" || pr.kind === "sectario" ? 16 : 13;
+      ctx.restore();
+      drawEnergyOrb(
+        ctx,
+        assets,
+        pr.x,
+        pr.y,
+        dir,
+        tick,
+        fxCol,
+        orbSize,
+        pr.text,
+        pr.kind === "rant" ? "#fef08a" : "#ffffff",
+        fontSize,
+      );
+      continue;
     }
     ctx.restore();
   }
@@ -504,33 +403,31 @@ export function drawConspiracyWeb(
   ctx.restore();
 }
 
-export function drawTanks(ctx: CanvasRenderingContext2D, tanks: readonly TankEntity[]): void {
+export function drawTanks(
+  ctx: CanvasRenderingContext2D,
+  tanks: readonly TankEntity[],
+  assets: RenderAssets,
+): void {
+  const ready = isImageReady(assets.fxSpecials);
   for (const tk of tanks) {
     ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
     ctx.translate(Math.round(tk.x), Math.round(tk.y));
     ctx.scale(Math.sign(tk.vx) || 1, 1);
+    if (ready) {
+      ctx.drawImage(assets.fxSpecials, FX_CELL, FX_CELL, FX_CELL, FX_CELL, -84, -124, 168, 168);
+      ctx.restore();
+      continue;
+    }
     ctx.fillStyle = "#1c1917";
     ctx.fillRect(-48, -22, 96, 22);
     ctx.strokeStyle = "#000";
     ctx.lineWidth = 3;
     ctx.strokeRect(-48, -22, 96, 22);
-    ctx.fillStyle = "#57534e";
-    for (let wx = -36; wx <= 36; wx += 18) {
-      ctx.fillRect(wx - 5, -16, 10, 10);
-    }
     ctx.fillStyle = "#3f4f26";
     ctx.fillRect(-42, -42, 84, 22);
     ctx.strokeRect(-42, -42, 84, 22);
-    ctx.fillStyle = "#4d5d2b";
-    ctx.fillRect(-24, -64, 46, 24);
-    ctx.strokeRect(-24, -64, 46, 24);
-    ctx.fillStyle = "#364420";
-    ctx.fillRect(20, -58, 42, 10);
-    ctx.strokeRect(20, -58, 42, 10);
-    ctx.fillStyle = "#ef4444";
-    ctx.font = "bold 16px sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("★", -2, -46);
     ctx.restore();
   }
 }
