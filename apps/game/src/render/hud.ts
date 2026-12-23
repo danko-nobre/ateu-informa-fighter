@@ -156,11 +156,29 @@ export function drawHUD(
   });
 
   if (p1.meter >= MAX_METER) {
-    const isGold = state.tick % 12 < 6;
-    traceSlantedRect(ctx, 88, 79, 204, 18, 6);
-    ctx.fillStyle = isGold ? "#facc15" : "#ef4444";
+    const isGold = state.tick % 16 < 8;
+    const kx = 194;
+    const ky = 61;
+    const kw = 60;
+    const kh = 15;
+    ctx.save();
+    ctx.fillStyle = "#090b10";
+    ctx.beginPath();
+    ctx.roundRect(kx, ky + 1.5, kw, kh, 3.5);
     ctx.fill();
-    drawBadgeText(ctx, "ULTIMATE PRONTO! [ESPAÇO]", 192, 88.5, 11, isGold ? "#090b10" : "#ffffff");
+    ctx.fillStyle = isGold ? "#fef08a" : "#0f172a";
+    ctx.strokeStyle = isGold ? "#090b10" : "#facc15";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(kx, ky, kw, kh - 1.5, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = `900 9.5px monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = isGold ? "#090b10" : "#fef08a";
+    ctx.fillText("ESPAÇO", kx + kw / 2, ky + (kh - 1.5) / 2 + 0.5);
+    ctx.restore();
   }
 
   drawArcadeMeterBar(ctx, {
