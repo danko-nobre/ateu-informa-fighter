@@ -342,6 +342,25 @@ describe("combat rules", () => {
     expect(SIZE_CLASS_SPECS.small.chipRatio).toBeGreaterThan(SIZE_CLASS_SPECS.medium.chipRatio);
   });
 
+  it("carries forward lunge momentum, allows hit-cancel chains, and spawns hit bursts", () => {
+    const state = createFightState(0);
+    const holdRight: DirectionalInput = { left: false, right: true, up: false, down: false };
+    state.p1.x = 300;
+    state.p2.x = 390;
+
+    triggerAction(state, state.p1, "punch", holdRight, FIXED_RNG);
+    expect(state.p1.vx).toBeGreaterThan(2);
+
+    for (let i = 0; i < 6; i++) {
+      stepGame(state, holdRight, FIXED_RNG);
+    }
+    expect(state.p1.hasHit).toBe(true);
+    expect(state.hitBursts.length).toBeGreaterThan(0);
+
+    triggerAction(state, state.p1, "kick", holdRight, FIXED_RNG);
+    expect(state.p1.state).toBe("kick");
+  });
+
   it("advances deterministically by tick in stepGame", () => {
     const state = createFightState();
     const startX = state.p1.x;

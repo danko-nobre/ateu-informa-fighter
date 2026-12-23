@@ -14,6 +14,7 @@ import type {
   Fighter,
   FighterSide,
   GameState,
+  HitBurstKind,
   OpponentDefinition,
   Rng,
   ScheduledAction,
@@ -100,6 +101,7 @@ export function createGameState(): GameState {
     p2: createFighter(false, "normal", firstOpp),
     projectiles: [],
     particles: [],
+    hitBursts: [],
     afterimages: [],
     jets: [],
     floatingTexts: [],
@@ -153,6 +155,17 @@ export function spawnParticles(
       maxLife: 30,
     });
   }
+}
+
+export function spawnHitBurst(
+  state: GameState,
+  x: number,
+  y: number,
+  kind: HitBurstKind,
+  facing: 1 | -1,
+): void {
+  const maxLife = kind === "heavy" ? 15 : 11;
+  state.hitBursts.push({ x, y, kind, facing, life: maxLife, maxLife });
 }
 
 export function addFloatingText(

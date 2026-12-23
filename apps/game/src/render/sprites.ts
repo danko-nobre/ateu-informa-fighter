@@ -1,5 +1,6 @@
 import { getFighterDrawSize, getFighterFrameIndex, getFighterSheetKey } from "../game/animation";
 import { GROUND_Y, MAX_METER } from "../game/constants";
+import { getFighterMeleeSpec } from "../game/frame-data";
 import type { Afterimage, CameoLider, Fighter } from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
 
@@ -76,28 +77,46 @@ export function drawFighterSprite(
 
   let scaleX = 1;
   let scaleY = 1;
+  let offX = 0;
   let offY = 0;
   let tilt = 0;
+  const melee = getFighterMeleeSpec(fighter, fighter.state);
+  const inActiveSwing =
+    melee !== null &&
+    fighter.stateTimer >= melee.activeStart &&
+    fighter.stateTimer <= melee.activeEnd;
+
   if (fighter.state === "idle") {
     const breath = Math.sin(tick * 0.16 + (fighter.isPlayer ? 0 : 1.5));
     scaleY = 1 + breath * 0.022;
     scaleX = 1 - breath * 0.012;
   } else if (fighter.state === "walk") {
     offY = -Math.abs(Math.sin(tick * 0.45)) * 3;
+    tilt = fighter.vx * fighter.facing >= 0 ? 0.04 : -0.03;
+  } else if (fighter.state === "crouch" || fighter.state === "crouch_block") {
+    scaleX = 1.03;
+    scaleY = 0.97;
+  } else if (inActiveSwing) {
+    scaleX = melee.isHeavy ? 1.08 : 1.05;
+    scaleY = melee.isHeavy ? 0.94 : 0.97;
+    tilt = melee.isHeavy ? 0.06 : 0.035;
   } else if (fighter.state === "jump") {
     tilt = Math.max(-0.12, Math.min(0.12, fighter.vy * 0.008));
     const stretch = Math.min(0.05, Math.abs(fighter.vy) * 0.003);
     scaleY = 1 + stretch;
     scaleX = 1 - stretch * 0.5;
   } else if (fighter.state === "hurt") {
+    offX = tick % 2 === 0 ? -4 : 4;
     offY = -4;
+    tilt = -0.08;
     if (tick % 4 < 2) ctx.filter = "brightness(1.75)";
-  } else if (fighter.state === "block" || fighter.state === "crouch_block") {
+  } else if (fighter.state === "block") {
+    offX = -2;
     ctx.filter = "brightness(1.25)";
   }
 
   const drawSize = getFighterDrawSize();
-  ctx.translate(0, offY);
+  ctx.translate(offX, offY);
   if (tilt !== 0) {
     ctx.translate(0, -drawSize * 0.5);
     ctx.rotate(tilt);
@@ -117,6 +136,33 @@ export function drawFighterSprite(
       drawSize,
       drawSize,
     );
+  }
+
+  if (inActiveSwing && melee) {
+    const swingProgress =
+      (fighter.stateTimer - melee.activeStart) / Math.max(1, melee.activeEnd - melee.activeStart);
+    const arcY = melee.isLow ? -42 : fighter.state === "jump_kick" ? -74 : -96;
+    const arcRadius = melee.isHeavy ? 56 : 42;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0.15, (1 - swingProgress * 0.7) * 0.72);
+    ctx.strokeStyle = fighter.isPlayer
+      ? melee.isHeavy
+        ? "#facc15"
+        : "#38bdf8"
+      : melee.isHeavy
+        ? "#fb7185"
+        : "#fde047";
+    ctx.lineWidth = melee.isHeavy ? 7 : 4.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.arc(28, arcY, arcRadius, -Math.PI * 0.38, Math.PI * 0.34);
+    ctx.stroke();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = melee.isHeavy ? 2.5 : 1.6;
+    ctx.beginPath();
+    ctx.arc(32, arcY, arcRadius * 0.88, -Math.PI * 0.3, Math.PI * 0.24);
+    ctx.stroke();
+    ctx.restore();
   }
   ctx.restore();
 }

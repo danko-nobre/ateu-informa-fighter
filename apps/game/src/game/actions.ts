@@ -10,6 +10,25 @@ function isPlayerSilencedByCrack(state: Readonly<GameState>, fighter: Readonly<F
   return Boolean(fighter.isPlayer && crack && (crack.timer > 0 || crack.invertedTimer > 0));
 }
 
+function canHitCancelInto(
+  state: Readonly<GameState>,
+  fighter: Readonly<Fighter>,
+  action: ActionType,
+): boolean {
+  if (state.phase !== "fight" || !fighter.hasHit) return false;
+  if (fighter.state === "punch" || fighter.state === "crouch_punch") {
+    return action === "kick" || action === "special" || action === "super";
+  }
+  if (
+    fighter.state === "kick" ||
+    fighter.state === "crouch_kick" ||
+    fighter.state === "jump_kick"
+  ) {
+    return action === "special" || action === "super";
+  }
+  return false;
+}
+
 export function triggerAction(
   state: GameState,
   fighter: Fighter,
@@ -17,7 +36,7 @@ export function triggerAction(
   playerInput: Readonly<DirectionalInput>,
   rng: Rng,
 ): void {
-  if (!canAct(state, fighter)) return;
+  if (!canAct(state, fighter) && !canHitCancelInto(state, fighter, action)) return;
 
   if (action === "special") {
     if (isPlayerSilencedByCrack(state, fighter)) {

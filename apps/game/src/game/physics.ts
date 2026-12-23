@@ -91,7 +91,7 @@ export function updateFighter(
       fighter.state !== "block" &&
       fighter.state !== "crouch_block"
     ) {
-      fighter.vx *= 0.78;
+      fighter.vx *= 0.84;
     }
     if (
       (fighter.state === "kick" || fighter.state === "jump_kick" || fighter.state === "super") &&
@@ -133,6 +133,10 @@ export function updateFighter(
       fighter.state =
         fighter.y < GROUND_Y ? "jump" : fighter.isPlayer && playerInput.down ? "crouch" : "idle";
     }
+  }
+
+  if (fighter.state === "walk" && fighter.y >= GROUND_Y && state.tick % 14 === 0) {
+    spawnParticles(state, rng, fighter.x - fighter.facing * 12, GROUND_Y - 2, "#cbd5e1", 2, 2.2);
   }
 
   fighter.x += fighter.vx;

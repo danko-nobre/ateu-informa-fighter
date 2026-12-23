@@ -403,6 +403,13 @@ export function updateEntities(
     if (pt.life <= 0) state.particles.splice(i, 1);
   }
 
+  for (let i = state.hitBursts.length - 1; i >= 0; i--) {
+    const hb = state.hitBursts[i];
+    if (!hb) continue;
+    hb.life--;
+    if (hb.life <= 0) state.hitBursts.splice(i, 1);
+  }
+
   for (let i = state.afterimages.length - 1; i >= 0; i--) {
     const ai = state.afterimages[i];
     if (!ai) continue;

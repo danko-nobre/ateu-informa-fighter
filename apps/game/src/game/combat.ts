@@ -15,6 +15,7 @@ import {
   pickRandom,
   scheduleAction,
   spawnAfterimage,
+  spawnHitBurst,
   spawnParticles,
 } from "./state";
 import type { DirectionalInput, Fighter, FighterStateName, GameState, Rng } from "./types";
@@ -69,6 +70,13 @@ function isHoldingBack(fighter: Readonly<Fighter>, input: Readonly<DirectionalIn
   return (fighter.facing === 1 && input.left) || (fighter.facing === -1 && input.right);
 }
 
+function isHoldingForward(fighter: Readonly<Fighter>, input: Readonly<DirectionalInput>): boolean {
+  if (!fighter.isPlayer) {
+    return fighter.vx * fighter.facing > 0.5;
+  }
+  return (fighter.facing === 1 && input.right) || (fighter.facing === -1 && input.left);
+}
+
 export function triggerBasicAction(
   state: GameState,
   fighter: Fighter,
@@ -79,6 +87,9 @@ export function triggerBasicAction(
   const crouched =
     fighter.state === "crouch" || (fighter.isPlayer && input.down && fighter.y >= GROUND_Y);
   const airborne = fighter.y < GROUND_Y - 4;
+  const steppingForward = isHoldingForward(fighter, input);
+  const sizeLungeMult =
+    fighter.sizeClass === "small" ? 1.18 : fighter.sizeClass === "large" ? 0.78 : 1;
 
   if (action === "punch") {
     const attackState = crouched ? "crouch_punch" : "punch";
@@ -86,6 +97,10 @@ export function triggerBasicAction(
     fighter.stateTimer = 0;
     fighter.stateDur = getFighterMeleeSpec(fighter, attackState)?.duration ?? 17;
     fighter.hasHit = false;
+    if (!airborne && steppingForward) {
+      fighter.vx = fighter.facing * 3.8 * sizeLungeMult;
+      spawnParticles(state, rng, fighter.x - fighter.facing * 14, GROUND_Y - 4, "#cbd5e1", 5, 3);
+    }
     emitSfx(state, "whiff");
     return;
   }
@@ -102,6 +117,18 @@ export function triggerBasicAction(
       fighter.stateTimer = 0;
       fighter.stateDur = getFighterMeleeSpec(fighter, "crouch_kick")?.duration ?? 24;
       fighter.hasHit = false;
+      if (steppingForward) {
+        fighter.vx = fighter.facing * 5.6 * sizeLungeMult;
+        spawnParticles(
+          state,
+          rng,
+          fighter.x - fighter.facing * 18,
+          GROUND_Y - 4,
+          "#e2e8f0",
+          7,
+          3.6,
+        );
+      }
     } else {
       const isStalinVargas = fighter.opp?.id === "stalin_vargas";
       fighter.state = "kick";
@@ -110,6 +137,18 @@ export function triggerBasicAction(
         ? 34
         : (getFighterMeleeSpec(fighter, "kick")?.duration ?? 24);
       fighter.hasHit = false;
+      if (steppingForward) {
+        fighter.vx = fighter.facing * 4.9 * sizeLungeMult;
+        spawnParticles(
+          state,
+          rng,
+          fighter.x - fighter.facing * 16,
+          GROUND_Y - 4,
+          "#cbd5e1",
+          6,
+          3.4,
+        );
+      }
       if (isStalinVargas) {
         addSpeech(state, fighter.side, "PROJETO NACIONAL v47!!", "#facc15", "#365314", 80);
         scheduleAction(state, SHOCKWAVE_DELAY_TICKS, {
@@ -239,7 +278,8 @@ export function applyDamage(
       attacker.meter + Math.round(4 * getMeterMultiplier(attacker)),
     );
     emitSfx(state, "block");
-    spawnParticles(state, rng, hitX, hitY, "#38bdf8", 10, 5);
+    spawnHitBurst(state, hitX, hitY, "block", attacker.facing);
+    spawnParticles(state, rng, hitX, hitY, "#38bdf8", 12, 5.5);
     addFloatingText(state, hitX, hitY - 22, "DEFENDEU!", "#38bdf8", 16);
     return;
   }
@@ -298,18 +338,23 @@ export function applyDamage(
   attacker.comboCount++;
   attacker.comboTimer = 70;
 
-  state.hitstop = isHeavy ? 5 : 3;
-  state.shake = isHeavy ? 12 : 6;
+  state.hitstop = isHeavy ? 6 : 3;
+  state.shake = isHeavy ? 13 : 6;
   emitSfx(state, isHeavy ? "hitHeavy" : "hitLight");
+  spawnHitBurst(state, hitX, hitY, isHeavy ? "heavy" : "light", attacker.facing);
   spawnParticles(
     state,
     rng,
     hitX,
     hitY,
     isHeavy ? "#facc15" : "#fb923c",
-    isHeavy ? 18 : 10,
-    isHeavy ? 7 : 4.5,
+    isHeavy ? 22 : 12,
+    isHeavy ? 8 : 5,
   );
+  if (isHeavy) {
+    spawnParticles(state, rng, hitX, hitY, "#ffffff", 8, 6.5);
+    spawnParticles(state, rng, defender.x, GROUND_Y - 4, "#a8a29e", 6, 4);
+  }
 
   if (attacker.comboCount >= 2) {
     const label = COMBO_LABELS[Math.min(attacker.comboCount, COMBO_LABELS.length - 1)] ?? "";

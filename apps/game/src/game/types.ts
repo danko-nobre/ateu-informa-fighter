@@ -266,6 +266,17 @@ export interface Particle {
   maxLife: number;
 }
 
+export type HitBurstKind = "light" | "heavy" | "block";
+
+export interface HitBurst {
+  x: number;
+  y: number;
+  kind: HitBurstKind;
+  facing: 1 | -1;
+  life: number;
+  maxLife: number;
+}
+
 export interface Afterimage {
   sheetKey: SheetKey;
   frameIdx: number;
@@ -480,6 +491,7 @@ export interface GameState {
   p2: Fighter;
   projectiles: Projectile[];
   particles: Particle[];
+  hitBursts: HitBurst[];
   afterimages: Afterimage[];
   jets: JetEntity[];
   floatingTexts: FloatingText[];

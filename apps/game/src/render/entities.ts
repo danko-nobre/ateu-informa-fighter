@@ -3,6 +3,7 @@ import type {
   CockatooEntity,
   ConspiracyWebEntity,
   HistoryRewriteEntity,
+  HitBurst,
   JetEntity,
   Particle,
   Projectile,
@@ -283,6 +284,60 @@ export function drawParticles(ctx: CanvasRenderingContext2D, particles: readonly
       alpha: pt.life / pt.maxLife,
     })),
   );
+}
+
+export function drawHitBursts(ctx: CanvasRenderingContext2D, bursts: readonly HitBurst[]): void {
+  for (const hb of bursts) {
+    const progress = 1 - hb.life / hb.maxLife;
+    const alpha = Math.max(0, 1 - progress * progress);
+    const isHeavy = hb.kind === "heavy";
+    const isBlock = hb.kind === "block";
+    const maxR = isHeavy ? 68 : isBlock ? 46 : 42;
+    const r = 12 + progress * maxR;
+    const rays = isHeavy ? 10 : 6;
+    const outerColor = isBlock ? "#38bdf8" : isHeavy ? "#facc15" : "#fb923c";
+    const coreColor = isBlock ? "#e0f2fe" : "#ffffff";
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(Math.round(hb.x), Math.round(hb.y));
+
+    if (progress < 0.35) {
+      ctx.fillStyle = coreColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, (1 - progress / 0.35) * (isHeavy ? 28 : 16), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = outerColor;
+    ctx.lineWidth = Math.max(1.5, (1 - progress) * (isHeavy ? 7 : 4.5));
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (isHeavy) {
+      ctx.strokeStyle = "#ef4444";
+      ctx.lineWidth = Math.max(1, (1 - progress) * 4);
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.65, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = coreColor;
+    ctx.lineWidth = Math.max(1.2, (1 - progress) * (isHeavy ? 4.5 : 3));
+    ctx.lineCap = "round";
+    for (let i = 0; i < rays; i++) {
+      const angle = (i / rays) * Math.PI * 2 + (isBlock ? Math.PI / 6 : 0.2 * hb.facing);
+      const inner = r * 0.45;
+      const outer = r * (isHeavy ? 1.42 : 1.18);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
+      ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
 }
 
 export function drawVortex(

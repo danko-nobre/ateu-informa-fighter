@@ -5,6 +5,7 @@ import {
   drawCockatoos,
   drawConspiracyWeb,
   drawHistoryRewrite,
+  drawHitBursts,
   drawJets,
   drawParticles,
   drawProjectiles,
@@ -53,6 +54,7 @@ export function renderGame(
 
   drawProjectiles(ctx, state.projectiles, state.tick, assets);
   drawParticles(ctx, state.particles);
+  drawHitBursts(ctx, state.hitBursts);
   drawFloatingTexts(ctx, state.floatingTexts);
 
   if (state.phase !== "menu" && state.phase !== "tower") {

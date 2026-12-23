@@ -56,6 +56,7 @@ export function startRound(state: GameState): void {
   state.p2 = createFighter(false, state.difficulty, opp);
   state.projectiles = [];
   state.particles = [];
+  state.hitBursts = [];
   state.afterimages = [];
   state.jets = [];
   state.floatingTexts = [];
