@@ -277,11 +277,6 @@ export interface FloatingText {
   maxLife: number;
 }
 
-export interface SpeechAnchor {
-  x: number;
-  y: number;
-}
-
 export interface SpeechBubble {
   target: FighterSide | "cameo";
   text: string;

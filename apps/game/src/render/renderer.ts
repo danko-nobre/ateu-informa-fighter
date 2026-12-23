@@ -53,7 +53,6 @@ export function renderGame(
 
   drawProjectiles(ctx, state.projectiles, state.tick, assets);
   drawParticles(ctx, state.particles);
-  drawSpeechBubbles(ctx, state);
   drawFloatingTexts(ctx, state.floatingTexts);
 
   if (state.phase !== "menu" && state.phase !== "tower") {
@@ -80,6 +79,8 @@ export function renderGame(
   if (state.screenCrack) {
     drawScreenCrack(ctx, state.screenCrack);
   }
+
+  drawSpeechBubbles(ctx, state, assets);
 
   if (state.superCutin) {
     drawSuperCutin(ctx, state.superCutin, state.tick, assets);

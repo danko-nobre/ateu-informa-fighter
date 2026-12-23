@@ -1,11 +1,5 @@
 import { ARENA_HEIGHT, ARENA_WIDTH, MAX_METER } from "../game/constants";
-import type {
-  FloatingText,
-  GameState,
-  SpeechAnchor,
-  SpeechBubble,
-  SuperCutin,
-} from "../game/types";
+import type { FloatingText, GameState, SheetKey, SpeechBubble, SuperCutin } from "../game/types";
 import {
   isImageReady,
   PORTRAIT_CELL,
@@ -215,34 +209,153 @@ export function drawHUD(
   }
 }
 
-function resolveBubbleAnchor(
-  state: Readonly<GameState>,
-  bubble: Readonly<SpeechBubble>,
-): SpeechAnchor | null {
-  if (bubble.target === "p1") return state.p1;
-  if (bubble.target === "p2") return state.p2;
-  return state.cameoLider;
+interface SpeechSpeakerInfo {
+  readonly sheetKey: SheetKey;
+  readonly name: string;
+  readonly accent: string;
+  readonly frameIdx: number;
+  readonly alignRight: boolean;
 }
 
-export function drawSpeechBubbles(ctx: CanvasRenderingContext2D, state: Readonly<GameState>): void {
+function resolveSpeechSpeaker(
+  state: Readonly<GameState>,
+  bubble: Readonly<SpeechBubble>,
+): SpeechSpeakerInfo {
+  if (bubble.target === "p1") {
+    return {
+      sheetKey: "pedro",
+      name: "PEDRO IVO",
+      accent: "#facc15",
+      frameIdx: state.p1.state === "taunt" ? 15 : 11,
+      alignRight: false,
+    };
+  }
+  if (bubble.target === "cameo") {
+    return {
+      sheetKey: "grande_lider",
+      name: "GRANDE LÍDER",
+      accent: "#ef4444",
+      frameIdx: 11,
+      alignRight: true,
+    };
+  }
+  const opp = state.p2.opp;
+  return {
+    sheetKey: opp?.id ?? "tijolo",
+    name: state.p2.name,
+    accent: opp?.color ?? "#ef4444",
+    frameIdx: state.p2.state === "taunt" ? 15 : 11,
+    alignRight: true,
+  };
+}
+
+export function drawSpeechBubbles(
+  ctx: CanvasRenderingContext2D,
+  state: Readonly<GameState>,
+  assets: RenderAssets,
+): void {
+  const portraitSize = 54;
+  const panelH = 48;
+  const baseY = ARENA_HEIGHT - portraitSize - 10;
+  const marginX = 12;
+  const gap = 8;
+
   for (const b of state.speechBubbles) {
-    const anchor = resolveBubbleAnchor(state, b);
-    if (!anchor) continue;
+    const speaker = resolveSpeechSpeaker(state, b);
+    const elapsed = b.maxLife - b.life;
+    const slideIn = Math.min(1, elapsed / 8);
+    const easedSlide = 1 - (1 - slideIn) * (1 - slideIn);
+    const alpha = Math.min(1, b.life / 12) * Math.min(1, elapsed / 4 + 0.2);
+    const slideOffset = (1 - easedSlide) * 26 * (speaker.alignRight ? 1 : -1);
+
     ctx.save();
-    ctx.font = `italic 900 14px ${HUD_FONT}`;
-    const tw = ctx.measureText(b.text).width + 26;
-    const bx = Math.max(tw / 2 + 12, Math.min(ARENA_WIDTH - tw / 2 - 12, anchor.x));
-    const by = anchor.y - 208;
-    traceSlantedRect(ctx, bx - tw / 2, by - 22, tw, 28, 6);
-    ctx.fillStyle = b.bg;
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.translate(slideOffset, 0);
+
+    ctx.font = `italic 900 12.5px ${HUD_FONT}`;
+    const rawTextW = ctx.measureText(b.text).width;
+    const panelW = Math.max(168, Math.min(372, rawTextW + 28));
+    const panelY = baseY + (portraitSize - panelH) / 2;
+
+    const portraitX = speaker.alignRight ? ARENA_WIDTH - marginX - portraitSize : marginX;
+    const panelX = speaker.alignRight ? portraitX - gap - panelW : portraitX + portraitSize + gap;
+
+    traceChamferRect(ctx, portraitX, baseY, portraitSize, portraitSize, 8);
+    ctx.fillStyle = "rgba(9, 11, 16, 0.92)";
     ctx.fill();
-    ctx.strokeStyle = "#090b10";
-    ctx.lineWidth = 3;
+
+    const spriteImg = assets.sprites[speaker.sheetKey];
+    const meta = assets.spriteMeta[speaker.sheetKey];
+    if (isImageReady(spriteImg)) {
+      const col = speaker.frameIdx % meta.cols;
+      const row = Math.floor(speaker.frameIdx / meta.cols);
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      traceChamferRect(ctx, portraitX + 2, baseY + 2, portraitSize - 4, portraitSize - 4, 6);
+      ctx.clip();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.fillRect(portraitX + 2, baseY + 2, portraitSize - 4, portraitSize - 4);
+      if (speaker.alignRight) {
+        ctx.translate(portraitX + portraitSize - 2, baseY + 2);
+        ctx.scale(-1, 1);
+      } else {
+        ctx.translate(portraitX + 2, baseY + 2);
+      }
+      ctx.drawImage(
+        spriteImg,
+        col * meta.cell + 34,
+        row * meta.cell + 12,
+        188,
+        156,
+        0,
+        0,
+        portraitSize - 4,
+        portraitSize - 4,
+      );
+      ctx.restore();
+    }
+
+    traceChamferRect(ctx, portraitX, baseY, portraitSize, portraitSize, 8);
+    ctx.strokeStyle = speaker.accent;
+    ctx.lineWidth = 2.5;
     ctx.stroke();
-    ctx.fillStyle = b.color;
-    ctx.textAlign = "center";
+
+    traceSlantedRect(ctx, panelX, panelY, panelW, panelH, speaker.alignRight ? -7 : 7);
+    ctx.fillStyle = "rgba(9, 11, 16, 0.88)";
+    ctx.fill();
+    ctx.strokeStyle = speaker.accent;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = speaker.accent;
+    ctx.beginPath();
+    if (speaker.alignRight) {
+      ctx.moveTo(panelX + panelW - 1, panelY + 18);
+      ctx.lineTo(panelX + panelW + 7, panelY + 24);
+      ctx.lineTo(panelX + panelW - 1, panelY + 30);
+    } else {
+      ctx.moveTo(panelX + 1, panelY + 18);
+      ctx.lineTo(panelX - 7, panelY + 24);
+      ctx.lineTo(panelX + 1, panelY + 30);
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    const textPadX = 14;
+    const textX = speaker.alignRight ? panelX + panelW - textPadX : panelX + textPadX;
+    const maxTextW = panelW - textPadX * 2;
+    ctx.textAlign = speaker.alignRight ? "right" : "left";
     ctx.textBaseline = "middle";
-    ctx.fillText(b.text, bx + 2, by - 8);
+
+    ctx.font = `900 10px ${HUD_FONT}`;
+    ctx.fillStyle = speaker.accent;
+    ctx.fillText(speaker.name, textX, panelY + 14, maxTextW);
+
+    ctx.font = `italic 900 12.5px ${HUD_FONT}`;
+    ctx.fillStyle = speaker.alignRight ? "#f8fafc" : "#fef9c3";
+    ctx.fillText(`"${b.text}"`, textX, panelY + 33, maxTextW);
+
     ctx.restore();
   }
 }
