@@ -55,7 +55,7 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     cell: 256,
   },
   pavanaton: {
-    url: assetUrl("/sprites/fighters/pavanaton.png?v=1"),
+    url: assetUrl("/sprites/fighters/pavanaton.png?v=2"),
     cols: 4,
     rows: 4,
     cell: 256,
