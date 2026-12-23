@@ -230,6 +230,93 @@ export function drawProjectiles(
         ctx.lineTo(-2, 9);
         ctx.stroke();
         ctx.restore();
+      } else if (pr.kind === "mega_wave") {
+        ctx.save();
+        ctx.scale(dir, 1);
+        for (const ring of [0, 1, 2]) {
+          const rad = 16 + ring * 13 + Math.sin(tick * 0.4 + ring) * 3;
+          ctx.strokeStyle = ring === 0 ? "#fde047" : ring === 1 ? "#fb7185" : "#e11d48";
+          ctx.lineWidth = 4 - ring * 0.8;
+          ctx.beginPath();
+          ctx.arc(-10, 0, rad, -Math.PI * 0.42, Math.PI * 0.42);
+          ctx.stroke();
+        }
+        ctx.restore();
+        if (pr.text) {
+          ctx.font = "900 12px monospace";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "#090b10";
+          ctx.strokeText(pr.text, 0, -28);
+          ctx.fillStyle = "#fde047";
+          ctx.fillText(pr.text, 0, -28);
+        }
+      } else if (pr.kind === "cancel_tweet") {
+        ctx.save();
+        ctx.fillStyle = "#0f172a";
+        ctx.strokeStyle = "#e11d48";
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(-52, -20, 104, 40);
+        ctx.strokeRect(-52, -20, 104, 40);
+        ctx.fillStyle = "#e11d48";
+        ctx.fillRect(-52, -20, 104, 7);
+        ctx.fillStyle = "#f43f5e";
+        ctx.beginPath();
+        ctx.arc(44, -14, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "900 9px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("X", 44, -11);
+        ctx.font = "900 11px monospace";
+        ctx.fillStyle = "#f8fafc";
+        ctx.fillText(pr.text, 0, 8);
+        ctx.restore();
+      } else if (pr.kind === "rgb_keyboard") {
+        ctx.save();
+        ctx.rotate(tick * 0.28 * dir);
+        ctx.fillStyle = "#18181b";
+        ctx.strokeStyle = "#09090b";
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(-36, -13, 72, 26);
+        ctx.strokeRect(-36, -13, 72, 26);
+        const rgbColors = [
+          "#ef4444",
+          "#facc15",
+          "#22c55e",
+          "#22d3ee",
+          "#a855f7",
+          "#ec4899",
+        ] as const;
+        for (let k = 0; k < 6; k++) {
+          const colorIdx = (k + Math.floor(tick / 3)) % rgbColors.length;
+          ctx.fillStyle = rgbColors[colorIdx] ?? "#22d3ee";
+          ctx.fillRect(-30 + k * 10.5, -8, 8, 6);
+          ctx.fillRect(-30 + k * 10.5, 1, 8, 6);
+        }
+        ctx.restore();
+        if (pr.text) {
+          ctx.font = "900 11px monospace";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "#090b10";
+          ctx.strokeText(pr.text, 0, -22);
+          ctx.fillStyle = "#e879f9";
+          ctx.fillText(pr.text, 0, -22);
+        }
+      } else if (pr.kind === "ratio_spam") {
+        ctx.save();
+        ctx.fillStyle = "#581c87";
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(-36, -13, 72, 26);
+        ctx.strokeRect(-36, -13, 72, 26);
+        ctx.fillStyle = "#fef08a";
+        ctx.font = "900 12px monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(pr.text, 0, 1);
+        ctx.restore();
       } else if (pr.kind === "golden_coin") {
         ctx.restore();
         drawGoldenCoin(ctx, pr.x, pr.y, tick, 22);

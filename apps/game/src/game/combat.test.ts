@@ -237,6 +237,44 @@ describe("combat rules", () => {
     expect(sawMustang).toBe(true);
   });
 
+  it("differentiates Krupskaia, Stalin Kawaii, and Pavanaton specials and ultimates", () => {
+    const krupskaia = createFightState(getOpponentIndexById("krupskaia"));
+    triggerAction(krupskaia, krupskaia.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    for (let i = 0; i < 12; i++) stepGame(krupskaia, NEUTRAL_INPUT, FIXED_RNG);
+    expect(krupskaia.projectiles.some((pr) => pr.kind === "mega_wave")).toBe(true);
+
+    krupskaia.projectiles.length = 0;
+    krupskaia.p2.state = "idle";
+    krupskaia.p2.meter = MAX_METER;
+    triggerAction(krupskaia, krupskaia.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(krupskaia.superCutin?.payload.kind).toBe("cancel_thread");
+    let sawTweet = false;
+    for (let i = 0; i < 95; i++) {
+      stepGame(krupskaia, NEUTRAL_INPUT, FIXED_RNG);
+      if (krupskaia.projectiles.some((pr) => pr.kind === "cancel_tweet")) sawTweet = true;
+    }
+    expect(sawTweet).toBe(true);
+
+    const stalin = createFightState(getOpponentIndexById("stalin_kawaii"));
+    triggerAction(stalin, stalin.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    expect(stalin.projectiles.some((pr) => pr.kind === "rgb_keyboard")).toBe(true);
+    stalin.p2.state = "idle";
+    stalin.p2.meter = MAX_METER;
+    triggerAction(stalin, stalin.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(stalin.superCutin?.payload.kind).toBe("stalin_kawaii_super");
+
+    const pav = createFightState(getOpponentIndexById("pavanaton"));
+    triggerAction(pav, pav.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    expect(
+      pav.projectiles.some((pr) => pr.kind === "golden_coin" && (pr.bouncesLeft ?? 0) > 0),
+    ).toBe(true);
+    pav.p2.state = "idle";
+    pav.p2.meter = MAX_METER;
+    triggerAction(pav, pav.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < 65; i++) stepGame(pav, NEUTRAL_INPUT, FIXED_RNG);
+    expect(pav.shockwaves.length).toBeGreaterThan(0);
+  });
+
   it("blocks Pedro special and ultimate immediately while Grande Lider screen crack is active", () => {
     const state = createFightState(getOpponentIndexById("grande_lider"));
     state.p2.meter = MAX_METER;

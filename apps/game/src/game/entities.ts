@@ -364,6 +364,14 @@ export function updateEntities(
     }
 
     if (pr.y >= GROUND_Y + 6) {
+      if (pr.bouncesLeft && pr.bouncesLeft > 0) {
+        pr.y = GROUND_Y + 4;
+        pr.vy = -Math.max(6.2, Math.abs(pr.vy) * 0.8);
+        pr.bouncesLeft--;
+        emitSfx(state, "block");
+        spawnParticles(state, rng, pr.x, GROUND_Y, "#facc15", 8, 4.5);
+        continue;
+      }
       const groundColor = pr.kind === "shopee_box" ? "#fb923c" : "#f97316";
       spawnParticles(state, rng, pr.x, GROUND_Y, groundColor, 14, 6);
       if (pr.kind === "shopee_box") {

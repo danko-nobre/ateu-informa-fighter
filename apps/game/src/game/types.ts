@@ -85,6 +85,10 @@ export type ProjectileKind =
   | "guitar_note"
   | "shopee_box"
   | "mustang_part"
+  | "mega_wave"
+  | "cancel_tweet"
+  | "rgb_keyboard"
+  | "ratio_spam"
   | SpecialType;
 
 export type SfxId =
@@ -223,6 +227,7 @@ export interface Projectile {
   age?: number;
   drainMeter?: number;
   shatterOnHit?: boolean;
+  bouncesLeft?: number;
   w: number;
   h: number;
   dmg: number;
@@ -302,6 +307,7 @@ export type SuperCutinPayload =
   | { kind: "lider_stampede" }
   | { kind: "lider_crack" }
   | { kind: "stalin_vargas_plan" }
+  | { kind: "stalin_kawaii_super" }
   | { kind: "cancel_thread" };
 
 export interface SuperCutin {

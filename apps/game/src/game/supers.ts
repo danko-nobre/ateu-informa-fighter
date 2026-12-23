@@ -173,11 +173,23 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     return;
   }
 
+  if (opp.id === "stalin_kawaii") {
+    startHyperCutin(
+      state,
+      fighter,
+      "BOTNET UWU + RATIO!!",
+      "CHUVA DE TECLADOS RGB + RAID DO DISCORD!!",
+      "#9333ea",
+      { kind: "stalin_kawaii_super" },
+    );
+    return;
+  }
+
   startHyperCutin(
     state,
     fighter,
     "CANCELAMENTO EM MASSA!!",
-    "THREAD DE 99 TWEETS ATIVADA!!",
+    "THREAD DE 99 TWEETS CAINDO DO CÉU!!",
     opp.color,
     { kind: "cancel_thread" },
   );
@@ -390,26 +402,40 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
     case "pavanaton_super": {
       addSpeech(state, fighter.side, "A VIDA COMEÇA NO MEU ÚTERO!!", "#fef9c3", "#a16207", 115);
       emitSfx(state, "thunder");
-      emitChat(state, "👑 PAVANATON ATIVOU A TEORIA DO ÚTERO + CHUVA DE OURO DO FARAÓ!!", {
+      state.shake = 16;
+      state.shockwaves.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 32,
+        y: GROUND_Y,
+        r: 24,
+        maxR: 250,
+        hasHit: false,
+        color: "#eab308",
+        dmg: 12,
+      });
+      emitChat(state, "👑 PAVANATON ATIVOU A TEORIA DO ÚTERO + TEMPESTADE DE OURO DO NILO!!", {
         name: "farao_do_capital",
         color: "#facc15",
       });
-      for (let i = 0; i < 4; i++) {
-        scheduleAction(state, i * 9, {
+      for (let i = 0; i < 6; i++) {
+        const dropX = 100 + i * 150 + (rng() * 36 - 18);
+        scheduleAction(state, i * 8, {
           kind: "spawn_projectile",
           sfx: "special",
           projectile: {
             owner: fighter.side,
-            x: fighter.x + fighter.facing * (50 + i * 16),
-            y: fighter.y - 56 - (i % 3) * 34,
-            vx: fighter.facing * (10.4 + i * 0.7),
-            vy: 0,
-            w: 56,
-            h: 56,
-            dmg: 12,
+            x: dropX,
+            y: -26,
+            vx: fighter.facing * 1.2,
+            vy: 6.4,
+            gravity: 0.22,
+            bouncesLeft: 1,
+            w: 52,
+            h: 52,
+            dmg: 10,
             text: "$",
             kind: "golden_coin",
-            life: 100,
+            life: 110,
           },
         });
       }
@@ -503,23 +529,78 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
       return;
     }
 
-    case "cancel_thread": {
-      const color = fighter.opp?.color ?? "#e11d48";
-      addSpeech(state, fighter.side, "CANCELAMENTO EM MASSA!!", "#fff", color, 100);
-      for (const i of [0, 1]) {
-        scheduleAction(state, i * 9, {
+    case "stalin_kawaii_super": {
+      addSpeech(
+        state,
+        fighter.side,
+        "PRINTADO PRO DISCORD!! RATIO SUPREMO!!",
+        "#f5d0fe",
+        "#7e22ce",
+        115,
+      );
+      emitSfx(state, "thunder");
+      emitChat(state, "⌨️🌈 STALIN_07 ACIONOU A BOTNET DO DISCORD + CHUVA DE TECLADOS RGB!!", {
+        name: "stalin_kawaii_2007",
+        color: "#c084fc",
+      });
+      const tags = ["RATIO!", "L + BOZO", "PRINTADO!", "UWU!", "DESINSCRITO!", "GG EZ"] as const;
+      for (let i = 0; i < tags.length; i++) {
+        const baseY = fighter.y - 68 - (i % 3) * 30;
+        scheduleAction(state, i * 7, {
           kind: "spawn_projectile",
+          sfx: i % 2 === 0 ? "special" : "bleep",
           projectile: {
             owner: fighter.side,
-            x: fighter.x + fighter.facing * 48,
-            y: fighter.y - 68 - i * 36,
-            vx: fighter.facing * 10.5,
+            x: fighter.x + fighter.facing * 52,
+            y: baseY,
+            baseY,
+            vx: fighter.facing * (10.5 + (i % 2) * 1.4),
             vy: 0,
-            w: 112,
-            h: 42,
-            dmg: 13,
-            text: "THREAD 99/99",
-            kind: "walltext",
+            waveAmp: 28,
+            waveFreq: 0.25,
+            age: i * 5,
+            w: i % 2 === 0 ? 84 : 78,
+            h: 32,
+            dmg: 8,
+            text: tags[i] ?? "RATIO!",
+            kind: i % 2 === 0 ? "rgb_keyboard" : "ratio_spam",
+            life: 96,
+          },
+        });
+      }
+      return;
+    }
+
+    case "cancel_thread": {
+      const color = fighter.opp?.color ?? "#e11d48";
+      addSpeech(state, fighter.side, "CANCELAMENTO EM MASSA!!", "#fff", color, 110);
+      emitChat(state, "🧵 KRUPSKAIA SUBIU THREAD DE 99 TWEETS NO X!! CHUVA DE EXPOSED!!", {
+        name: "krupskaiaboladona",
+        color: "#fb7185",
+      });
+      const tweets = [
+        "FIO 1/99!",
+        "EXPOSED!!",
+        "NOTA DE REPÚDIO!",
+        "CANCELADO!",
+        "FIO 99/99!",
+      ] as const;
+      for (let i = 0; i < tweets.length; i++) {
+        const dropX = 120 + i * 180 + (rng() * 34 - 17);
+        scheduleAction(state, i * 9, {
+          kind: "spawn_projectile",
+          sfx: "bleep",
+          projectile: {
+            owner: fighter.side,
+            x: dropX - fighter.facing * 90,
+            y: -26,
+            vx: fighter.facing * 3.1,
+            vy: 7.4,
+            w: 110,
+            h: 44,
+            dmg: 10,
+            text: tweets[i] ?? "THREAD 99/99",
+            kind: "cancel_tweet",
             life: 95,
           },
         });

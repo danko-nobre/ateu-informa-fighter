@@ -265,23 +265,140 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
     const label = pickRandom(PAVANATON_COIN_LINES, rng);
     addSpeech(state, fighter.side, label, "#fef9c3", "#a16207");
     emitSfx(state, "special");
-    state.projectiles.push({
-      owner: fighter.side,
-      x: fighter.x + fighter.facing * 52,
-      y: fighter.y - 84,
-      vx: fighter.facing * 10.4,
-      vy: 0,
-      w: 56,
-      h: 56,
-      dmg: 12,
-      text: "$",
-      kind: "golden_coin",
-      life: 100,
-    });
+    if (rng() < 0.55) {
+      state.projectiles.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 52,
+        y: fighter.y - 104,
+        vx: fighter.facing * 9.2,
+        vy: -3.2,
+        gravity: 0.34,
+        bouncesLeft: 2,
+        w: 54,
+        h: 54,
+        dmg: 12,
+        text: "$",
+        kind: "golden_coin",
+        life: 115,
+      });
+    } else {
+      const offsets = [
+        { dx: 54, dy: -116 },
+        { dx: 34, dy: -66 },
+        { dx: 74, dy: -66 },
+      ] as const;
+      for (const off of offsets) {
+        state.projectiles.push({
+          owner: fighter.side,
+          x: fighter.x + fighter.facing * off.dx,
+          y: fighter.y + off.dy,
+          vx: fighter.facing * 8.8,
+          vy: 0,
+          w: 44,
+          h: 44,
+          dmg: 8,
+          text: "$",
+          kind: "golden_coin",
+          life: 96,
+        });
+      }
+    }
     emitChat(state, `🪙 PAVANATON ARREMESSOU OURO DO FARAÓ: "${label}"`, {
       name: "farao_do_capital",
       color: "#facc15",
     });
+    return;
+  }
+
+  if (opp.specialType === "walltext") {
+    emitSfx(state, "special");
+    if (rng() < 0.55) {
+      addSpeech(state, fighter.side, "NOTA DE REPÚDIO NO MEGAFONE!!", "#fff", "#e11d48");
+      for (const idx of [0, 1]) {
+        scheduleAction(state, idx * 9, {
+          kind: "spawn_projectile",
+          sfx: "whiff",
+          projectile: {
+            owner: fighter.side,
+            x: fighter.x + fighter.facing * 52,
+            y: fighter.y - 84,
+            vx: fighter.facing * (8.6 + idx * 1.1),
+            vy: 0,
+            w: 64 + idx * 14,
+            h: 72 + idx * 14,
+            dmg: 8,
+            text: idx === 0 ? "TEXTÃO!" : "REPÚDIO!",
+            kind: "mega_wave",
+            life: 90,
+          },
+        });
+      }
+    } else {
+      addSpeech(state, fighter.side, "PANFLETAGEM DO DCE!!", "#fff", "#be123c");
+      for (let i = 0; i < 3; i++) {
+        scheduleAction(state, i * 6, {
+          kind: "spawn_projectile",
+          sfx: "whiff",
+          projectile: {
+            owner: fighter.side,
+            x: fighter.x + fighter.facing * 44,
+            y: fighter.y - 96,
+            vx: fighter.facing * (6.4 + i * 1.8),
+            vy: -5.2 - i * 1.1,
+            gravity: 0.24,
+            w: 46,
+            h: 36,
+            dmg: 7,
+            text: "DCE",
+            kind: "book",
+            life: 95,
+          },
+        });
+      }
+    }
+    return;
+  }
+
+  if (opp.specialType === "ratio") {
+    emitSfx(state, "special");
+    if (rng() < 0.55) {
+      addSpeech(state, fighter.side, "TECLADO RGB VOADOR!!", "#f5d0fe", "#7e22ce");
+      state.projectiles.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 54,
+        y: fighter.y - 86,
+        vx: fighter.facing * 11.2,
+        vy: 0,
+        w: 84,
+        h: 34,
+        dmg: 12,
+        text: "RATIO + L",
+        kind: "rgb_keyboard",
+        life: 92,
+      });
+    } else {
+      addSpeech(state, fighter.side, "SPAM NO X!! L + RATIO + UWU!!", "#f5d0fe", "#6b21a8");
+      const tags = ["L!", "RATIO!", "UWU!"] as const;
+      for (let i = 0; i < tags.length; i++) {
+        scheduleAction(state, i * 6, {
+          kind: "spawn_projectile",
+          sfx: "bleep",
+          projectile: {
+            owner: fighter.side,
+            x: fighter.x + fighter.facing * 50,
+            y: fighter.y - 68 - i * 22,
+            vx: fighter.facing * (10.6 + i * 0.6),
+            vy: 0,
+            w: 76,
+            h: 28,
+            dmg: 6,
+            text: tags[i] ?? "RATIO!",
+            kind: "ratio_spam",
+            life: 86,
+          },
+        });
+      }
+    }
     return;
   }
 
