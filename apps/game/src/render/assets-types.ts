@@ -1,5 +1,24 @@
 import type { SheetKey } from "../game/types";
 
+export const PORTRAIT_COLS = 4;
+export const PORTRAIT_ROWS = 3;
+export const PORTRAIT_CELL = 256;
+
+export const PORTRAIT_INDEX: Readonly<Record<SheetKey, number>> = {
+  pedro: 0,
+  velho_fascista: 1,
+  nando_duo: 2,
+  pavanaton: 3,
+  brasao_armas: 4,
+  tijolo: 5,
+  f50: 6,
+  krupskaia: 7,
+  stalin_kawaii: 8,
+  capitao_burnout: 9,
+  grande_lider: 10,
+  stalin_vargas: 11,
+};
+
 export interface SpriteMeta {
   readonly url: string;
   readonly cols: number;
@@ -10,6 +29,7 @@ export interface SpriteMeta {
 export interface RenderAssets {
   readonly spriteMeta: Record<SheetKey, SpriteMeta>;
   readonly sprites: Record<SheetKey, HTMLImageElement>;
+  readonly portraits: HTMLImageElement;
   readonly pedroPortrait: HTMLImageElement;
   readonly pracaStage: HTMLImageElement;
   readonly nileStage: HTMLImageElement;

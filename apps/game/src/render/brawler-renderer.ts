@@ -7,7 +7,7 @@ import {
 import type { BrawlerActorAnim, BrawlerEnemy, BrawlerState } from "../game/brawler/types";
 import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
 import type { Rng, SheetKey } from "../game/types";
-import { isImageReady, type RenderAssets } from "./assets-types";
+import { isImageReady, PORTRAIT_CELL, type RenderAssets } from "./assets-types";
 import { drawEnergyOrb, drawGoldenCoin, drawParticleList } from "./fx";
 import {
   drawArcadeLifeBar,
@@ -497,7 +497,11 @@ function drawHud(
   ctx.save();
   traceChamferRect(ctx, 16, 14, 58, 58, 7);
   ctx.clip();
-  if (isImageReady(assets.pedroPortrait)) {
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  if (isImageReady(assets.portraits)) {
+    ctx.drawImage(assets.portraits, 0, 0, PORTRAIT_CELL, PORTRAIT_CELL, 16, 14, 58, 58);
+  } else if (isImageReady(assets.pedroPortrait)) {
     ctx.drawImage(assets.pedroPortrait, 16, 14, 58, 58);
   }
   ctx.restore();

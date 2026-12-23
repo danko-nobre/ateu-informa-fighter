@@ -1,5 +1,5 @@
 import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
-import { PEDRO_PORTRAIT_URL, SPRITE_META } from "../../platform/assets";
+import { getPortraitBgStyle } from "../../platform/assets";
 import type {
   CampaignMapAction,
   CampaignMapNode,
@@ -97,10 +97,6 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
   const inspectedNode = createMemo(
     () => props.nodes[props.inspectedIndex] ?? props.nodes[props.activeIndex] ?? props.nodes[0],
   );
-  const inspectedMeta = createMemo(() => {
-    const node = inspectedNode();
-    return node ? SPRITE_META[node.spriteKey] : SPRITE_META.pedro;
-  });
 
   return (
     <div
@@ -221,7 +217,6 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
       <div class="absolute inset-0">
         <For each={props.nodes}>
           {(node, idx) => {
-            const meta = SPRITE_META[node.spriteKey];
             const isCurrent = () => idx() === props.activeIndex;
             const isCleared = () => idx() < props.activeIndex;
             const isInspected = () => idx() === props.inspectedIndex;
@@ -266,14 +261,7 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                           "polygon(5.2px 0, 100% 0, 100% calc(100% - 5.2px), calc(100% - 5.2px) 100%, 0 100%, 0 5.2px)",
                       }}
                     >
-                      <div
-                        class="w-full h-full"
-                        style={{
-                          "background-image": `url('${meta.url}')`,
-                          "background-size": `${meta.cols * 100}% ${meta.rows * 100}%`,
-                          "background-position": "0 0",
-                        }}
-                      />
+                      <div class="w-full h-full" style={getPortraitBgStyle(node.spriteKey)} />
                       <Show when={isCleared()}>
                         <div class="absolute inset-0 bg-emerald-950/65 flex items-center justify-center">
                           <span class="text-[11px] font-black text-emerald-300 tracking-wider">
@@ -309,10 +297,11 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
             top: `${((pedroPosition().y - 34 - pedroPosition().hop) / 540) * 100}%`,
           }}
         >
-          <img
-            src={PEDRO_PORTRAIT_URL}
-            alt="Pedro Ivo"
-            class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.9)] object-cover"
+          <div
+            role="img"
+            aria-label="Pedro Ivo"
+            class="w-8 h-8 sm:w-9 sm:h-9 rounded-full border-2 border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.9)]"
+            style={getPortraitBgStyle("pedro")}
           />
           <div class="w-0 h-0 border-l-[5px] border-r-[5px] border-t-[6px] border-l-transparent border-r-transparent border-t-amber-300 -mt-0.5" />
         </div>
@@ -341,14 +330,7 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
           {(node) => (
             <div class="arcade-panel arcade-panel-accent pointer-events-auto flex items-center gap-2.5 p-2 sm:p-2.5 max-w-md">
               <div class="w-12 h-12 sm:w-14 sm:h-14 bg-black/80 border border-slate-600 overflow-hidden shrink-0">
-                <div
-                  class="w-full h-full"
-                  style={{
-                    "background-image": `url('${inspectedMeta().url}')`,
-                    "background-size": `${inspectedMeta().cols * 100}% ${inspectedMeta().rows * 100}%`,
-                    "background-position": "0 0",
-                  }}
-                />
+                <div class="w-full h-full" style={getPortraitBgStyle(node().spriteKey)} />
               </div>
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
@@ -372,10 +354,11 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
 
         <div class="pointer-events-auto flex flex-col items-end gap-1.5 shrink-0">
           <div class="hidden sm:flex items-center gap-2 bg-[#0b0e16]/95 border border-slate-700 px-2.5 py-1.5">
-            <img
-              src={PEDRO_PORTRAIT_URL}
-              alt="Pedro Ivo"
-              class="w-8 h-8 border-2 border-amber-400 object-cover"
+            <div
+              role="img"
+              aria-label="Pedro Ivo"
+              class="w-8 h-8 border-2 border-amber-400"
+              style={getPortraitBgStyle("pedro")}
             />
             <div class="text-left">
               <div class="font-display text-xs font-black uppercase text-white leading-tight">

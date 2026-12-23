@@ -1,8 +1,29 @@
 import type { SheetKey } from "../game/types";
-import type { RenderAssets, SpriteMeta } from "../render/assets-types";
+import {
+  PORTRAIT_COLS,
+  PORTRAIT_INDEX,
+  PORTRAIT_ROWS,
+  type RenderAssets,
+  type SpriteMeta,
+} from "../render/assets-types";
 import { assetUrl } from "./asset-url";
 
 export const PEDRO_PORTRAIT_URL = assetUrl("/sprites/pedro_portrait.jpg?v=1");
+const PORTRAITS_URL = assetUrl("/sprites/portraits.png?v=1");
+
+export function getPortraitBgStyle(key: SheetKey): Record<string, string> {
+  const idx = PORTRAIT_INDEX[key];
+  const col = idx % PORTRAIT_COLS;
+  const row = Math.floor(idx / PORTRAIT_COLS);
+  const posX = PORTRAIT_COLS > 1 ? (col / (PORTRAIT_COLS - 1)) * 100 : 0;
+  const posY = PORTRAIT_ROWS > 1 ? (row / (PORTRAIT_ROWS - 1)) * 100 : 0;
+  return {
+    "background-image": `url('${PORTRAITS_URL}')`,
+    "background-size": `${PORTRAIT_COLS * 100}% ${PORTRAIT_ROWS * 100}%`,
+    "background-position": `${posX}% ${posY}%`,
+    "background-repeat": "no-repeat",
+  };
+}
 
 export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
   pedro: { url: assetUrl("/sprites/fighters/pedro.png?v=12"), cols: 4, rows: 4, cell: 256 },
@@ -28,7 +49,7 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     cell: 256,
   },
   nando_duo: {
-    url: assetUrl("/sprites/fighters/nando_duo.png?v=6"),
+    url: assetUrl("/sprites/fighters/nando_duo.png?v=7"),
     cols: 4,
     rows: 4,
     cell: 256,
@@ -84,6 +105,7 @@ export function createAssetStore(): RenderAssets {
   return {
     spriteMeta: SPRITE_META,
     sprites,
+    portraits: loadImage(PORTRAITS_URL),
     pedroPortrait: loadImage(PEDRO_PORTRAIT_URL),
     pracaStage: loadImage(assetUrl("/stages/praca_vermelha/background.jpg?v=7")),
     nileStage: loadImage(assetUrl("/stages/vale_do_nilo/background.webp?v=1")),

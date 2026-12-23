@@ -6,7 +6,13 @@ import type {
   SpeechBubble,
   SuperCutin,
 } from "../game/types";
-import { isImageReady, type RenderAssets } from "./assets-types";
+import {
+  isImageReady,
+  PORTRAIT_CELL,
+  PORTRAIT_COLS,
+  PORTRAIT_INDEX,
+  type RenderAssets,
+} from "./assets-types";
 import {
   drawArcadeLifeBar,
   drawArcadeMeterBar,
@@ -39,7 +45,11 @@ export function drawHUD(
   ctx.save();
   traceChamferRect(ctx, 16, 14, 62, 62, 8);
   ctx.clip();
-  if (isImageReady(assets.pedroPortrait)) {
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  if (isImageReady(assets.portraits)) {
+    ctx.drawImage(assets.portraits, 0, 0, PORTRAIT_CELL, PORTRAIT_CELL, 16, 14, 62, 62);
+  } else if (isImageReady(assets.pedroPortrait)) {
     ctx.drawImage(assets.pedroPortrait, 16, 14, 62, 62);
   }
   ctx.restore();
@@ -56,8 +66,10 @@ export function drawHUD(
   traceChamferRect(ctx, ARENA_WIDTH - 80, 12, 66, 66, 10);
   ctx.fillStyle = p2Accent;
   ctx.fill();
-  const oppImg = opp ? assets.sprites[opp.id] : undefined;
-  if (isImageReady(oppImg)) {
+  if (opp && isImageReady(assets.portraits)) {
+    const pIdx = PORTRAIT_INDEX[opp.id];
+    const pCol = pIdx % PORTRAIT_COLS;
+    const pRow = Math.floor(pIdx / PORTRAIT_COLS);
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
@@ -65,8 +77,31 @@ export function drawHUD(
     ctx.clip();
     ctx.translate(ARENA_WIDTH - 16, 14);
     ctx.scale(-1, 1);
-    ctx.drawImage(oppImg, 28, 8, 200, 200, 0, 0, 62, 62);
+    ctx.drawImage(
+      assets.portraits,
+      pCol * PORTRAIT_CELL,
+      pRow * PORTRAIT_CELL,
+      PORTRAIT_CELL,
+      PORTRAIT_CELL,
+      0,
+      0,
+      62,
+      62,
+    );
     ctx.restore();
+  } else {
+    const oppImg = opp ? assets.sprites[opp.id] : undefined;
+    if (isImageReady(oppImg)) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      traceChamferRect(ctx, ARENA_WIDTH - 78, 14, 62, 62, 8);
+      ctx.clip();
+      ctx.translate(ARENA_WIDTH - 16, 14);
+      ctx.scale(-1, 1);
+      ctx.drawImage(oppImg, 28, 8, 200, 200, 0, 0, 62, 62);
+      ctx.restore();
+    }
   }
   traceChamferRect(ctx, ARENA_WIDTH - 80, 12, 66, 66, 10);
   ctx.strokeStyle = "#facc15";

@@ -1,6 +1,8 @@
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
-import { PEDRO_PORTRAIT_URL } from "../../platform/assets";
+import { getOpponentByIndex } from "../../game/roster";
+import type { SheetKey } from "../../game/types";
+import { getPortraitBgStyle } from "../../platform/assets";
 
 interface ResultOverlayProps {
   controller: GameController;
@@ -10,6 +12,8 @@ export function ResultOverlay(props: ResultOverlayProps) {
   const ui = () => props.controller.uiStore.ui;
   const result = () => ui().lastResult;
   const canAdvance = () => Boolean(result()?.canAdvanceTower);
+  const portraitKey = (): SheetKey =>
+    result()?.playerWon ? "pedro" : getOpponentByIndex(ui().currentOppIndex).id;
   const effectiveMode = () => getEffectiveInputMode(ui());
 
   const rematchIdx = () => (canAdvance() ? 1 : 0);
@@ -48,11 +52,12 @@ export function ResultOverlay(props: ResultOverlayProps) {
         </div>
 
         <div class="flex items-center gap-3 bg-[#090b10] border border-slate-700 border-l-4 border-l-amber-400 p-3 text-left">
-          <img
+          <div
             id="resultPortrait"
-            src={PEDRO_PORTRAIT_URL}
-            class="w-14 h-14 border-2 border-amber-400 object-cover shrink-0"
-            alt="Portrait"
+            role="img"
+            aria-label={result()?.speaker ?? "Portrait"}
+            class="w-14 h-14 border-2 border-amber-400 shrink-0"
+            style={getPortraitBgStyle(portraitKey())}
           />
           <div class="min-w-0">
             <div

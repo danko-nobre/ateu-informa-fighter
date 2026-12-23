@@ -4,7 +4,7 @@ import { getEffectiveInputMode } from "../../app/store";
 import { APP_VERSION } from "../../game/constants";
 import { getChapterForOpponent, getOpponentByIndex, OPPONENTS } from "../../game/roster";
 import { assetUrl } from "../../platform/asset-url";
-import { SPRITE_META } from "../../platform/assets";
+import { getPortraitBgStyle } from "../../platform/assets";
 import { getControlHints } from "../controls-data";
 import { ControlHintPill } from "./Keycap";
 import { SettingsPanel } from "./SettingsPanel";
@@ -20,7 +20,6 @@ export function MenuOverlay(props: MenuOverlayProps) {
 
   const selectedOpp = createMemo(() => getOpponentByIndex(ui().selectedOppIndex));
   const selectedChapter = createMemo(() => getChapterForOpponent(selectedOpp().id));
-  const selectedMeta = createMemo(() => SPRITE_META[selectedOpp().id]);
 
   const navLegend = () =>
     effectiveMode() === "gamepad"
@@ -169,14 +168,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
 
               <div class="flex items-center gap-3 bg-[#090b10] border border-slate-700/80 border-l-4 border-l-amber-400 p-2">
                 <div class="w-12 h-12 sm:w-14 sm:h-14 bg-[#141926] border border-slate-600/80 overflow-hidden shrink-0">
-                  <div
-                    class="w-full h-full"
-                    style={{
-                      "background-image": `url('${selectedMeta().url}')`,
-                      "background-size": `${selectedMeta().cols * 100}% ${selectedMeta().rows * 100}%`,
-                      "background-position": "0 0",
-                    }}
-                  />
+                  <div class="w-full h-full" style={getPortraitBgStyle(selectedOpp().id)} />
                 </div>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-baseline justify-between gap-2">
@@ -208,14 +200,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                       }}
                     >
                       <div class="w-10 h-10 sm:w-11 sm:h-11 mx-auto mb-1 bg-black/65 border border-slate-700 overflow-hidden">
-                        <div
-                          class="w-full h-full"
-                          style={{
-                            "background-image": `url('${SPRITE_META[opp.id].url}')`,
-                            "background-size": `${SPRITE_META[opp.id].cols * 100}% ${SPRITE_META[opp.id].rows * 100}%`,
-                            "background-position": "0 0",
-                          }}
-                        />
+                        <div class="w-full h-full" style={getPortraitBgStyle(opp.id)} />
                       </div>
                       <div class="font-display text-[10px] font-extrabold uppercase tracking-wide truncate">
                         {opp.shortName}
