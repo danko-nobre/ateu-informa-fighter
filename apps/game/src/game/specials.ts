@@ -166,7 +166,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         color: "#a8a29e",
       });
     } else {
-      addSpeech(state, fighter.side, "VAI ESTUDAR, SEU ANIMAL!!", "#f5f5f4", "#581c87", 95);
+      addSpeech(state, fighter.side, "VOCÊ É UM ANALFABETO FUNCIONAL!!", "#f5f5f4", "#581c87", 95);
       emitSfx(state, "thunder");
       state.shake = 10;
       const heal = Math.min(5, fighter.maxHp - fighter.hp);
@@ -193,7 +193,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         drainMeter: 14,
       });
       spawnParticles(state, rng, fighter.x, fighter.y - 90, "#a855f7", 18, 6.5);
-      emitChat(state, '💀 VELHO FASCISTA BERROU: "VAI ESTUDAR, SEU ANIMAL!!" (-PISTOLA)', {
+      emitChat(state, '💀 VELHO FASCISTA BERROU: "VOCÊ É UM ANALFABETO FUNCIONAL!!" (-PISTOLA)', {
         name: "guru_do_cachimbo",
         color: "#c084fc",
       });

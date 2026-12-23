@@ -16,7 +16,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     projText: "GLOBALISTAS!!",
     taunts: [
       "VOCÊ É BURRO, MAS NÃO PRECISA CONTINUAR SENDO!",
-      "VAI ESTUDAR, SEU ANIMAL!!",
+      "VOCÊ É UM ANALFABETO FUNCIONAL!!",
       "A PEPSI USA FETOS ABORTADOS!!",
       "A TERRA É PLANA?! VOCÊ NÃO ESTÁ PREPARADO!",
       "TUDO CULPA DO FORO DE SÃO PAULO!!",
