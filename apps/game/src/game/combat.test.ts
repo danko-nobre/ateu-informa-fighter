@@ -283,7 +283,7 @@ describe("combat rules", () => {
     brasao.p2.state = "idle";
     triggerAction(brasao, brasao.p2, "special", NEUTRAL_INPUT, () => 0.2);
     expect(brasao.stampede.some((s) => s.sheetKey === "brasao_armas")).toBe(true);
-    expect(brasao.projectiles.some((pr) => pr.kind === "book")).toBe(true);
+    expect(brasao.projectiles.some((pr) => pr.kind === "templar_tome")).toBe(true);
 
     brasao.p2.state = "idle";
     brasao.p2.meter = MAX_METER;

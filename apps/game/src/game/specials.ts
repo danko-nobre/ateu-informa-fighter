@@ -332,7 +332,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         h: 40,
         dmg: 10,
         text: "MITOLOGIA!",
-        kind: "book",
+        kind: "templar_tome",
         life: 96,
       });
       emitChat(state, '⚔️ BRASÃO DE ARMAS INVOCOU CAVALEIRO MEDIEVAL: "SAMURAI É INFERIOR!!"', {
@@ -358,7 +358,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
             h: 38,
             dmg: 8,
             text: citations[i] ?? "FONTE!",
-            kind: "book",
+            kind: "templar_tome",
             life: 95,
           },
         });

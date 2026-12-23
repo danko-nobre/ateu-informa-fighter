@@ -97,6 +97,27 @@ export function drawProjectiles(
     } else if (pr.kind === "book" && ready) {
       ctx.rotate(tick * 0.22 * dir);
       ctx.drawImage(assets.fxAtlas, 3 * FX_CELL, FX_CELL, FX_CELL, FX_CELL, -38, -38, 76, 76);
+    } else if (pr.kind === "templar_tome") {
+      ctx.save();
+      ctx.rotate(tick * 0.2 * dir);
+      ctx.fillStyle = "#fef3c7";
+      ctx.strokeStyle = "#1c1917";
+      ctx.lineWidth = 3;
+      ctx.fillRect(-20, -25, 44, 50);
+      ctx.strokeRect(-20, -25, 44, 50);
+      ctx.fillStyle = "#7f1d1d";
+      ctx.fillRect(-24, -27, 42, 54);
+      ctx.strokeRect(-24, -27, 42, 54);
+      ctx.fillStyle = "#450a0a";
+      ctx.fillRect(-24, -27, 8, 54);
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-20, -23, 34, 46);
+      ctx.fillStyle = "#facc15";
+      ctx.fillRect(-5, -13, 6, 26);
+      ctx.fillRect(-13, -5, 22, 6);
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -36, "#fef08a", 11);
     } else if (pr.kind === "pipe_smoke") {
       const pulse = 1 + Math.sin(tick * 0.32) * 0.08;
       ctx.save();

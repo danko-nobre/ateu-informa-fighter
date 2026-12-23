@@ -91,6 +91,7 @@ export type ProjectileKind =
   | "cancel_tweet"
   | "rgb_keyboard"
   | "ratio_spam"
+  | "templar_tome"
   | SpecialType;
 
 export type SfxId =

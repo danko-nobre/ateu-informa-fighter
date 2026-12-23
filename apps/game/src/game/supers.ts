@@ -501,7 +501,7 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
             h: 44,
             dmg: 10,
             text: chapters[i] ?? "FONTE!",
-            kind: "book",
+            kind: "templar_tome",
             life: 96,
           },
         });
