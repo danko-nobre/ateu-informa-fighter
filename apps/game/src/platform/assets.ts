@@ -5,7 +5,7 @@ import { assetUrl } from "./asset-url";
 export const PEDRO_PORTRAIT_URL = assetUrl("/sprites/pedro_portrait.jpg?v=1");
 
 export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
-  pedro: { url: assetUrl("/sprites/fighters/pedro.png?v=11"), cols: 4, rows: 4, cell: 256 },
+  pedro: { url: assetUrl("/sprites/fighters/pedro.png?v=12"), cols: 4, rows: 4, cell: 256 },
   tijolo: { url: assetUrl("/sprites/fighters/tijolo.png?v=11"), cols: 4, rows: 4, cell: 256 },
   f50: { url: assetUrl("/sprites/fighters/f50.png?v=11"), cols: 4, rows: 4, cell: 256 },
   krupskaia: { url: assetUrl("/sprites/fighters/krupskaia.png?v=23"), cols: 4, rows: 4, cell: 256 },
@@ -28,7 +28,7 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     cell: 256,
   },
   nando_duo: {
-    url: assetUrl("/sprites/fighters/nando_duo.png?v=5"),
+    url: assetUrl("/sprites/fighters/nando_duo.png?v=6"),
     cols: 4,
     rows: 4,
     cell: 256,
