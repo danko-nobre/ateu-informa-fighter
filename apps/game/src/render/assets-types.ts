@@ -35,6 +35,7 @@ export interface RenderAssets {
   readonly nileStage: HTMLImageElement;
   readonly fxAtlas: HTMLImageElement;
   readonly fxSpecials: HTMLImageElement;
+  readonly crackBuffer: HTMLCanvasElement;
 }
 
 export function isImageReady(img: HTMLImageElement | undefined): img is HTMLImageElement {

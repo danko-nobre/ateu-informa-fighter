@@ -1,4 +1,4 @@
-import { ARENA_HEIGHT, ARENA_WIDTH, GROUND_Y } from "../game/constants";
+import { ARENA_HEIGHT, ARENA_WIDTH, GROUND_Y, QTE_WINDOW_TICKS } from "../game/constants";
 import type {
   CockatooEntity,
   ConspiracyWebEntity,
@@ -15,6 +15,7 @@ import type {
 } from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
 import { drawEnergyOrb, drawGoldenCoin, drawParticleList } from "./fx";
+import { drawHudText, HUD_FONT, traceChamferRect, traceSlantedRect } from "./hud-primitives";
 
 const FX_CELL = 256;
 
@@ -604,58 +605,217 @@ export function drawStampede(
   }
 }
 
-export function drawScreenCrack(ctx: CanvasRenderingContext2D, crack: Readonly<ScreenCrack>): void {
-  ctx.save();
-  ctx.fillStyle = "rgba(220,38,38,0.16)";
-  ctx.fillRect(0, 0, ARENA_WIDTH / 2, ARENA_HEIGHT);
-  ctx.fillStyle = "rgba(37,99,235,0.14)";
-  ctx.fillRect(ARENA_WIDTH / 2, 0, ARENA_WIDTH / 2, ARENA_HEIGHT);
+const CRACK_POINTS: readonly (readonly [number, number])[] = [
+  [ARENA_WIDTH / 2, 0],
+  [ARENA_WIDTH / 2 - 22, 108],
+  [ARENA_WIDTH / 2 + 28, 218],
+  [ARENA_WIDTH / 2 - 26, 344],
+  [ARENA_WIDTH / 2 + 18, 448],
+  [ARENA_WIDTH / 2 - 8, ARENA_HEIGHT],
+];
 
-  ctx.strokeStyle = "#ef4444";
-  ctx.lineWidth = 10;
+function traceCrackSide(ctx: CanvasRenderingContext2D, side: "left" | "right"): void {
   ctx.beginPath();
-  ctx.moveTo(ARENA_WIDTH / 2, 0);
-  ctx.lineTo(ARENA_WIDTH / 2 - 22, 110);
-  ctx.lineTo(ARENA_WIDTH / 2 + 28, 220);
-  ctx.lineTo(ARENA_WIDTH / 2 - 26, 350);
-  ctx.lineTo(ARENA_WIDTH / 2 + 18, 450);
-  ctx.lineTo(ARENA_WIDTH / 2 - 8, ARENA_HEIGHT);
-  ctx.stroke();
-  ctx.strokeStyle = "#fef08a";
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  if (side === "left") {
+    ctx.moveTo(0, 0);
+    for (const [px, py] of CRACK_POINTS) ctx.lineTo(px, py);
+    ctx.lineTo(0, ARENA_HEIGHT);
+  } else {
+    ctx.moveTo(ARENA_WIDTH, 0);
+    for (const [px, py] of CRACK_POINTS) ctx.lineTo(px, py);
+    ctx.lineTo(ARENA_WIDTH, ARENA_HEIGHT);
+  }
+  ctx.closePath();
+}
 
-  if (!crack.resolved && crack.qteTimer > 0) {
-    ctx.fillStyle = "rgba(0,0,0,0.88)";
-    ctx.fillRect(ARENA_WIDTH / 2 - 275, ARENA_HEIGHT / 2 - 58, 550, 108);
-    ctx.strokeStyle = "#ef4444";
-    ctx.lineWidth = 3;
-    ctx.strokeRect(ARENA_WIDTH / 2 - 275, ARENA_HEIGHT / 2 - 58, 550, 108);
-    ctx.textAlign = "center";
+function traceCrackSeam(ctx: CanvasRenderingContext2D): void {
+  ctx.beginPath();
+  CRACK_POINTS.forEach(([px, py], i) => {
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  });
+}
+
+function drawKeycapCanvas(
+  ctx: CanvasRenderingContext2D,
+  label: string,
+  cx: number,
+  cy: number,
+  w: number,
+  h: number,
+  highlight: boolean,
+): void {
+  const x = cx - w / 2;
+  const y = cy - h / 2;
+  ctx.save();
+  ctx.fillStyle = "#090b10";
+  ctx.beginPath();
+  ctx.roundRect(x, y + 3, w, h, 5);
+  ctx.fill();
+  ctx.fillStyle = highlight ? "#facc15" : "#1e293b";
+  ctx.strokeStyle = highlight ? "#fef08a" : "#94a3b8";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h - 2, 4.5);
+  ctx.fill();
+  ctx.stroke();
+  ctx.font = `900 13px ${HUD_FONT}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = highlight ? "#090b10" : "#f8fafc";
+  ctx.fillText(label, cx, cy);
+  ctx.restore();
+}
+
+export function drawScreenCrack(
+  ctx: CanvasRenderingContext2D,
+  crack: Readonly<ScreenCrack>,
+  tick: number,
+  assets: RenderAssets,
+): void {
+  const progress = crack.qteNeeded > 0 ? Math.min(1, crack.qteHits / crack.qteNeeded) : 0;
+  const inQte = !crack.resolved && crack.qteTimer > 0;
+  const severity = inQte ? 1 - progress * 0.65 : crack.invertedTimer > 0 ? 0.55 : 0.2;
+  const wobble = Math.sin(tick * 0.45) * 2.5 * severity;
+  const gap = (inQte ? 20 : 12) * severity + Math.abs(wobble);
+  const drop = (inQte ? 18 : 10) * severity;
+  const tilt = (inQte ? 0.038 : 0.02) * severity;
+  const chroma = Math.round((inQte ? 7 : 4) * severity);
+
+  const snap = assets.crackBuffer;
+  const snapCtx = snap.getContext("2d");
+  if (snapCtx && ctx.canvas.width > 0 && ctx.canvas.height > 0) {
+    snapCtx.clearRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+    snapCtx.drawImage(ctx.canvas, 0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+
+    ctx.save();
+    ctx.fillStyle = "#05070d";
+    ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+
+    const seamGlow = ctx.createLinearGradient(ARENA_WIDTH / 2 - 48, 0, ARENA_WIDTH / 2 + 48, 0);
+    seamGlow.addColorStop(0, "rgba(239, 68, 68, 0)");
+    seamGlow.addColorStop(0.5, "rgba(239, 68, 68, 0.55)");
+    seamGlow.addColorStop(1, "rgba(34, 211, 238, 0)");
+    ctx.fillStyle = seamGlow;
+    ctx.fillRect(ARENA_WIDTH / 2 - 48, 0, 96, ARENA_HEIGHT);
+
+    const drawHalf = (side: "left" | "right") => {
+      const sign = side === "left" ? -1 : 1;
+      const pivotX = side === "left" ? 0 : ARENA_WIDTH;
+      ctx.save();
+      ctx.translate(pivotX + sign * gap, ARENA_HEIGHT + drop * (side === "right" ? 1.15 : 0.9));
+      ctx.rotate(sign * tilt);
+      ctx.translate(-pivotX, -ARENA_HEIGHT);
+      traceCrackSide(ctx, side);
+      ctx.clip();
+      ctx.drawImage(snap, 0, 0);
+
+      ctx.globalCompositeOperation = "screen";
+      ctx.globalAlpha = 0.24;
+      ctx.drawImage(snap, -chroma, 0);
+      ctx.globalAlpha = 0.2;
+      ctx.drawImage(snap, chroma, 0);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.globalAlpha = 1;
+
+      ctx.fillStyle = side === "left" ? "rgba(239, 68, 68, 0.14)" : "rgba(34, 211, 238, 0.12)";
+      ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+
+      traceCrackSeam(ctx);
+      ctx.strokeStyle = side === "left" ? "#ef4444" : "#22d3ee";
+      ctx.lineWidth = 7;
+      ctx.stroke();
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    drawHalf("left");
+    drawHalf("right");
+    ctx.restore();
+  }
+
+  ctx.save();
+  if (inQte) {
+    const pw = 368;
+    const ph = 104;
+    const px = ARENA_WIDTH / 2 - pw / 2;
+    const py = 102;
+    const pulse = tick % 12 < 6;
+
+    traceChamferRect(ctx, px, py, pw, ph, 12);
+    ctx.fillStyle = "rgba(9, 11, 16, 0.92)";
+    ctx.fill();
+    ctx.strokeStyle = pulse ? "#ef4444" : "#facc15";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    drawHudText(ctx, "PARTIDO RACHANDO!!", ARENA_WIDTH / 2, py + 20, 18, "#ef4444", "center", true);
+
+    const bounceY = pulse ? -2 : 1;
+    drawHudText(ctx, "APERTE", ARENA_WIDTH / 2 - 96, py + 48, 12, "#e2e8f0", "right", true);
+    drawKeycapCanvas(ctx, "J", ARENA_WIDTH / 2 - 66, py + 48 + bounceY, 34, 24, pulse);
+    drawHudText(ctx, "OU", ARENA_WIDTH / 2 - 30, py + 48, 11, "#94a3b8", "center", false);
+    drawKeycapCanvas(ctx, "ESPAÇO", ARENA_WIDTH / 2 + 42, py + 48 + bounceY, 86, 24, pulse);
+
+    const barX = px + 22;
+    const barY = py + 70;
+    const barW = pw - 44;
+    const barH = 12;
+    traceSlantedRect(ctx, barX, barY, barW, barH, 5);
+    ctx.fillStyle = "#1e293b";
+    ctx.fill();
+    if (progress > 0) {
+      ctx.save();
+      traceSlantedRect(ctx, barX, barY, barW, barH, 5);
+      ctx.clip();
+      const grad = ctx.createLinearGradient(barX, 0, barX + barW, 0);
+      grad.addColorStop(0, "#facc15");
+      grad.addColorStop(1, "#22c55e");
+      ctx.fillStyle = grad;
+      ctx.fillRect(barX, barY, barW * progress, barH);
+      ctx.restore();
+    }
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 1.6;
+    traceSlantedRect(ctx, barX, barY, barW, barH, 5);
+    ctx.stroke();
+
+    for (let s = 1; s < crack.qteNeeded; s++) {
+      const sx = barX + (barW / crack.qteNeeded) * s;
+      ctx.strokeStyle = "rgba(9, 11, 16, 0.75)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(sx + 3, barY);
+      ctx.lineTo(sx - 3, barY + barH);
+      ctx.stroke();
+    }
+
+    const timeRatio = Math.max(0, Math.min(1, crack.qteTimer / QTE_WINDOW_TICKS));
     ctx.fillStyle = "#ef4444";
-    ctx.font = "900 22px monospace";
-    ctx.fillText("PARTIDO RACHANDO!!", ARENA_WIDTH / 2, ARENA_HEIGHT / 2 - 26);
-    ctx.fillStyle = "#facc15";
-    ctx.font = "900 17px monospace";
-    ctx.fillText(
-      `APERTE [J] OU [ESPAÇO] RÁPIDO! (${crack.qteHits}/${crack.qteNeeded})`,
-      ARENA_WIDTH / 2,
-      ARENA_HEIGHT / 2 + 4,
-    );
-    ctx.fillStyle = "#fca5a5";
-    ctx.font = "bold 13px monospace";
-    ctx.fillText(
-      "CONTROLES INVERTIDOS • XINGAR E ULTIMATE BLOQUEADOS!",
-      ARENA_WIDTH / 2,
-      ARENA_HEIGHT / 2 + 32,
-    );
+    ctx.fillRect(barX, barY + barH + 5, barW * timeRatio, 3.5);
   } else if (crack.invertedTimer > 0) {
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#000";
-    ctx.font = "900 15px monospace";
-    ctx.fillText("CONTROLES INVERTIDOS • XINGAR E ULTIMATE BLOQUEADOS!", ARENA_WIDTH / 2 + 1, 117);
-    ctx.fillStyle = "#ef4444";
-    ctx.fillText("CONTROLES INVERTIDOS • XINGAR E ULTIMATE BLOQUEADOS!", ARENA_WIDTH / 2, 116);
+    const pillW = 310;
+    const pillH = 26;
+    const pillX = ARENA_WIDTH / 2 - pillW / 2;
+    const pillY = 92;
+    traceSlantedRect(ctx, pillX, pillY, pillW, pillH, 7);
+    ctx.fillStyle = "rgba(9, 11, 16, 0.88)";
+    ctx.fill();
+    ctx.strokeStyle = "#ef4444";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    drawHudText(
+      ctx,
+      "⇄ INVERTIDO  •  ✕ XINGAR / ULTIMATE",
+      ARENA_WIDTH / 2,
+      pillY + 13.5,
+      12,
+      "#fca5a5",
+      "center",
+      true,
+    );
   }
   ctx.restore();
 }

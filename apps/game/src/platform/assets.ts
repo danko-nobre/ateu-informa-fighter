@@ -1,3 +1,4 @@
+import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
 import type { SheetKey } from "../game/types";
 import {
   PORTRAIT_COLS,
@@ -102,6 +103,10 @@ export function createAssetStore(): RenderAssets {
     stalin_vargas: loadImage(SPRITE_META.stalin_vargas.url),
   };
 
+  const crackBuffer = document.createElement("canvas");
+  crackBuffer.width = ARENA_WIDTH;
+  crackBuffer.height = ARENA_HEIGHT;
+
   return {
     spriteMeta: SPRITE_META,
     sprites,
@@ -111,5 +116,6 @@ export function createAssetStore(): RenderAssets {
     nileStage: loadImage(assetUrl("/stages/vale_do_nilo/background.webp?v=1")),
     fxAtlas: loadImage(assetUrl("/sprites/fx/atlas.png?v=7")),
     fxSpecials: loadImage(assetUrl("/sprites/fx/specials.png?v=1")),
+    crackBuffer,
   };
 }

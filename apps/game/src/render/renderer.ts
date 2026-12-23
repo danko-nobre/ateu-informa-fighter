@@ -78,11 +78,11 @@ export function renderGame(
   drawCockatoos(ctx, state.cockatoos, state.tick, assets);
   drawStampede(ctx, state.stampede, state.tick, assets);
 
-  if (state.screenCrack) {
-    drawScreenCrack(ctx, state.screenCrack);
-  }
-
   drawSpeechBubbles(ctx, state, assets);
+
+  if (state.screenCrack) {
+    drawScreenCrack(ctx, state.screenCrack, state.tick, assets);
+  }
 
   if (state.superCutin) {
     drawSuperCutin(ctx, state.superCutin, state.tick, assets);
