@@ -41,6 +41,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     specialType: "fake_mustang",
     projText: "MUSTANG FAKE!",
     taunts: [
+      "PARA DE APERTAR MEU SACO, SUPER TEEN!!",
       "QUE PORCARIA É ESSA?!",
       "TÁ NA GARANTIA DA SHOPEE!!",
       "WAGNER, PEGA A GUITARRA!!",
