@@ -489,8 +489,15 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
   }
 
   if (opp.specialType === "siberia") {
-    if (rng() < 0.62) {
-      addSpeech(state, fighter.side, "BANIMENTO PARA SIBÉRIA!!", "#e0f2fe", "#0284c7", 100);
+    if (rng() < 0.52) {
+      addSpeech(
+        state,
+        fighter.side,
+        "VOCÊ ESTÁ TRABALHANDO PARA O IMPERIALISMO!!",
+        "#fef9c3",
+        "#365314",
+        105,
+      );
       emitSfx(state, "special");
       state.projectiles.push({
         owner: fighter.side,
@@ -498,32 +505,57 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         y: fighter.y - 94,
         vx: fighter.facing * 9.8,
         vy: 0,
-        w: 96,
+        w: 110,
         h: 42,
-        dmg: 10,
-        text: "SIBÉRIA!",
+        dmg: 11,
+        text: "ENTREGUISTA!",
         kind: "ice",
         life: 105,
       });
-      emitChat(state, "❄️ STALIN-VARGAS MANDOU BANIMENTO PARA SIBÉRIA!!", {
-        name: "estado_novo_urss",
-        color: "#38bdf8",
+      emitChat(state, "🏭 STALIN-VARGAS ACUSOU DE ENTREGUISMO + BUROCRATIZAÇÃO DO DIP!!", {
+        name: "projeto_nacional_v47",
+        color: "#84cc16",
       });
     } else {
-      addSpeech(state, fighter.side, "COLETIVIZAÇÃO TOTAL!!", "#fff", "#991b1b", 100);
+      addSpeech(
+        state,
+        fighter.side,
+        "NÃO É FASCISMO, É UMA FRENTE PATRIÓTICA!!",
+        "#fef08a",
+        "#7f1d1d",
+        110,
+      );
       emitSfx(state, "thunder");
       state.vortex = {
         owner: fighter.side,
         x: fighter.x + fighter.facing * 120,
         y: GROUND_Y - 80,
-        timer: 62,
-        maxTimer: 62,
+        timer: 56,
+        maxTimer: 56,
         hitTick: 0,
       };
-      emitChat(state, "☭ COLETIVIZAÇÃO TOTAL!! PUXANDO TODO MUNDO PRO CENTRO!!", {
-        name: "estado_novo_urss",
-        color: "#ef4444",
+      const frenteAllies = ["brasao_armas", "tijolo"] as const;
+      frenteAllies.forEach((ally, idx) => {
+        scheduleAction(state, idx * 12, {
+          kind: "spawn_stampede",
+          entry: {
+            owner: fighter.side,
+            sheetKey: ally,
+            x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+            y: GROUND_Y,
+            vx: fighter.facing * (8.4 + idx * 1.1),
+            hasHit: false,
+          },
+        });
       });
+      emitChat(
+        state,
+        "🤝 STALIN-VARGAS INVOCOU A FRENTE AMPLA ANTILIBERAL (TEMPLÁRIO + TIJOLO JUNTOS!!)",
+        {
+          name: "projeto_nacional_v47",
+          color: "#ef4444",
+        },
+      );
     }
     return;
   }

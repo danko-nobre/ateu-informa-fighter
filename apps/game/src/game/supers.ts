@@ -177,8 +177,8 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     startHyperCutin(
       state,
       fighter,
-      "PLANO QUINQUENAL!!",
-      "CHUVA DE ARTILHARIA E BOMBARDEIO DO ESTADO NOVO!!",
+      "A GRANDE CONCILIAÇÃO!!",
+      "FRENTE NAZBOL • TANQUES DO BNDES + PROJETO NACIONAL v47!!",
       "#4d5d2b",
       { kind: "stalin_vargas_plan" },
     );
@@ -555,12 +555,23 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
     }
 
     case "stalin_vargas_plan": {
-      addSpeech(state, fighter.side, "PLANO QUINQUENAL EM MARCHA!!", "#facc15", "#7f1d1d", 120);
+      addSpeech(
+        state,
+        fighter.side,
+        "O BRASIL SERÁ UMA GRANDE POTÊNCIA, NEM QUE SEJA NA MARRA!!",
+        "#facc15",
+        "#7f1d1d",
+        130,
+      );
       emitSfx(state, "thunder");
-      emitChat(state, "🚀 STALIN-VARGAS ATIVOU O PLANO QUINQUENAL!! CHUVA DE ARTILHARIA!!", {
-        name: "estado_novo_urss",
-        color: "#ef4444",
-      });
+      emitChat(
+        state,
+        "🏭🤝 STALIN-VARGAS ATIVOU A GRANDE CONCILIAÇÃO!! TANQUES DO BNDES + FRENTE NAZBOL!!",
+        {
+          name: "projeto_nacional_v47",
+          color: "#ef4444",
+        },
+      );
       for (let t = 0; t < 3; t++) {
         scheduleAction(state, t * 19, {
           kind: "spawn_tank",
@@ -573,9 +584,29 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
           },
         });
       }
-      for (let m = 0; m < 7; m++) {
-        const dropX = 110 + m * 125;
-        scheduleAction(state, m * 8, {
+      const frenteHerd: readonly SheetKey[] = [
+        "brasao_armas",
+        "tijolo",
+        "velho_fascista",
+        "krupskaia",
+      ];
+      frenteHerd.forEach((sheetKey, idx) => {
+        scheduleAction(state, 10 + idx * 14, {
+          kind: "spawn_stampede",
+          entry: {
+            owner: fighter.side,
+            sheetKey,
+            x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+            y: GROUND_Y,
+            vx: fighter.facing * (7.8 + (idx % 2) * 1.3),
+            hasHit: false,
+          },
+        });
+      });
+      const labels = ["BNDES!", "PETROBRAS!", "PROJETO v47!", "SOBERANIA!", "DIALÉTICA!"] as const;
+      for (let m = 0; m < labels.length; m++) {
+        const dropX = 125 + m * 175;
+        scheduleAction(state, m * 9, {
           kind: "spawn_projectile",
           sfx: "jet",
           projectile: {
@@ -587,7 +618,7 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
             w: 44,
             h: 52,
             dmg: 11,
-            text: "ARTILHARIA",
+            text: labels[m] ?? "PROJETO v47!",
             kind: "missile",
             life: 95,
           },

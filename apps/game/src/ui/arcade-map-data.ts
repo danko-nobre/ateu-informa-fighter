@@ -143,6 +143,6 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     y: 196,
     isBoss: true,
     briefing:
-      "A fusão final do caudilhismo oportunista: Plano Quinquenal, tanques, artilharia e banimento pra Sibéria com CLT.",
+      "A fusão final do nazbolismo de internet: mistura cirismo, getulismo, stalinismo e passa pano pra integralista em nome da 'frente patriótica'.",
   },
 ];

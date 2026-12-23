@@ -336,7 +336,7 @@ export function updateEntities(
       );
       if (pr.kind === "ice" && target.state === "hurt") {
         target.frozenTimer = 85;
-        addFloatingText(state, target.x, target.y - 175, "CONGELADO NA SIBERIA!", "#38bdf8", 18);
+        addFloatingText(state, target.x, target.y - 175, "BUROCRATIZADO NO DIP!", "#84cc16", 18);
       }
       if (pr.drainMeter && target.state === "hurt") {
         target.meter = Math.max(0, target.meter - pr.drainMeter);

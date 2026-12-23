@@ -43,6 +43,13 @@ const GRANDE_LIDER_FLEX_LINES = [
   "TREINO E TEORIA, CAMARADA!",
 ] as const;
 
+const DIALECTICAL_EXCUSES = [
+  "É DIALÉTICA! +ULT",
+  "REVISIONISMO! +ULT",
+  "ENTREGUISTA! +ULT",
+  "DIVERGÊNCIA SECUNDÁRIA! +ULT",
+] as const;
+
 const SHOCKWAVE_DELAY_TICKS = 11;
 const GRANDE_LIDER_METER_MULT = 1.75;
 
@@ -103,7 +110,7 @@ export function triggerBasicAction(
       fighter.stateDur = isStalinVargas ? 32 : MELEE_FRAME_DATA.kick.duration;
       fighter.hasHit = false;
       if (isStalinVargas) {
-        addSpeech(state, fighter.side, "GOLPE DEVASTADOR!!", "#facc15", "#7f1d1d", 75);
+        addSpeech(state, fighter.side, "PROJETO NACIONAL v47!!", "#facc15", "#365314", 80);
         scheduleAction(state, SHOCKWAVE_DELAY_TICKS, {
           kind: "stalin_vargas_shockwave",
           owner: fighter.side,
@@ -171,14 +178,14 @@ export function triggerBasicAction(
     addSpeech(
       state,
       fighter.side,
-      "SAIO DA VIDA PRA ENTRAR NA HISTÓRIA!!",
+      "NÃO EXISTE CONTRADIÇÃO QUANDO EXISTE UM PROJETO DE NAÇÃO!!",
       "#facc15",
       "#7f1d1d",
-      110,
+      115,
     );
-    addFloatingText(state, fighter.x, fighter.y - 190, "FURIA +35% DANO!", "#ef4444", 18);
-    emitChat(state, "🔥 STALIN-VARGAS ENTROU EM MODO FÚRIA HISTÓRICA!!", {
-      name: "estado_novo_urss",
+    addFloatingText(state, fighter.x, fighter.y - 190, "DIALÉTICA +35% DANO!", "#ef4444", 18);
+    emitChat(state, "🔥 STALIN-VARGAS ENTROU EM MODO FÚRIA NACIONAL-POPULAR!!", {
+      name: "projeto_nacional_v47",
       color: "#ef4444",
     });
     return;
@@ -275,6 +282,17 @@ export function applyDamage(
     MAX_METER,
     defender.meter + Math.round(10 * getMeterMultiplier(defender)),
   );
+  if (!defender.isPlayer && defender.opp?.id === "stalin_vargas" && rng() < 0.22) {
+    defender.meter = Math.min(MAX_METER, defender.meter + 8);
+    addFloatingText(
+      state,
+      defender.x,
+      defender.y - 182,
+      pickRandom(DIALECTICAL_EXCUSES, rng),
+      "#84cc16",
+      15,
+    );
+  }
   attacker.comboCount++;
   attacker.comboTimer = 70;
 
