@@ -318,7 +318,7 @@ export function updateEntities(
     const target = getOpponentFighter(state, pr.owner);
     if (
       state.phase === "fight" &&
-      Math.abs(pr.x - target.x) < pr.w / 2 + 30 &&
+      Math.abs(pr.x - target.x) < pr.w / 2 + target.w * 0.45 &&
       pr.y > target.y - target.h &&
       pr.y < target.y + 10
     ) {

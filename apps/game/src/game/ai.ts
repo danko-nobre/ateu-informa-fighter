@@ -2,8 +2,154 @@ import { triggerAction } from "./actions";
 import { canAct } from "./combat";
 import { AI_JUMP_VELOCITY, DIFFICULTY_REACT_RATE, GROUND_Y, MAX_METER } from "./constants";
 import { emitSfx } from "./events";
+import { SIZE_CLASS_SPECS } from "./frame-data";
 import { spawnParticles } from "./state";
-import type { DirectionalInput, Fighter, GameState, Rng } from "./types";
+import type { DirectionalInput, Fighter, FighterArchetype, GameState, Rng } from "./types";
+
+interface ArchetypeAiProfile {
+  readonly preferredMin: number;
+  readonly preferredMax: number;
+  readonly closeMeleeBias: number;
+  readonly lowMixBias: number;
+  readonly jumpInBias: number;
+  readonly specialMidBias: number;
+  readonly specialFarBias: number;
+  readonly retreatBias: number;
+  readonly guardBias: number;
+  readonly decisionTicks: number;
+}
+
+const ARCHETYPE_PROFILES: Readonly<Record<FighterArchetype, ArchetypeAiProfile>> = {
+  shoto: {
+    preferredMin: 120,
+    preferredMax: 280,
+    closeMeleeBias: 0.65,
+    lowMixBias: 0.25,
+    jumpInBias: 0.14,
+    specialMidBias: 0.22,
+    specialFarBias: 0.34,
+    retreatBias: 0.16,
+    guardBias: 0.22,
+    decisionTicks: 20,
+  },
+  rushdown: {
+    preferredMin: 56,
+    preferredMax: 135,
+    closeMeleeBias: 0.86,
+    lowMixBias: 0.34,
+    jumpInBias: 0.26,
+    specialMidBias: 0.12,
+    specialFarBias: 0.16,
+    retreatBias: 0.05,
+    guardBias: 0.12,
+    decisionTicks: 14,
+  },
+  pixie: {
+    preferredMin: 56,
+    preferredMax: 160,
+    closeMeleeBias: 0.82,
+    lowMixBias: 0.42,
+    jumpInBias: 0.34,
+    specialMidBias: 0.18,
+    specialFarBias: 0.22,
+    retreatBias: 0.2,
+    guardBias: 0.08,
+    decisionTicks: 12,
+  },
+  zoner: {
+    preferredMin: 260,
+    preferredMax: 520,
+    closeMeleeBias: 0.42,
+    lowMixBias: 0.18,
+    jumpInBias: 0.08,
+    specialMidBias: 0.42,
+    specialFarBias: 0.56,
+    retreatBias: 0.48,
+    guardBias: 0.28,
+    decisionTicks: 18,
+  },
+  trapper: {
+    preferredMin: 210,
+    preferredMax: 440,
+    closeMeleeBias: 0.46,
+    lowMixBias: 0.2,
+    jumpInBias: 0.06,
+    specialMidBias: 0.44,
+    specialFarBias: 0.5,
+    retreatBias: 0.42,
+    guardBias: 0.3,
+    decisionTicks: 20,
+  },
+  grappler: {
+    preferredMin: 64,
+    preferredMax: 150,
+    closeMeleeBias: 0.82,
+    lowMixBias: 0.22,
+    jumpInBias: 0.08,
+    specialMidBias: 0.28,
+    specialFarBias: 0.24,
+    retreatBias: 0.04,
+    guardBias: 0.34,
+    decisionTicks: 24,
+  },
+  big_body: {
+    preferredMin: 95,
+    preferredMax: 240,
+    closeMeleeBias: 0.74,
+    lowMixBias: 0.2,
+    jumpInBias: 0.08,
+    specialMidBias: 0.3,
+    specialFarBias: 0.38,
+    retreatBias: 0.1,
+    guardBias: 0.28,
+    decisionTicks: 24,
+  },
+  footsies: {
+    preferredMin: 115,
+    preferredMax: 250,
+    closeMeleeBias: 0.68,
+    lowMixBias: 0.3,
+    jumpInBias: 0.14,
+    specialMidBias: 0.28,
+    specialFarBias: 0.32,
+    retreatBias: 0.28,
+    guardBias: 0.3,
+    decisionTicks: 16,
+  },
+  mixup: {
+    preferredMin: 75,
+    preferredMax: 210,
+    closeMeleeBias: 0.78,
+    lowMixBias: 0.48,
+    jumpInBias: 0.3,
+    specialMidBias: 0.26,
+    specialFarBias: 0.3,
+    retreatBias: 0.12,
+    guardBias: 0.16,
+    decisionTicks: 16,
+  },
+  bait_punish: {
+    preferredMin: 120,
+    preferredMax: 280,
+    closeMeleeBias: 0.56,
+    lowMixBias: 0.24,
+    jumpInBias: 0.1,
+    specialMidBias: 0.26,
+    specialFarBias: 0.32,
+    retreatBias: 0.24,
+    guardBias: 0.44,
+    decisionTicks: 20,
+  },
+};
+
+function aiJump(state: GameState, ai: Fighter, vx: number, rng: Rng): void {
+  const jumpMult = SIZE_CLASS_SPECS[ai.sizeClass].jumpMult;
+  ai.vy = AI_JUMP_VELOCITY * jumpMult;
+  ai.vx = vx;
+  ai.state = "jump";
+  emitSfx(state, "jump");
+  spawnParticles(state, rng, ai.x, GROUND_Y, "#d6d3d1", 7, 3.2);
+}
 
 export function updateAI(
   state: GameState,
@@ -15,6 +161,7 @@ export function updateAI(
   if (state.phase !== "fight" || !canAct(state, ai) || !ai.opp) return;
 
   const reactRate = DIFFICULTY_REACT_RATE[state.difficulty];
+  const profile = ARCHETYPE_PROFILES[ai.archetype];
   const dist = Math.abs(ai.x - target.x);
   const dir = target.x > ai.x ? 1 : -1;
 
@@ -40,21 +187,28 @@ export function updateAI(
     return;
   }
 
+  if (ai.y < GROUND_Y - 22 && dist < 135 && ai.state === "jump" && rng() < 0.35) {
+    triggerAction(state, ai, "kick", playerInput, rng);
+    ai.aiTimer = 14;
+    return;
+  }
+
   ai.aiTimer--;
   if (ai.aiTimer > 0) {
-    if (ai.state === "walk") ai.vx = dir * ai.opp.speed * 0.85;
+    if (ai.state === "walk") {
+      const sign = Math.sign(ai.vx) || dir;
+      ai.vx = sign * ai.opp.speed * 0.88;
+    }
     return;
   }
 
   const threat = state.projectiles.find(
-    (pr) => pr.owner === target.side && Math.abs(pr.x - ai.x) < 175,
+    (pr) => pr.owner === target.side && Math.abs(pr.x - ai.x) < 180,
   );
-  if (threat && rng() < 0.45 * reactRate) {
-    if (ai.y >= GROUND_Y && rng() < 0.55) {
-      ai.vy = AI_JUMP_VELOCITY;
-      ai.state = "jump";
-      emitSfx(state, "jump");
-      spawnParticles(state, rng, ai.x, GROUND_Y, "#d6d3d1", 7, 3.2);
+  if (threat && rng() < (0.36 + profile.guardBias * 0.5) * reactRate) {
+    if (ai.y >= GROUND_Y && rng() < (ai.sizeClass === "large" ? 0.28 : 0.58)) {
+      const jumpVx = profile.retreatBias > 0.35 ? -dir * ai.opp.speed : dir * (ai.opp.speed + 1);
+      aiJump(state, ai, jumpVx, rng);
     } else {
       ai.state = "crouch";
       ai.vx = -dir * 0.8;
@@ -63,55 +217,72 @@ export function updateAI(
     return;
   }
 
-  const ultimateChance = ai.opp.id === "grande_lider" ? 0.72 * reactRate : 0.35 * reactRate;
+  const ultimateChance = ai.opp.id === "grande_lider" ? 0.72 * reactRate : 0.38 * reactRate;
   if (ai.meter >= MAX_METER && dist < 560 && rng() < ultimateChance) {
     triggerAction(state, ai, "super", playerInput, rng);
     ai.aiTimer = ai.opp.id === "grande_lider" ? 20 : 30;
     return;
   }
 
+  const closeRange = 112 + Math.round(ai.w * 0.45);
   const roll = rng();
-  if (dist < 120) {
-    if (roll < 0.38 * ai.opp.aggr * reactRate) triggerAction(state, ai, "punch", playerInput, rng);
-    else if (roll < 0.68 * ai.opp.aggr * reactRate)
-      triggerAction(state, ai, "kick", playerInput, rng);
-    else if (roll < 0.82) {
+
+  if (dist < closeRange) {
+    if (roll < profile.retreatBias * 0.75) {
+      ai.state = "walk";
+      ai.vx = -dir * ai.opp.speed;
+    } else if (
+      roll <
+      profile.retreatBias * 0.75 + profile.closeMeleeBias * ai.opp.aggr * reactRate
+    ) {
+      const wantLow = rng() < profile.lowMixBias;
+      if (wantLow) {
+        ai.state = "crouch";
+      }
+      const heavyChance = ai.sizeClass === "large" ? 0.62 : ai.sizeClass === "small" ? 0.3 : 0.45;
+      triggerAction(state, ai, rng() < heavyChance ? "kick" : "punch", playerInput, rng);
+    } else if (roll < 0.88) {
       ai.state = "crouch";
       ai.vx = -dir * 0.8;
     } else {
       ai.state = "walk";
       ai.vx = -dir * ai.opp.speed;
     }
-    ai.aiTimer = Math.max(10, Math.round(22 / reactRate));
-  } else if (dist < 370) {
-    if (roll < 0.24 * reactRate && ai.specialCooldown <= 0) {
-      triggerAction(state, ai, "special", playerInput, rng);
-    } else if (roll < 0.72) {
-      ai.state = "walk";
-      ai.vx = dir * ai.opp.speed;
-    } else if (roll < 0.85 && ai.y >= GROUND_Y) {
-      ai.vy = AI_JUMP_VELOCITY;
-      ai.vx = dir * (ai.opp.speed + 1.2);
-      ai.state = "jump";
-      emitSfx(state, "jump");
-      spawnParticles(state, rng, ai.x, GROUND_Y, "#d6d3d1", 7, 3.2);
-    } else {
-      ai.state = "idle";
-      ai.vx = 0;
-    }
-    ai.aiTimer = Math.max(12, Math.round(24 / reactRate));
-  } else {
-    if (roll < 0.36 * reactRate && ai.specialCooldown <= 0) {
-      triggerAction(state, ai, "special", playerInput, rng);
-    } else if (roll < 0.84) {
-      ai.state = "walk";
-      ai.vx = dir * ai.opp.speed * 1.05;
-    } else if (ai.tauntCooldown <= 0) {
-      triggerAction(state, ai, "taunt", playerInput, rng);
-    } else {
-      ai.state = "walk";
-      ai.vx = dir * ai.opp.speed;
-    }
-    ai.aiTimer = Math.max(14, Math.round(28 / reactRate));
+    ai.aiTimer = Math.max(9, Math.round((profile.decisionTicks - 2) / reactRate));
+    return;
   }
+
+  if (dist < profile.preferredMax) {
+    if (roll < profile.specialMidBias * reactRate && ai.specialCooldown <= 0) {
+      triggerAction(state, ai, "special", playerInput, rng);
+    } else if (dist < profile.preferredMin && rng() < profile.retreatBias) {
+      ai.state = "walk";
+      ai.vx = -dir * ai.opp.speed;
+    } else if (roll < profile.specialMidBias * reactRate + profile.jumpInBias && ai.y >= GROUND_Y) {
+      aiJump(state, ai, dir * (ai.opp.speed + 1.4), rng);
+    } else if (roll < 0.82) {
+      ai.state = "walk";
+      ai.vx = dir * ai.opp.speed;
+    } else {
+      ai.state = "crouch";
+      ai.vx = -dir * 0.6;
+    }
+    ai.aiTimer = Math.max(10, Math.round(profile.decisionTicks / reactRate));
+    return;
+  }
+
+  if (roll < profile.specialFarBias * reactRate && ai.specialCooldown <= 0) {
+    triggerAction(state, ai, "special", playerInput, rng);
+  } else if (roll < 0.82) {
+    ai.state = "walk";
+    ai.vx = dir * ai.opp.speed * 1.08;
+  } else if (roll < 0.9 && ai.y >= GROUND_Y && profile.jumpInBias >= 0.2) {
+    aiJump(state, ai, dir * (ai.opp.speed + 1.6), rng);
+  } else if (ai.tauntCooldown <= 0) {
+    triggerAction(state, ai, "taunt", playerInput, rng);
+  } else {
+    ai.state = "walk";
+    ai.vx = dir * ai.opp.speed;
+  }
+  ai.aiTimer = Math.max(12, Math.round((profile.decisionTicks + 4) / reactRate));
 }

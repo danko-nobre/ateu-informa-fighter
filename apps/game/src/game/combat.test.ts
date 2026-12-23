@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { triggerAction } from "./actions";
 import { applyDamage, handleScreenCrackQteInput } from "./combat";
 import { MAX_METER, PLAYER_WALK_SPEED, QTE_INVERTED_TICKS } from "./constants";
+import { getFighterMeleeSpec, SIZE_CLASS_SPECS } from "./frame-data";
 import { startMatch } from "./match";
 import { ARCADE_CHAPTERS, getOpponentIndexById, OPPONENTS } from "./roster";
 import { createGameState } from "./state";
@@ -318,6 +319,27 @@ describe("combat rules", () => {
   it("maps the 4 arcade chapters to every opponent in story order", () => {
     const flattened = ARCADE_CHAPTERS.flatMap((c) => c.opponentIds);
     expect(flattened).toEqual(OPPONENTS.map((o) => o.id));
+  });
+
+  it("calibrates hurtboxes, frame data, damage and chip ratios by size class", () => {
+    const smallState = createFightState(getOpponentIndexById("stalin_kawaii"));
+    const largeState = createFightState(getOpponentIndexById("stalin_vargas"));
+
+    expect(smallState.p2.w).toBeLessThan(largeState.p2.w);
+    expect(smallState.p2.h).toBeLessThan(largeState.p2.h);
+
+    const smallKick = getFighterMeleeSpec(smallState.p2, "kick");
+    const largeKick = getFighterMeleeSpec(largeState.p2, "kick");
+    expect(smallKick).not.toBeNull();
+    expect(largeKick).not.toBeNull();
+    if (smallKick && largeKick) {
+      expect(smallKick.activeStart).toBeLessThan(largeKick.activeStart);
+      expect(smallKick.duration).toBeLessThan(largeKick.duration);
+      expect(smallKick.damage).toBeLessThan(largeKick.damage);
+      expect(smallKick.reach).toBeLessThan(largeKick.reach);
+    }
+
+    expect(SIZE_CLASS_SPECS.small.chipRatio).toBeGreaterThan(SIZE_CLASS_SPECS.medium.chipRatio);
   });
 
   it("advances deterministically by tick in stepGame", () => {

@@ -2,6 +2,7 @@ import { createMemo, For, Match, Switch } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
 import { APP_VERSION } from "../../game/constants";
+import { ARCHETYPE_LABELS, SIZE_CLASS_SPECS } from "../../game/frame-data";
 import { getChapterForOpponent, getOpponentByIndex, OPPONENTS } from "../../game/roster";
 import { assetUrl } from "../../platform/asset-url";
 import { getPortraitBgStyle } from "../../platform/assets";
@@ -176,7 +177,8 @@ export function MenuOverlay(props: MenuOverlayProps) {
                       {selectedOpp().name}
                     </div>
                     <span class="text-[10px] font-mono text-cyan-300 shrink-0">
-                      {selectedOpp().hp} HP
+                      {SIZE_CLASS_SPECS[selectedOpp().sizeClass].label} •{" "}
+                      {ARCHETYPE_LABELS[selectedOpp().archetype]} • {selectedOpp().hp} HP
                     </span>
                   </div>
                   <div class="text-[11px] font-mono text-amber-300 truncate">

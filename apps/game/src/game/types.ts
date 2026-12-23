@@ -29,6 +29,18 @@ export type StagePreference = "auto" | StageId;
 export type Difficulty = "easy" | "normal" | "hard";
 export type GameMode = "arcade" | "quick" | "brawler";
 export type InputDeviceMode = "desktop" | "mobile" | "gamepad";
+export type SizeClass = "small" | "medium" | "large";
+export type FighterArchetype =
+  | "shoto"
+  | "rushdown"
+  | "zoner"
+  | "grappler"
+  | "footsies"
+  | "mixup"
+  | "bait_punish"
+  | "pixie"
+  | "trapper"
+  | "big_body";
 
 export type GamePhase =
   | "menu"
@@ -172,6 +184,8 @@ export interface OpponentDefinition {
   readonly hp: number;
   readonly speed: number;
   readonly aggr: number;
+  readonly sizeClass: SizeClass;
+  readonly archetype: FighterArchetype;
   readonly specialName: string;
   readonly specialType: SpecialType;
   readonly projText: string;
@@ -198,6 +212,8 @@ export interface Fighter {
   facing: 1 | -1;
   readonly w: number;
   readonly h: number;
+  readonly sizeClass: SizeClass;
+  readonly archetype: FighterArchetype;
   hp: number;
   displayHp: number;
   readonly maxHp: number;

@@ -1,6 +1,7 @@
 import { createMemo } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
+import { ARCHETYPE_LABELS, SIZE_CLASS_SPECS } from "../../game/frame-data";
 import {
   ARCADE_CHAPTERS,
   getChapterForOpponent,
@@ -57,7 +58,7 @@ export function TowerOverlay(props: TowerOverlayProps) {
         x: node.x,
         y: node.y,
         isBoss: node.isBoss,
-        metaLine: `${opp.hp} HP • ${opp.specialName}`,
+        metaLine: `${SIZE_CLASS_SPECS[opp.sizeClass].label} • ${ARCHETYPE_LABELS[opp.archetype]} • ${opp.hp} HP`,
         briefing: node.briefing,
       };
     }),

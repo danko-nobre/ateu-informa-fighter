@@ -2,13 +2,12 @@ import {
   ARENA_WIDTH,
   BLOCK_KNOCKBACK_RATIO,
   BLOCK_STUN_TICKS,
-  CHIP_DAMAGE_RATIO,
   GROUND_Y,
   MAX_METER,
   WO_HP_THRESHOLD,
 } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
-import { MELEE_FRAME_DATA } from "./frame-data";
+import { getFighterMeleeSpec, SIZE_CLASS_SPECS } from "./frame-data";
 import { triggerBurnoutWO } from "./match";
 import {
   addFloatingText,
@@ -85,7 +84,7 @@ export function triggerBasicAction(
     const attackState = crouched ? "crouch_punch" : "punch";
     fighter.state = attackState;
     fighter.stateTimer = 0;
-    fighter.stateDur = MELEE_FRAME_DATA[attackState].duration;
+    fighter.stateDur = getFighterMeleeSpec(fighter, attackState)?.duration ?? 17;
     fighter.hasHit = false;
     emitSfx(state, "whiff");
     return;
@@ -95,19 +94,21 @@ export function triggerBasicAction(
     if (airborne) {
       fighter.state = "jump_kick";
       fighter.stateTimer = 0;
-      fighter.stateDur = MELEE_FRAME_DATA.jump_kick.duration;
+      fighter.stateDur = getFighterMeleeSpec(fighter, "jump_kick")?.duration ?? 24;
       fighter.hasHit = false;
-      fighter.vx = fighter.facing * 6.4;
+      fighter.vx = fighter.facing * (fighter.sizeClass === "small" ? 7.2 : 6.2);
     } else if (crouched) {
       fighter.state = "crouch_kick";
       fighter.stateTimer = 0;
-      fighter.stateDur = MELEE_FRAME_DATA.crouch_kick.duration;
+      fighter.stateDur = getFighterMeleeSpec(fighter, "crouch_kick")?.duration ?? 24;
       fighter.hasHit = false;
     } else {
       const isStalinVargas = fighter.opp?.id === "stalin_vargas";
       fighter.state = "kick";
       fighter.stateTimer = 0;
-      fighter.stateDur = isStalinVargas ? 32 : MELEE_FRAME_DATA.kick.duration;
+      fighter.stateDur = isStalinVargas
+        ? 34
+        : (getFighterMeleeSpec(fighter, "kick")?.duration ?? 24);
       fighter.hasHit = false;
       if (isStalinVargas) {
         addSpeech(state, fighter.side, "PROJETO NACIONAL v47!!", "#facc15", "#365314", 80);
@@ -222,7 +223,8 @@ export function applyDamage(
   const hitY = isLow ? defender.y - 34 : defender.y - 84;
 
   if (blocked) {
-    const chip = Math.max(1, Math.round(dmg * CHIP_DAMAGE_RATIO));
+    const chipRatio = SIZE_CLASS_SPECS[attacker.sizeClass].chipRatio;
+    const chip = Math.max(1, Math.round(dmg * chipRatio));
     defender.hp = Math.max(1, defender.hp - chip);
     defender.vx = (attacker.x < defender.x ? 1 : -1) * (knockX * BLOCK_KNOCKBACK_RATIO);
     defender.state = crouched ? "crouch_block" : "block";

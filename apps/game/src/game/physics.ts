@@ -5,13 +5,12 @@ import {
   FURY_DAMAGE_MULTIPLIER,
   GRAVITY,
   GROUND_Y,
-  MIN_FIGHTER_DISTANCE,
   PLAYER_JUMP_VELOCITY,
   PLAYER_WALK_SPEED,
   PUSH_VERTICAL_THRESHOLD,
 } from "./constants";
 import { emitSfx } from "./events";
-import { getMeleeFrameSpec } from "./frame-data";
+import { getFighterMeleeSpec } from "./frame-data";
 import { spawnAfterimage, spawnParticles } from "./state";
 import type { DirectionalInput, Fighter, FighterStateName, GameState, Rng } from "./types";
 
@@ -101,12 +100,14 @@ export function updateFighter(
       spawnAfterimage(state, fighter);
     }
 
-    const melee = getMeleeFrameSpec(fighter.state);
+    const melee = getFighterMeleeSpec(fighter, fighter.state);
     if (melee && !fighter.hasHit) {
       if (fighter.stateTimer >= melee.activeStart && fighter.stateTimer <= melee.activeEnd) {
         const dx = (other.x - fighter.x) * fighter.facing;
         const dy = Math.abs(other.y - fighter.y);
-        if (dx > -16 && dx < melee.reach && dy < melee.verticalTolerance) {
+        const effectiveReach = melee.reach + Math.round(other.w * 0.45);
+        const verticalTol = Math.max(melee.verticalTolerance, Math.round(other.h * 0.76));
+        if (dx > -16 && dx < effectiveReach && dy < verticalTol) {
           fighter.hasHit = true;
           const dmg =
             fighter.furyTimer > 0
@@ -157,11 +158,9 @@ export function updateFighter(
 
 export function separateFighters(state: GameState): void {
   const dx = state.p2.x - state.p1.x;
-  if (
-    Math.abs(dx) < MIN_FIGHTER_DISTANCE &&
-    Math.abs(state.p2.y - state.p1.y) < PUSH_VERTICAL_THRESHOLD
-  ) {
-    const push = (MIN_FIGHTER_DISTANCE - Math.abs(dx)) / 2;
+  const minDist = Math.max(48, Math.round((state.p1.w + state.p2.w) * 0.48));
+  if (Math.abs(dx) < minDist && Math.abs(state.p2.y - state.p1.y) < PUSH_VERTICAL_THRESHOLD) {
+    const push = (minDist - Math.abs(dx)) / 2;
     const sign = dx >= 0 ? 1 : -1;
     state.p1.x = Math.max(ARENA_MARGIN_X, state.p1.x - sign * push);
     state.p2.x = Math.min(ARENA_WIDTH - ARENA_MARGIN_X, state.p2.x + sign * push);

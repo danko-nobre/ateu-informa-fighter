@@ -1,14 +1,13 @@
 import { getFighterFrameIndex, getFighterSheetKey } from "./animation";
 import {
   DIFFICULTY_HP_MULT,
-  FIGHTER_HEIGHT,
-  FIGHTER_WIDTH,
   GROUND_Y,
   INITIAL_ROUND_TIME,
   OPPONENT_START_X,
   PLAYER_MAX_HP,
   PLAYER_START_X,
 } from "./constants";
+import { SIZE_CLASS_SPECS } from "./frame-data";
 import { getOpponentByIndex } from "./roster";
 import type {
   Difficulty,
@@ -27,6 +26,9 @@ export function createFighter(
 ): Fighter {
   const hpMult = isPlayer ? 1 : DIFFICULTY_HP_MULT[difficulty];
   const maxHp = isPlayer ? PLAYER_MAX_HP : Math.round((oppData?.hp ?? 100) * hpMult);
+  const sizeClass = isPlayer ? "medium" : (oppData?.sizeClass ?? "medium");
+  const archetype = isPlayer ? "shoto" : (oppData?.archetype ?? "shoto");
+  const sizeSpec = SIZE_CLASS_SPECS[sizeClass];
   return {
     side: isPlayer ? "p1" : "p2",
     isPlayer,
@@ -37,8 +39,10 @@ export function createFighter(
     vx: 0,
     vy: 0,
     facing: isPlayer ? 1 : -1,
-    w: FIGHTER_WIDTH,
-    h: FIGHTER_HEIGHT,
+    w: sizeSpec.width,
+    h: sizeSpec.height,
+    sizeClass,
+    archetype,
     hp: maxHp,
     displayHp: maxHp,
     maxHp,
