@@ -230,6 +230,12 @@ export interface Fighter {
   aiTimer: number;
   frozenTimer: number;
   furyTimer: number;
+  dashTimer: number;
+  dashCooldown: number;
+  lastTapDir: -1 | 0 | 1;
+  lastTapTick: number;
+  prevLeft: boolean;
+  prevRight: boolean;
 }
 
 export interface Projectile {

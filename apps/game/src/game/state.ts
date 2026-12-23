@@ -60,6 +60,12 @@ export function createFighter(
     aiTimer: 22,
     frozenTimer: 0,
     furyTimer: 0,
+    dashTimer: 0,
+    dashCooldown: 0,
+    lastTapDir: 0,
+    lastTapTick: -30,
+    prevLeft: false,
+    prevRight: false,
   };
 }
 

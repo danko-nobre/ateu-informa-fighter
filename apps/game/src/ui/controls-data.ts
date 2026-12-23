@@ -14,6 +14,7 @@ export interface ControlHintGroups {
 const KEYBOARD_CONTROLS: ControlHintGroups = {
   move: [
     { keys: ["WASD", "Setas"], label: "Mover" },
+    { keys: ["←←", "→→"], label: "Dash" },
     { keys: ["Trás"], label: "Defender" },
     { keys: ["S", "↓"], label: "Abaixar" },
   ],
@@ -29,6 +30,7 @@ const KEYBOARD_CONTROLS: ControlHintGroups = {
 const GAMEPAD_CONTROLS: ControlHintGroups = {
   move: [
     { keys: ["D-Pad", "Stick"], label: "Mover" },
+    { keys: ["←←", "→→"], label: "Dash" },
     { keys: ["A"], label: "Pular" },
     { keys: ["Trás"], label: "Defender" },
   ],

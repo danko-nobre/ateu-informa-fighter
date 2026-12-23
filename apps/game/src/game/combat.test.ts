@@ -361,6 +361,26 @@ describe("combat rules", () => {
     expect(state.p1.state).toBe("kick");
   });
 
+  it("triggers forward dash and invulnerable backdash micro-hop on double-tap", () => {
+    const state = createFightState(0);
+    const holdRight: DirectionalInput = { left: false, right: true, up: false, down: false };
+    const holdLeft: DirectionalInput = { left: true, right: false, up: false, down: false };
+
+    stepGame(state, holdRight, FIXED_RNG);
+    stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    stepGame(state, holdRight, FIXED_RNG);
+    expect(state.p1.dashTimer).toBeGreaterThan(0);
+    expect(state.p1.vx).toBeGreaterThan(PLAYER_WALK_SPEED * 1.5);
+
+    const backState = createFightState(0);
+    stepGame(backState, holdLeft, FIXED_RNG);
+    stepGame(backState, NEUTRAL_INPUT, FIXED_RNG);
+    stepGame(backState, holdLeft, FIXED_RNG);
+    expect(backState.p1.dashTimer).toBeGreaterThan(0);
+    expect(backState.p1.invuln).toBeGreaterThan(0);
+    expect(backState.p1.vx).toBeLessThan(-PLAYER_WALK_SPEED * 1.5);
+  });
+
   it("advances deterministically by tick in stepGame", () => {
     const state = createFightState();
     const startX = state.p1.x;

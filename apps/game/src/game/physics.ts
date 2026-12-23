@@ -30,6 +30,7 @@ const TIMED_STATES: readonly FighterStateName[] = [
 
 const TURNABLE_STATES: readonly FighterStateName[] = ["idle", "walk", "crouch"];
 const VELOCITY_STOP_EPSILON = 0.05;
+const DOUBLE_TAP_WINDOW_TICKS = 15;
 
 export function updateFighter(
   state: GameState,
@@ -47,6 +48,13 @@ export function updateFighter(
   }
   if (fighter.specialCooldown > 0) fighter.specialCooldown--;
   if (fighter.tauntCooldown > 0) fighter.tauntCooldown--;
+  if (fighter.dashCooldown > 0) fighter.dashCooldown--;
+  if (fighter.dashTimer > 0) {
+    fighter.dashTimer--;
+    if (fighter.dashTimer % 3 === 0) {
+      spawnAfterimage(state, fighter);
+    }
+  }
   if (fighter.comboTimer > 0) {
     fighter.comboTimer--;
     if (fighter.comboTimer === 0) fighter.comboCount = 0;
@@ -57,8 +65,43 @@ export function updateFighter(
     const inverted = (state.screenCrack?.invertedTimer ?? 0) > 0;
     const goLeft = inverted ? playerInput.right : playerInput.left;
     const goRight = inverted ? playerInput.left : playerInput.right;
+    const leftEdge = goLeft && !fighter.prevLeft;
+    const rightEdge = goRight && !fighter.prevRight;
+    fighter.prevLeft = goLeft;
+    fighter.prevRight = goRight;
 
-    if (playerInput.down && fighter.y >= GROUND_Y) {
+    const tapDir: -1 | 0 | 1 = leftEdge ? -1 : rightEdge ? 1 : 0;
+    if (tapDir !== 0 && fighter.y >= GROUND_Y && !playerInput.down) {
+      if (
+        fighter.dashCooldown <= 0 &&
+        tapDir === fighter.lastTapDir &&
+        state.tick - fighter.lastTapTick <= DOUBLE_TAP_WINDOW_TICKS
+      ) {
+        const isForward = tapDir === fighter.facing;
+        fighter.vx = tapDir * (isForward ? 12.2 : 10.6);
+        fighter.vy = isForward ? -4.2 : -5.4;
+        fighter.dashTimer = isForward ? 13 : 14;
+        fighter.dashCooldown = isForward ? 20 : 24;
+        fighter.lastTapDir = 0;
+        if (!isForward) {
+          fighter.invuln = Math.max(fighter.invuln, 8);
+          fighter.state = "jump";
+          emitSfx(state, "jump");
+        } else {
+          fighter.state = "walk";
+          emitSfx(state, "whiff");
+        }
+        spawnAfterimage(state, fighter);
+        spawnParticles(state, rng, fighter.x - tapDir * 16, GROUND_Y - 4, "#e2e8f0", 10, 4.8);
+      } else {
+        fighter.lastTapDir = tapDir;
+        fighter.lastTapTick = state.tick;
+      }
+    }
+
+    if (fighter.dashTimer > 0) {
+      fighter.vx *= 0.94;
+    } else if (playerInput.down && fighter.y >= GROUND_Y) {
       fighter.state = "crouch";
       fighter.vx = 0;
     } else if (goLeft) {
@@ -75,9 +118,14 @@ export function updateFighter(
     if (playerInput.up && fighter.y >= GROUND_Y) {
       fighter.vy = PLAYER_JUMP_VELOCITY;
       fighter.state = "jump";
+      fighter.dashTimer = 0;
       emitSfx(state, "jump");
       spawnParticles(state, rng, fighter.x, GROUND_Y, "#d6d3d1", 7, 3.2);
     }
+  } else if (fighter.isPlayer) {
+    const inverted = (state.screenCrack?.invertedTimer ?? 0) > 0;
+    fighter.prevLeft = inverted ? playerInput.right : playerInput.left;
+    fighter.prevRight = inverted ? playerInput.left : playerInput.right;
   } else if (state.phase === "round_end" && fighter.y >= GROUND_Y && fighter.state !== "ko") {
     fighter.vx *= 0.6;
     if (Math.abs(fighter.vx) < VELOCITY_STOP_EPSILON) fighter.vx = 0;
