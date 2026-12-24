@@ -95,6 +95,7 @@ export function createGameState(): GameState {
     burnoutWOTriggered: false,
     lastWinWasWO: false,
     cameoLider: null,
+    backstabWarning: null,
     superCutin: null,
     cockatoos: [],
     stampede: [],

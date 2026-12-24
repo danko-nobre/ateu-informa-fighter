@@ -12,7 +12,14 @@ import { updateEntities, updateScheduledTasks } from "./entities";
 import { emitChat, emitSfx } from "./events";
 import { finishMatch, startRound, triggerBurnoutWO } from "./match";
 import { separateFighters, updateFighter } from "./physics";
-import { addFloatingText, addSpeech, pickRandom, spawnHitBurst, spawnParticles } from "./state";
+import {
+  addFloatingText,
+  addSpeech,
+  pickRandom,
+  scheduleAction,
+  spawnHitBurst,
+  spawnParticles,
+} from "./state";
 import { resolveSuperCutin } from "./supers";
 import type { DirectionalInput, GameState, OpponentId, Rng } from "./types";
 
@@ -59,28 +66,39 @@ function maybeTriggerChapterCameo(state: GameState, rng: Rng): void {
     OLAVISMO_IDS.includes(oppId) &&
     state.fightElapsed >= 180 &&
     state.fightElapsed % 95 === 0 &&
+    !state.backstabWarning &&
     rng() < 0.36
   ) {
     const backDir = -state.p1.facing;
-    const spawnX = Math.max(24, Math.min(ARENA_WIDTH - 24, state.p1.x + backDir * 140));
-    const towardPedro: 1 | -1 = state.p1.x >= spawnX ? 1 : -1;
+    const spawnX = backDir < 0 ? -24 : ARENA_WIDTH + 24;
+    const towardPedro: 1 | -1 = backDir < 0 ? 1 : -1;
+    const knifeY = state.p1.y - 84;
+    const delayTicks = 40;
     const line = pickRandom(OLAVISMO_AUXILIAR_LINES, rng);
-    emitSfx(state, "whiff");
-    addSpeech(state, "cameo", line, "#fff", "#dc2626", 100);
-    addFloatingText(state, spawnX, GROUND_Y - 148, "FACADA PELAS COSTAS!", "#ef4444", 16);
-    spawnParticles(state, rng, spawnX, state.p1.y - 78, "#ef4444", 12, 5.5);
-    state.projectiles.push({
-      owner: "p2",
-      x: spawnX,
-      y: state.p1.y - 78,
-      vx: towardPedro * 8.2,
-      vy: 0,
-      w: 32,
-      h: 16,
-      dmg: 7,
-      text: "",
-      kind: "backstab_knife",
-      life: 75,
+    state.backstabWarning = {
+      side: backDir < 0 ? "left" : "right",
+      y: knifeY,
+      timer: delayTicks,
+      maxTimer: delayTicks,
+    };
+    emitSfx(state, "block");
+    addSpeech(state, "cameo", line, "#fff", "#dc2626", 110);
+    scheduleAction(state, delayTicks, {
+      kind: "spawn_projectile",
+      sfx: "whiff",
+      projectile: {
+        owner: "p2",
+        x: spawnX,
+        y: knifeY,
+        vx: towardPedro * 8.6,
+        vy: 0,
+        w: 32,
+        h: 16,
+        dmg: 7,
+        text: "",
+        kind: "backstab_knife",
+        life: 140,
+      },
     });
     emitChat(state, `🔪 GRANDE LÍDER (LINHA AUXILIAR): "${line}"`, {
       name: "grande_lider_oficial",
@@ -263,6 +281,12 @@ export function stepGame(
       }
     }
 
+    if (state.backstabWarning) {
+      state.backstabWarning.timer--;
+      if (state.backstabWarning.timer <= 0) {
+        state.backstabWarning = null;
+      }
+    }
     maybeTriggerChapterCameo(state, rng);
 
     updateAI(state, state.p2, state.p1, playerInput, rng);

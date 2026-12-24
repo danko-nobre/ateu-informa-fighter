@@ -63,6 +63,7 @@ export function startRound(state: GameState): void {
   state.speechBubbles = [];
   state.scheduled = [];
   state.cameoLider = null;
+  state.backstabWarning = null;
   state.burnoutWOTriggered = false;
   state.fightElapsed = 0;
   state.superCutin = null;

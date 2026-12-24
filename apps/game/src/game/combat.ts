@@ -301,7 +301,7 @@ export function applyDamage(
     spawnParticles(state, rng, hitX, hitY, "#38bdf8", 12, 5.5);
     const labelX = Math.max(78, Math.min(ARENA_WIDTH - 78, defender.x));
     const labelY = defender.y - (crouched ? Math.round(defender.h * 0.78) : defender.h + 10);
-    addFloatingText(state, labelX, labelY, "DEFENDEU!", "#38bdf8", 16);
+    addFloatingText(state, labelX, labelY, `DEFENDEU! -${chip}`, "#38bdf8", 16);
     return;
   }
 
@@ -376,6 +376,15 @@ export function applyDamage(
     spawnParticles(state, rng, hitX, hitY, "#ffffff", 8, 6.5);
     spawnParticles(state, rng, defender.x, GROUND_Y - 4, "#a8a29e", 6, 4);
   }
+  const dmgX = Math.max(48, Math.min(ARENA_WIDTH - 48, hitX));
+  addFloatingText(
+    state,
+    dmgX,
+    hitY - 18,
+    `-${dmg}`,
+    isHeavy ? "#facc15" : "#ffffff",
+    isHeavy ? 22 : 17,
+  );
 
   if (attacker.comboCount >= 2) {
     const label = COMBO_LABELS[Math.min(attacker.comboCount, COMBO_LABELS.length - 1)] ?? "";

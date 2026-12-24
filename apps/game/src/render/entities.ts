@@ -1,5 +1,6 @@
 import { ARENA_HEIGHT, ARENA_WIDTH, GROUND_Y, QTE_WINDOW_TICKS } from "../game/constants";
 import type {
+  BackstabWarning,
   CockatooEntity,
   ConspiracyWebEntity,
   HistoryRewriteEntity,
@@ -819,5 +820,48 @@ export function drawScreenCrack(
       true,
     );
   }
+  ctx.restore();
+}
+
+export function drawBackstabWarning(
+  ctx: CanvasRenderingContext2D,
+  warning: Readonly<BackstabWarning>,
+  tick: number,
+): void {
+  const isLeft = warning.side === "left";
+  const dir = isLeft ? 1 : -1;
+  const edgeX = isLeft ? 28 : ARENA_WIDTH - 28;
+  const pulse = 0.65 + Math.sin(tick * 0.55) * 0.35;
+  const progress = 1 - warning.timer / Math.max(1, warning.maxTimer);
+
+  ctx.save();
+  ctx.globalAlpha = 0.25 + pulse * 0.4;
+  ctx.strokeStyle = "#ef4444";
+  ctx.lineWidth = 2 + progress * 2;
+  ctx.setLineDash([10, 8]);
+  ctx.beginPath();
+  ctx.moveTo(isLeft ? 0 : ARENA_WIDTH, warning.y);
+  ctx.lineTo(isLeft ? 260 : ARENA_WIDTH - 260, warning.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  ctx.globalAlpha = 0.85 + pulse * 0.15;
+  traceChamferRect(ctx, edgeX - 20, warning.y - 20, 40, 40, 8);
+  ctx.fillStyle = "rgba(127, 29, 29, 0.92)";
+  ctx.fill();
+  ctx.strokeStyle = progress > 0.72 ? "#facc15" : "#ef4444";
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+
+  drawHudText(ctx, "!", edgeX, warning.y + 1, 22, "#fef08a", "center", true);
+
+  const arrowX = edgeX + dir * (28 + Math.sin(tick * 0.65) * 5);
+  ctx.fillStyle = "#ef4444";
+  ctx.beginPath();
+  ctx.moveTo(arrowX + dir * 10, warning.y);
+  ctx.lineTo(arrowX - dir * 4, warning.y - 8);
+  ctx.lineTo(arrowX - dir * 4, warning.y + 8);
+  ctx.closePath();
+  ctx.fill();
   ctx.restore();
 }

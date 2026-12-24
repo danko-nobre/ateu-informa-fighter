@@ -393,9 +393,25 @@ describe("combat rules", () => {
     expect(state.hitBursts).toHaveLength(1);
     expect(state.hitBursts[0]?.x).toBeGreaterThanOrEqual(state.p1.x - state.p1.w * 0.5);
     expect(state.hitBursts[0]?.x).toBeLessThanOrEqual(state.p1.x + state.p1.w * 0.5);
-    const guardText = state.floatingTexts.find((ft) => ft.text === "DEFENDEU!");
+    const guardText = state.floatingTexts.find((ft) => ft.text.startsWith("DEFENDEU!"));
     expect(guardText).toBeDefined();
+    expect(guardText?.text).toContain("-");
     expect(guardText?.x).toBe(state.p1.x);
+
+    const hitState = createFightState();
+    applyDamage(
+      hitState,
+      hitState.p1,
+      hitState.p2,
+      14,
+      4,
+      0,
+      false,
+      false,
+      NEUTRAL_INPUT,
+      FIXED_RNG,
+    );
+    expect(hitState.floatingTexts.some((ft) => ft.text === "-14")).toBe(true);
   });
 
   it("triggers Grande Lider backstab cameo in Olavismo and buff cameo in Esquerdismo", () => {
@@ -403,8 +419,11 @@ describe("combat rules", () => {
     olavismo.fightElapsed = 189;
     stepGame(olavismo, NEUTRAL_INPUT, () => 0.1);
     expect(olavismo.cameoLider).toBeNull();
-    expect(olavismo.projectiles.some((pr) => pr.kind === "backstab_knife")).toBe(true);
+    expect(olavismo.backstabWarning).not.toBeNull();
+    expect(olavismo.projectiles.some((pr) => pr.kind === "backstab_knife")).toBe(false);
     expect(olavismo.speechBubbles.some((b) => b.target === "cameo")).toBe(true);
+    for (let i = 0; i < 40; i++) stepGame(olavismo, NEUTRAL_INPUT, () => 0.9);
+    expect(olavismo.projectiles.some((pr) => pr.kind === "backstab_knife")).toBe(true);
 
     const esquerdismo = createFightState(getOpponentIndexById("stalin_kawaii"));
     esquerdismo.fightElapsed = 299;

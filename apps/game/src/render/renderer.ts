@@ -2,6 +2,7 @@ import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
 import type { GameState, Rng } from "../game/types";
 import type { RenderAssets } from "./assets-types";
 import {
+  drawBackstabWarning,
   drawCockatoos,
   drawConspiracyWeb,
   drawHistoryRewrite,
@@ -50,6 +51,10 @@ export function renderGame(
 
   if (state.cameoLider) {
     drawCameoLider(ctx, state.cameoLider, assets);
+  }
+
+  if (state.backstabWarning) {
+    drawBackstabWarning(ctx, state.backstabWarning, state.tick);
   }
 
   drawProjectiles(ctx, state.projectiles, state.tick, assets);

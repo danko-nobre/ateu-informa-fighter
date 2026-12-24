@@ -324,6 +324,13 @@ export interface SpeechBubble {
   maxLife: number;
 }
 
+export interface BackstabWarning {
+  side: "left" | "right";
+  y: number;
+  timer: number;
+  maxTimer: number;
+}
+
 export interface CameoLider {
   x: number;
   y: number;
@@ -488,6 +495,7 @@ export interface GameState {
   burnoutWOTriggered: boolean;
   lastWinWasWO: boolean;
   cameoLider: CameoLider | null;
+  backstabWarning: BackstabWarning | null;
   superCutin: SuperCutin | null;
   cockatoos: CockatooEntity[];
   stampede: StampedeEntity[];
