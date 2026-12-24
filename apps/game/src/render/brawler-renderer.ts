@@ -9,6 +9,7 @@ import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
 import type { Rng, SheetKey } from "../game/types";
 import { isImageReady, PORTRAIT_CELL, type RenderAssets } from "./assets-types";
 import { drawEnergyOrb, drawGoldenCoin, drawParticleList } from "./fx";
+import { drawNileFishermanCameo } from "./stage";
 import {
   drawArcadeLifeBar,
   drawArcadeMeterBar,
@@ -99,6 +100,11 @@ function drawBackground(
     const sx = ratio * (img.naturalWidth - sw);
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(img, sx, 0, sw, img.naturalHeight, 0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+    const fisherImgX = img.naturalWidth * 0.26;
+    const fisherScreenX = ((fisherImgX - sx) / sw) * ARENA_WIDTH;
+    if (fisherScreenX > -120 && fisherScreenX < ARENA_WIDTH + 120) {
+      drawNileFishermanCameo(ctx, state.tick, assets, fisherScreenX, 366, 114);
+    }
   } else {
     const grad = ctx.createLinearGradient(0, 0, 0, BRAWLER_LANE_TOP);
     grad.addColorStop(0, "#76b9e5");

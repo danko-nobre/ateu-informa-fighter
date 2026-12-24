@@ -54,7 +54,79 @@ function drawOlavismoAmbient(ctx: CanvasRenderingContext2D, tick: number): void 
   ctx.restore();
 }
 
-function drawNileAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
+const FISHERMAN_BG_LINES = [
+  "entre esses dois eu vou pescar...",
+  "haddad é neoliberal...",
+  "vamos ter maturidade...",
+  "gravando vídeo pro líder...",
+] as const;
+
+export function drawNileFishermanCameo(
+  ctx: CanvasRenderingContext2D,
+  tick: number,
+  assets: RenderAssets,
+  x: number,
+  y: number,
+  size = 112,
+): void {
+  const img = assets.sprites.pescador_mmt;
+  if (!isImageReady(img)) return;
+
+  ctx.save();
+  const bob = Math.sin(tick * 0.05) * 1.2;
+
+  ctx.fillStyle = "rgba(15, 23, 42, 0.34)";
+  ctx.beginPath();
+  ctx.ellipse(x + 4, y + 2, size * 0.3, size * 0.07, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const rippleX = x - size * 0.32;
+  const rippleY = y - size * 0.02;
+  for (let r = 0; r < 2; r++) {
+    const phase = ((tick * 0.9 + r * 35) % 70) / 70;
+    ctx.strokeStyle = `rgba(224, 242, 254, ${(1 - phase) * 0.55})`;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.ellipse(rippleX, rippleY, 5 + phase * 18, 2 + phase * 5.5, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(y + bob));
+  ctx.scale(-1, 1);
+  ctx.drawImage(img, 512, 768, 256, 256, -size / 2, -size + 6, size, size);
+  ctx.restore();
+
+  const cycle = tick % 420;
+  if (cycle < 150) {
+    const fade = cycle < 18 ? cycle / 18 : cycle > 132 ? (150 - cycle) / 18 : 1;
+    const text = FISHERMAN_BG_LINES[Math.floor(tick / 420) % FISHERMAN_BG_LINES.length] ?? "";
+    ctx.save();
+    ctx.globalAlpha = fade * 0.88;
+    ctx.font = "700 9.5px monospace";
+    const tw = ctx.measureText(text).width;
+    const bw = tw + 14;
+    const bh = 18;
+    const bx = Math.round(x - bw / 2);
+    const by = Math.round(y - size - 16);
+    ctx.fillStyle = "rgba(9, 13, 22, 0.84)";
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.72)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#e0f2fe";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, x, by + bh / 2 + 0.5);
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function drawNileAmbient(ctx: CanvasRenderingContext2D, tick: number, assets: RenderAssets): void {
   ctx.save();
   const sunPulse = 0.12 + Math.sin(tick * 0.04) * 0.04;
   const sunGrad = ctx.createRadialGradient(820, 60, 10, 820, 60, 260);
@@ -70,6 +142,8 @@ function drawNileAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
     ctx.fillRect(x, y, 4 + (i % 4) * 2, 1.5);
   }
   ctx.restore();
+
+  drawNileFishermanCameo(ctx, tick, assets, 276, 372, 108);
 }
 
 function drawEsquerdismoAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
@@ -213,7 +287,7 @@ export function drawStage(
 
     if (ambientFx) {
       if (stage === "olavismo") drawOlavismoAmbient(ctx, tick);
-      else if (stage === "nile") drawNileAmbient(ctx, tick);
+      else if (stage === "nile") drawNileAmbient(ctx, tick, assets);
       else if (stage === "esquerdismo") drawEsquerdismoAmbient(ctx, tick);
       else if (stage === "covardismo") drawCovardismoAmbient(ctx, tick);
       else if (stage === "kremlin") drawKremlinAmbient(ctx, tick);
