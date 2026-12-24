@@ -17,7 +17,13 @@ import { handleScreenCrackQteInput } from "../game/combat";
 import { MAX_METER } from "../game/constants";
 import { drainEvents } from "../game/events";
 import { openTower, returnToMenu, startMatch } from "../game/match";
-import { AMBIENT_CHAT_LINES, CHAT_NICKS, OPPONENTS } from "../game/roster";
+import {
+  ALLY_CHAT_LINES,
+  ALLY_CHAT_NICKS,
+  OPPONENTS,
+  TROLL_CHAT_LINES,
+  TROLL_CHAT_NICKS,
+} from "../game/roster";
 import { createGameState, pickRandom, spawnAfterimage } from "../game/state";
 import type {
   ActionType,
@@ -198,8 +204,10 @@ export function createGameController(): GameController {
     };
   }
 
+  const recentAmbientLines: string[] = [];
+
   function pushSystemChat(text: string, author?: ChatAuthor): void {
-    const resolved = author ?? pickRandom(CHAT_NICKS, rng);
+    const resolved = author ?? pickRandom(ALLY_CHAT_NICKS, rng);
     const delta = Math.floor(rng() * 21) - 4;
     uiStore.pushChat(text, resolved, delta);
   }
@@ -914,7 +922,14 @@ export function createGameController(): GameController {
 
   function pushAmbientChat(): void {
     if (state.phase !== "fight" && state.phase !== "brawler") return;
-    pushSystemChat(pickRandom(AMBIENT_CHAT_LINES, rng));
+    const isTroll = rng() < 0.45;
+    const nicks = isTroll ? TROLL_CHAT_NICKS : ALLY_CHAT_NICKS;
+    const lines = isTroll ? TROLL_CHAT_LINES : ALLY_CHAT_LINES;
+    const available = lines.filter((line) => !recentAmbientLines.includes(line));
+    const text = pickRandom(available.length > 0 ? available : lines, rng);
+    recentAmbientLines.push(text);
+    if (recentAmbientLines.length > 6) recentAmbientLines.shift();
+    pushSystemChat(text, pickRandom(nicks, rng));
   }
 
   function spawnDebugAfterimage(side: "p1" | "p2"): void {
