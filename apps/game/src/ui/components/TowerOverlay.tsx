@@ -160,6 +160,61 @@ export function TowerOverlay(props: TowerOverlayProps) {
       navLegend=""
       sidePanel={
         <div class="h-full flex flex-col gap-2 min-h-0">
+          <div class="flex-1 min-h-0">
+            <Show
+              when={inspectedOpp()}
+              fallback={
+                <div class="arcade-panel arcade-panel-accent h-full flex flex-col p-3 gap-2 min-h-0">
+                  <div class="flex items-center gap-3 border-b border-slate-700/80 pb-2">
+                    <div class="w-12 h-12 bg-[#0d111a] border-2 border-amber-400/70 flex items-center justify-center shrink-0">
+                      <span class="font-display text-2xl font-black text-amber-400">?</span>
+                    </div>
+                    <div class="min-w-0">
+                      <div class="text-[9px] font-mono font-black uppercase text-amber-300">
+                        CAP.{inspectedChapter()?.number} {inspectedLayout()?.code.toUpperCase()} •
+                        EM BREVE
+                      </div>
+                      <div class="font-display text-sm font-black uppercase text-white">
+                        NOVO DESAFIANTE
+                      </div>
+                      <div class="text-[10px] font-mono text-slate-400">
+                        {inspectedChapter()?.title}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex-1 min-h-0 text-[11px] text-slate-300 leading-relaxed space-y-2 overflow-y-auto subtle-scroll">
+                    <p>{inspectedLayout()?.briefing}</p>
+                    <div class="bg-[#090b10] border-l-2 border-amber-400 px-2.5 py-2 text-[10.5px] text-amber-200/90">
+                      Reservado para próximos personagens do capítulo e{" "}
+                      <strong>pulado automaticamente</strong> na campanha.
+                    </div>
+                  </div>
+                </div>
+              }
+            >
+              {(opp) => (
+                <FighterDossierCard
+                  opponent={opp()}
+                  codeLabel={`CAP.${inspectedChapter()?.number ?? 1} ${inspectedLayout()?.code.toUpperCase() ?? ""}`}
+                  active={ui().phase === "tower"}
+                  showKeyHints={effectiveMode() === "desktop"}
+                  footerSlot={
+                    <button
+                      id="startQuickBtn"
+                      type="button"
+                      onClick={() =>
+                        props.controller.startQuickMatch(getOpponentIndexById(opp().id))
+                      }
+                      class="arcade-btn-frame arcade-btn-secondary w-full py-1.5 px-3 text-[11px] justify-center gap-1.5"
+                    >
+                      <span>⚡ LUTA RÁPIDA CONTRA {opp().shortName}</span>
+                    </button>
+                  }
+                />
+              )}
+            </Show>
+          </div>
+
           <div class="arcade-panel arcade-panel-accent p-2.5 space-y-2 shrink-0">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
@@ -260,61 +315,6 @@ export function TowerOverlay(props: TowerOverlayProps) {
                 </Show>
               </button>
             </div>
-          </div>
-
-          <div class="flex-1 min-h-0">
-            <Show
-              when={inspectedOpp()}
-              fallback={
-                <div class="arcade-panel arcade-panel-accent h-full flex flex-col p-3 gap-2 min-h-0">
-                  <div class="flex items-center gap-3 border-b border-slate-700/80 pb-2">
-                    <div class="w-12 h-12 bg-[#0d111a] border-2 border-amber-400/70 flex items-center justify-center shrink-0">
-                      <span class="font-display text-2xl font-black text-amber-400">?</span>
-                    </div>
-                    <div class="min-w-0">
-                      <div class="text-[9px] font-mono font-black uppercase text-amber-300">
-                        CAP.{inspectedChapter()?.number} {inspectedLayout()?.code.toUpperCase()} •
-                        EM BREVE
-                      </div>
-                      <div class="font-display text-sm font-black uppercase text-white">
-                        NOVO DESAFIANTE
-                      </div>
-                      <div class="text-[10px] font-mono text-slate-400">
-                        {inspectedChapter()?.title}
-                      </div>
-                    </div>
-                  </div>
-                  <div class="flex-1 min-h-0 text-[11px] text-slate-300 leading-relaxed space-y-2 overflow-y-auto subtle-scroll">
-                    <p>{inspectedLayout()?.briefing}</p>
-                    <div class="bg-[#090b10] border-l-2 border-amber-400 px-2.5 py-2 text-[10.5px] text-amber-200/90">
-                      Reservado para próximos personagens do capítulo e{" "}
-                      <strong>pulado automaticamente</strong> na campanha.
-                    </div>
-                  </div>
-                </div>
-              }
-            >
-              {(opp) => (
-                <FighterDossierCard
-                  opponent={opp()}
-                  codeLabel={`CAP.${inspectedChapter()?.number ?? 1} ${inspectedLayout()?.code.toUpperCase() ?? ""}`}
-                  active={ui().phase === "tower"}
-                  showKeyHints={effectiveMode() === "desktop"}
-                  footerSlot={
-                    <button
-                      id="startQuickBtn"
-                      type="button"
-                      onClick={() =>
-                        props.controller.startQuickMatch(getOpponentIndexById(opp().id))
-                      }
-                      class="arcade-btn-frame arcade-btn-secondary w-full py-1.5 px-3 text-[11px] justify-center gap-1.5"
-                    >
-                      <span>⚡ LUTA RÁPIDA CONTRA {opp().shortName}</span>
-                    </button>
-                  }
-                />
-              )}
-            </Show>
           </div>
         </div>
       }
