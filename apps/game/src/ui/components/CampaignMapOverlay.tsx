@@ -509,10 +509,22 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                       top: `${node.y}px`,
                     }}
                   >
-                    <div class="relative inline-flex items-center justify-center">
+                    <div
+                      class="relative inline-flex items-center justify-center"
+                      style={
+                        isCurrent()
+                          ? { filter: "drop-shadow(0 0 12px rgba(251, 191, 36, 0.85))" }
+                          : undefined
+                      }
+                    >
                       <Show when={isCurrent()}>
-                        <span class="absolute -inset-3 rounded-full border-2 border-amber-400/90 animate-ping pointer-events-none" />
-                        <span class="absolute -inset-2 rounded-full border-2 border-amber-300 shadow-[0_0_22px_rgba(251,191,36,0.9)] pointer-events-none" />
+                        <span
+                          class="absolute -inset-1.5 bg-amber-300/75 animate-pulse pointer-events-none"
+                          style={{
+                            "clip-path":
+                              "polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)",
+                          }}
+                        />
                       </Show>
 
                       <div
@@ -586,7 +598,7 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
               class="absolute pointer-events-none z-20 -translate-x-1/2 -translate-y-full flex flex-col items-center"
               style={{
                 left: `${pedroPosition().x}px`,
-                top: `${pedroPosition().y - 38 - pedroPosition().hop}px`,
+                top: `${pedroPosition().y - 46 - pedroPosition().hop}px`,
               }}
             >
               <div
