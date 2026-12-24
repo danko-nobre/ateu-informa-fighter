@@ -385,6 +385,69 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
     return;
   }
 
+  if (opp.specialType === "crepe_tactic") {
+    if (rng() < 0.56) {
+      const crepeLines = [
+        "É CONTRADIÇÃO, MAS A ESTRATÉGIA É VÁLIDA!!",
+        "ALIANÇA COM O PL TODO MUNDO FAZ!!",
+        "LEIA MEU TEXTÃO NO SUBSTACK!!",
+        "NÃO HOSTILIZEM O GRANDE LÍDER!!",
+      ] as const;
+      const line = pickRandom(crepeLines, rng);
+      addSpeech(state, fighter.side, line, "#fef3c7", "#92400e", 95);
+      emitSfx(state, "special");
+      const baseY = fighter.y - 82;
+      state.projectiles.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 50,
+        y: baseY,
+        baseY,
+        vx: fighter.facing * 8.4,
+        vy: 0,
+        waveAmp: 30,
+        waveFreq: 0.22,
+        age: 0,
+        w: 56,
+        h: 52,
+        dmg: 11,
+        text: "SUBSTACK!",
+        kind: "crepe_scroll",
+        life: 105,
+      });
+      emitChat(state, `🥞 O CREPE DOBROU O ARGUMENTO: "${line}"`, {
+        name: "fred_crepe",
+        color: "#f59e0b",
+      });
+    } else {
+      addSpeech(
+        state,
+        fighter.side,
+        "EU SÓ COMENTO, NÃO PRECISO GOVERNAR!!",
+        "#fef3c7",
+        "#78350f",
+        95,
+      );
+      emitSfx(state, "flex");
+      state.shockwaves.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 26,
+        y: GROUND_Y,
+        r: 22,
+        maxR: 235,
+        hasHit: false,
+        color: "#f59e0b",
+        dmg: 9,
+        drainMeter: 14,
+      });
+      spawnParticles(state, rng, fighter.x, fighter.y - 88, "#f59e0b", 18, 6);
+      emitChat(state, '🎙️ O CREPE ABRIU MESA DE PODCAST: "SÓ COBRO O GOVERNO!" (-PISTOLA)', {
+        name: "fred_crepe",
+        color: "#fbbf24",
+      });
+    }
+    return;
+  }
+
   if (opp.specialType === "walltext") {
     emitSfx(state, "special");
     if (rng() < 0.55) {

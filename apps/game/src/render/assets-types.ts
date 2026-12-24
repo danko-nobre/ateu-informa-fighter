@@ -4,7 +4,7 @@ export const PORTRAIT_COLS = 4;
 export const PORTRAIT_ROWS = 3;
 export const PORTRAIT_CELL = 256;
 
-export const PORTRAIT_INDEX: Readonly<Record<SheetKey, number>> = {
+export const PORTRAIT_INDEX: Readonly<Partial<Record<SheetKey, number>>> = {
   pedro: 0,
   velho_fascista: 1,
   nando_duo: 2,
@@ -35,6 +35,7 @@ export interface RenderAssets {
   readonly nileStage: HTMLImageElement;
   readonly fxAtlas: HTMLImageElement;
   readonly fxSpecials: HTMLImageElement;
+  readonly propsAtlas: HTMLImageElement;
   readonly crackBuffer: HTMLCanvasElement;
 }
 

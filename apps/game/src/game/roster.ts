@@ -228,6 +228,34 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "Tomou facada nas costas do Grande Líder, fingiu que era o adulto na sala e me largou segurando a porrada sozinho!",
   },
   {
+    id: "crepe",
+    name: "O CREPE (FREDERICO KREPE)",
+    shortName: "O CREPE",
+    handle: "@fred_crepe",
+    stage: "training",
+    color: "#d97706",
+    hp: 146,
+    speed: 3.7,
+    aggr: 0.72,
+    sizeClass: "medium",
+    archetype: "bait_punish",
+    specialName: "RELATIVIZAÇÃO TÁTICA!!",
+    specialType: "crepe_tactic",
+    projText: "ESTRATÉGIA VÁLIDA!",
+    taunts: [
+      "A ALIANÇA COM O PL TEM CONTRADIÇÃO, MAS É VÁLIDA!!",
+      "BRIZOLA FEZ EM 58, ENTÃO TÁ LIBERADO!!",
+      "NÃO HOSTILIZEM O GRANDE LÍDER!!",
+      "LEIA MEU TEXTÃO NO SUBSTACK!!",
+      "SÓ COBRO O GOVERNO, NÃO PRECISO GOVERNAR!!",
+      "9.438 VOTOS NO PDT E MUITA MESA DE PODCAST!!",
+    ],
+    winQuote:
+      "Admito que abraçar o PL teve contradições, mas no meu Substack a estratégia continua válida — agora me chama pro próximo podcast!",
+    pedroWinQuote:
+      "Passou o ano inteiro relativizando aliança com o PL em textão de Substack, serviu de linha auxiliar pro Grande Líder e no final o Ciro perdeu no 1º turno gritando fraude!",
+  },
+  {
     id: "grande_lider",
     name: "GRANDE LÍDER",
     shortName: "GRANDE LÍDER",
@@ -318,9 +346,9 @@ export const ARCADE_CHAPTERS: readonly ArcadeChapter[] = [
     id: "oportunismo",
     number: 4,
     title: "Oportunismo",
-    subtitle: "Acusação de sectarismo sem camisa e a fusão final",
+    subtitle: "Relativização de Substack, sectarismo sem camisa e a fusão final",
     accent: "#991b1b",
-    opponentIds: ["grande_lider", "stalin_vargas"],
+    opponentIds: ["crepe", "grande_lider", "stalin_vargas"],
   },
 ];
 

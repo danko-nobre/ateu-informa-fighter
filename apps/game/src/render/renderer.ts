@@ -71,7 +71,7 @@ export function renderGame(
   }
 
   if (state.conspiracyWeb) {
-    drawConspiracyWeb(ctx, state.conspiracyWeb, state.tick);
+    drawConspiracyWeb(ctx, state.conspiracyWeb, state.tick, assets);
   }
 
   if (state.historyRewrite) {

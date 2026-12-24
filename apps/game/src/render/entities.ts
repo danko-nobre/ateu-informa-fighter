@@ -60,6 +60,28 @@ function drawSpecialSprite(
   return true;
 }
 
+function drawExtraProp(
+  ctx: CanvasRenderingContext2D,
+  assets: RenderAssets,
+  col: number,
+  row: number,
+  size: number,
+): boolean {
+  if (!isImageReady(assets.propsAtlas)) return false;
+  ctx.drawImage(
+    assets.propsAtlas,
+    col * FX_CELL,
+    row * FX_CELL,
+    FX_CELL,
+    FX_CELL,
+    -size / 2,
+    -size / 2,
+    size,
+    size,
+  );
+  return true;
+}
+
 export function drawJets(
   ctx: CanvasRenderingContext2D,
   jets: readonly JetEntity[],
@@ -103,42 +125,28 @@ export function drawProjectiles(
     } else if (pr.kind === "templar_tome") {
       ctx.save();
       ctx.rotate(tick * 0.2 * dir);
-      ctx.fillStyle = "#fef3c7";
-      ctx.strokeStyle = "#1c1917";
-      ctx.lineWidth = 3;
-      ctx.fillRect(-20, -25, 44, 50);
-      ctx.strokeRect(-20, -25, 44, 50);
-      ctx.fillStyle = "#7f1d1d";
-      ctx.fillRect(-24, -27, 42, 54);
-      ctx.strokeRect(-24, -27, 42, 54);
-      ctx.fillStyle = "#450a0a";
-      ctx.fillRect(-24, -27, 8, 54);
-      ctx.strokeStyle = "#facc15";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(-20, -23, 34, 46);
-      ctx.fillStyle = "#facc15";
-      ctx.fillRect(-5, -13, 6, 26);
-      ctx.fillRect(-13, -5, 22, 6);
+      if (!drawExtraProp(ctx, assets, 1, 0, 74)) {
+        ctx.fillStyle = "#7f1d1d";
+        ctx.fillRect(-24, -27, 42, 54);
+      }
       ctx.restore();
-      drawProjectileLabel(ctx, pr.text, -36, "#fef08a", 11);
+      drawProjectileLabel(ctx, pr.text, -38, "#fef08a", 11);
+    } else if (pr.kind === "crepe_scroll") {
+      ctx.save();
+      ctx.rotate(tick * 0.24 * dir);
+      if (!drawExtraProp(ctx, assets, 3, 1, 78)) {
+        ctx.fillStyle = "#d97706";
+        ctx.fillRect(-24, -24, 48, 48);
+      }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -40, "#fde68a", 11);
     } else if (pr.kind === "backstab_knife") {
       ctx.save();
       ctx.rotate(Math.atan2(pr.vy, pr.vx));
-      ctx.fillStyle = "#e2e8f0";
-      ctx.strokeStyle = "#090b10";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(22, 0);
-      ctx.lineTo(-4, -6);
-      ctx.lineTo(-4, 6);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#dc2626";
-      ctx.fillRect(-8, -7, 4, 14);
-      ctx.fillStyle = "#27272a";
-      ctx.fillRect(-20, -3.5, 12, 7);
-      ctx.strokeRect(-20, -3.5, 12, 7);
+      if (!drawExtraProp(ctx, assets, 2, 0, 62)) {
+        ctx.fillStyle = "#e2e8f0";
+        ctx.fillRect(-20, -4, 40, 8);
+      }
       ctx.restore();
     } else if (pr.kind === "pipe_smoke") {
       const pulse = 1 + Math.sin(tick * 0.32) * 0.08;
@@ -186,30 +194,16 @@ export function drawProjectiles(
     } else if (pr.kind === "mustang_part") {
       ctx.save();
       ctx.rotate(tick * 0.35 * dir);
-      ctx.fillStyle = "#64748b";
-      ctx.strokeStyle = "#090b10";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.moveTo(-20, -8);
-      ctx.lineTo(16, -12);
-      ctx.lineTo(22, 6);
-      ctx.lineTo(-14, 10);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = "#f97316";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-6, -9);
-      ctx.lineTo(4, 2);
-      ctx.lineTo(-2, 9);
-      ctx.stroke();
+      if (!drawExtraProp(ctx, assets, 3, 0, 66)) {
+        ctx.fillStyle = "#64748b";
+        ctx.fillRect(-20, -10, 40, 20);
+      }
       ctx.restore();
     } else if (pr.kind === "mega_wave") {
       const pulse = 1 + Math.sin(tick * 0.4) * 0.08;
       ctx.save();
       ctx.scale(dir * pulse, pulse);
-      if (!drawSpecialSprite(ctx, assets, 2, 1, 98)) {
+      if (!drawExtraProp(ctx, assets, 2, 1, 96)) {
         ctx.strokeStyle = "#fde047";
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -220,25 +214,13 @@ export function drawProjectiles(
       drawProjectileLabel(ctx, pr.text, -44, "#fde047", 12);
     } else if (pr.kind === "cancel_tweet") {
       ctx.save();
-      ctx.fillStyle = "#0f172a";
-      ctx.strokeStyle = "#e11d48";
-      ctx.lineWidth = 2.5;
-      ctx.fillRect(-52, -20, 104, 40);
-      ctx.strokeRect(-52, -20, 104, 40);
-      ctx.fillStyle = "#e11d48";
-      ctx.fillRect(-52, -20, 104, 7);
-      ctx.fillStyle = "#f43f5e";
-      ctx.beginPath();
-      ctx.arc(44, -14, 7, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.font = "900 9px monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("X", 44, -11);
-      ctx.font = "900 11px monospace";
-      ctx.fillStyle = "#f8fafc";
-      ctx.fillText(pr.text, 0, 8);
+      ctx.rotate(Math.sin(tick * 0.22) * 0.08);
+      if (!drawExtraProp(ctx, assets, 1, 1, 96)) {
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(-44, -22, 88, 44);
+      }
       ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -42, "#fb7185", 11);
     } else if (pr.kind === "rgb_keyboard") {
       ctx.save();
       ctx.rotate(tick * 0.26 * dir);
@@ -262,9 +244,14 @@ export function drawProjectiles(
       ctx.fillText(pr.text, 0, 1);
       ctx.restore();
     } else if (pr.kind === "golden_coin") {
+      ctx.save();
+      ctx.rotate(tick * 0.16 * dir);
+      if (!drawExtraProp(ctx, assets, 0, 1, 60)) {
+        ctx.restore();
+        drawGoldenCoin(ctx, assets, pr.x, pr.y, tick, 24);
+        continue;
+      }
       ctx.restore();
-      drawGoldenCoin(ctx, assets, pr.x, pr.y, tick, 24);
-      continue;
     } else if (ready) {
       const fxCol: 0 | 1 | 2 =
         pr.kind === "rant" || pr.kind === "ice"
@@ -425,6 +412,7 @@ export function drawConspiracyWeb(
   ctx: CanvasRenderingContext2D,
   web: Readonly<ConspiracyWebEntity>,
   tick: number,
+  assets: RenderAssets,
 ): void {
   const fade = Math.min(1, web.timer / 24);
   ctx.save();
@@ -481,20 +469,33 @@ export function drawConspiracyWeb(
       ctx.fillText("⚠ CONSPIRAÇÃO!", td.x, GROUND_Y - 18);
     } else if (td.active > 0) {
       const ratio = Math.min(1, td.active / 12);
-      const height = 195 * ratio;
-      ctx.strokeStyle = "#dc2626";
-      ctx.lineWidth = 14;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(td.x, GROUND_Y);
-      ctx.quadraticCurveTo(td.x - 24, GROUND_Y - height * 0.45, td.x + 12, GROUND_Y - height);
-      ctx.stroke();
-      ctx.strokeStyle = "#fca5a5";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(td.x, GROUND_Y);
-      ctx.quadraticCurveTo(td.x + 22, GROUND_Y - height * 0.5, td.x - 8, GROUND_Y - height * 0.92);
-      ctx.stroke();
+      const height = 210 * ratio;
+      if (isImageReady(assets.propsAtlas)) {
+        const w = 156;
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        ctx.drawImage(
+          assets.propsAtlas,
+          0,
+          0,
+          FX_CELL,
+          FX_CELL,
+          td.x - w / 2,
+          GROUND_Y - height + 14,
+          w,
+          height,
+        );
+        ctx.restore();
+      } else {
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 14;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(td.x, GROUND_Y);
+        ctx.quadraticCurveTo(td.x - 24, GROUND_Y - height * 0.45, td.x + 12, GROUND_Y - height);
+        ctx.stroke();
+      }
     }
   }
 

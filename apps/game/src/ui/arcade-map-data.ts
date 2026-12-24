@@ -128,18 +128,26 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
       "Esfaqueado pelas costas pelo Grande Líder, finge ser o 'adulto na sala' e se rende deixando o Pedro sozinho na linha de fogo.",
   },
   {
-    oppId: "grande_lider",
+    oppId: "crepe",
     code: "4a",
-    x: 794,
-    y: 274,
+    x: 752,
+    y: 214,
+    briefing:
+      "Linha auxiliar do Grande Líder em forma de crepe: escreve textão no Substack relativizando aliança com o PL e critica o governo da mesa do podcast.",
+  },
+  {
+    oppId: "grande_lider",
+    code: "4b",
+    x: 816,
+    y: 296,
     isBoss: true,
     briefing:
       "Caudilho oportunista: faz entrismo pra implodir partidos num projeto de poder pessoal e racha a tela inteira.",
   },
   {
     oppId: "stalin_vargas",
-    code: "4b",
-    x: 874,
+    code: "4c",
+    x: 888,
     y: 196,
     isBoss: true,
     briefing:

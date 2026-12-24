@@ -60,8 +60,8 @@ export function drawHUD(
   traceChamferRect(ctx, ARENA_WIDTH - 80, 12, 66, 66, 10);
   ctx.fillStyle = p2Accent;
   ctx.fill();
-  if (opp && isImageReady(assets.portraits)) {
-    const pIdx = PORTRAIT_INDEX[opp.id];
+  const pIdx = opp ? PORTRAIT_INDEX[opp.id] : undefined;
+  if (opp && pIdx !== undefined && isImageReady(assets.portraits)) {
     const pCol = pIdx % PORTRAIT_COLS;
     const pRow = Math.floor(pIdx / PORTRAIT_COLS);
     ctx.save();

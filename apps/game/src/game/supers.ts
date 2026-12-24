@@ -158,6 +158,18 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     return;
   }
 
+  if (opp.id === "crepe") {
+    startHyperCutin(
+      state,
+      fighter,
+      "A CEIA DO TERCEIRO TURNO!!",
+      "ALIANÇA COM O PL + TEXTÃO NO SUBSTACK!!",
+      "#b45309",
+      { kind: "crepe_super" },
+    );
+    return;
+  }
+
   if (opp.id === "grande_lider") {
     if (rng() < 0.25) {
       startHyperCutin(
@@ -529,6 +541,73 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
             life: 96,
           },
           "#facc15",
+          "whiff",
+        );
+      }
+      return;
+    }
+
+    case "crepe_super": {
+      addSpeech(
+        state,
+        fighter.side,
+        "O CIRO ABRAÇOU O PL, PERDEU E GRITOU ROUBO — MAS A ESTRATÉGIA ERA VÁLIDA!!",
+        "#fef3c7",
+        "#92400e",
+        130,
+      );
+      addSpeech(state, "cameo", "ISSO AÍ CREPE!! LINHA AUXILIAR EM AÇÃO!!", "#fff", "#dc2626", 110);
+      emitSfx(state, "thunder");
+      state.shake = 16;
+      emitChat(
+        state,
+        "🥞📜 O CREPE ATIVOU A CEIA DO TERCEIRO TURNO!! CHUVA DE SUBSTACK + FRENTE DO PL!!",
+        {
+          name: "fred_crepe",
+          color: "#f59e0b",
+        },
+      );
+      const crepeAllies: readonly SheetKey[] = ["stalin_vargas", "grande_lider"];
+      crepeAllies.forEach((sheetKey, idx) => {
+        scheduleLaneTelegraph(state, idx * 18, 22, fighter.facing < 0, GROUND_Y - 54, "#f59e0b", {
+          kind: "spawn_stampede",
+          entry: {
+            owner: fighter.side,
+            sheetKey,
+            x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+            y: GROUND_Y,
+            vx: fighter.facing * (8.2 + idx * 1.4),
+            hasHit: false,
+          },
+        });
+      });
+      const headlines = [
+        "ALIANÇA COM O PL!",
+        "ESTRATÉGIA VÁLIDA!",
+        "URNA ROUBADA!",
+        "9.438 VOTOS!",
+        "SUBSTACK v2!",
+      ] as const;
+      for (let i = 0; i < headlines.length; i++) {
+        const dropX = 115 + i * 180 + (rng() * 36 - 18);
+        scheduleTelegraphedProjectile(
+          state,
+          i * 9,
+          22,
+          {
+            owner: fighter.side,
+            x: dropX - fighter.facing * 70,
+            y: -26,
+            vx: fighter.facing * 2.4,
+            vy: 7.4,
+            w: 58,
+            h: 52,
+            dmg: 10,
+            text: headlines[i] ?? "SUBSTACK!",
+            kind: "crepe_scroll",
+            life: 96,
+          },
+          "#f59e0b",
           "whiff",
         );
       }

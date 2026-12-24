@@ -14,6 +14,14 @@ const PORTRAITS_URL = assetUrl("/sprites/portraits.png?v=1");
 
 export function getPortraitBgStyle(key: SheetKey): Record<string, string> {
   const idx = PORTRAIT_INDEX[key];
+  if (idx === undefined) {
+    return {
+      "background-image": `url('${SPRITE_META[key].url}')`,
+      "background-size": "560% 560%",
+      "background-position": "4% 3%",
+      "background-repeat": "no-repeat",
+    };
+  }
   const col = idx % PORTRAIT_COLS;
   const row = Math.floor(idx / PORTRAIT_COLS);
   const posX = PORTRAIT_COLS > 1 ? (col / (PORTRAIT_COLS - 1)) * 100 : 0;
@@ -67,6 +75,12 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     rows: 4,
     cell: 256,
   },
+  crepe: {
+    url: assetUrl("/sprites/fighters/crepe.png?v=1"),
+    cols: 4,
+    rows: 4,
+    cell: 256,
+  },
   grande_lider: {
     url: assetUrl("/sprites/fighters/grande_lider.png?v=11"),
     cols: 4,
@@ -99,6 +113,7 @@ export function createAssetStore(): RenderAssets {
     nando_duo: loadImage(SPRITE_META.nando_duo.url),
     pavanaton: loadImage(SPRITE_META.pavanaton.url),
     brasao_armas: loadImage(SPRITE_META.brasao_armas.url),
+    crepe: loadImage(SPRITE_META.crepe.url),
     grande_lider: loadImage(SPRITE_META.grande_lider.url),
     stalin_vargas: loadImage(SPRITE_META.stalin_vargas.url),
   };
@@ -116,6 +131,7 @@ export function createAssetStore(): RenderAssets {
     nileStage: loadImage(assetUrl("/stages/vale_do_nilo/background.webp?v=1")),
     fxAtlas: loadImage(assetUrl("/sprites/fx/atlas.png?v=7")),
     fxSpecials: loadImage(assetUrl("/sprites/fx/specials.png?v=1")),
+    propsAtlas: loadImage(assetUrl("/sprites/fx/props_extra.png?v=1")),
     crackBuffer,
   };
 }

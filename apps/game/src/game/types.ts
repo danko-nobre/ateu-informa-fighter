@@ -8,6 +8,7 @@ export type OpponentId =
   | "krupskaia"
   | "stalin_kawaii"
   | "capitao_burnout"
+  | "crepe"
   | "grande_lider"
   | "stalin_vargas";
 
@@ -86,6 +87,7 @@ type SpecialType =
   | "fake_mustang"
   | "golden_coin"
   | "templar_lore"
+  | "crepe_tactic"
   | "sectario_wave"
   | "siberia";
 
@@ -105,6 +107,7 @@ export type ProjectileKind =
   | "rgb_keyboard"
   | "ratio_spam"
   | "templar_tome"
+  | "crepe_scroll"
   | "backstab_knife"
   | SpecialType;
 
@@ -350,6 +353,7 @@ export type SuperCutinPayload =
   | { kind: "nando_duo_super" }
   | { kind: "pavanaton_super" }
   | { kind: "brasao_history" }
+  | { kind: "crepe_super" }
   | { kind: "lider_stampede" }
   | { kind: "lider_crack" }
   | { kind: "stalin_vargas_plan" }

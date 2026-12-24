@@ -294,6 +294,18 @@ describe("combat rules", () => {
     expect(brasao.superCutin?.payload.kind).toBe("brasao_history");
     for (let i = 0; i < 65; i++) stepGame(brasao, NEUTRAL_INPUT, FIXED_RNG);
     expect(brasao.historyRewrite).not.toBeNull();
+
+    const crepe = createFightState(getOpponentIndexById("crepe"));
+    triggerAction(crepe, crepe.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    expect(crepe.projectiles.some((pr) => pr.kind === "crepe_scroll")).toBe(true);
+    crepe.p2.state = "idle";
+    crepe.p2.meter = MAX_METER;
+    triggerAction(crepe, crepe.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(crepe.superCutin?.payload.kind).toBe("crepe_super");
+    for (let i = 0; i < 85; i++) stepGame(crepe, NEUTRAL_INPUT, FIXED_RNG);
+    expect(
+      crepe.telegraphs.length + crepe.projectiles.length + crepe.stampede.length,
+    ).toBeGreaterThan(0);
   });
 
   it("blocks Pedro special and ultimate immediately while Grande Lider screen crack is active", () => {
