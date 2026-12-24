@@ -1,6 +1,6 @@
 import type { Difficulty } from "./types";
 
-export const APP_VERSION = "0.12.7";
+export const APP_VERSION = "0.12.8";
 
 export const ARENA_WIDTH = 960;
 export const ARENA_HEIGHT = 540;

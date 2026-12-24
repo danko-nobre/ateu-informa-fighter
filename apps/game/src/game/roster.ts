@@ -225,7 +225,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     winQuote:
       "Pessoal, eu sou o adulto na sala... não vou me meter em briga de internet porque tô sem bateria.",
     pedroWinQuote:
-      "Tomou facada nas costas do Grande Líder, fingiu que era o adulto na sala e me largou segurando a porrada sozinho! Conciliador não - vendido! Tô usando o argumento filosófico de Xenofonte!",
+      "Tomou facada nas costas do Grande Líder, fingiu que era o adulto na sala e me largou segurando a porrada sozinho!",
   },
   {
     id: "grande_lider",
