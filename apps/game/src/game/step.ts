@@ -72,11 +72,11 @@ export function stepGame(
           state.shake = 18;
           spawnParticles(state, rng, state.cameoLider.x, GROUND_Y, "#ef4444", 26, 8);
         }
-      } else if (!state.cameoLider.yelled && state.phaseTimer <= 268) {
+      } else if (!state.cameoLider.yelled && state.phaseTimer <= 465) {
         state.cameoLider.yelled = true;
         emitSfx(state, "superFlash");
         state.shake = 16;
-        addSpeech(state, "cameo", "SECTÁRIO!!", "#fff", "#dc2626", 150);
+        addSpeech(state, "cameo", "SECTÁRIO!!", "#fff", "#dc2626", 180);
         addFloatingText(state, ARENA_WIDTH / 2, 165, '"SECTÁRIO!!"', "#ef4444", 36);
         emitChat(state, 'GRANDE LÍDER: "SECTÁRIO!!" 🔪🔪🔪', {
           name: "grande_lider_oficial",
@@ -85,7 +85,7 @@ export function stepGame(
       }
     }
 
-    if (state.phaseTimer <= 252 && state.phaseTimer >= 148 && state.phaseTimer % 10 === 0) {
+    if (state.phaseTimer <= 440 && state.phaseTimer >= 220 && state.phaseTimer % 18 === 0) {
       const backDir = -state.p2.facing;
       const startX = state.p2.x + backDir * (60 + rng() * 90);
       const vx = (state.p2.x - startX) / 16;
@@ -103,7 +103,7 @@ export function stepGame(
         life: 24,
       });
       state.p2.state = "hurt";
-      state.p2.hp = Math.max(0, state.p2.hp - Math.ceil(state.p2.maxHp / 10));
+      state.p2.hp = Math.max(0, state.p2.hp - Math.ceil(state.p2.maxHp / 12));
       state.shake = 9;
       emitSfx(state, "hitHeavy");
       spawnHitBurst(
@@ -116,7 +116,7 @@ export function stepGame(
       spawnParticles(state, rng, state.p2.x, state.p2.y - 96, "#ef4444", 12, 6);
     }
 
-    if (state.phaseTimer === 138) {
+    if (state.phaseTimer === 200) {
       state.p2.state = "ko";
       state.p2.hp = 0;
       state.p1.state = "ko";
@@ -124,18 +124,14 @@ export function stepGame(
       state.p1.vx = 0;
       state.p1Wins = ROUNDS_TO_WIN;
       emitSfx(state, "ko");
-      addSpeech(state, "p2", "PERDÃO! EU ME RENDO!!", "#111", "#f8fafc", 130);
-      addSpeech(state, "p1", "ME LARGOU SOZINHO DE NOVO!!", "#111", "#facc15", 130);
+      addSpeech(state, "p2", "PERDÃO! EU ME RENDO!!", "#111", "#f8fafc", 160);
+      addSpeech(state, "p1", "ME LARGOU SOZINHO DE NOVO!!", "#111", "#facc15", 160);
       state.announcerText = "TODO MUNDO PERDEU!!";
-      state.announcerTimer = 130;
-      emitChat(
-        state,
-        "🔪🏳️ CHUVA DE FACAS NAS COSTAS DO BURNOUT! TODO MUNDO PERDEU (AVANÇOU DE MEME!)",
-        {
-          name: "mod_do_canal",
-          color: "#facc15",
-        },
-      );
+      state.announcerTimer = 180;
+      emitChat(state, "🔪🏳️ CHUVA DE FACAS NAS COSTAS DO BURNOUT! TODO MUNDO PERDEU!!", {
+        name: "mod_do_canal",
+        color: "#facc15",
+      });
     }
 
     if (state.phaseTimer <= 0) {

@@ -134,14 +134,14 @@ export function finishMatch(state: GameState, playerWon: boolean): void {
     result = {
       playerWon: true,
       badge: state.lastWinWasWO
-        ? "TODO MUNDO PERDEU!! (FACADA NAS COSTAS)"
+        ? "W.O. • FACADA NAS COSTAS"
         : isFinalArcade
           ? "MODO ARCADE ZERADO!"
           : `VITÓRIA • ${state.p1Wins} - ${state.p2Wins}`,
       title: isFinalArcade
         ? "STALIN-VARGAS DERROTADO!"
         : state.lastWinWasWO
-          ? "NINGUÉM VENCEU — AVANÇOU DE MEME!"
+          ? "TODO MUNDO PERDEU!!"
           : "PEDRO IVO VENCEU!",
       speaker: "PEDRO IVO",
       quote: `"${opp.pedroWinQuote}"`,
