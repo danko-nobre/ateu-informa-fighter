@@ -326,7 +326,10 @@ export interface SpeechBubble {
 
 export interface BackstabWarning {
   side: "left" | "right";
-  y: number;
+  startX: number;
+  startY: number;
+  targetX: number;
+  targetY: number;
   timer: number;
   maxTimer: number;
 }

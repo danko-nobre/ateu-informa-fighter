@@ -70,30 +70,38 @@ function maybeTriggerChapterCameo(state: GameState, rng: Rng): void {
     rng() < 0.36
   ) {
     const backDir = -state.p1.facing;
-    const spawnX = backDir < 0 ? -24 : ARENA_WIDTH + 24;
-    const towardPedro: 1 | -1 = backDir < 0 ? 1 : -1;
-    const knifeY = state.p1.y - 84;
-    const delayTicks = 40;
+    const startX = backDir < 0 ? 14 : ARENA_WIDTH - 14;
+    const startY = Math.max(96, state.p1.y - 255);
+    const targetX = state.p1.x;
+    const targetY = state.p1.y - 78;
+    const dx = targetX - startX;
+    const dy = targetY - startY;
+    const dist = Math.hypot(dx, dy) || 1;
+    const speed = 10.6;
+    const delayTicks = 48;
     const line = pickRandom(OLAVISMO_AUXILIAR_LINES, rng);
     state.backstabWarning = {
       side: backDir < 0 ? "left" : "right",
-      y: knifeY,
+      startX,
+      startY,
+      targetX,
+      targetY,
       timer: delayTicks,
       maxTimer: delayTicks,
     };
     emitSfx(state, "block");
-    addSpeech(state, "cameo", line, "#fff", "#dc2626", 110);
+    addSpeech(state, "cameo", line, "#fff", "#dc2626", 115);
     scheduleAction(state, delayTicks, {
       kind: "spawn_projectile",
       sfx: "whiff",
       projectile: {
         owner: "p2",
-        x: spawnX,
-        y: knifeY,
-        vx: towardPedro * 8.6,
-        vy: 0,
+        x: startX,
+        y: startY,
+        vx: (dx / dist) * speed,
+        vy: (dy / dist) * speed,
         w: 32,
-        h: 16,
+        h: 24,
         dmg: 7,
         text: "",
         kind: "backstab_knife",

@@ -420,10 +420,13 @@ describe("combat rules", () => {
     stepGame(olavismo, NEUTRAL_INPUT, () => 0.1);
     expect(olavismo.cameoLider).toBeNull();
     expect(olavismo.backstabWarning).not.toBeNull();
+    expect(olavismo.backstabWarning?.startY).toBeLessThan(olavismo.backstabWarning?.targetY ?? 0);
     expect(olavismo.projectiles.some((pr) => pr.kind === "backstab_knife")).toBe(false);
     expect(olavismo.speechBubbles.some((b) => b.target === "cameo")).toBe(true);
-    for (let i = 0; i < 40; i++) stepGame(olavismo, NEUTRAL_INPUT, () => 0.9);
-    expect(olavismo.projectiles.some((pr) => pr.kind === "backstab_knife")).toBe(true);
+    for (let i = 0; i < 48; i++) stepGame(olavismo, NEUTRAL_INPUT, () => 0.9);
+    const knife = olavismo.projectiles.find((pr) => pr.kind === "backstab_knife");
+    expect(knife).toBeDefined();
+    expect(knife?.vy).toBeGreaterThan(0);
 
     const esquerdismo = createFightState(getOpponentIndexById("stalin_kawaii"));
     esquerdismo.fightElapsed = 299;
@@ -436,6 +439,7 @@ describe("combat rules", () => {
 
     const tijolo = createFightState(getOpponentIndexById("tijolo"));
     triggerAction(tijolo, tijolo.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    expect(tijolo.speechBubbles.some((b) => b.target === "p2")).toBe(true);
     expect(tijolo.speechBubbles.some((b) => b.target === "f50")).toBe(true);
     tijolo.p2.state = "idle";
     tijolo.p2.meter = MAX_METER;

@@ -298,6 +298,8 @@ export function drawSpeechBubbles(
 
   for (const b of state.speechBubbles) {
     const speaker = resolveSpeechSpeaker(state, b);
+    const isUpperGuest = b.target !== "p1" && b.target !== "p2";
+    const rowY = isUpperGuest ? baseY - portraitSize - 8 : baseY;
     const elapsed = b.maxLife - b.life;
     const slideIn = Math.min(1, elapsed / 8);
     const easedSlide = 1 - (1 - slideIn) * (1 - slideIn);
@@ -311,12 +313,12 @@ export function drawSpeechBubbles(
     ctx.font = `italic 900 12.5px ${HUD_FONT}`;
     const rawTextW = ctx.measureText(b.text).width;
     const panelW = Math.max(168, Math.min(372, rawTextW + 28));
-    const panelY = baseY + (portraitSize - panelH) / 2;
+    const panelY = rowY + (portraitSize - panelH) / 2;
 
     const portraitX = speaker.alignRight ? ARENA_WIDTH - marginX - portraitSize : marginX;
     const panelX = speaker.alignRight ? portraitX - gap - panelW : portraitX + portraitSize + gap;
 
-    traceChamferRect(ctx, portraitX, baseY, portraitSize, portraitSize, 8);
+    traceChamferRect(ctx, portraitX, rowY, portraitSize, portraitSize, 8);
     ctx.fillStyle = "rgba(9, 11, 16, 0.92)";
     ctx.fill();
 
@@ -325,11 +327,11 @@ export function drawSpeechBubbles(
         ctx.save();
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
-        traceChamferRect(ctx, portraitX + 2, baseY + 2, portraitSize - 4, portraitSize - 4, 6);
+        traceChamferRect(ctx, portraitX + 2, rowY + 2, portraitSize - 4, portraitSize - 4, 6);
         ctx.clip();
         ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-        ctx.fillRect(portraitX + 2, baseY + 2, portraitSize - 4, portraitSize - 4);
-        ctx.translate(portraitX + portraitSize - 2, baseY + 2);
+        ctx.fillRect(portraitX + 2, rowY + 2, portraitSize - 4, portraitSize - 4);
+        ctx.translate(portraitX + portraitSize - 2, rowY + 2);
         ctx.scale(-1, 1);
         ctx.drawImage(assets.fxAtlas, 20, 20, 216, 216, 0, 0, portraitSize - 4, portraitSize - 4);
         ctx.restore();
@@ -343,15 +345,15 @@ export function drawSpeechBubbles(
         ctx.save();
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
-        traceChamferRect(ctx, portraitX + 2, baseY + 2, portraitSize - 4, portraitSize - 4, 6);
+        traceChamferRect(ctx, portraitX + 2, rowY + 2, portraitSize - 4, portraitSize - 4, 6);
         ctx.clip();
         ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-        ctx.fillRect(portraitX + 2, baseY + 2, portraitSize - 4, portraitSize - 4);
+        ctx.fillRect(portraitX + 2, rowY + 2, portraitSize - 4, portraitSize - 4);
         if (speaker.alignRight) {
-          ctx.translate(portraitX + portraitSize - 2, baseY + 2);
+          ctx.translate(portraitX + portraitSize - 2, rowY + 2);
           ctx.scale(-1, 1);
         } else {
-          ctx.translate(portraitX + 2, baseY + 2);
+          ctx.translate(portraitX + 2, rowY + 2);
         }
         ctx.drawImage(
           spriteImg,
@@ -368,7 +370,7 @@ export function drawSpeechBubbles(
       }
     }
 
-    traceChamferRect(ctx, portraitX, baseY, portraitSize, portraitSize, 8);
+    traceChamferRect(ctx, portraitX, rowY, portraitSize, portraitSize, 8);
     ctx.strokeStyle = speaker.accent;
     ctx.lineWidth = 2.5;
     ctx.stroke();

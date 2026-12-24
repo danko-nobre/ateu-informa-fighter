@@ -828,40 +828,64 @@ export function drawBackstabWarning(
   warning: Readonly<BackstabWarning>,
   tick: number,
 ): void {
-  const isLeft = warning.side === "left";
-  const dir = isLeft ? 1 : -1;
-  const edgeX = isLeft ? 28 : ARENA_WIDTH - 28;
-  const pulse = 0.65 + Math.sin(tick * 0.55) * 0.35;
   const progress = 1 - warning.timer / Math.max(1, warning.maxTimer);
+  const lineReach = Math.min(1, progress / 0.48);
+  const lockPhase = Math.max(0, (progress - 0.48) / 0.52);
+  const pulse = 0.6 + Math.sin(tick * 0.6) * 0.4;
+
+  const endX = warning.startX + (warning.targetX - warning.startX) * lineReach;
+  const endY = warning.startY + (warning.targetY - warning.startY) * lineReach;
 
   ctx.save();
-  ctx.globalAlpha = 0.25 + pulse * 0.4;
-  ctx.strokeStyle = "#ef4444";
-  ctx.lineWidth = 2 + progress * 2;
-  ctx.setLineDash([10, 8]);
+  ctx.globalAlpha = 0.35 + pulse * 0.45;
+  ctx.strokeStyle = lockPhase > 0.72 ? "#facc15" : "#ef4444";
+  ctx.lineWidth = 2 + lockPhase * 2.2;
+  ctx.setLineDash([9, 7]);
+  ctx.lineDashOffset = -tick * 2.5;
   ctx.beginPath();
-  ctx.moveTo(isLeft ? 0 : ARENA_WIDTH, warning.y);
-  ctx.lineTo(isLeft ? 260 : ARENA_WIDTH - 260, warning.y);
+  ctx.moveTo(warning.startX, warning.startY);
+  ctx.lineTo(endX, endY);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  ctx.globalAlpha = 0.85 + pulse * 0.15;
-  traceChamferRect(ctx, edgeX - 20, warning.y - 20, 40, 40, 8);
+  const badgeX = Math.max(28, Math.min(ARENA_WIDTH - 28, warning.startX));
+  const badgeY = Math.max(96, warning.startY);
+  ctx.globalAlpha = 0.88 + pulse * 0.12;
+  traceChamferRect(ctx, badgeX - 18, badgeY - 18, 36, 36, 7);
   ctx.fillStyle = "rgba(127, 29, 29, 0.92)";
   ctx.fill();
-  ctx.strokeStyle = progress > 0.72 ? "#facc15" : "#ef4444";
+  ctx.strokeStyle = lockPhase > 0.65 ? "#facc15" : "#ef4444";
   ctx.lineWidth = 2.5;
   ctx.stroke();
+  drawHudText(ctx, "!", badgeX, badgeY + 1, 20, "#fef08a", "center", true);
 
-  drawHudText(ctx, "!", edgeX, warning.y + 1, 22, "#fef08a", "center", true);
+  if (lineReach >= 0.95) {
+    const reticleR = 26 - lockPhase * 12;
+    ctx.save();
+    ctx.translate(warning.targetX, warning.targetY);
+    ctx.rotate(tick * 0.14);
+    ctx.strokeStyle = lockPhase > 0.7 ? "#facc15" : "#ef4444";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(8, reticleR), 0, Math.PI * 2);
+    ctx.stroke();
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (reticleR + 6), Math.sin(a) * (reticleR + 6));
+      ctx.lineTo(Math.cos(a) * Math.max(4, reticleR - 5), Math.sin(a) * Math.max(4, reticleR - 5));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
 
-  const arrowX = edgeX + dir * (28 + Math.sin(tick * 0.65) * 5);
-  ctx.fillStyle = "#ef4444";
-  ctx.beginPath();
-  ctx.moveTo(arrowX + dir * 10, warning.y);
-  ctx.lineTo(arrowX - dir * 4, warning.y - 8);
-  ctx.lineTo(arrowX - dir * 4, warning.y + 8);
-  ctx.closePath();
-  ctx.fill();
+  if (lockPhase > 0.78) {
+    const flash = (lockPhase - 0.78) / 0.22;
+    ctx.globalAlpha = flash * 0.9;
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath();
+    ctx.arc(badgeX, badgeY, 8 + flash * 16, 0, Math.PI * 2);
+    ctx.fill();
+  }
   ctx.restore();
 }

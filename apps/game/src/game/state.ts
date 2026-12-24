@@ -128,6 +128,12 @@ export function getOpponentFighter(state: GameState, side: FighterSide): Fighter
   return side === "p1" ? state.p2 : state.p1;
 }
 
+function speechSlot(target: SpeechTarget): "left" | "right_main" | "right_guest" {
+  if (target === "p1") return "left";
+  if (target === "p2") return "right_main";
+  return "right_guest";
+}
+
 export function addSpeech(
   state: GameState,
   target: SpeechTarget,
@@ -136,8 +142,8 @@ export function addSpeech(
   bg = "#111",
   life = 95,
 ): void {
-  const isLeft = target === "p1";
-  state.speechBubbles = state.speechBubbles.filter((b) => (b.target === "p1") !== isLeft);
+  const slot = speechSlot(target);
+  state.speechBubbles = state.speechBubbles.filter((b) => speechSlot(b.target) !== slot);
   state.speechBubbles.push({ target, text, color, bg, life, maxLife: life });
 }
 
