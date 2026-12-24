@@ -23,8 +23,6 @@ export function drawGoldenCoin(
   ctx.translate(Math.round(x), Math.round(y));
   if (isImageReady(assets.fxSpecials)) {
     const size = radius * 2.45;
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     ctx.scale(spinRatio, 1);
     ctx.drawImage(
       assets.fxSpecials,
@@ -72,8 +70,6 @@ export function drawEnergyOrb(
   fontSize = 13,
 ): void {
   ctx.save();
-  ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
   ctx.translate(Math.round(x), Math.round(y));
 
   if (isImageReady(assets.fxAtlas)) {

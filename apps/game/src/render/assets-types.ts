@@ -42,6 +42,18 @@ export interface RenderAssets {
   readonly crackBuffer: HTMLCanvasElement;
 }
 
+export interface RenderPhaseTimings {
+  stageMs: number;
+  fightersMs: number;
+  entitiesMs: number;
+  hudMs: number;
+}
+
+export interface RenderOptions {
+  readonly ambientFx?: boolean;
+  readonly timings?: RenderPhaseTimings;
+}
+
 export function isImageReady(img: HTMLImageElement | undefined): img is HTMLImageElement {
   return Boolean(img && img.complete && img.naturalWidth > 0);
 }

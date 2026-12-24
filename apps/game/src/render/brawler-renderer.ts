@@ -98,7 +98,6 @@ function drawBackground(
     const ratio = clamp(state.cameraX / (BRAWLER_WORLD_WIDTH - ARENA_WIDTH), 0, 1);
     const sx = ratio * (img.naturalWidth - sw);
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(img, sx, 0, sw, img.naturalHeight, 0, 0, ARENA_WIDTH, ARENA_HEIGHT);
   } else {
     const grad = ctx.createLinearGradient(0, 0, 0, BRAWLER_LANE_TOP);
@@ -236,7 +235,7 @@ function drawAfterimages(
     const row = Math.floor(frame / meta.cols);
     ctx.save();
     ctx.globalAlpha = (ai.lifeTicks / ai.maxLifeTicks) * 0.36;
-    ctx.filter = "brightness(1.4) saturate(1.8)";
+    ctx.globalCompositeOperation = "lighter";
     ctx.translate(Math.round(x), Math.round(ai.y - ai.z));
     ctx.scale(ai.facing, 1);
     ctx.drawImage(
@@ -287,15 +286,10 @@ function drawActor(
     const row = Math.floor(frame / meta.cols);
 
     ctx.save();
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     ctx.translate(Math.round(x), Math.round(y - actor.z));
     ctx.scale(actor.facing, 1);
     ctx.globalAlpha =
       actor.isPlayer && actor.invulnTicks > 0 && Math.floor(tick / 3) % 2 === 0 ? 0.5 : fade;
-    if (actor.hurtTicks > 0) {
-      ctx.filter = "brightness(1.65)";
-    }
     ctx.drawImage(
       img,
       col * meta.cell,
@@ -307,6 +301,21 @@ function drawActor(
       size,
       size,
     );
+    if (actor.hurtTicks > 0) {
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.5;
+      ctx.drawImage(
+        img,
+        col * meta.cell,
+        row * meta.cell,
+        meta.cell,
+        meta.cell,
+        -size / 2,
+        -size + 8,
+        size,
+        size,
+      );
+    }
     ctx.restore();
   }
 
@@ -498,7 +507,6 @@ function drawHud(
   traceChamferRect(ctx, 16, 14, 58, 58, 7);
   ctx.clip();
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
   if (isImageReady(assets.portraits)) {
     ctx.drawImage(assets.portraits, 0, 0, PORTRAIT_CELL, PORTRAIT_CELL, 16, 14, 58, 58);
   } else if (isImageReady(assets.pedroPortrait)) {

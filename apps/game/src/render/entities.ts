@@ -92,7 +92,6 @@ export function drawJets(
   for (const jet of jets) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     ctx.translate(Math.round(jet.x), Math.round(jet.y));
     ctx.scale(Math.sign(jet.vx) || 1, 1);
     ctx.drawImage(assets.fxAtlas, 2 * FX_CELL, 0, FX_CELL, FX_CELL, -86, -86, 172, 172);
@@ -110,7 +109,6 @@ export function drawProjectiles(
   for (const pr of projectiles) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     ctx.translate(Math.round(pr.x), Math.round(pr.y));
     const dir = Math.sign(pr.vx) || 1;
 
@@ -145,10 +143,6 @@ export function drawProjectiles(
       const jitter = Math.sin(tick * 1.4) * 3;
       ctx.save();
       ctx.rotate(Math.atan2(pr.vy, pr.vx));
-      ctx.shadowColor = "#facc15";
-      ctx.shadowBlur = 12;
-      ctx.strokeStyle = "#fef08a";
-      ctx.lineWidth = 5;
       ctx.lineCap = "round";
       ctx.lineJoin = "round";
       ctx.beginPath();
@@ -157,6 +151,11 @@ export function drawProjectiles(
       ctx.lineTo(2, 8 + jitter);
       ctx.lineTo(14, -8 - jitter);
       ctx.lineTo(28, 0);
+      ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
+      ctx.lineWidth = 11;
+      ctx.stroke();
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 5;
       ctx.stroke();
       ctx.strokeStyle = "#38bdf8";
       ctx.lineWidth = 2;
@@ -497,7 +496,6 @@ export function drawConspiracyWeb(
         const w = 156;
         ctx.save();
         ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = "high";
         ctx.drawImage(
           assets.propsAtlas,
           0,
@@ -569,7 +567,6 @@ export function drawTanks(
   for (const tk of tanks) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     ctx.translate(Math.round(tk.x), Math.round(tk.y));
     ctx.scale(Math.sign(tk.vx) || 1, 1);
     if (ready) {
@@ -599,7 +596,6 @@ export function drawCockatoos(
   for (const ck of cockatoos) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     ctx.translate(Math.round(ck.x), Math.round(ck.y));
     ctx.scale(Math.sign(ck.vx) || 1, 1);
     const wingFrame = Math.floor(tick / 6) % 2;
@@ -620,7 +616,6 @@ export function drawStampede(
     if (!isImageReady(img)) continue;
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     ctx.translate(
       Math.round(st.x),
       Math.round(st.y - Math.abs(Math.sin(tick * 0.4 + st.x * 0.05)) * 18),
@@ -863,7 +858,6 @@ export function drawBurnoutGag(
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
   ctx.translate(Math.round(gag.x), Math.round(gag.y));
   ctx.fillStyle = "rgba(0,0,0,0.32)";
   ctx.beginPath();

@@ -197,6 +197,7 @@ export function drawStage(
   stage: StageId,
   tick: number,
   assets: RenderAssets,
+  ambientFx = true,
 ): void {
   const stageImageMap: Partial<Record<StageId, HTMLImageElement>> = {
     olavismo: assets.olavismoStage,
@@ -208,15 +209,15 @@ export function drawStage(
 
   const bg = stageImageMap[stage];
   if (bg && isImageReady(bg)) {
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     ctx.drawImage(bg, 0, 0, ARENA_WIDTH, ARENA_HEIGHT);
 
-    if (stage === "olavismo") drawOlavismoAmbient(ctx, tick);
-    else if (stage === "nile") drawNileAmbient(ctx, tick);
-    else if (stage === "esquerdismo") drawEsquerdismoAmbient(ctx, tick);
-    else if (stage === "covardismo") drawCovardismoAmbient(ctx, tick);
-    else if (stage === "kremlin") drawKremlinAmbient(ctx, tick);
+    if (ambientFx) {
+      if (stage === "olavismo") drawOlavismoAmbient(ctx, tick);
+      else if (stage === "nile") drawNileAmbient(ctx, tick);
+      else if (stage === "esquerdismo") drawEsquerdismoAmbient(ctx, tick);
+      else if (stage === "covardismo") drawCovardismoAmbient(ctx, tick);
+      else if (stage === "kremlin") drawKremlinAmbient(ctx, tick);
+    }
 
     drawTopHudScrim(ctx, 0.45);
     return;

@@ -1,6 +1,6 @@
 import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
 import type { GameState, Rng } from "../game/types";
-import type { RenderAssets } from "./assets-types";
+import type { RenderAssets, RenderOptions } from "./assets-types";
 import {
   drawBurnoutGag,
   drawCockatoos,
@@ -32,19 +32,25 @@ export function renderGame(
   state: Readonly<GameState>,
   assets: RenderAssets,
   rng: Rng,
+  options?: RenderOptions,
 ): void {
+  const timings = options?.timings;
+  const ambientFx = options?.ambientFx ?? true;
+
   ctx.save();
   if (state.shake > 0) {
     ctx.translate((rng() - 0.5) * state.shake, (rng() - 0.5) * state.shake);
   }
 
-  drawStage(ctx, resolveStage(state), state.tick, assets);
+  const t0 = timings ? performance.now() : 0;
+  drawStage(ctx, resolveStage(state), state.tick, assets, ambientFx);
 
   if (state.superFlash > 0) {
     ctx.fillStyle = `rgba(10, 5, 25, ${Math.min(0.76, state.superFlash / 26)})`;
     ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
   }
 
+  const t1 = timings ? performance.now() : 0;
   drawAfterimages(ctx, state.afterimages, assets);
   drawJets(ctx, state.jets, assets);
   drawFighterSprite(ctx, state.p2, state.tick, assets);
@@ -57,6 +63,7 @@ export function renderGame(
     drawBurnoutGag(ctx, state.burnoutGag, assets);
   }
 
+  const t2 = timings ? performance.now() : 0;
   if (state.telegraphs.length > 0) {
     drawTelegraphLines(ctx, state.telegraphs, state.tick);
   }
@@ -65,10 +72,6 @@ export function renderGame(
   drawParticles(ctx, state.particles);
   drawHitBursts(ctx, state.hitBursts);
   drawFloatingTexts(ctx, state.floatingTexts);
-
-  if (state.phase !== "menu" && state.phase !== "tower") {
-    drawHUD(ctx, state, assets);
-  }
 
   if (state.vortex) {
     drawVortex(ctx, state.vortex, state.tick);
@@ -87,6 +90,11 @@ export function renderGame(
   drawCockatoos(ctx, state.cockatoos, state.tick, assets);
   drawStampede(ctx, state.stampede, state.tick, assets);
 
+  const t3 = timings ? performance.now() : 0;
+  if (state.phase !== "menu" && state.phase !== "tower") {
+    drawHUD(ctx, state, assets);
+  }
+
   drawSpeechBubbles(ctx, state, assets);
 
   if (state.screenCrack) {
@@ -99,6 +107,14 @@ export function renderGame(
 
   if (state.announcerTimer > 0 && state.announcerText) {
     drawAnnouncer(ctx, state.announcerText);
+  }
+
+  if (timings) {
+    const t4 = performance.now();
+    timings.stageMs = t1 - t0;
+    timings.fightersMs = t2 - t1;
+    timings.entitiesMs = t3 - t2;
+    timings.hudMs = t4 - t3;
   }
 
   ctx.restore();

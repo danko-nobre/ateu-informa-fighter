@@ -6,6 +6,7 @@ import { detectIsMobileDevice } from "../platform/input/device";
 import { bindKeyboardInput } from "../platform/input/keyboard";
 import { renderBrawler } from "../render/brawler-renderer";
 import { renderGame } from "../render/renderer";
+import type { RenderPhaseTimings } from "../render/assets-types";
 import type { GameController } from "./controller";
 
 const AMBIENT_CHAT_INTERVAL_MS = 2800;
@@ -172,24 +173,76 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     setTimeout(onResize, 120);
   }
 
+  function onDebugKeyDown(e: KeyboardEvent): void {
+    if (e.key === "F3") {
+      e.preventDefault();
+      controller.profiler.toggle();
+    }
+  }
+
+  const isMobileDevice = detectIsMobileDevice();
   const MAX_DPR = 2;
+  let cachedRectW = ARENA_WIDTH;
+  let cachedRectH = ARENA_HEIGHT;
+  let activeDpr = 1;
+  let lastDprMode = controller.profiler.getDprMode();
+  const phaseTimings: RenderPhaseTimings = {
+    stageMs: 0,
+    fightersMs: 0,
+    entitiesMs: 0,
+    hudMs: 0,
+  };
+
+  function measureCanvasRect(): void {
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      cachedRectW = rect.width;
+      cachedRectH = rect.height;
+    }
+  }
 
   function syncCanvasResolution(): void {
-    const rect = canvas.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-    const targetW = Math.max(ARENA_WIDTH, Math.round(rect.width * dpr));
-    const targetH = Math.max(ARENA_HEIGHT, Math.round(rect.height * dpr));
+    const mode = controller.profiler.getDprMode();
+    const rawDpr = window.devicePixelRatio || 1;
+    const dpr = mode === "1x" ? 1 : Math.min(rawDpr, MAX_DPR);
+    activeDpr = dpr;
+    const targetW =
+      mode === "1x" ? ARENA_WIDTH : Math.max(ARENA_WIDTH, Math.round(cachedRectW * dpr));
+    const targetH =
+      mode === "1x" ? ARENA_HEIGHT : Math.max(ARENA_HEIGHT, Math.round(cachedRectH * dpr));
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
     }
+    lastDprMode = mode;
+  }
+
+  measureCanvasRect();
+  syncCanvasResolution();
+
+  let resizeObserver: ResizeObserver | null = null;
+  if (typeof ResizeObserver !== "undefined") {
+    resizeObserver = new ResizeObserver(() => {
+      measureCanvasRect();
+      syncCanvasResolution();
+    });
+    resizeObserver.observe(canvas);
+  }
+
+  function isCanvasCoveredByOpaqueOverlay(): boolean {
+    if (controller.state.phase === "tower") return true;
+    if (controller.state.phase === "brawler" && controller.brawler.phase === "travel") return true;
+    return false;
   }
 
   function frame(now: number): void {
     if (lastFrameTime === null) lastFrameTime = now;
-    stepAccumulator += now - lastFrameTime;
+    const frameDeltaMs = now - lastFrameTime;
+    stepAccumulator += frameDeltaMs;
     lastFrameTime = now;
+
+    const profEnabled = controller.profiler.isEnabled();
+    const simStart = profEnabled ? performance.now() : 0;
 
     let steps = 0;
     while (stepAccumulator >= STEP_MS && steps < MAX_STEPS_PER_FRAME) {
@@ -208,15 +261,62 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     if (steps === MAX_STEPS_PER_FRAME) stepAccumulator = 0;
 
     controller.syncKeycast();
-    syncCanvasResolution();
-    ctx.setTransform(canvas.width / ARENA_WIDTH, 0, 0, canvas.height / ARENA_HEIGHT, 0, 0);
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
-    if (controller.state.phase === "brawler") {
-      renderBrawler(ctx, controller.brawler, controller.assets, controller.rng);
-    } else {
-      renderGame(ctx, controller.state, controller.assets, controller.rng);
+    const simEnd = profEnabled ? performance.now() : 0;
+
+    if (controller.profiler.getDprMode() !== lastDprMode) {
+      measureCanvasRect();
+      syncCanvasResolution();
     }
+
+    const smoothing: ImageSmoothingQuality = isMobileDevice ? "low" : "medium";
+    const skippedRender = isCanvasCoveredByOpaqueOverlay();
+
+    phaseTimings.stageMs = 0;
+    phaseTimings.fightersMs = 0;
+    phaseTimings.entitiesMs = 0;
+    phaseTimings.hudMs = 0;
+
+    const renderStart = profEnabled ? performance.now() : 0;
+    if (!skippedRender) {
+      ctx.setTransform(canvas.width / ARENA_WIDTH, 0, 0, canvas.height / ARENA_HEIGHT, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = smoothing;
+      if (controller.state.phase === "brawler") {
+        renderBrawler(ctx, controller.brawler, controller.assets, controller.rng);
+      } else {
+        renderGame(ctx, controller.state, controller.assets, controller.rng, {
+          ambientFx: controller.profiler.isAmbientFxEnabled(),
+          timings: profEnabled ? phaseTimings : undefined,
+        });
+      }
+    }
+    const renderEnd = profEnabled ? performance.now() : 0;
+
+    if (profEnabled) {
+      const isBrawler = controller.state.phase === "brawler";
+      controller.profiler.recordFrame(now, {
+        frameMs: frameDeltaMs,
+        simMs: simEnd - simStart,
+        renderMs: renderEnd - renderStart,
+        timings: phaseTimings,
+        canvasW: canvas.width,
+        canvasH: canvas.height,
+        dpr: activeDpr,
+        smoothing,
+        particles: isBrawler
+          ? controller.brawler.particles.length
+          : controller.state.particles.length,
+        projectiles: isBrawler
+          ? controller.brawler.projectiles.length
+          : controller.state.projectiles.length,
+        afterimages: isBrawler
+          ? controller.brawler.afterimages.length
+          : controller.state.afterimages.length,
+        chatCount: controller.uiStore.ui.chatMessages.length,
+        skippedRender,
+      });
+    }
+
     rafId = requestAnimationFrame(frame);
   }
 
@@ -225,6 +325,7 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
   window.addEventListener("gamepaddisconnected", onGamepadDisconnected);
   window.addEventListener("resize", onResize);
   window.addEventListener("orientationchange", onOrientationChange);
+  window.addEventListener("keydown", onDebugKeyDown);
 
   const unsubscribeFullscreen = subscribeFullscreenChange((active) => {
     controller.setFullscreenState(active);
@@ -239,6 +340,7 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
   return () => {
     cancelAnimationFrame(rafId);
     window.clearInterval(chatTimer);
+    resizeObserver?.disconnect();
     unbindKeyboard();
     unsubscribeFullscreen();
     window.removeEventListener("touchstart", onTouchStart);
@@ -246,5 +348,6 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     window.removeEventListener("gamepaddisconnected", onGamepadDisconnected);
     window.removeEventListener("resize", onResize);
     window.removeEventListener("orientationchange", onOrientationChange);
+    window.removeEventListener("keydown", onDebugKeyDown);
   };
 }

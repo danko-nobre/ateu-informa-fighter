@@ -55,6 +55,7 @@ import {
 } from "../platform/settings";
 import type { RenderAssets } from "../render/assets-types";
 import { createKeycastLog, formatKeyLabel, type KeycastDevice } from "./keycast";
+import { createPerfProfiler, type PerfProfiler } from "./profiler";
 import {
   createUiStore,
   isInMatchPhase,
@@ -83,6 +84,7 @@ export interface GameController {
   readonly audio: AudioSystem;
   readonly assets: RenderAssets;
   readonly gamepad: GamepadReader;
+  readonly profiler: PerfProfiler;
   readonly uiStore: UiStore;
   readonly keyboardInput: DirectionalInput;
   readonly touchInput: DirectionalInput;
@@ -182,9 +184,11 @@ export function createGameController(): GameController {
 
   const assets = createAssetStore();
   const gamepad = createGamepadReader();
+  const isMobile = detectIsMobileDevice();
+  const profiler = createPerfProfiler(isMobile);
   const initialMode: InputDeviceMode = gamepad.hasConnectedPad()
     ? "gamepad"
-    : detectIsMobileDevice()
+    : isMobile
       ? "mobile"
       : "desktop";
   const uiStore = createUiStore(
@@ -958,6 +962,7 @@ export function createGameController(): GameController {
     audio,
     assets,
     gamepad,
+    profiler,
     uiStore,
     keyboardInput,
     touchInput,

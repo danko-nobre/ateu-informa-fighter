@@ -40,7 +40,6 @@ export function drawHUD(
   traceChamferRect(ctx, 16, 14, 62, 62, 8);
   ctx.clip();
   ctx.imageSmoothingEnabled = true;
-  ctx.imageSmoothingQuality = "high";
   if (isImageReady(assets.portraits)) {
     ctx.drawImage(assets.portraits, 0, 0, PORTRAIT_CELL, PORTRAIT_CELL, 16, 14, 62, 62);
   } else if (isImageReady(assets.pedroPortrait)) {
@@ -66,7 +65,6 @@ export function drawHUD(
     const pRow = Math.floor(pIdx / PORTRAIT_COLS);
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     traceChamferRect(ctx, ARENA_WIDTH - 78, 14, 62, 62, 8);
     ctx.clip();
     ctx.translate(ARENA_WIDTH - 16, 14);
@@ -88,7 +86,6 @@ export function drawHUD(
     if (isImageReady(oppImg)) {
       ctx.save();
       ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
       traceChamferRect(ctx, ARENA_WIDTH - 78, 14, 62, 62, 8);
       ctx.clip();
       ctx.translate(ARENA_WIDTH - 16, 14);
@@ -326,7 +323,6 @@ export function drawSpeechBubbles(
       if (isImageReady(assets.fxAtlas)) {
         ctx.save();
         ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = "high";
         traceChamferRect(ctx, portraitX + 2, rowY + 2, portraitSize - 4, portraitSize - 4, 6);
         ctx.clip();
         ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
@@ -344,7 +340,6 @@ export function drawSpeechBubbles(
         const row = Math.floor(speaker.frameIdx / meta.cols);
         ctx.save();
         ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = "high";
         traceChamferRect(ctx, portraitX + 2, rowY + 2, portraitSize - 4, portraitSize - 4, 6);
         ctx.clip();
         ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
@@ -467,7 +462,6 @@ export function drawSuperCutin(
   if (isImageReady(img)) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = "high";
     const slide = Math.min(1, prog * 3.5);
     const px = isPlayer ? -120 + slide * 420 : ARENA_WIDTH + 120 - slide * 420;
     ctx.translate(px, cy + 165);

@@ -64,6 +64,16 @@ export function ChannelBar(props: ChannelBarProps) {
           {ui().fullscreen ? "Sair" : "Tela cheia"}
         </button>
         <button
+          id="barPerfBtn"
+          type="button"
+          title="Profiler de FPS (F3)"
+          onClick={() => props.controller.profiler.toggle()}
+          class="arcade-btn-frame px-2.5 py-1 text-[11px]"
+          classList={{ "is-focused": props.controller.profiler.enabled() }}
+        >
+          FPS
+        </button>
+        <button
           id="barMenuBtn"
           type="button"
           title={inMatch() ? "Pausar (ESC)" : "Menu"}
