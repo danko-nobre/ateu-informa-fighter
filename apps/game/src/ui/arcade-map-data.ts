@@ -1,8 +1,16 @@
 import type { ArcadeChapterId, OpponentId } from "../game/types";
+import { assetUrl } from "../platform/asset-url";
+
+export const ARCADE_WORLD_W = 2400;
+export const ARCADE_WORLD_H = 640;
 
 export interface MapNodeLayout {
-  readonly oppId: OpponentId;
+  readonly id: string;
+  readonly chapterId: ArcadeChapterId;
+  readonly oppId?: OpponentId;
+  readonly locked?: boolean;
   readonly code: string;
+  readonly placeholderName?: string;
   readonly x: number;
   readonly y: number;
   readonly isBoss?: boolean;
@@ -16,149 +24,247 @@ export interface TerritoryLayout {
   readonly path: string;
   readonly fill: string;
   readonly stroke: string;
+  readonly imageUrl: string;
 }
 
 export const MAP_TERRITORIES: readonly TerritoryLayout[] = [
   {
     id: "olavismo",
-    labelX: 165,
-    labelY: 398,
-    path: "M 42,265 C 72,212 162,196 248,225 C 296,242 308,325 276,385 C 232,442 104,442 54,392 C 26,356 20,304 42,265 Z",
-    fill: "rgba(180, 114, 24, 0.24)",
-    stroke: "rgba(245, 158, 11, 0.55)",
+    labelX: 215,
+    labelY: 138,
+    path: "M 54,164 C 110,112 315,112 372,164 C 402,240 398,448 360,510 C 296,558 118,554 62,504 C 24,432 22,238 54,164 Z",
+    fill: "rgba(180, 114, 24, 0.34)",
+    stroke: "rgba(245, 158, 11, 0.72)",
+    imageUrl: assetUrl("/stages/olavismo/background.jpg?v=1"),
+  },
+  {
+    id: "oportunismo_direita",
+    labelX: 595,
+    labelY: 138,
+    path: "M 432,164 C 490,114 695,114 756,164 C 786,244 782,450 742,510 C 676,556 498,554 440,504 C 402,434 400,238 432,164 Z",
+    fill: "rgba(185, 28, 28, 0.34)",
+    stroke: "rgba(248, 113, 113, 0.7)",
+    imageUrl: assetUrl("/stages/olavismo/background.jpg?v=1"),
+  },
+  {
+    id: "bolsonarismo",
+    labelX: 1030,
+    labelY: 138,
+    path: "M 818,162 C 895,108 1170,108 1244,162 C 1278,242 1274,452 1232,512 C 1152,560 896,558 824,506 C 788,432 786,238 818,162 Z",
+    fill: "rgba(202, 138, 4, 0.34)",
+    stroke: "rgba(250, 204, 21, 0.75)",
+    imageUrl: assetUrl("/stages/vale_do_nilo/background.webp?v=1"),
   },
   {
     id: "esquerdismo",
-    labelX: 465,
-    labelY: 96,
-    path: "M 262,126 C 318,74 472,62 586,92 C 668,114 686,182 648,242 C 594,284 440,298 326,272 C 254,252 224,168 262,126 Z",
-    fill: "rgba(220, 38, 38, 0.22)",
-    stroke: "rgba(248, 113, 113, 0.52)",
+    labelX: 1515,
+    labelY: 138,
+    path: "M 1304,162 C 1384,108 1648,108 1724,162 C 1758,244 1754,452 1712,512 C 1630,560 1386,558 1312,506 C 1274,432 1272,238 1304,162 Z",
+    fill: "rgba(220, 38, 38, 0.32)",
+    stroke: "rgba(248, 113, 113, 0.72)",
+    imageUrl: assetUrl("/stages/esquerdismo/background.jpg?v=1"),
   },
   {
     id: "covardismo",
-    labelX: 645,
-    labelY: 404,
-    path: "M 548,308 C 596,282 692,284 734,324 C 762,364 742,424 684,438 C 618,450 538,426 526,376 C 518,344 526,322 548,308 Z",
-    fill: "rgba(113, 113, 122, 0.28)",
-    stroke: "rgba(161, 161, 170, 0.55)",
+    labelX: 1865,
+    labelY: 138,
+    path: "M 1776,184 C 1812,134 1918,134 1954,184 C 1974,256 1972,442 1946,498 C 1906,544 1816,542 1782,494 C 1758,430 1756,248 1776,184 Z",
+    fill: "rgba(82, 82, 91, 0.42)",
+    stroke: "rgba(161, 161, 170, 0.72)",
+    imageUrl: assetUrl("/stages/covardismo/background.jpg?v=1"),
   },
   {
-    id: "oportunismo",
-    labelX: 842,
-    labelY: 132,
-    path: "M 728,154 C 764,96 864,86 924,132 C 966,174 964,296 914,352 C 864,392 778,368 748,304 C 718,244 704,196 728,154 Z",
-    fill: "rgba(153, 27, 27, 0.3)",
-    stroke: "rgba(250, 204, 21, 0.58)",
+    id: "oportunismo_esquerda",
+    labelX: 2180,
+    labelY: 138,
+    path: "M 2002,162 C 2076,108 2284,108 2354,162 C 2386,244 2382,452 2342,512 C 2266,560 2074,558 2008,506 C 1976,432 1974,238 2002,162 Z",
+    fill: "rgba(153, 27, 27, 0.38)",
+    stroke: "rgba(250, 204, 21, 0.78)",
+    imageUrl: assetUrl("/stages/praca_vermelha/background.jpg?v=7"),
   },
 ];
 
 export const MAP_NODES: readonly MapNodeLayout[] = [
   {
+    id: "velho_fascista",
+    chapterId: "olavismo",
     oppId: "velho_fascista",
     code: "1a",
-    x: 84,
-    y: 334,
+    x: 130,
+    y: 390,
     briefing:
       "Direto do além com cachimbo em brasa, espalhando conspirações sobre fetos na Pepsi, vacina e pandemia.",
   },
   {
+    id: "nando_duo",
+    chapterId: "olavismo",
     oppId: "nando_duo",
     code: "1b",
-    x: 152,
-    y: 258,
+    x: 296,
+    y: 266,
     briefing:
       "A dupla olavista no cavalinho tenta atropelar o canal com um Mustang de fibra de vidro batido e riffs de guitarra.",
   },
   {
-    oppId: "pavanaton",
-    code: "1c",
-    x: 204,
-    y: 356,
-    briefing:
-      "O Faraó do Capital chega coberto de ouro com sua pirâmide de argumentos e teorias absurdas sobre o início da vida.",
-  },
-  {
+    id: "brasao_armas",
+    chapterId: "oportunismo_direita",
     oppId: "brasao_armas",
-    code: "1d",
-    x: 254,
-    y: 256,
+    code: "2a",
+    x: 515,
+    y: 382,
     isBoss: true,
     briefing:
       "Elmo templário, terno preto e Mitologia Soviética embaixo do braço: nega a ditadura, invoca cavaleiros e reescreve a história.",
   },
   {
+    id: "oportunismo_direita_soon",
+    chapterId: "oportunismo_direita",
+    locked: true,
+    code: "2b",
+    placeholderName: "EM BREVE",
+    x: 676,
+    y: 258,
+    briefing:
+      "Novo desafiante do Oportunismo de Direita em preparação — pulado automaticamente na campanha atual.",
+  },
+  {
+    id: "pavanaton",
+    chapterId: "bolsonarismo",
+    oppId: "pavanaton",
+    code: "3a",
+    x: 888,
+    y: 386,
+    briefing:
+      "O Faraó do Capital chega coberto de ouro com sua pirâmide de argumentos e teorias absurdas sobre o início da vida.",
+  },
+  {
+    id: "bolsonarismo_soon_1",
+    chapterId: "bolsonarismo",
+    locked: true,
+    code: "3b",
+    placeholderName: "EM BREVE",
+    x: 992,
+    y: 248,
+    briefing:
+      "Desafiante secreto do Bolsonarismo em desenvolvimento — pulado automaticamente na campanha atual.",
+  },
+  {
+    id: "bolsonarismo_soon_2",
+    chapterId: "bolsonarismo",
+    locked: true,
+    code: "3c",
+    placeholderName: "EM BREVE",
+    x: 1102,
+    y: 404,
+    briefing:
+      "Desafiante secreto do Bolsonarismo em desenvolvimento — pulado automaticamente na campanha atual.",
+  },
+  {
+    id: "bolsonarismo_soon_3",
+    chapterId: "bolsonarismo",
+    locked: true,
+    code: "3d",
+    placeholderName: "EM BREVE",
+    x: 1196,
+    y: 266,
+    briefing:
+      "Desafiante secreto do Bolsonarismo em desenvolvimento — pulado automaticamente na campanha atual.",
+  },
+  {
+    id: "tijolo",
+    chapterId: "esquerdismo",
     oppId: "tijolo",
-    code: "2a",
-    x: 332,
-    y: 174,
+    code: "4a",
+    x: 1368,
+    y: 386,
     briefing:
       "Abre o Esquerdismo surfando no antipetismo e chamando a Cacatua pra 'apaziguar' depois de bater sozinho.",
   },
   {
+    id: "f50",
+    chapterId: "esquerdismo",
     oppId: "f50",
-    code: "2b",
-    x: 432,
-    y: 224,
+    code: "4b",
+    x: 1468,
+    y: 244,
     briefing:
       "Bombardeia qualquer figura da esquerda no Twitter repetindo discurso de 2013 como se o MBL estivesse certo.",
   },
   {
+    id: "krupskaia",
+    chapterId: "esquerdismo",
     oppId: "krupskaia",
-    code: "2c",
-    x: 526,
-    y: 158,
+    code: "4c",
+    x: 1572,
+    y: 406,
     briefing:
       "Molecada barulhenta de DCE/MES pronta pra subir thread de 64 tweets destruindo quem não bajula o caudilho.",
   },
   {
+    id: "stalin_kawaii",
+    chapterId: "esquerdismo",
     oppId: "stalin_kawaii",
-    code: "2d",
-    x: 618,
-    y: 214,
+    code: "4d",
+    x: 1668,
+    y: 256,
     briefing:
       "Jura que vai pegar em armas no teclado RGB sem nunca ter lido Lênin — a doença infantil do comunismo em pessoa.",
   },
   {
+    id: "capitao_burnout",
+    chapterId: "covardismo",
     oppId: "capitao_burnout",
-    code: "3a",
-    x: 636,
-    y: 356,
+    code: "5a",
+    x: 1865,
+    y: 334,
     briefing:
       "Esfaqueado pelas costas pelo Grande Líder, finge ser o 'adulto na sala' e se rende deixando o Pedro sozinho na linha de fogo.",
   },
   {
+    id: "crepe",
+    chapterId: "oportunismo_esquerda",
     oppId: "crepe",
-    code: "4a",
-    x: 746,
-    y: 196,
+    code: "6a",
+    x: 2054,
+    y: 392,
     briefing:
       "O Trabalhista de Schrödinger: ajoelha pedindo aprovação do Grande Líder, jura que Ciro 2030 vai, passa pano pro PL e chama templário de 'companheiro equivocado'.",
   },
   {
+    id: "gaiofato",
+    chapterId: "oportunismo_esquerda",
     oppId: "gaiofato",
-    code: "4b",
-    x: 822,
-    y: 176,
+    code: "6b",
+    x: 2138,
+    y: 246,
     briefing:
-      "O Historiador do Desembarque e fiscal da pureza revolucionária: ataca a esquerda institucional, grita 'Errou o timing!' e 'E o cabeleireiro?!' esperando aplauso do Grande Líder.",
+      "O Historiador do Desembarque e fiscal da pureza revolucionária: ataca a esquerda institucional, grita 'Errou o timing!' e esfaqueia mini Burnout pra subir o ego.",
   },
   {
+    id: "grande_lider",
+    chapterId: "oportunismo_esquerda",
     oppId: "grande_lider",
-    code: "4c",
-    x: 804,
-    y: 304,
+    code: "6c",
+    x: 2224,
+    y: 406,
     isBoss: true,
     briefing:
       "Caudilho oportunista: faz entrismo pra implodir partidos num projeto de poder pessoal e racha a tela inteira.",
   },
   {
+    id: "stalin_vargas",
+    chapterId: "oportunismo_esquerda",
     oppId: "stalin_vargas",
-    code: "4d",
-    x: 892,
-    y: 238,
+    code: "6d",
+    x: 2304,
+    y: 256,
     isBoss: true,
     briefing:
       "A fusão final do nazbolismo de internet: mistura cirismo, getulismo, stalinismo e passa pano pra integralista em nome da 'frente patriótica'.",
   },
 ];
+
+export function getMapNodeIndexForOppId(oppId: OpponentId): number {
+  const idx = MAP_NODES.findIndex((n) => n.oppId === oppId);
+  return idx >= 0 ? idx : 0;
+}

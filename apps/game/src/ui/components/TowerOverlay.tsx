@@ -1,4 +1,4 @@
-import { createMemo, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
 import { DIFFICULTY_OPTIONS } from "../../game/constants";
@@ -11,7 +11,13 @@ import {
   OPPONENTS,
 } from "../../game/roster";
 import { getPortraitBgStyle } from "../../platform/assets";
-import { MAP_NODES, MAP_TERRITORIES } from "../arcade-map-data";
+import {
+  ARCADE_WORLD_H,
+  ARCADE_WORLD_W,
+  getMapNodeIndexForOppId,
+  MAP_NODES,
+  MAP_TERRITORIES,
+} from "../arcade-map-data";
 import type {
   CampaignMapAction,
   CampaignMapNode,
@@ -28,13 +34,30 @@ export function TowerOverlay(props: TowerOverlayProps) {
   const ui = () => props.controller.uiStore.ui;
   const effectiveMode = () => getEffectiveInputMode(ui());
 
+  const [inspectedMapIdx, setInspectedMapIdx] = createSignal(0);
+
   const activeOpp = createMemo(() => getOpponentByIndex(ui().currentOppIndex));
-  const inspectedOpp = createMemo(() => getOpponentByIndex(ui().mapInspectedIndex));
-  const activeChapter = createMemo(() => getChapterForOpponent(activeOpp().id));
-  const inspectedNodeMeta = createMemo(
-    () => MAP_NODES[ui().mapInspectedIndex] ?? MAP_NODES[ui().currentOppIndex] ?? MAP_NODES[0],
+  const previousOpp = createMemo(() => getOpponentByIndex(ui().previousOppIndex));
+  const activeMapIndex = createMemo(() => getMapNodeIndexForOppId(activeOpp().id));
+  const fromMapIndex = createMemo(() => getMapNodeIndexForOppId(previousOpp().id));
+
+  createEffect(() => {
+    const opp = getOpponentByIndex(ui().mapInspectedIndex);
+    setInspectedMapIdx(getMapNodeIndexForOppId(opp.id));
+  });
+
+  const inspectedLayout = createMemo(
+    () => MAP_NODES[inspectedMapIdx()] ?? MAP_NODES[activeMapIndex()] ?? MAP_NODES[0],
   );
-  const inspectedChapter = createMemo(() => getChapterForOpponent(inspectedOpp().id));
+  const inspectedChapter = createMemo(() => {
+    const chId = inspectedLayout()?.chapterId ?? getChapterForOpponent(activeOpp().id).id;
+    return ARCADE_CHAPTERS.find((c) => c.id === chId) ?? ARCADE_CHAPTERS[0];
+  });
+  const inspectedOpp = createMemo(() => {
+    const oppId = inspectedLayout()?.oppId;
+    if (!oppId) return null;
+    return getOpponentByIndex(getOpponentIndexById(oppId));
+  });
 
   const territories = createMemo<CampaignMapTerritory[]>(() =>
     MAP_TERRITORIES.map((t) => {
@@ -47,19 +70,33 @@ export function TowerOverlay(props: TowerOverlayProps) {
         path: t.path,
         fill: t.fill,
         stroke: t.stroke,
-        active: activeChapter().id === t.id,
+        imageUrl: t.imageUrl,
+        active: inspectedChapter()?.id === t.id,
       };
     }),
   );
 
   const nodes = createMemo<CampaignMapNode[]>(() =>
     MAP_NODES.map((node) => {
+      const ch = ARCADE_CHAPTERS.find((c) => c.id === node.chapterId);
+      if (node.locked || !node.oppId) {
+        return {
+          id: node.id,
+          code: node.code.toUpperCase(),
+          shortName: node.placeholderName ?? "EM BREVE",
+          fullName: `DESAFIANTE MISTERIOSO (${ch?.title.toUpperCase() ?? ""})`,
+          locked: true,
+          x: node.x,
+          y: node.y,
+          metaLine: "EM DESENVOLVIMENTO • PULADO NA CAMPANHA",
+          briefing: node.briefing,
+        };
+      }
       const idx = getOpponentIndexById(node.oppId);
       const opp = getOpponentByIndex(idx);
-      const ch = getChapterForOpponent(opp.id);
       return {
-        id: node.oppId,
-        code: `CAP.${ch.number} ${node.code}`,
+        id: node.id,
+        code: node.code.toUpperCase(),
         shortName: opp.shortName,
         fullName: opp.name,
         spriteKey: opp.id,
@@ -95,23 +132,84 @@ export function TowerOverlay(props: TowerOverlayProps) {
   const navLegend = () =>
     effectiveMode() === "gamepad"
       ? "←→ Mapa • L1/R1 Dificuldade • A Lutar • B Menu"
-      : "←→ Mapa • 1/2/3 Abas • Q/E Dificuldade • Enter Lutar";
+      : "←→ Mapa • Z/+/- Zoom • 1/2/3 Abas • Q/E Dificuldade";
+
+  function handleInspectMapNode(mapIdx: number): void {
+    setInspectedMapIdx(mapIdx);
+    const node = MAP_NODES[mapIdx];
+    if (node?.oppId) {
+      props.controller.setMapInspectedIndex(getOpponentIndexById(node.oppId));
+    }
+  }
+
+  const footerBlock = () => (
+    <div class="space-y-2">
+      <div class="flex items-center justify-between gap-2 bg-[#090b10] border border-slate-700/80 px-2 py-1">
+        <div class="flex items-center gap-2 min-w-0">
+          <div
+            role="img"
+            aria-label="Pedro Ivo"
+            class="w-7 h-7 border border-amber-400 shrink-0"
+            style={getPortraitBgStyle("pedro")}
+          />
+          <div class="min-w-0">
+            <div class="font-display text-[10px] font-black uppercase text-white leading-tight">
+              PEDRO IVO
+            </div>
+            <div class="text-[9px] font-mono text-amber-300">
+              Vitórias: {ui().currentOppIndex}/{OPPONENTS.length}
+            </div>
+          </div>
+        </div>
+        <span class="text-[9px] font-mono text-slate-400 uppercase truncate">
+          ALVO: {activeOpp().shortName}
+        </span>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <For each={actions()}>
+          {(act, idx) => (
+            <button
+              id={act.id}
+              type="button"
+              onMouseEnter={() => props.controller.setOverlayFocusIndex(idx())}
+              onClick={() => act.onTrigger()}
+              class="arcade-btn-frame text-xs"
+              classList={{
+                "arcade-btn-primary flex-1 py-2": act.variant === "primary",
+                "px-3 py-2 text-[11px]": act.variant === "ghost",
+                "is-focused": ui().overlayFocusIndex === idx(),
+              }}
+            >
+              {ui().overlayFocusIndex === idx() ? "▶ " : ""}
+              {act.label}
+            </button>
+          )}
+        </For>
+      </div>
+      <div class="hidden sm:block text-[9px] font-mono text-slate-400 text-center">
+        {navLegend()}
+      </div>
+    </div>
+  );
 
   return (
     <CampaignMapOverlay
       id="towerOverlay"
       visible={ui().phase === "tower"}
+      worldWidth={ARCADE_WORLD_W}
+      worldHeight={ARCADE_WORLD_H}
       defaultChapterZoom={true}
-      badgeText={`CAPÍTULO ${activeChapter().number} / ${ARCADE_CHAPTERS.length}`}
-      badgeColor={activeChapter().accent}
+      badgeText={`CAPÍTULO ${inspectedChapter()?.number ?? 1} / ${ARCADE_CHAPTERS.length}`}
+      badgeColor={inspectedChapter()?.accent ?? "#a16207"}
       progressText={`BATALHA ${ui().currentOppIndex + 1} DE ${OPPONENTS.length}`}
-      title={activeChapter().title.toUpperCase()}
-      subtitle={activeChapter().subtitle}
+      title={(inspectedChapter()?.title ?? "OLAVISMO").toUpperCase()}
+      subtitle={inspectedChapter()?.subtitle ?? ""}
       territories={territories()}
       nodes={nodes()}
-      activeIndex={ui().currentOppIndex}
-      fromIndex={ui().previousOppIndex}
-      inspectedIndex={ui().mapInspectedIndex}
+      activeIndex={activeMapIndex()}
+      fromIndex={fromMapIndex()}
+      inspectedIndex={inspectedMapIdx()}
       focusedActionIndex={ui().overlayFocusIndex}
       statusLabel={`Vitórias: ${ui().currentOppIndex}/${OPPONENTS.length}`}
       navLegend={navLegend()}
@@ -163,65 +261,51 @@ export function TowerOverlay(props: TowerOverlayProps) {
         </div>
       }
       sidePanel={
-        <FighterDossierCard
-          opponent={inspectedOpp()}
-          codeLabel={`CAP.${inspectedChapter().number} ${inspectedNodeMeta()?.code ?? ""}`}
-          active={ui().phase === "tower"}
-          showKeyHints={effectiveMode() === "desktop"}
-          footerSlot={
-            <div class="space-y-2">
-              <div class="flex items-center justify-between gap-2 bg-[#090b10] border border-slate-700/80 px-2 py-1">
-                <div class="flex items-center gap-2 min-w-0">
-                  <div
-                    role="img"
-                    aria-label="Pedro Ivo"
-                    class="w-7 h-7 border border-amber-400 shrink-0"
-                    style={getPortraitBgStyle("pedro")}
-                  />
-                  <div class="min-w-0">
-                    <div class="font-display text-[10px] font-black uppercase text-white leading-tight">
-                      PEDRO IVO
-                    </div>
-                    <div class="text-[9px] font-mono text-amber-300">
-                      Vitórias: {ui().currentOppIndex}/{OPPONENTS.length}
-                    </div>
+        <Show
+          when={inspectedOpp()}
+          fallback={
+            <div class="arcade-panel arcade-panel-accent h-full flex flex-col p-3 gap-2 min-h-0">
+              <div class="flex items-center gap-3 border-b border-slate-700/80 pb-2">
+                <div class="w-12 h-12 bg-[#0d111a] border-2 border-amber-400/70 flex items-center justify-center shrink-0">
+                  <span class="font-display text-2xl font-black text-amber-400">?</span>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[9px] font-mono font-black uppercase text-amber-300">
+                    CAP.{inspectedChapter()?.number} {inspectedLayout()?.code.toUpperCase()} • EM
+                    BREVE
+                  </div>
+                  <div class="font-display text-sm font-black uppercase text-white">
+                    NOVO DESAFIANTE
+                  </div>
+                  <div class="text-[10px] font-mono text-slate-400">
+                    {inspectedChapter()?.title}
                   </div>
                 </div>
-                <span class="text-[9px] font-mono text-slate-400 uppercase">
-                  ALVO: {activeOpp().shortName}
-                </span>
               </div>
-
-              <div class="flex items-center gap-1.5">
-                <For each={actions()}>
-                  {(act, idx) => (
-                    <button
-                      id={act.id}
-                      type="button"
-                      onMouseEnter={() => props.controller.setOverlayFocusIndex(idx())}
-                      onClick={() => act.onTrigger()}
-                      class="arcade-btn-frame text-xs"
-                      classList={{
-                        "arcade-btn-primary flex-1 py-2": act.variant === "primary",
-                        "px-3 py-2 text-[11px]": act.variant === "ghost",
-                        "is-focused": ui().overlayFocusIndex === idx(),
-                      }}
-                    >
-                      {ui().overlayFocusIndex === idx() ? "▶ " : ""}
-                      {act.label}
-                    </button>
-                  )}
-                </For>
+              <div class="flex-1 min-h-0 text-[11px] text-slate-300 leading-relaxed space-y-2">
+                <p>{inspectedLayout()?.briefing}</p>
+                <div class="bg-[#090b10] border-l-2 border-amber-400 px-2.5 py-2 text-[10.5px] text-amber-200/90">
+                  Este espaço está reservado para os próximos personagens do capítulo e é{" "}
+                  <strong>pulado automaticamente</strong> durante o Modo Arcade.
+                </div>
               </div>
-              <div class="hidden sm:block text-[9px] font-mono text-slate-400 text-center">
-                {navLegend()}
-              </div>
+              <div class="border-t border-slate-700/80 pt-2 shrink-0">{footerBlock()}</div>
             </div>
           }
-        />
+        >
+          {(opp) => (
+            <FighterDossierCard
+              opponent={opp()}
+              codeLabel={`CAP.${inspectedChapter()?.number ?? 1} ${inspectedLayout()?.code.toUpperCase() ?? ""}`}
+              active={ui().phase === "tower"}
+              showKeyHints={effectiveMode() === "desktop"}
+              footerSlot={footerBlock()}
+            />
+          )}
+        </Show>
       }
       actions={actions()}
-      onInspectNode={(idx) => props.controller.setMapInspectedIndex(idx)}
+      onInspectNode={handleInspectMapNode}
       onFocusAction={(idx) => props.controller.setOverlayFocusIndex(idx)}
     />
   );

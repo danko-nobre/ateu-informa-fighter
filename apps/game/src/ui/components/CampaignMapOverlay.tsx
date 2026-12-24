@@ -1,4 +1,13 @@
-import { createEffect, createMemo, createSignal, For, type JSX, onCleanup, Show } from "solid-js";
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  For,
+  type JSX,
+  onCleanup,
+  onMount,
+  Show,
+} from "solid-js";
 import { getPortraitBgStyle } from "../../platform/assets";
 import type {
   CampaignMapAction,
@@ -10,6 +19,8 @@ interface CampaignMapOverlayProps {
   id: string;
   visible: boolean;
   backdropImageUrl?: string;
+  worldWidth?: number;
+  worldHeight?: number;
   badgeText: string;
   badgeColor: string;
   progressText: string;
@@ -33,54 +44,146 @@ interface CampaignMapOverlayProps {
 
 const TRAVEL_DURATION_MS = 920;
 const MIN_ZOOM = 1;
-const MAX_ZOOM = 2.1;
-const CHAPTER_ZOOM = 1.65;
+const MAX_ZOOM = 3.2;
 
 function easeInOutCubic(t: number): number {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 }
 
-function clampPan(value: number, zoom: number): number {
-  const maxPct = Math.max(0, ((zoom - 1) / (2 * zoom)) * 100);
-  return Math.max(-maxPct, Math.min(maxPct, value));
-}
-
 export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
+  const worldW = () => props.worldWidth ?? 960;
+  const worldH = () => props.worldHeight ?? 540;
+
   const [travelProgress, setTravelProgress] = createSignal(1);
   const [animFromIdx, setAnimFromIdx] = createSignal(0);
-  const [zoom, setZoom] = createSignal(props.defaultChapterZoom ? CHAPTER_ZOOM : 1);
-  const [panX, setPanX] = createSignal(0);
-  const [panY, setPanY] = createSignal(0);
+  const [vpW, setVpW] = createSignal(640);
+  const [vpH, setVpH] = createSignal(420);
+  const [zoom, setZoom] = createSignal(1);
+  const [camX, setCamX] = createSignal(0);
+  const [camY, setCamY] = createSignal(0);
   const [dragging, setDragging] = createSignal(false);
+  const [initializedZoom, setInitializedZoom] = createSignal(false);
 
   let rafId = 0;
   let dragStartX = 0;
   let dragStartY = 0;
-  let panStartX = 0;
-  let panStartY = 0;
+  let camStartX = 0;
+  let camStartY = 0;
   let viewportEl: HTMLDivElement | undefined;
+
+  const fitScale = createMemo(() => {
+    const w = vpW();
+    const h = vpH();
+    if (w <= 0 || h <= 0) return 0.5;
+    return Math.min(w / worldW(), h / worldH());
+  });
+
+  const chapterZoomLevel = createMemo(() => {
+    if (worldW() <= 1100) return 1.55;
+    const idealScale = vpW() / 640;
+    return Math.round(Math.max(1.8, Math.min(MAX_ZOOM, idealScale / fitScale())) * 100) / 100;
+  });
+
+  const actualScale = createMemo(() => fitScale() * zoom());
 
   const inspectedNode = createMemo(
     () => props.nodes[props.inspectedIndex] ?? props.nodes[props.activeIndex] ?? props.nodes[0],
   );
 
-  function centerOnNode(node: CampaignMapNode | undefined, targetZoom: number): void {
-    if (!node || targetZoom <= 1) {
-      setPanX(0);
-      setPanY(0);
-      return;
-    }
-    const nx = (node.x / 960) * 100;
-    const ny = (node.y / 540) * 100;
-    setPanX(clampPan(50 - nx, targetZoom));
-    setPanY(clampPan(50 - ny, targetZoom));
+  function clampCamera(tx: number, ty: number, scale: number): { x: number; y: number } {
+    const scaledW = worldW() * scale;
+    const scaledH = worldH() * scale;
+    const w = vpW();
+    const h = vpH();
+    const clampedX =
+      scaledW <= w ? (w - scaledW) / 2 : Math.max(w - scaledW - 18, Math.min(18, tx));
+    const clampedY =
+      scaledH <= h ? (h - scaledH) / 2 : Math.max(h - scaledH - 18, Math.min(18, ty));
+    return { x: clampedX, y: clampedY };
   }
 
+  function centerOnNode(node: CampaignMapNode | undefined, targetZoom: number): void {
+    const scale = fitScale() * targetZoom;
+    if (!node) {
+      const c = clampCamera(0, 0, scale);
+      setCamX(c.x);
+      setCamY(c.y);
+      return;
+    }
+    const targetTx = vpW() / 2 - node.x * scale;
+    const targetTy = vpH() / 2 - node.y * scale;
+    const c = clampCamera(targetTx, targetTy, scale);
+    setCamX(c.x);
+    setCamY(c.y);
+  }
+
+  function applyZoom(nextZoom: number): void {
+    const clamped = Math.round(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom)) * 100) / 100;
+    setZoom(clamped);
+    centerOnNode(inspectedNode(), clamped);
+  }
+
+  function toggleChapterZoom(): void {
+    if (zoom() > 1.15) {
+      applyZoom(1);
+    } else {
+      applyZoom(chapterZoomLevel());
+    }
+  }
+
+  onMount(() => {
+    const measure = () => {
+      if (!viewportEl) return;
+      const rect = viewportEl.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        setVpW(rect.width);
+        setVpH(rect.height);
+      }
+    };
+    measure();
+    const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+    if (ro && viewportEl) ro.observe(viewportEl);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!props.visible) return;
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "SELECT")) return;
+      const k = e.key.toLowerCase();
+      if (k === "z") {
+        e.preventDefault();
+        toggleChapterZoom();
+      } else if (k === "+" || k === "=") {
+        e.preventDefault();
+        applyZoom(zoom() + 0.35);
+      } else if (k === "-" || k === "_") {
+        e.preventDefault();
+        applyZoom(zoom() - 0.35);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    onCleanup(() => {
+      ro?.disconnect();
+      window.removeEventListener("keydown", onKeyDown);
+    });
+  });
+
   createEffect(() => {
-    if (!props.visible) return;
-    const node = inspectedNode();
-    const z = zoom();
-    centerOnNode(node, z);
+    if (!props.visible) {
+      setInitializedZoom(false);
+      return;
+    }
+    const w = vpW();
+    const h = vpH();
+    if (w <= 0 || h <= 0) return;
+    if (!initializedZoom()) {
+      const startZ = props.defaultChapterZoom ? chapterZoomLevel() : 1;
+      setZoom(startZ);
+      setInitializedZoom(true);
+      centerOnNode(inspectedNode(), startZ);
+      return;
+    }
+    centerOnNode(inspectedNode(), zoom());
   });
 
   createEffect(() => {
@@ -115,33 +218,33 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
     cancelAnimationFrame(rafId);
   });
 
-  function applyZoom(nextZoom: number): void {
-    const clamped = Math.round(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom)) * 100) / 100;
-    setZoom(clamped);
-    centerOnNode(inspectedNode(), clamped);
+  function onWheel(e: WheelEvent): void {
+    e.preventDefault();
+    const delta = e.deltaY < 0 ? 0.35 : -0.35;
+    applyZoom(zoom() + delta);
   }
 
   function onPointerDown(e: PointerEvent): void {
-    if (zoom() <= 1) return;
+    if (zoom() <= 1.02) return;
     const target = e.target as HTMLElement | null;
     if (target?.closest("button")) return;
     setDragging(true);
     dragStartX = e.clientX;
     dragStartY = e.clientY;
-    panStartX = panX();
-    panStartY = panY();
+    camStartX = camX();
+    camStartY = camY();
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
   }
 
   function onPointerMove(e: PointerEvent): void {
-    if (!dragging() || !viewportEl) return;
-    const rect = viewportEl.getBoundingClientRect();
-    if (rect.width <= 0 || rect.height <= 0) return;
-    const z = zoom();
-    const dxPct = ((e.clientX - dragStartX) / rect.width / z) * 100;
-    const dyPct = ((e.clientY - dragStartY) / rect.height / z) * 100;
-    setPanX(clampPan(panStartX + dxPct, z));
-    setPanY(clampPan(panStartY + dyPct, z));
+    if (!dragging()) return;
+    const c = clampCamera(
+      camStartX + (e.clientX - dragStartX),
+      camStartY + (e.clientY - dragStartY),
+      actualScale(),
+    );
+    setCamX(c.x);
+    setCamY(c.y);
   }
 
   function onPointerUp(e: PointerEvent): void {
@@ -165,32 +268,33 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
   const pedroPosition = createMemo(() => {
     const fromNode = props.nodes[animFromIdx()] ?? props.nodes[props.activeIndex] ?? props.nodes[0];
     const toNode = props.nodes[props.activeIndex] ?? fromNode;
-    if (!fromNode || !toNode) return { x: 480, y: 270, hop: 0, walking: false };
+    if (!fromNode || !toNode) return { x: worldW() / 2, y: worldH() / 2, hop: 0, walking: false };
 
     const raw = travelProgress();
     const eased = easeInOutCubic(raw);
     const x = fromNode.x + (toNode.x - fromNode.x) * eased;
     const y = fromNode.y + (toNode.y - fromNode.y) * eased;
     const walking = raw < 1;
-    const hop = walking ? Math.abs(Math.sin(raw * Math.PI * 5)) * 13 : 0;
+    const hop = walking ? Math.abs(Math.sin(raw * Math.PI * 5)) * 16 : 0;
     return { x, y, hop, walking };
   });
 
   return (
     <div
       id={props.id}
-      class="absolute inset-0 z-20 bg-[#070a10] text-white overflow-hidden select-none flex flex-col md:flex-row"
+      class="absolute inset-0 z-20 bg-[#060911] text-white overflow-hidden select-none flex flex-col md:flex-row"
       classList={{ hidden: !props.visible }}
     >
       <div
         ref={viewportEl}
+        onWheel={onWheel}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         class="relative flex-1 min-h-0 overflow-hidden"
         classList={{
-          "cursor-grab": zoom() > 1 && !dragging(),
+          "cursor-grab": zoom() > 1.02 && !dragging(),
           "cursor-grabbing": dragging(),
         }}
       >
@@ -207,68 +311,118 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
           class="absolute inset-0 pointer-events-none"
           style={{
             background:
-              "radial-gradient(ellipse at 50% 42%, rgba(30,41,59,0.48) 0%, rgba(10,14,23,0.9) 70%, rgba(5,7,11,0.97) 100%)",
+              "radial-gradient(ellipse at 50% 45%, rgba(24,34,54,0.62) 0%, rgba(9,13,22,0.94) 72%, rgba(5,7,12,0.99) 100%)",
           }}
         />
 
         <div
-          class="absolute inset-0 origin-center"
+          class="absolute top-0 left-0 origin-top-left"
           style={{
-            transform: `scale(${zoom()}) translate(${panX()}%, ${panY()}%)`,
-            transition: dragging() ? "none" : "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
+            width: `${worldW()}px`,
+            height: `${worldH()}px`,
+            transform: `translate(${camX()}px, ${camY()}px) scale(${actualScale()})`,
+            transition: dragging() ? "none" : "transform 260ms cubic-bezier(0.22, 1, 0.36, 1)",
           }}
         >
           <svg
-            viewBox="0 0 960 540"
-            preserveAspectRatio="none"
+            viewBox={`0 0 ${worldW()} ${worldH()}`}
             class="absolute inset-0 w-full h-full pointer-events-none"
             aria-hidden="true"
           >
             <defs>
-              <pattern id={`${props.id}_grid`} width="48" height="48" patternUnits="userSpaceOnUse">
+              <pattern id={`${props.id}_grid`} width="64" height="64" patternUnits="userSpaceOnUse">
                 <path
-                  d="M 48 0 L 0 0 0 48"
+                  d="M 64 0 L 0 0 0 64"
                   fill="none"
                   stroke="rgba(148,163,184,0.08)"
                   stroke-width="1"
                 />
               </pattern>
               <filter id={`${props.id}_glow`}>
-                <feGaussianBlur stdDeviation="2.5" result="blur" />
+                <feGaussianBlur stdDeviation="3" result="blur" />
                 <feMerge>
                   <feMergeNode in="blur" />
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
+              <For each={props.territories}>
+                {(territory) => (
+                  <clipPath id={`${props.id}_clip_${territory.id}`}>
+                    <path d={territory.path} />
+                  </clipPath>
+                )}
+              </For>
             </defs>
 
-            <rect width="960" height="540" fill={`url(#${props.id}_grid)`} />
+            <rect width={worldW()} height={worldH()} fill={`url(#${props.id}_grid)`} />
 
-            <g opacity="0.22" stroke="rgba(251,191,36,0.35)" fill="none" stroke-width="1">
-              <circle cx="480" cy="270" r="190" stroke-dasharray="6 10" />
-              <circle cx="480" cy="270" r="310" stroke-dasharray="3 12" />
-              <line x1="0" y1="270" x2="960" y2="270" stroke-dasharray="4 14" />
-              <line x1="480" y1="0" x2="480" y2="540" stroke-dasharray="4 14" />
+            <g opacity="0.16" stroke="rgba(251,191,36,0.45)" fill="none" stroke-width="1.2">
+              <line
+                x1="0"
+                y1={worldH() / 2}
+                x2={worldW()}
+                y2={worldH() / 2}
+                stroke-dasharray="8 16"
+              />
+              <line
+                x1="0"
+                y1={worldH() * 0.25}
+                x2={worldW()}
+                y2={worldH() * 0.25}
+                stroke-dasharray="4 18"
+              />
+              <line
+                x1="0"
+                y1={worldH() * 0.75}
+                x2={worldW()}
+                y2={worldH() * 0.75}
+                stroke-dasharray="4 18"
+              />
             </g>
 
             <For each={props.territories}>
               {(territory) => (
                 <g>
+                  <Show when={territory.imageUrl}>
+                    {(imgUrl) => (
+                      <g clip-path={`url(#${props.id}_clip_${territory.id})`}>
+                        <image
+                          href={imgUrl()}
+                          x={territory.labelX - 280}
+                          y={80}
+                          width="560"
+                          height="500"
+                          preserveAspectRatio="xMidYMid slice"
+                          opacity={territory.active ? "0.52" : "0.3"}
+                        />
+                      </g>
+                    )}
+                  </Show>
                   <path
                     d={territory.path}
                     fill={territory.fill}
                     stroke={territory.active ? "#fbbf24" : territory.stroke}
-                    stroke-width={territory.active ? 2.5 : 1.5}
-                    stroke-dasharray={territory.active ? undefined : "6 4"}
+                    stroke-width={territory.active ? 3.5 : 2}
+                    stroke-dasharray={territory.active ? undefined : "8 6"}
+                  />
+                  <rect
+                    x={territory.labelX - 135}
+                    y={territory.labelY - 16}
+                    width="270"
+                    height="24"
+                    rx="4"
+                    fill="rgba(7, 10, 16, 0.86)"
+                    stroke={territory.active ? "#fbbf24" : territory.stroke}
+                    stroke-width="1.5"
                   />
                   <text
                     x={territory.labelX}
                     y={territory.labelY}
                     text-anchor="middle"
-                    fill={territory.active ? "#fde68a" : "rgba(226,232,240,0.52)"}
-                    font-size="11"
+                    fill={territory.active ? "#fde68a" : "#e2e8f0"}
+                    font-size="13"
                     font-weight="900"
-                    letter-spacing="2.5"
+                    letter-spacing="2"
                   >
                     {territory.label}
                   </text>
@@ -289,9 +443,9 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                       y1={seg.from.y}
                       x2={seg.to.x}
                       y2={seg.to.y}
-                      stroke={isCleared() && !isTraveling() ? "#34d399" : "rgba(148,163,184,0.38)"}
-                      stroke-width={isCleared() && !isTraveling() ? 3.5 : 2}
-                      stroke-dasharray={isCleared() && !isTraveling() ? undefined : "6 6"}
+                      stroke={isCleared() && !isTraveling() ? "#34d399" : "rgba(226,232,240,0.42)"}
+                      stroke-width={isCleared() && !isTraveling() ? 5 : 3}
+                      stroke-dasharray={isCleared() && !isTraveling() ? undefined : "9 7"}
                       filter={isCleared() && !isTraveling() ? `url(#${props.id}_glow)` : undefined}
                     />
                     <Show when={isTraveling()}>
@@ -301,7 +455,7 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                         x2={seg.from.x + (seg.to.x - seg.from.x) * eased()}
                         y2={seg.from.y + (seg.to.y - seg.from.y) * eased()}
                         stroke="#fbbf24"
-                        stroke-width="4"
+                        stroke-width="6"
                         filter={`url(#${props.id}_glow)`}
                       />
                     </Show>
@@ -315,53 +469,65 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
             <For each={props.nodes}>
               {(node, idx) => {
                 const isCurrent = () => idx() === props.activeIndex;
-                const isCleared = () => idx() < props.activeIndex;
+                const isCleared = () => !node.locked && idx() < props.activeIndex;
                 const isInspected = () => idx() === props.inspectedIndex;
 
                 return (
                   <button
                     type="button"
                     onClick={() => props.onInspectNode(idx())}
-                    onMouseEnter={() => props.onInspectNode(idx())}
                     class="absolute -translate-x-1/2 -translate-y-1/2 group cursor-pointer focus:outline-none"
                     style={{
-                      left: `${(node.x / 960) * 100}%`,
-                      top: `${(node.y / 540) * 100}%`,
+                      left: `${node.x}px`,
+                      top: `${node.y}px`,
                     }}
                   >
                     <div class="relative inline-flex items-center justify-center">
                       <Show when={isCurrent()}>
-                        <span class="absolute -inset-2.5 rounded-full border-2 border-amber-400/90 animate-ping pointer-events-none" />
-                        <span class="absolute -inset-1.5 rounded-full border-2 border-amber-300 shadow-[0_0_20px_rgba(251,191,36,0.85)] pointer-events-none" />
+                        <span class="absolute -inset-3 rounded-full border-2 border-amber-400/90 animate-ping pointer-events-none" />
+                        <span class="absolute -inset-2 rounded-full border-2 border-amber-300 shadow-[0_0_22px_rgba(251,191,36,0.9)] pointer-events-none" />
                       </Show>
 
                       <div
-                        class="relative overflow-hidden p-[2px] flex items-center justify-center transition-colors"
+                        class="relative overflow-hidden p-[2.5px] flex items-center justify-center transition-colors"
                         classList={{
-                          "w-10 h-10 sm:w-12 sm:h-12": Boolean(node.isBoss),
-                          "w-8 h-8 sm:w-10 sm:h-10": !node.isBoss,
-                          "bg-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.7)]": isCurrent(),
-                          "bg-emerald-400/90": isCleared(),
-                          "bg-cyan-400": isInspected() && !isCurrent() && !isCleared(),
-                          "bg-slate-500/80 group-hover:bg-amber-300":
+                          "w-16 h-16": Boolean(node.isBoss),
+                          "w-14 h-14": !node.isBoss && !node.locked,
+                          "w-12 h-12": Boolean(node.locked),
+                          "bg-amber-300 shadow-[0_0_18px_rgba(251,191,36,0.8)]": isCurrent(),
+                          "bg-emerald-400": isCleared(),
+                          "bg-cyan-400 shadow-[0_0_14px_rgba(34,211,238,0.7)]":
+                            isInspected() && !isCurrent() && !isCleared(),
+                          "bg-slate-600/90 group-hover:bg-amber-300":
                             !isCurrent() && !isCleared() && !isInspected(),
                         }}
                         style={{
                           "clip-path":
-                            "polygon(6px 0, 100% 0, 100% calc(100% - 6px), calc(100% - 6px) 100%, 0 100%, 0 6px)",
+                            "polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px)",
                         }}
                       >
                         <div
-                          class="w-full h-full bg-[#0b0f18] overflow-hidden relative"
+                          class="w-full h-full bg-[#0b0f18] overflow-hidden relative flex items-center justify-center"
                           style={{
                             "clip-path":
-                              "polygon(5.2px 0, 100% 0, 100% calc(100% - 5.2px), calc(100% - 5.2px) 100%, 0 100%, 0 5.2px)",
+                              "polygon(6.5px 0, 100% 0, 100% calc(100% - 6.5px), calc(100% - 6.5px) 100%, 0 100%, 0 6.5px)",
                           }}
                         >
-                          <div class="w-full h-full" style={getPortraitBgStyle(node.spriteKey)} />
+                          <Show
+                            when={!node.locked && node.spriteKey}
+                            fallback={
+                              <span class="font-display text-2xl font-black text-amber-400/85">
+                                ?
+                              </span>
+                            }
+                          >
+                            {(key) => (
+                              <div class="w-full h-full" style={getPortraitBgStyle(key())} />
+                            )}
+                          </Show>
                           <Show when={isCleared()}>
                             <div class="absolute inset-0 bg-emerald-950/65 flex items-center justify-center">
-                              <span class="text-[11px] font-black text-emerald-300 tracking-wider">
+                              <span class="text-xs font-black text-emerald-300 tracking-wider">
                                 KO
                               </span>
                             </div>
@@ -371,14 +537,15 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                     </div>
 
                     <div
-                      class="mt-0.5 px-1.5 py-0.5 rounded bg-black/85 border text-[8.5px] font-black uppercase tracking-wider whitespace-nowrap shadow"
+                      class="mt-1 px-2 py-0.5 rounded bg-black/90 border text-[11px] font-black uppercase tracking-wider whitespace-nowrap shadow-md"
                       classList={{
                         "border-amber-400 text-amber-300": isCurrent(),
-                        "border-emerald-500/40 text-emerald-300": isCleared(),
-                        "border-sky-400 text-sky-200":
+                        "border-emerald-500/50 text-emerald-300": isCleared(),
+                        "border-cyan-400 text-cyan-200":
                           isInspected() && !isCurrent() && !isCleared(),
-                        "border-white/15 text-neutral-300":
-                          !isCurrent() && !isCleared() && !isInspected(),
+                        "border-slate-600 text-slate-400": Boolean(node.locked) && !isInspected(),
+                        "border-white/20 text-slate-200":
+                          !node.locked && !isCurrent() && !isCleared() && !isInspected(),
                       }}
                     >
                       {node.code} • {node.shortName}
@@ -391,22 +558,22 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
             <div
               class="absolute pointer-events-none z-20 -translate-x-1/2 -translate-y-full flex flex-col items-center"
               style={{
-                left: `${(pedroPosition().x / 960) * 100}%`,
-                top: `${((pedroPosition().y - 30 - pedroPosition().hop) / 540) * 100}%`,
+                left: `${pedroPosition().x}px`,
+                top: `${pedroPosition().y - 38 - pedroPosition().hop}px`,
               }}
             >
               <div
                 role="img"
                 aria-label="Pedro Ivo"
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-amber-300 shadow-[0_0_16px_rgba(251,191,36,0.9)]"
+                class="w-10 h-10 rounded-full border-2 border-amber-300 shadow-[0_0_18px_rgba(251,191,36,0.95)]"
                 style={getPortraitBgStyle("pedro")}
               />
-              <div class="w-0 h-0 border-l-[5px] border-r-[5px] border-t-[6px] border-l-transparent border-r-transparent border-t-amber-300 -mt-0.5" />
+              <div class="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[8px] border-l-transparent border-r-transparent border-t-amber-300 -mt-0.5" />
             </div>
           </div>
         </div>
 
-        <div class="absolute top-2.5 left-2.5 z-10 pointer-events-none flex flex-col gap-0.5 max-w-xs sm:max-w-sm">
+        <div class="absolute top-2.5 left-2.5 z-10 pointer-events-none flex flex-col gap-0.5 max-w-xs sm:max-w-sm bg-[#070a10]/80 border border-slate-700/70 px-2.5 py-1.5 backdrop-blur-xs">
           <div class="inline-flex items-center gap-2">
             <span
               class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-[0.2em] text-white shadow"
@@ -418,12 +585,8 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
               {props.progressText}
             </span>
           </div>
-          <h2 class="text-base sm:text-xl font-black tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
-            {props.title}
-          </h2>
-          <div class="text-[10px] sm:text-[11px] text-neutral-300/90 drop-shadow">
-            {props.subtitle}
-          </div>
+          <h2 class="text-sm sm:text-lg font-black tracking-tight text-white">{props.title}</h2>
+          <div class="text-[10px] text-slate-300/90 leading-snug">{props.subtitle}</div>
         </div>
 
         <Show when={props.topRightSlot}>
@@ -432,44 +595,45 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
           </div>
         </Show>
 
-        <div class="absolute bottom-2.5 left-2.5 z-10 pointer-events-auto flex items-center gap-1 bg-[#090b10]/90 border border-slate-700/80 px-1.5 py-1">
+        <div class="absolute bottom-2.5 left-2.5 z-10 pointer-events-auto flex items-center gap-1 bg-[#090b10]/92 border border-slate-700/90 px-2 py-1">
           <button
             type="button"
-            onClick={() => applyZoom(CHAPTER_ZOOM)}
-            class="arcade-tab px-2 py-0.5 text-[9px]"
-            classList={{ "is-active": zoom() > 1.05 }}
+            onClick={() => applyZoom(chapterZoomLevel())}
+            class="arcade-tab px-2 py-0.5 text-[9.5px] inline-flex items-center gap-1"
+            classList={{ "is-active": zoom() > 1.15 }}
           >
-            CAPÍTULO
+            <span class="px-1 bg-black/50 border border-slate-600 font-mono text-[8.5px] text-amber-300">
+              Z
+            </span>
+            <span>CAPÍTULO</span>
           </button>
           <button
             type="button"
             onClick={() => applyZoom(1)}
-            class="arcade-tab px-2 py-0.5 text-[9px]"
-            classList={{ "is-active": zoom() <= 1.05 }}
+            class="arcade-tab px-2 py-0.5 text-[9.5px]"
+            classList={{ "is-active": zoom() <= 1.15 }}
           >
             MAPA GERAL
           </button>
           <button
             type="button"
-            aria-label="Diminuir zoom"
-            onClick={() => applyZoom(zoom() - 0.3)}
-            class="w-5 h-5 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-[11px] font-mono font-black text-slate-200 cursor-pointer"
+            aria-label="Diminuir zoom (-)"
+            onClick={() => applyZoom(zoom() - 0.35)}
+            class="px-1.5 py-0.5 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-[10px] font-mono font-black text-amber-300 cursor-pointer"
           >
             −
           </button>
           <button
             type="button"
-            aria-label="Aumentar zoom"
-            onClick={() => applyZoom(zoom() + 0.3)}
-            class="w-5 h-5 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-[11px] font-mono font-black text-slate-200 cursor-pointer"
+            aria-label="Aumentar zoom (+)"
+            onClick={() => applyZoom(zoom() + 0.35)}
+            class="px-1.5 py-0.5 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-[10px] font-mono font-black text-amber-300 cursor-pointer"
           >
             +
           </button>
-          <Show when={zoom() > 1}>
-            <span class="hidden sm:inline text-[9px] font-mono text-slate-400 pl-1">
-              Arraste p/ mover
-            </span>
-          </Show>
+          <span class="hidden sm:inline text-[9px] font-mono text-slate-400 pl-1">
+            Scroll: Zoom • Arraste: Mover
+          </span>
         </div>
 
         <Show when={!props.sidePanel}>
@@ -477,8 +641,15 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
             <Show when={inspectedNode()}>
               {(node) => (
                 <div class="arcade-panel arcade-panel-accent pointer-events-auto flex items-center gap-2.5 p-2 sm:p-2.5 max-w-md mb-8">
-                  <div class="w-12 h-12 sm:w-14 sm:h-14 bg-black/80 border border-slate-600 overflow-hidden shrink-0">
-                    <div class="w-full h-full" style={getPortraitBgStyle(node().spriteKey)} />
+                  <div class="w-12 h-12 sm:w-14 sm:h-14 bg-black/80 border border-slate-600 overflow-hidden shrink-0 flex items-center justify-center">
+                    <Show
+                      when={node().spriteKey}
+                      fallback={
+                        <span class="font-display text-xl font-black text-amber-400">?</span>
+                      }
+                    >
+                      {(key) => <div class="w-full h-full" style={getPortraitBgStyle(key())} />}
+                    </Show>
                   </div>
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">

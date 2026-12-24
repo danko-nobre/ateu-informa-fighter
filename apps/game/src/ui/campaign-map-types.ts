@@ -8,6 +8,7 @@ export interface CampaignMapTerritory {
   readonly path: string;
   readonly fill: string;
   readonly stroke: string;
+  readonly imageUrl?: string;
   readonly active: boolean;
 }
 
@@ -16,7 +17,8 @@ export interface CampaignMapNode {
   readonly code: string;
   readonly shortName: string;
   readonly fullName: string;
-  readonly spriteKey: SheetKey;
+  readonly spriteKey?: SheetKey;
+  readonly locked?: boolean;
   readonly x: number;
   readonly y: number;
   readonly isBoss?: boolean;

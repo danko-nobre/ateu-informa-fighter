@@ -13,7 +13,13 @@ export type OpponentId =
   | "grande_lider"
   | "stalin_vargas";
 
-export type ArcadeChapterId = "olavismo" | "esquerdismo" | "covardismo" | "oportunismo";
+export type ArcadeChapterId =
+  | "olavismo"
+  | "oportunismo_direita"
+  | "bolsonarismo"
+  | "esquerdismo"
+  | "covardismo"
+  | "oportunismo_esquerda";
 
 export interface ArcadeChapter {
   readonly id: ArcadeChapterId;

@@ -111,7 +111,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                   <span class="w-3 text-xs">{ui().menuFocusIndex === 0 ? "▶" : ""}</span>
                   MODO ARCADE
                 </span>
-                <span class="text-[10px] font-mono opacity-80">4 CAPÍTULOS • 1v1</span>
+                <span class="text-[10px] font-mono opacity-80">6 CAPÍTULOS • 1v1</span>
               </button>
 
               <button
