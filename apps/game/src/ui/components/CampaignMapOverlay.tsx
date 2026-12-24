@@ -412,27 +412,6 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                     stroke-width={territory.active ? 3.5 : 2}
                     stroke-dasharray={territory.active ? undefined : "8 6"}
                   />
-                  <rect
-                    x={territory.labelX - 135}
-                    y={territory.labelY - 16}
-                    width="270"
-                    height="24"
-                    rx="4"
-                    fill="rgba(7, 10, 16, 0.86)"
-                    stroke={territory.active ? "#fbbf24" : territory.stroke}
-                    stroke-width="1.5"
-                  />
-                  <text
-                    x={territory.labelX}
-                    y={territory.labelY}
-                    text-anchor="middle"
-                    fill={territory.active ? "#fde68a" : "#e2e8f0"}
-                    font-size="13"
-                    font-weight="900"
-                    letter-spacing="2"
-                  >
-                    {territory.label}
-                  </text>
                 </g>
               )}
             </For>
@@ -473,6 +452,47 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
           </svg>
 
           <div class="absolute inset-0">
+            <For each={props.territories}>
+              {(territory) => {
+                const parts = () => territory.label.split(" • ");
+                return (
+                  <div
+                    class="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none px-3 py-1 rounded border text-center leading-tight max-w-[230px]"
+                    style={{
+                      left: `${territory.labelX}px`,
+                      top: `${territory.labelY}px`,
+                      "background-color": "rgba(7, 10, 16, 0.88)",
+                      "border-color": territory.active ? "#fbbf24" : territory.stroke,
+                    }}
+                  >
+                    <Show
+                      when={parts().length > 1}
+                      fallback={
+                        <div
+                          class="text-[12px] font-black tracking-[0.14em] uppercase"
+                          style={{ color: territory.active ? "#fde68a" : "#e2e8f0" }}
+                        >
+                          {territory.label}
+                        </div>
+                      }
+                    >
+                      <div
+                        class="text-[9px] font-black tracking-[0.2em] uppercase opacity-75"
+                        style={{ color: territory.active ? "#fde68a" : "#cbd5e1" }}
+                      >
+                        {parts()[0]}
+                      </div>
+                      <div
+                        class="text-[12px] font-black tracking-[0.12em] uppercase"
+                        style={{ color: territory.active ? "#fde68a" : "#e2e8f0" }}
+                      >
+                        {parts().slice(1).join(" • ")}
+                      </div>
+                    </Show>
+                  </div>
+                );
+              }}
+            </For>
             <For each={props.nodes}>
               {(node, idx) => {
                 const isCurrent = () => idx() === props.activeIndex;
