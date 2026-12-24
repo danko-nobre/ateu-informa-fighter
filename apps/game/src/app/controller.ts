@@ -32,6 +32,7 @@ import type {
 } from "../game/types";
 import { createAssetStore } from "../platform/assets";
 import { createAudioSystem, type AudioSystem } from "../platform/audio/index";
+import { musicTrackForOpponent } from "../platform/audio/music";
 import {
   clearBrawlerCheckpoint,
   loadBrawlerCheckpoint,
@@ -779,7 +780,8 @@ export function createGameController(): GameController {
   }
 
   function startMatchMode(mode: GameMode, oppIdx: number): void {
-    audio.music.setTrack("classic");
+    const opponent = OPPONENTS[oppIdx] ?? OPPONENTS[0];
+    audio.music.setTrack(musicTrackForOpponent(opponent?.id));
     uiStore.setUi("paused", false);
     uiStore.setUi("pauseScreen", "root");
     clearDirectionalInputs();
@@ -920,6 +922,8 @@ export function createGameController(): GameController {
   }
 
   function startDirectFight(oppIdx = 0): void {
+    const opponent = OPPONENTS[oppIdx] ?? OPPONENTS[0];
+    audio.music.setTrack(musicTrackForOpponent(opponent?.id));
     startMatch(state, "quick", oppIdx);
     state.phase = "fight";
     state.p1.state = "idle";

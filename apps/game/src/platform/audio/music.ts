@@ -1,11 +1,33 @@
+import type { OpponentId } from "../../game/types";
 import { assetUrl } from "../asset-url";
 
-export type MusicTrack = "classic" | "nile";
+export type MusicTrack =
+  | "classic"
+  | "nile"
+  | "nkvd_teen"
+  | "velho_fascista_morto"
+  | "calma_o_caralho";
 
 const MUSIC_TRACKS: Record<MusicTrack, string> = {
   classic: assetUrl("/audio/music/pixelated_pursuit.mp3?v=1"),
   nile: assetUrl("/audio/music/trilha_nilo.mp3?v=1"),
+  nkvd_teen: assetUrl("/audio/music/nkvd_teen.mp3?v=1"),
+  velho_fascista_morto: assetUrl("/audio/music/velho_fascista_morto.mp3?v=1"),
+  calma_o_caralho: assetUrl("/audio/music/calma_o_caralho.mp3?v=1"),
 };
+
+const OPPONENT_MUSIC_TRACKS: Partial<Record<OpponentId, MusicTrack>> = {
+  velho_fascista: "velho_fascista_morto",
+  nando_duo: "calma_o_caralho",
+  pavanaton: "nile",
+  stalin_kawaii: "nkvd_teen",
+  tijolo: "nkvd_teen",
+  krupskaia: "nkvd_teen",
+};
+
+export function musicTrackForOpponent(opponentId: OpponentId | undefined): MusicTrack {
+  return (opponentId && OPPONENT_MUSIC_TRACKS[opponentId]) ?? "classic";
+}
 const MAX_MUSIC_GAIN = 0.5;
 const UNLOCK_EVENTS = ["pointerdown", "keydown", "touchstart"] as const;
 
