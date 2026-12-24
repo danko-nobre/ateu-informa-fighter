@@ -13,7 +13,7 @@ import type {
 import type { AudioSettings, ControlPreference } from "../platform/settings";
 import type { KeycastChip } from "./keycast";
 
-export type MenuScreen = "root" | "play" | "quick_select" | "settings";
+export type MenuScreen = "root" | "play" | "settings";
 type PauseScreen = "root" | "settings";
 export type SettingsTab = "sound" | "music" | "controls" | "other";
 

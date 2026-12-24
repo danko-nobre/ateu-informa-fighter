@@ -142,7 +142,7 @@ test("Pedro's rant plays to the end during a fight", async ({ page }) => {
     };
   });
   await page.click("#menuPlayBtn");
-  await page.click("#openQuickSelectBtn");
+  await page.click("#startArcadeBtn");
   await page.click("#startQuickBtn");
   await expect
     .poll(() => page.evaluate(() => window.__game?.state.phase), { timeout: 10000 })

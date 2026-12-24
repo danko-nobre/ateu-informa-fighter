@@ -20,7 +20,7 @@ const DOSSIER_TABS: readonly {
   readonly label: string;
   readonly keyHint: string;
 }[] = [
-  { id: "satire", label: "Sátira", keyHint: "1" },
+  { id: "satire", label: "Sobre", keyHint: "1" },
   { id: "powers", label: "Poderes", keyHint: "2" },
   { id: "ultimate", label: "Ultimate", keyHint: "3" },
 ];

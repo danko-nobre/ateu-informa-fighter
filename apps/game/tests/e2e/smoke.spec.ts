@@ -64,7 +64,7 @@ test.describe("on a phone in landscape", () => {
   test("shows the touch controls during a fight", async ({ page }) => {
     await page.goto("/");
     await page.tap("#menuPlayBtn");
-    await page.tap("#openQuickSelectBtn");
+    await page.tap("#startArcadeBtn");
     await page.tap("#startQuickBtn");
     await expect
       .poll(() => page.evaluate(() => window.__game?.state.phase), { timeout: 10000 })

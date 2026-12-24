@@ -23,7 +23,7 @@ interface CampaignMapOverlayProps {
   worldHeight?: number;
   badgeText: string;
   badgeColor: string;
-  progressText: string;
+  progressText?: string;
   title: string;
   subtitle: string;
   territories: readonly CampaignMapTerritory[];
@@ -69,6 +69,7 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
   let dragStartY = 0;
   let camStartX = 0;
   let camStartY = 0;
+  let lastCenteredIdx = -1;
   let viewportEl: HTMLDivElement | undefined;
 
   const fitScale = createMemo(() => {
@@ -171,19 +172,25 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
   createEffect(() => {
     if (!props.visible) {
       setInitializedZoom(false);
+      lastCenteredIdx = -1;
       return;
     }
     const w = vpW();
     const h = vpH();
     if (w <= 0 || h <= 0) return;
+    const idx = props.inspectedIndex;
     if (!initializedZoom()) {
       const startZ = props.defaultChapterZoom ? chapterZoomLevel() : 1;
       setZoom(startZ);
       setInitializedZoom(true);
-      centerOnNode(inspectedNode(), startZ);
+      lastCenteredIdx = idx;
+      centerOnNode(props.nodes[idx] ?? inspectedNode(), startZ);
       return;
     }
-    centerOnNode(inspectedNode(), zoom());
+    if (idx !== lastCenteredIdx) {
+      lastCenteredIdx = idx;
+      centerOnNode(props.nodes[idx] ?? inspectedNode(), zoom());
+    }
   });
 
   createEffect(() => {
@@ -581,9 +588,13 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
             >
               {props.badgeText}
             </span>
-            <span class="text-[10px] font-mono font-bold text-amber-300/90 uppercase tracking-widest">
-              {props.progressText}
-            </span>
+            <Show when={props.progressText}>
+              {(pt) => (
+                <span class="text-[10px] font-mono font-bold text-amber-300/90 uppercase tracking-widest">
+                  {pt()}
+                </span>
+              )}
+            </Show>
           </div>
           <h2 class="text-sm sm:text-lg font-black tracking-tight text-white">{props.title}</h2>
           <div class="text-[10px] text-slate-300/90 leading-snug">{props.subtitle}</div>
@@ -631,9 +642,6 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
           >
             +
           </button>
-          <span class="hidden sm:inline text-[9px] font-mono text-slate-400 pl-1">
-            Scroll: Zoom • Arraste: Mover
-          </span>
         </div>
 
         <Show when={!props.sidePanel}>

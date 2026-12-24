@@ -119,7 +119,7 @@ export interface GameController {
   pickBrawlerPerk(perkId: BrawlerPerkId): void;
   retryBrawlerStage(): void;
   triggerBrawlerJumpAction(): void;
-  startQuickMatch(): void;
+  startQuickMatch(oppIdx?: number): void;
   startCurrentTowerFight(): void;
   rematch(): void;
   advanceTower(): void;
@@ -449,17 +449,8 @@ export function createGameController(): GameController {
 
     if (screen === "play") {
       if (dy !== 0) {
-        const next = (uiStore.ui.menuFocusIndex + dy + 4) % 4;
+        const next = (uiStore.ui.menuFocusIndex + dy + 3) % 3;
         uiStore.setUi("menuFocusIndex", next);
-      }
-      return;
-    }
-
-    if (screen === "quick_select") {
-      if (dx !== 0) {
-        selectOpponent(state.selectedOppIndex + dx);
-      } else if (dy !== 0) {
-        selectOpponent(state.selectedOppIndex + dy * 4);
       }
       return;
     }
@@ -485,9 +476,7 @@ export function createGameController(): GameController {
     }
     const canCycleDifficulty =
       !uiStore.ui.paused &&
-      (state.phase === "tower" ||
-        (state.phase === "menu" &&
-          (uiStore.ui.menuScreen === "play" || uiStore.ui.menuScreen === "quick_select")));
+      (state.phase === "tower" || (state.phase === "menu" && uiStore.ui.menuScreen === "play"));
     if (canCycleDifficulty) {
       setDifficulty(stepList(DIFFICULTIES, uiStore.ui.difficulty, delta));
     }
@@ -506,13 +495,7 @@ export function createGameController(): GameController {
     if (screen === "play") {
       if (idx === 0) openArcadeTower(0, 0);
       else if (idx === 1) openBrawlerMode();
-      else if (idx === 2) setMenuScreen("quick_select");
       else setMenuScreen("root");
-      return;
-    }
-
-    if (screen === "quick_select") {
-      startMatchMode("quick", state.selectedOppIndex);
       return;
     }
 
@@ -530,8 +513,7 @@ export function createGameController(): GameController {
       return;
     }
     const screen = uiStore.ui.menuScreen;
-    if (screen === "quick_select") setMenuScreen("play");
-    else if (screen === "play" || screen === "settings") setMenuScreen("root");
+    if (screen === "play" || screen === "settings") setMenuScreen("root");
   }
 
   function navigateActiveOverlay(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void {
@@ -1012,7 +994,8 @@ export function createGameController(): GameController {
     pickBrawlerPerk,
     retryBrawlerStage,
     triggerBrawlerJumpAction,
-    startQuickMatch: () => startMatchMode("quick", state.selectedOppIndex),
+    startQuickMatch: (oppIdx?: number) =>
+      startMatchMode("quick", oppIdx !== undefined ? oppIdx : state.selectedOppIndex),
     startCurrentTowerFight: () => startMatchMode("arcade", state.currentOppIndex),
     rematch: () => startMatchMode(state.gameMode, state.currentOppIndex),
     advanceTower: () => openArcadeTower(state.currentOppIndex + 1, state.currentOppIndex),

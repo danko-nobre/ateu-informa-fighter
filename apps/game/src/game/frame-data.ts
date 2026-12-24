@@ -56,15 +56,15 @@ export const SIZE_CLASS_SPECS: Readonly<Record<SizeClass, SizeClassSpec>> = {
 
 export const ARCHETYPE_LABELS: Readonly<Record<FighterArchetype, string>> = {
   shoto: "SHOTO",
-  rushdown: "RUSHDOWN",
+  rushdown: "GENTE RUIM",
   zoner: "ZONER",
-  grappler: "GRAPPLER",
-  footsies: "FOOTSIES",
-  mixup: "MIX-UP",
-  bait_punish: "BAIT & PUNISH",
-  pixie: "PIXIE",
-  trapper: "TRAPPER",
-  big_body: "BIG BODY",
+  grappler: "TAPORRA",
+  footsies: "RASTEIRO",
+  mixup: "DOIDÃO",
+  bait_punish: "BAITEIRO",
+  pixie: "PENTELHO",
+  trapper: "SACANA",
+  big_body: "INSUPORTÁVEL",
   frouxo: "FROUXO",
 };
 

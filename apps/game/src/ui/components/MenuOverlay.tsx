@@ -1,12 +1,9 @@
-import { createMemo, For, Match, Switch } from "solid-js";
+import { For, Match, Switch } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
-import { APP_VERSION, DIFFICULTY_OPTIONS } from "../../game/constants";
-import { getChapterForOpponent, getOpponentByIndex, OPPONENTS } from "../../game/roster";
+import { APP_VERSION } from "../../game/constants";
 import { assetUrl } from "../../platform/asset-url";
-import { getPortraitBgStyle } from "../../platform/assets";
 import { getControlHints } from "../controls-data";
-import { FighterDossierCard } from "./FighterDossierCard";
 import { ControlHintPill } from "./Keycap";
 import { SettingsPanel } from "./SettingsPanel";
 
@@ -19,13 +16,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
   const effectiveMode = () => getEffectiveInputMode(ui());
   const hints = () => getControlHints(effectiveMode());
 
-  const selectedOpp = createMemo(() => getOpponentByIndex(ui().selectedOppIndex));
-  const selectedChapter = createMemo(() => getChapterForOpponent(selectedOpp().id));
-
-  const navLegend = () =>
-    effectiveMode() === "gamepad"
-      ? "D-Pad Navegar • A Confirmar • B Voltar • L1/R1 Abas"
-      : "↑↓←→ Navegar • Enter Confirmar • Esc Voltar • Q/E Abas";
+  const backKey = () => (effectiveMode() === "gamepad" ? "B" : "ESC");
 
   return (
     <div
@@ -70,7 +61,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                   <span class="w-3 text-xs">{ui().menuFocusIndex === 0 ? "▶" : ""}</span>
                   JOGAR
                 </span>
-                <span class="text-[10px] font-mono opacity-75">3 MODOS</span>
+                <span class="text-[10px] font-mono opacity-75">2 MODOS</span>
               </button>
 
               <button
@@ -109,9 +100,9 @@ export function MenuOverlay(props: MenuOverlayProps) {
               >
                 <span class="inline-flex items-center gap-2">
                   <span class="w-3 text-xs">{ui().menuFocusIndex === 0 ? "▶" : ""}</span>
-                  MODO ARCADE
+                  MODO LUTA (1v1)
                 </span>
-                <span class="text-[10px] font-mono opacity-80">6 CAPÍTULOS • 1v1</span>
+                <span class="text-[10px] font-mono opacity-80">ARCADE • LUTA RÁPIDA</span>
               </button>
 
               <button
@@ -130,140 +121,17 @@ export function MenuOverlay(props: MenuOverlayProps) {
               </button>
 
               <button
-                id="openQuickSelectBtn"
                 type="button"
                 onMouseEnter={() => props.controller.setMenuFocusIndex(2)}
-                onClick={() => props.controller.setMenuScreen("quick_select")}
-                class="arcade-btn-frame w-full py-2.5 px-4 justify-between text-sm sm:text-base"
+                onClick={() => props.controller.backMenu()}
+                class="arcade-btn-frame w-full py-1.5 px-4 justify-center gap-2 text-xs mt-0.5"
                 classList={{ "is-focused": ui().menuFocusIndex === 2 }}
               >
-                <span class="inline-flex items-center gap-2">
-                  <span class="w-3 text-xs">{ui().menuFocusIndex === 2 ? "▶" : ""}</span>
-                  LUTA RÁPIDA
+                <span>{ui().menuFocusIndex === 2 ? "▶ " : ""}VOLTAR</span>
+                <span class="px-1 py-0.2 bg-black/50 border border-slate-600 font-mono text-[9px] text-amber-300">
+                  {backKey()}
                 </span>
-                <span class="text-[10px] font-mono opacity-80">VERSUS DIRETO</span>
               </button>
-
-              <button
-                type="button"
-                onMouseEnter={() => props.controller.setMenuFocusIndex(3)}
-                onClick={() => props.controller.backMenu()}
-                class="arcade-btn-frame w-full py-1.5 px-4 justify-center text-xs mt-0.5"
-                classList={{ "is-focused": ui().menuFocusIndex === 3 }}
-              >
-                {ui().menuFocusIndex === 3 ? "▶ " : ""}VOLTAR
-              </button>
-            </div>
-          </Match>
-
-          <Match when={ui().menuScreen === "quick_select"}>
-            <div class="w-full max-w-5xl flex-1 min-h-0 flex flex-col md:flex-row gap-2.5 pb-1">
-              <div class="arcade-panel arcade-panel-accent flex-1 min-h-0 p-2.5 sm:p-3 flex flex-col gap-2">
-                <div class="flex items-center justify-between gap-2 border-b border-slate-700/70 pb-1.5 flex-wrap">
-                  <span class="font-display text-xs sm:text-sm font-black uppercase tracking-[0.16em] text-amber-400">
-                    SELEÇÃO DE DESAFIANTE
-                  </span>
-                  <div class="flex items-center gap-1">
-                    <span class="text-[9px] font-mono text-slate-400 uppercase hidden sm:inline">
-                      DIFICULDADE
-                    </span>
-                    <button
-                      type="button"
-                      aria-label="Dificuldade anterior"
-                      onClick={() => props.controller.cycleSettingsTab(-1)}
-                      class="px-1 py-0.5 text-[9px] font-mono font-black bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
-                    >
-                      {effectiveMode() === "gamepad" ? "L1" : "Q"}
-                    </button>
-                    <For each={DIFFICULTY_OPTIONS}>
-                      {(opt) => (
-                        <button
-                          type="button"
-                          onClick={() => props.controller.setDifficulty(opt.value)}
-                          class="arcade-tab px-1.5 py-0.5 text-[9px]"
-                          classList={{ "is-active": ui().difficulty === opt.value }}
-                        >
-                          {opt.label.replace("Dificuldade: ", "")}
-                        </button>
-                      )}
-                    </For>
-                    <button
-                      type="button"
-                      aria-label="Próxima dificuldade"
-                      onClick={() => props.controller.cycleSettingsTab(1)}
-                      class="px-1 py-0.5 text-[9px] font-mono font-black bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
-                    >
-                      {effectiveMode() === "gamepad" ? "R1" : "E"}
-                    </button>
-                  </div>
-                </div>
-
-                <div
-                  id="opponentGrid"
-                  class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 flex-1 min-h-0 overflow-y-auto subtle-scroll pr-0.5"
-                >
-                  <For each={OPPONENTS}>
-                    {(opp, idx) => (
-                      <button
-                        type="button"
-                        onClick={() => props.controller.selectOpponent(idx())}
-                        class="p-1.5 border text-center transition-colors cursor-pointer flex flex-col items-center justify-center"
-                        classList={{
-                          "border-amber-400 bg-amber-400/20 text-amber-200":
-                            ui().selectedOppIndex === idx(),
-                          "border-slate-700/90 bg-[#0d111a] text-slate-300 hover:border-slate-400 hover:bg-[#171e2e]":
-                            ui().selectedOppIndex !== idx(),
-                        }}
-                      >
-                        <div class="w-10 h-10 sm:w-12 sm:h-12 mb-1 bg-black/65 border border-slate-700 overflow-hidden shrink-0">
-                          <div class="w-full h-full" style={getPortraitBgStyle(opp.id)} />
-                        </div>
-                        <div class="font-display text-[9.5px] font-extrabold uppercase tracking-wide truncate w-full">
-                          {opp.shortName}
-                        </div>
-                      </button>
-                    )}
-                  </For>
-                </div>
-
-                <div class="hidden sm:flex items-center justify-between text-[9.5px] font-mono text-slate-400 pt-0.5">
-                  <span>
-                    CAP. {selectedChapter().number} • {selectedChapter().title.toUpperCase()}
-                  </span>
-                  <span>
-                    {effectiveMode() === "gamepad"
-                      ? "D-Pad Escolher • L1/R1 Dificuldade • A Lutar • B Voltar"
-                      : "↑↓←→ Escolher • 1/2/3 Abas • Q/E Dificuldade • Enter Lutar"}
-                  </span>
-                </div>
-              </div>
-
-              <div class="w-full md:w-[34%] lg:w-[33%] shrink-0 min-h-0">
-                <FighterDossierCard
-                  opponent={selectedOpp()}
-                  active={ui().phase === "menu" && ui().menuScreen === "quick_select"}
-                  showKeyHints={effectiveMode() === "desktop"}
-                  footerSlot={
-                    <div class="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => props.controller.backMenu()}
-                        class="arcade-btn-frame px-3 py-2 text-[11px]"
-                      >
-                        VOLTAR
-                      </button>
-                      <button
-                        id="startQuickBtn"
-                        type="button"
-                        onClick={() => props.controller.startQuickMatch()}
-                        class="arcade-btn-frame arcade-btn-primary is-focused flex-1 py-2 text-xs sm:text-sm"
-                      >
-                        ▶ LUTAR!
-                      </button>
-                    </div>
-                  }
-                />
-              </div>
             </div>
           </Match>
 
@@ -279,7 +147,6 @@ export function MenuOverlay(props: MenuOverlayProps) {
         classList={{
           hidden:
             (effectiveMode() === "mobile" && ui().isShortViewport) ||
-            ui().menuScreen === "quick_select" ||
             ui().menuScreen === "settings",
         }}
       >
@@ -290,7 +157,6 @@ export function MenuOverlay(props: MenuOverlayProps) {
             {(item) => <ControlHintPill item={item} highlight={Boolean(item.isSuper)} compact />}
           </For>
         </div>
-        <div class="text-[10px] font-mono text-slate-400">{navLegend()}</div>
       </div>
     </div>
   );
