@@ -1,5 +1,5 @@
 import { applyDamage } from "./combat";
-import { ARENA_WIDTH, GROUND_Y, QTE_INVERTED_TICKS } from "./constants";
+import { ARENA_WIDTH, GROUND_Y, MAX_METER, QTE_INVERTED_TICKS } from "./constants";
 import { emitChat, emitSfx } from "./events";
 import {
   addFloatingText,
@@ -7,6 +7,7 @@ import {
   getFighterBySide,
   getOpponentFighter,
   scheduleTelegraphedProjectile,
+  spawnHitBurst,
   spawnParticles,
 } from "./state";
 import type { DirectionalInput, GameState, ProjectileKind, Rng } from "./types";
@@ -85,6 +86,27 @@ export function updateEntities(
   playerInput: Readonly<DirectionalInput>,
   rng: Rng,
 ): void {
+  if (state.burnoutGag) {
+    const gag = state.burnoutGag;
+    gag.timer--;
+    if (!gag.stabbed && gag.timer <= 52) {
+      gag.stabbed = true;
+      emitSfx(state, "hitHeavy");
+      state.shake = 8;
+      spawnHitBurst(state, gag.x, gag.y - 54, "heavy", gag.facing);
+      spawnParticles(state, rng, gag.x, gag.y - 54, "#ef4444", 16, 6);
+      addFloatingText(state, gag.x, gag.y - 108, "PERDÃO!!", "#fca5a5", 15);
+      state.p2.meter = Math.min(MAX_METER, state.p2.meter + 26);
+      state.p2.hp = Math.min(state.p2.maxHp, state.p2.hp + 12);
+      state.p2.furyTimer = Math.max(state.p2.furyTimer, 180);
+      spawnParticles(state, rng, state.p2.x, state.p2.y - 84, "#facc15", 18, 6.5);
+      addFloatingText(state, state.p2.x, state.p2.y - 184, "+EGO INFLADO!!", "#facc15", 18);
+    }
+    if (gag.timer <= 0) {
+      state.burnoutGag = null;
+    }
+  }
+
   for (let i = state.jets.length - 1; i >= 0; i--) {
     const jet = state.jets[i];
     if (!jet) continue;

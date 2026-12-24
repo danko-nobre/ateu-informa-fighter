@@ -340,6 +340,15 @@ export interface TelegraphLine {
   maxTimer: number;
 }
 
+export interface BurnoutGagEntity {
+  x: number;
+  y: number;
+  facing: 1 | -1;
+  timer: number;
+  maxTimer: number;
+  stabbed: boolean;
+}
+
 export interface CameoLider {
   x: number;
   y: number;
@@ -509,6 +518,7 @@ export interface GameState {
   burnoutWOTriggered: boolean;
   lastWinWasWO: boolean;
   cameoLider: CameoLider | null;
+  burnoutGag: BurnoutGagEntity | null;
   telegraphs: TelegraphLine[];
   superCutin: SuperCutin | null;
   cockatoos: CockatooEntity[];

@@ -487,7 +487,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
 
   if (opp.specialType === "pikachu_shock") {
     const roll = rng();
-    if (roll < 0.38) {
+    if (roll < 0.3) {
       const shockLines = [
         "FODA-SE SE TIROU MILHÕES DA FOME, COMPANHEIRO!!",
         "VOCÊ ERROU COMPLETAMENTE O TIMING!!",
@@ -519,7 +519,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         name: "historia_cabeluda",
         color: "#facc15",
       });
-    } else if (roll < 0.7) {
+    } else if (roll < 0.54) {
       addSpeech(
         state,
         fighter.side,
@@ -561,7 +561,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         name: "historia_cabeluda",
         color: "#fde047",
       });
-    } else {
+    } else if (roll < 0.76) {
       fighter.meter = Math.min(100, fighter.meter + 12);
       fighter.vx = -fighter.facing * 7.2;
       fighter.vy = -8.5;
@@ -593,6 +593,41 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         {
           name: "historia_cabeluda",
           color: "#fde047",
+        },
+      );
+    } else {
+      const gagX = Math.max(76, Math.min(ARENA_WIDTH - 76, fighter.x - fighter.facing * 94));
+      state.burnoutGag = {
+        x: gagX,
+        y: GROUND_Y,
+        facing: fighter.facing,
+        timer: 78,
+        maxTimer: 78,
+        stabbed: false,
+      };
+      emitSfx(state, "whiff");
+      addSpeech(
+        state,
+        fighter.side,
+        "TAVA CONCILIANDO DEMAIS, BURNOUT!! TOMA FACADA PRA SUBIR MEU EGO!!",
+        "#111",
+        "#facc15",
+        110,
+      );
+      addSpeech(
+        state,
+        "cameo",
+        "ISSO AÍ, MEU PIKACHU!! FACADA NAS COSTAS DO BURNOUT!!",
+        "#fff",
+        "#dc2626",
+        95,
+      );
+      emitChat(
+        state,
+        "🔪⚡ PIKACHU DO LÍDER ESFAQUEOU UM MINI CAP. BURNOUT NAS COSTAS PRA INFLAR O EGO!! (+ULT / +FÚRIA)",
+        {
+          name: "historia_cabeluda",
+          color: "#facc15",
         },
       );
     }

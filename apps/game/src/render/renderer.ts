@@ -2,6 +2,7 @@ import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
 import type { GameState, Rng } from "../game/types";
 import type { RenderAssets } from "./assets-types";
 import {
+  drawBurnoutGag,
   drawCockatoos,
   drawConspiracyWeb,
   drawHistoryRewrite,
@@ -51,6 +52,9 @@ export function renderGame(
 
   if (state.cameoLider) {
     drawCameoLider(ctx, state.cameoLider, assets);
+  }
+  if (state.burnoutGag) {
+    drawBurnoutGag(ctx, state.burnoutGag, assets);
   }
 
   if (state.telegraphs.length > 0) {

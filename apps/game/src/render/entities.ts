@@ -1,5 +1,6 @@
 import { ARENA_HEIGHT, ARENA_WIDTH, GROUND_Y, QTE_WINDOW_TICKS } from "../game/constants";
 import type {
+  BurnoutGagEntity,
   CockatooEntity,
   ConspiracyWebEntity,
   HistoryRewriteEntity,
@@ -842,6 +843,50 @@ export function drawScreenCrack(
       "center",
       true,
     );
+  }
+  ctx.restore();
+}
+
+export function drawBurnoutGag(
+  ctx: CanvasRenderingContext2D,
+  gag: Readonly<BurnoutGagEntity>,
+  assets: RenderAssets,
+): void {
+  const img = assets.sprites.capitao_burnout;
+  const meta = assets.spriteMeta.capitao_burnout;
+  if (!isImageReady(img)) return;
+  const alpha = Math.min(1, gag.timer / 16);
+  const frameIdx = !gag.stabbed ? 7 : gag.timer > 36 ? 13 : 14;
+  const col = frameIdx % meta.cols;
+  const row = Math.floor(frameIdx / meta.cols);
+  const size = 148;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.translate(Math.round(gag.x), Math.round(gag.y));
+  ctx.fillStyle = "rgba(0,0,0,0.32)";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 34, 9, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.scale(gag.facing, 1);
+  ctx.drawImage(
+    img,
+    col * meta.cell,
+    row * meta.cell,
+    meta.cell,
+    meta.cell,
+    -size / 2,
+    -size + 6,
+    size,
+    size,
+  );
+  if (gag.stabbed && isImageReady(assets.propsAtlas)) {
+    ctx.save();
+    ctx.translate(-14, -64);
+    ctx.rotate(0.45);
+    ctx.drawImage(assets.propsAtlas, 2 * FX_CELL, 0, FX_CELL, FX_CELL, -24, -24, 48, 48);
+    ctx.restore();
   }
   ctx.restore();
 }
