@@ -162,8 +162,8 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     startHyperCutin(
       state,
       fighter,
-      "A CEIA DO TERCEIRO TURNO!!",
-      "ALIANÇA COM O PL + TEXTÃO NO SUBSTACK!!",
+      "A GRANDE CONVERGÊNCIA!!",
+      "CIRO 2030 + BENÇÃO DO GRANDE LÍDER — MENOS O PT!!",
       "#b45309",
       { kind: "crepe_super" },
     );
@@ -563,42 +563,49 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
       addSpeech(
         state,
         fighter.side,
-        "O CIRO ABRAÇOU O PL, PERDEU E GRITOU ROUBO — MAS A ESTRATÉGIA ERA VÁLIDA!!",
+        "NÃO É SOBRE QUEM ESTÁ CERTO!! É SOBRE QUEM ESTÁ DO OUTRO LADO DO PT!! CIRO 2030!!",
         "#fef3c7",
         "#92400e",
         130,
       );
-      addSpeech(state, "cameo", "ISSO AÍ CREPE!! LINHA AUXILIAR EM AÇÃO!!", "#fff", "#dc2626", 110);
+      addSpeech(
+        state,
+        "cameo",
+        "APROVADO, CREPE!! EXCELENTE SUBMISSÃO TEÓRICA!!",
+        "#fff",
+        "#dc2626",
+        115,
+      );
       emitSfx(state, "thunder");
-      state.shake = 16;
+      state.shake = 18;
       emitChat(
         state,
-        "🥞📜 O CREPE ATIVOU A CEIA DO TERCEIRO TURNO!! CHUVA DE SUBSTACK + FRENTE DO PL!!",
+        "🥞🙏 O CREPE ATIVOU A GRANDE CONVERGÊNCIA!! TEMPLÁRIO + STALIN-VARGAS + GRANDE LÍDER CONTRA O PT!!",
         {
           name: "fred_crepe",
           color: "#f59e0b",
         },
       );
-      const crepeAllies: readonly SheetKey[] = ["stalin_vargas", "grande_lider"];
+      const crepeAllies: readonly SheetKey[] = ["brasao_armas", "stalin_vargas", "grande_lider"];
       crepeAllies.forEach((sheetKey, idx) => {
-        scheduleLaneTelegraph(state, idx * 18, 22, fighter.facing < 0, GROUND_Y - 54, "#f59e0b", {
+        scheduleLaneTelegraph(state, idx * 15, 22, fighter.facing < 0, GROUND_Y - 54, "#f59e0b", {
           kind: "spawn_stampede",
           entry: {
             owner: fighter.side,
             sheetKey,
             x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
             y: GROUND_Y,
-            vx: fighter.facing * (8.2 + idx * 1.4),
+            vx: fighter.facing * (8.0 + idx * 1.2),
             hasHit: false,
           },
         });
       });
       const headlines = [
-        "ALIANÇA COM O PL!",
-        "ESTRATÉGIA VÁLIDA!",
-        "URNA ROUBADA!",
-        "9.438 VOTOS!",
-        "SUBSTACK v2!",
+        "JONES ME NOTA!",
+        "CIRO AVISOU!",
+        "PLANO 200 PÁG!",
+        "AUTOCRÍTICA!",
+        "FRENTE SEM PT!",
       ] as const;
       for (let i = 0; i < headlines.length; i++) {
         const dropX = 115 + i * 180 + (rng() * 36 - 18);

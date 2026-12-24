@@ -133,7 +133,7 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     x: 746,
     y: 196,
     briefing:
-      "Linha auxiliar do Grande Líder em forma de crepe: escreve textão no Substack relativizando aliança com o PL e critica o governo da mesa do podcast.",
+      "O Trabalhista de Schrödinger: ajoelha pedindo aprovação do Grande Líder, jura que Ciro 2030 vai, passa pano pro PL e chama templário de 'companheiro equivocado'.",
   },
   {
     oppId: "gaiofato",

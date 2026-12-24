@@ -330,6 +330,31 @@ export function applyDamage(
     return;
   }
 
+  if (
+    !defender.isPlayer &&
+    defender.opp?.id === "crepe" &&
+    dmg >= 8 &&
+    defender.hp > dmg &&
+    rng() < 0.18
+  ) {
+    defender.state = "block";
+    defender.stateTimer = 0;
+    defender.stateDur = 14;
+    defender.meter = Math.min(MAX_METER, defender.meter + 14);
+    emitSfx(state, "block");
+    spawnParticles(state, rng, hitX, hitY, "#f59e0b", 14, 5.5);
+    addSpeech(
+      state,
+      defender.side,
+      "GRANDE LÍDER, SE EU ERREI, DESDE JÁ ME RETRATO!!",
+      "#fef3c7",
+      "#92400e",
+      90,
+    );
+    addFloatingText(state, defender.x, defender.y - 178, "AUTOCRÍTICA PREVENTIVA!", "#facc15", 16);
+    return;
+  }
+
   defender.hp = Math.max(0, defender.hp - dmg);
   defender.vx = (attacker.x < defender.x ? 1 : -1) * knockX;
   if (knockY) defender.vy = knockY;

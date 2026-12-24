@@ -386,15 +386,17 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
   }
 
   if (opp.specialType === "crepe_tactic") {
-    if (rng() < 0.56) {
+    const roll = rng();
+    if (roll < 0.38) {
       const crepeLines = [
-        "É CONTRADIÇÃO, MAS A ESTRATÉGIA É VÁLIDA!!",
-        "ALIANÇA COM O PL TODO MUNDO FAZ!!",
-        "LEIA MEU TEXTÃO NO SUBSTACK!!",
-        "NÃO HOSTILIZEM O GRANDE LÍDER!!",
+        "O GRANDE LÍDER JÁ EXPLICOU ISSO, COMPANHEIRO!!",
+        "GRANDE LÍDER, VOCÊ É A CONSCIÊNCIA CRÍTICA DO NOSSO TEMPO!!",
+        "O CIRO AVISOU!! CIRO 2030 AGORA VAI!!",
+        "PLANO DE 200 PÁGINAS QUE NINGUÉM LEU!!",
       ] as const;
       const line = pickRandom(crepeLines, rng);
-      addSpeech(state, fighter.side, line, "#fef3c7", "#92400e", 95);
+      addSpeech(state, fighter.side, line, "#fef3c7", "#92400e", 100);
+      addSpeech(state, "cameo", "APROVADO, CREPE!! CONTINUE BAJULANDO!!", "#fff", "#dc2626", 85);
       emitSfx(state, "special");
       const baseY = fighter.y - 82;
       state.projectiles.push({
@@ -402,7 +404,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         x: fighter.x + fighter.facing * 50,
         y: baseY,
         baseY,
-        vx: fighter.facing * 8.4,
+        vx: fighter.facing * 8.6,
         vy: 0,
         waveAmp: 30,
         waveFreq: 0.22,
@@ -410,22 +412,23 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         w: 56,
         h: 52,
         dmg: 11,
-        text: "SUBSTACK!",
+        text: "JONES ME NOTA!",
         kind: "crepe_scroll",
         life: 105,
       });
-      emitChat(state, `🥞 O CREPE DOBROU O ARGUMENTO: "${line}"`, {
+      emitChat(state, `🥞🙏 O CREPE PEDIU A BENÇÃO DO GRANDE LÍDER: "${line}"`, {
         name: "fred_crepe",
         color: "#f59e0b",
       });
-    } else {
+    } else if (roll < 0.7) {
+      fighter.meter = Math.min(100, fighter.meter + 12);
       addSpeech(
         state,
         fighter.side,
-        "EU SÓ COMENTO, NÃO PRECISO GOVERNAR!!",
+        "PRECISAMOS CONTEXTUALIZAR!! VOCÊ FAZ LEITURA ANACRÔNICA!!",
         "#fef3c7",
         "#78350f",
-        95,
+        100,
       );
       emitSfx(state, "flex");
       state.shockwaves.push({
@@ -433,17 +436,51 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         x: fighter.x + fighter.facing * 26,
         y: GROUND_Y,
         r: 22,
-        maxR: 235,
+        maxR: 240,
         hasHit: false,
-        color: "#f59e0b",
+        color: "#22c55e",
         dmg: 9,
-        drainMeter: 14,
+        drainMeter: 16,
       });
-      spawnParticles(state, rng, fighter.x, fighter.y - 88, "#f59e0b", 18, 6);
-      emitChat(state, '🎙️ O CREPE ABRIU MESA DE PODCAST: "SÓ COBRO O GOVERNO!" (-PISTOLA)', {
-        name: "fred_crepe",
-        color: "#fbbf24",
+      spawnParticles(state, rng, fighter.x, fighter.y - 88, "#facc15", 16, 6);
+      spawnParticles(state, rng, fighter.x, fighter.y - 88, "#22c55e", 12, 5.5);
+      emitChat(
+        state,
+        '🧹🇧🇷 O CREPE USOU PASSADA DE PANO VERDE-AMARELA!! "ANÁLISE CONCRETA!!" (-PISTOLA)',
+        {
+          name: "fred_crepe",
+          color: "#fbbf24",
+        },
+      );
+    } else {
+      addSpeech(
+        state,
+        fighter.side,
+        "TEMOS DIVERGÊNCIAS COM O TEMPLÁRIO, MAS RECONHECEMOS AS CONVERGÊNCIAS!!",
+        "#fef3c7",
+        "#92400e",
+        105,
+      );
+      emitSfx(state, "special");
+      scheduleLaneTelegraph(state, 0, 20, fighter.facing < 0, GROUND_Y - 54, "#f59e0b", {
+        kind: "spawn_stampede",
+        entry: {
+          owner: fighter.side,
+          sheetKey: "brasao_armas",
+          x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+          y: GROUND_Y,
+          vx: fighter.facing * 9.4,
+          hasHit: false,
+        },
       });
+      emitChat(
+        state,
+        '🤝🥞 O CREPE INVOCOU "COMPANHEIRO EQUIVOCADO" (TEMPLÁRIO) PRA FRENTE ESTRATÉGICA!!',
+        {
+          name: "fred_crepe",
+          color: "#f59e0b",
+        },
+      );
     }
     return;
   }
