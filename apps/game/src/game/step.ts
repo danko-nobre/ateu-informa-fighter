@@ -3,6 +3,7 @@ import {
   ARENA_WIDTH,
   GROUND_Y,
   INTRO_FIGHT_CALL_TICK,
+  MAX_METER,
   ROUNDS_TO_WIN,
   TICKS_PER_SECOND,
   WO_TRIGGER_ELAPSED_TICKS,
@@ -13,7 +14,7 @@ import { finishMatch, startRound, triggerBurnoutWO } from "./match";
 import { separateFighters, updateFighter } from "./physics";
 import { addFloatingText, addSpeech, pickRandom, spawnHitBurst, spawnParticles } from "./state";
 import { resolveSuperCutin } from "./supers";
-import type { DirectionalInput, GameState, Rng } from "./types";
+import type { DirectionalInput, GameState, OpponentId, Rng } from "./types";
 
 const BURNOUT_COCKATOO_LINES = [
   "CAMISADE!!",
@@ -22,6 +23,123 @@ const BURNOUT_COCKATOO_LINES = [
   "PAREM DE BRIGAR, SOMOS TODOS AMIGOS!!",
   "VESTE A CAMISADE AÍ, PESSOAL!!",
 ] as const;
+
+const OLAVISMO_IDS: readonly OpponentId[] = [
+  "velho_fascista",
+  "nando_duo",
+  "pavanaton",
+  "brasao_armas",
+];
+
+const ESQUERDISMO_IDS: readonly OpponentId[] = ["tijolo", "f50", "krupskaia", "stalin_kawaii"];
+
+const OLAVISMO_AUXILIAR_LINES = [
+  "LULA É NEOLIBERAL!!",
+  "E O PATÊ HEIN?!",
+  "ISSO É CONCILIAÇÃO!!",
+  "CARL SCHMITT É GIGANTE!!",
+  "CRÍTICA AO GOVERNO NÃO É OLAVISMO!!",
+  "FALTA LÍDER NESSA LUTA!!",
+] as const;
+
+const ESQUERDISMO_BUFF_LINES = [
+  "AVANÇAR, NKVD TEEN!!",
+  "TREINO E TEORIA, CAMARADAS!!",
+  "MOGGA ESSE CONCILIADOR!!",
+  "ENERGIA DO GRANDE LÍDER!!",
+  "RACHEM A LIVE DELE!!",
+  "EU SOU O LÍDER!! ATACAR!!",
+] as const;
+
+function updateTransientCameo(state: GameState, rng: Rng): void {
+  const cameo = state.cameoLider;
+  if (!cameo || cameo.life === undefined) return;
+  if (cameo.y < cameo.targetY) {
+    cameo.y = Math.min(cameo.targetY, cameo.y + 30);
+  }
+  cameo.life--;
+  if (cameo.life <= 0) {
+    spawnParticles(state, rng, cameo.x, cameo.y - 80, "#ef4444", 12, 5);
+    state.cameoLider = null;
+  }
+}
+
+function maybeTriggerChapterCameo(state: GameState, rng: Rng): void {
+  const oppId = state.p2.opp?.id;
+  if (!oppId || state.cameoLider) return;
+
+  if (
+    OLAVISMO_IDS.includes(oppId) &&
+    state.fightElapsed >= 180 &&
+    state.fightElapsed % 95 === 0 &&
+    rng() < 0.36
+  ) {
+    const backDir = -state.p1.facing;
+    const cameoX = Math.max(46, Math.min(ARENA_WIDTH - 46, state.p1.x + backDir * 138));
+    const towardPedro: 1 | -1 = state.p1.x >= cameoX ? 1 : -1;
+    const line = pickRandom(OLAVISMO_AUXILIAR_LINES, rng);
+    state.cameoLider = {
+      x: cameoX,
+      y: GROUND_Y - 110,
+      targetY: GROUND_Y,
+      facing: towardPedro,
+      yelled: true,
+      life: 85,
+    };
+    emitSfx(state, "whiff");
+    addSpeech(state, "cameo", line, "#fff", "#dc2626", 100);
+    addFloatingText(state, cameoX, GROUND_Y - 190, "FACADA PELAS COSTAS!", "#ef4444", 16);
+    spawnParticles(state, rng, cameoX, GROUND_Y - 84, "#ef4444", 14, 5.5);
+    state.projectiles.push({
+      owner: "p2",
+      x: cameoX + towardPedro * 34,
+      y: state.p1.y - 78,
+      vx: towardPedro * 8.2,
+      vy: 0,
+      w: 32,
+      h: 16,
+      dmg: 7,
+      text: "",
+      kind: "backstab_knife",
+      life: 75,
+    });
+    emitChat(state, `🔪 GRANDE LÍDER (LINHA AUXILIAR): "${line}"`, {
+      name: "grande_lider_oficial",
+      color: "#ef4444",
+    });
+    return;
+  }
+
+  if (
+    ESQUERDISMO_IDS.includes(oppId) &&
+    state.fightElapsed >= 210 &&
+    state.fightElapsed % 100 === 0 &&
+    rng() < 0.36
+  ) {
+    const supportX = Math.max(54, Math.min(ARENA_WIDTH - 54, state.p2.x - state.p2.facing * 105));
+    const line = pickRandom(ESQUERDISMO_BUFF_LINES, rng);
+    state.cameoLider = {
+      x: supportX,
+      y: GROUND_Y - 110,
+      targetY: GROUND_Y,
+      facing: state.p2.facing,
+      yelled: true,
+      life: 85,
+    };
+    state.p2.meter = Math.min(MAX_METER, state.p2.meter + 26);
+    state.p2.hp = Math.min(state.p2.maxHp, state.p2.hp + 12);
+    state.p2.furyTimer = Math.max(state.p2.furyTimer, 180);
+    emitSfx(state, "flex");
+    addSpeech(state, "cameo", line, "#fef08a", "#991b1b", 100);
+    addFloatingText(state, state.p2.x, state.p2.y - 182, "+ENERGIA DO LÍDER!", "#facc15", 18);
+    spawnParticles(state, rng, state.p2.x, state.p2.y - 86, "#facc15", 18, 6.5);
+    spawnParticles(state, rng, state.p2.x, state.p2.y - 86, "#ef4444", 14, 5.5);
+    emitChat(state, `⚡ GRANDE LÍDER DEU ENERGIA PRA NKVD TEEN: "${line}"`, {
+      name: "grande_lider_oficial",
+      color: "#facc15",
+    });
+  }
+}
 
 export function stepGame(
   state: GameState,
@@ -174,6 +292,9 @@ export function stepGame(
         return;
       }
     }
+
+    updateTransientCameo(state, rng);
+    maybeTriggerChapterCameo(state, rng);
 
     updateAI(state, state.p2, state.p1, playerInput, rng);
     updateFighter(state, state.p1, state.p2, playerInput, rng);

@@ -93,6 +93,13 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
 
   if (opp.specialType === "jet") {
     emitSfx(state, "jet");
+    const f50Lines = [
+      "BASED!! RADAR TRAVADO!!",
+      "MOGGADO DO AR!! VRRRUUUUM!!",
+      "APOIO AÉREO DO TWITTER!!",
+      "MBL TAVA CERTO!! FOGO!!",
+    ] as const;
+    addSpeech(state, "f50", pickRandom(f50Lines, rng), "#fff", "#0284c7", 90);
     state.jets.push({
       owner: fighter.side,
       x: fighter.facing < 0 ? ARENA_WIDTH + 100 : -100,

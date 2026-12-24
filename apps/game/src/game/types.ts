@@ -313,8 +313,10 @@ export interface FloatingText {
   maxLife: number;
 }
 
+export type SpeechTarget = FighterSide | "cameo" | "cockatoo" | "f50";
+
 export interface SpeechBubble {
-  target: FighterSide | "cameo" | "cockatoo";
+  target: SpeechTarget;
   text: string;
   color: string;
   bg: string;
@@ -328,6 +330,7 @@ export interface CameoLider {
   targetY: number;
   facing: 1 | -1;
   yelled: boolean;
+  life?: number;
 }
 
 export type SuperCutinPayload =

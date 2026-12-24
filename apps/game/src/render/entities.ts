@@ -580,23 +580,6 @@ export function drawCockatoos(
     const wingFrame = Math.floor(tick / 6) % 2;
     ctx.drawImage(assets.fxAtlas, wingFrame * FX_CELL, 0, FX_CELL, FX_CELL, -108, -108, 216, 216);
     ctx.restore();
-
-    if (ck.shout) {
-      ctx.save();
-      ctx.font = "900 15px monospace";
-      const tw = ctx.measureText(ck.shout).width + 24;
-      const bx = Math.max(tw / 2 + 10, Math.min(ARENA_WIDTH - tw / 2 - 10, ck.x));
-      const by = Math.max(106, ck.y - 112);
-      ctx.fillStyle = "#fef08a";
-      ctx.fillRect(bx - tw / 2, by - 22, tw, 30);
-      ctx.strokeStyle = "#111";
-      ctx.lineWidth = 3;
-      ctx.strokeRect(bx - tw / 2, by - 22, tw, 30);
-      ctx.fillStyle = "#b91c1c";
-      ctx.textAlign = "center";
-      ctx.fillText(ck.shout, bx, by - 2);
-      ctx.restore();
-    }
   }
 }
 

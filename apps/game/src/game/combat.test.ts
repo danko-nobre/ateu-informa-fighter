@@ -398,6 +398,33 @@ describe("combat rules", () => {
     expect(guardText?.x).toBe(state.p1.x);
   });
 
+  it("triggers Grande Lider backstab cameo in Olavismo and buff cameo in Esquerdismo", () => {
+    const olavismo = createFightState(getOpponentIndexById("velho_fascista"));
+    olavismo.fightElapsed = 189;
+    stepGame(olavismo, NEUTRAL_INPUT, () => 0.1);
+    expect(olavismo.cameoLider).not.toBeNull();
+    expect(olavismo.projectiles.some((pr) => pr.kind === "backstab_knife")).toBe(true);
+    expect(olavismo.speechBubbles.some((b) => b.target === "cameo")).toBe(true);
+
+    const esquerdismo = createFightState(getOpponentIndexById("stalin_kawaii"));
+    esquerdismo.fightElapsed = 299;
+    esquerdismo.p2.meter = 0;
+    stepGame(esquerdismo, NEUTRAL_INPUT, () => 0.1);
+    expect(esquerdismo.cameoLider).not.toBeNull();
+    expect(esquerdismo.p2.meter).toBeGreaterThanOrEqual(26);
+    expect(esquerdismo.p2.furyTimer).toBeGreaterThan(0);
+    expect(esquerdismo.speechBubbles.some((b) => b.target === "cameo")).toBe(true);
+
+    const tijolo = createFightState(getOpponentIndexById("tijolo"));
+    triggerAction(tijolo, tijolo.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    expect(tijolo.speechBubbles.some((b) => b.target === "f50")).toBe(true);
+    tijolo.p2.state = "idle";
+    tijolo.p2.meter = MAX_METER;
+    triggerAction(tijolo, tijolo.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < 65; i++) stepGame(tijolo, NEUTRAL_INPUT, FIXED_RNG);
+    expect(tijolo.speechBubbles.some((b) => b.target === "cockatoo")).toBe(true);
+  });
+
   it("advances deterministically by tick in stepGame", () => {
     const state = createFightState();
     const startX = state.p1.x;

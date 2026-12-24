@@ -246,9 +246,9 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
     }
 
     case "tijolo_cockatoo": {
-      addSpeech(state, fighter.side, "TCHHHHIIIIIO!!", "#fff", "#dc2626", 110);
       emitSfx(state, "squawk");
       const shout = pickRandom(COCKATOO_LINES, rng);
+      addSpeech(state, "cockatoo", shout, "#111", "#facc15", 115);
       state.cockatoos.push({
         owner: fighter.side,
         x: fighter.facing < 0 ? ARENA_WIDTH + 110 : -110,

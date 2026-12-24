@@ -266,6 +266,15 @@ function resolveSpeechSpeaker(
       alignRight: true,
     };
   }
+  if (bubble.target === "f50") {
+    return {
+      sheetKey: "f50",
+      name: "CAÇA F-50",
+      accent: "#38bdf8",
+      frameIdx: 11,
+      alignRight: true,
+    };
+  }
   const opp = state.p2.opp;
   return {
     sheetKey: opp?.id ?? "tijolo",

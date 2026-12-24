@@ -18,6 +18,7 @@ import type {
   OpponentDefinition,
   Rng,
   ScheduledAction,
+  SpeechTarget,
 } from "./types";
 
 export function createFighter(
@@ -128,13 +129,14 @@ export function getOpponentFighter(state: GameState, side: FighterSide): Fighter
 
 export function addSpeech(
   state: GameState,
-  target: FighterSide | "cameo" | "cockatoo",
+  target: SpeechTarget,
   text: string,
   color = "#fff",
   bg = "#111",
   life = 95,
 ): void {
-  state.speechBubbles = state.speechBubbles.filter((b) => b.target !== target);
+  const isLeft = target === "p1";
+  state.speechBubbles = state.speechBubbles.filter((b) => (b.target === "p1") !== isLeft);
   state.speechBubbles.push({ target, text, color, bg, life, maxLife: life });
 }
 
