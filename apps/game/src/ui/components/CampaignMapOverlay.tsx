@@ -118,18 +118,22 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
     setCamY(c.y);
   }
 
-  function applyZoom(nextZoom: number): void {
+  function applyZoomAt(nextZoom: number, focalX?: number, focalY?: number): void {
     const clamped = Math.round(Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, nextZoom)) * 100) / 100;
+    const oldScale = actualScale();
+    const newScale = fitScale() * clamped;
+    const fx = focalX ?? vpW() / 2;
+    const fy = focalY ?? vpH() / 2;
+    const worldPtX = (fx - camX()) / oldScale;
+    const worldPtY = (fy - camY()) / oldScale;
+    const nextCam = clampCamera(fx - worldPtX * newScale, fy - worldPtY * newScale, newScale);
     setZoom(clamped);
-    centerOnNode(inspectedNode(), clamped);
+    setCamX(nextCam.x);
+    setCamY(nextCam.y);
   }
 
-  function toggleChapterZoom(): void {
-    if (zoom() > 1.15) {
-      applyZoom(1);
-    } else {
-      applyZoom(chapterZoomLevel());
-    }
+  function recenterOnFocused(): void {
+    centerOnNode(inspectedNode(), zoom());
   }
 
   onMount(() => {
@@ -152,13 +156,13 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
       const k = e.key.toLowerCase();
       if (k === "z") {
         e.preventDefault();
-        toggleChapterZoom();
+        recenterOnFocused();
       } else if (k === "+" || k === "=") {
         e.preventDefault();
-        applyZoom(zoom() + 0.35);
+        applyZoomAt(zoom() + 0.35);
       } else if (k === "-" || k === "_") {
         e.preventDefault();
-        applyZoom(zoom() - 0.35);
+        applyZoomAt(zoom() - 0.35);
       }
     };
 
@@ -228,7 +232,12 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
   function onWheel(e: WheelEvent): void {
     e.preventDefault();
     const delta = e.deltaY < 0 ? 0.35 : -0.35;
-    applyZoom(zoom() + delta);
+    if (viewportEl) {
+      const rect = viewportEl.getBoundingClientRect();
+      applyZoomAt(zoom() + delta, e.clientX - rect.left, e.clientY - rect.top);
+    } else {
+      applyZoomAt(zoom() + delta);
+    }
   }
 
   function onPointerDown(e: PointerEvent): void {
@@ -638,41 +647,47 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
           </div>
         </Show>
 
-        <div class="absolute bottom-2.5 left-2.5 z-10 pointer-events-auto flex items-center gap-1 bg-[#090b10]/92 border border-slate-700/90 px-2 py-1">
-          <button
-            type="button"
-            onClick={() => applyZoom(chapterZoomLevel())}
-            class="arcade-tab px-2 py-0.5 text-[9.5px] inline-flex items-center gap-1"
-            classList={{ "is-active": zoom() > 1.15 }}
-          >
-            <span class="px-1 bg-black/50 border border-slate-600 font-mono text-[8.5px] text-amber-300">
-              Z
-            </span>
-            <span>CAPÍTULO</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => applyZoom(1)}
-            class="arcade-tab px-2 py-0.5 text-[9.5px]"
-            classList={{ "is-active": zoom() <= 1.15 }}
-          >
-            MAPA GERAL
-          </button>
+        <div class="absolute bottom-2.5 left-2.5 z-10 pointer-events-auto flex items-center gap-1 bg-[#090b10]/92 border border-slate-700/90 px-1.5 py-1">
           <button
             type="button"
             aria-label="Diminuir zoom (-)"
-            onClick={() => applyZoom(zoom() - 0.35)}
-            class="px-1.5 py-0.5 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-[10px] font-mono font-black text-amber-300 cursor-pointer"
+            title="Diminuir zoom (-)"
+            onClick={() => applyZoomAt(zoom() - 0.35)}
+            class="w-6 h-6 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-xs font-mono font-black text-amber-300 cursor-pointer"
           >
             −
           </button>
           <button
             type="button"
             aria-label="Aumentar zoom (+)"
-            onClick={() => applyZoom(zoom() + 0.35)}
-            class="px-1.5 py-0.5 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-[10px] font-mono font-black text-amber-300 cursor-pointer"
+            title="Aumentar zoom (+)"
+            onClick={() => applyZoomAt(zoom() + 0.35)}
+            class="w-6 h-6 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-xs font-mono font-black text-amber-300 cursor-pointer"
           >
             +
+          </button>
+          <button
+            type="button"
+            aria-label="Centralizar no selecionado (Z)"
+            title="Centralizar no selecionado (Z)"
+            onClick={() => recenterOnFocused()}
+            class="h-6 px-1.5 inline-flex items-center justify-center gap-1 bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
+          >
+            <svg
+              viewBox="0 0 16 16"
+              class="w-3.5 h-3.5"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <circle cx="8" cy="8" r="4.2" />
+              <line x1="8" y1="1.2" x2="8" y2="3.5" />
+              <line x1="8" y1="12.5" x2="8" y2="14.8" />
+              <line x1="1.2" y1="8" x2="3.5" y2="8" />
+              <line x1="12.5" y1="8" x2="14.8" y2="8" />
+            </svg>
+            <span class="font-mono text-[8.5px] font-black opacity-85">Z</span>
           </button>
         </div>
 
