@@ -81,6 +81,12 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     rows: 4,
     cell: 256,
   },
+  gaiofato: {
+    url: assetUrl("/sprites/fighters/gaiofato.png?v=1"),
+    cols: 4,
+    rows: 4,
+    cell: 256,
+  },
   grande_lider: {
     url: assetUrl("/sprites/fighters/grande_lider.png?v=11"),
     cols: 4,
@@ -114,6 +120,7 @@ export function createAssetStore(): RenderAssets {
     pavanaton: loadImage(SPRITE_META.pavanaton.url),
     brasao_armas: loadImage(SPRITE_META.brasao_armas.url),
     crepe: loadImage(SPRITE_META.crepe.url),
+    gaiofato: loadImage(SPRITE_META.gaiofato.url),
     grande_lider: loadImage(SPRITE_META.grande_lider.url),
     stalin_vargas: loadImage(SPRITE_META.stalin_vargas.url),
   };

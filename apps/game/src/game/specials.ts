@@ -448,6 +448,64 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
     return;
   }
 
+  if (opp.specialType === "pikachu_shock") {
+    if (rng() < 0.58) {
+      const shockLines = [
+        "ERROU O TIMING!!",
+        "E O CABELEIREIRO HEIN?!",
+        "VÍDEO DE FUNDO PRETO!!",
+        "TERRA ARRASADA!!",
+      ] as const;
+      const line = pickRandom(shockLines, rng);
+      addSpeech(state, fighter.side, line, "#111", "#facc15", 95);
+      emitSfx(state, "thunder");
+      const baseY = fighter.y - 74;
+      state.projectiles.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 46,
+        y: baseY,
+        baseY,
+        vx: fighter.facing * 10.4,
+        vy: 0,
+        waveAmp: 16,
+        waveFreq: 0.42,
+        age: 0,
+        w: 58,
+        h: 26,
+        dmg: 10,
+        text: line.replace("!!", ""),
+        kind: "shock_bolt",
+        life: 92,
+      });
+      emitChat(state, `⚡ PIKACHU CABELUDO DISPAROU CHOQUE: "${line}"`, {
+        name: "historia_cabeluda",
+        color: "#facc15",
+      });
+    } else {
+      fighter.meter = Math.min(100, fighter.meter + 10);
+      addSpeech(state, fighter.side, "GRANDE LÍDER, EU ESCOLHO VOCÊ!!", "#111", "#eab308", 95);
+      emitSfx(state, "thunder");
+      state.shockwaves.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 24,
+        y: GROUND_Y,
+        r: 22,
+        maxR: 230,
+        hasHit: false,
+        color: "#facc15",
+        dmg: 9,
+        drainMeter: 10,
+      });
+      spawnParticles(state, rng, fighter.x, fighter.y - 82, "#facc15", 20, 7);
+      spawnParticles(state, rng, fighter.x, fighter.y - 82, "#38bdf8", 12, 6);
+      emitChat(state, '⚡ GAIOFATO USOU CHOQUE DO TROVÃO EM ÁREA: "ERROU O TIMING!!" (-PISTOLA)', {
+        name: "historia_cabeluda",
+        color: "#fde047",
+      });
+    }
+    return;
+  }
+
   if (opp.specialType === "walltext") {
     emitSfx(state, "special");
     if (rng() < 0.55) {

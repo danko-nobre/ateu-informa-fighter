@@ -170,6 +170,18 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     return;
   }
 
+  if (opp.id === "gaiofato") {
+    startHyperCutin(
+      state,
+      fighter,
+      "VÍDEO DE FUNDO PRETO!!",
+      "CHOQUE DO PIX + ERROU O TIMING!!",
+      "#ca8a04",
+      { kind: "gaiofato_super" },
+    );
+    return;
+  }
+
   if (opp.id === "grande_lider") {
     if (rng() < 0.25) {
       startHyperCutin(
@@ -609,6 +621,59 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
           },
           "#f59e0b",
           "whiff",
+        );
+      }
+      return;
+    }
+
+    case "gaiofato_super": {
+      addSpeech(
+        state,
+        fighter.side,
+        "FODA-SE SE TIROU MILHÕES DA FOME — CHOQUE DO PIX!!",
+        "#111",
+        "#facc15",
+        130,
+      );
+      addSpeech(state, "cameo", "PIKACHU CABELUDO, USE CHOQUE DO TROVÃO!!", "#fff", "#dc2626", 115);
+      emitSfx(state, "thunder");
+      state.shake = 18;
+      emitChat(
+        state,
+        "⚡🖤 GAIOFATO GRAVOU VÍDEO DE FUNDO PRETO!! CHUVA DE CHOQUES DO PIX + ERROU O TIMING!!",
+        {
+          name: "historia_cabeluda",
+          color: "#facc15",
+        },
+      );
+      const bolts = [
+        "FUNDO PRETO!",
+        "FAKE DO PIX!",
+        "ERROU O TIMING!",
+        "E O CABELEIREIRO?!",
+        "TERRA ARRASADA!",
+      ] as const;
+      for (let i = 0; i < bolts.length; i++) {
+        const dropX = 110 + i * 185 + (rng() * 34 - 17);
+        scheduleTelegraphedProjectile(
+          state,
+          i * 8,
+          22,
+          {
+            owner: fighter.side,
+            x: dropX,
+            y: -24,
+            vx: fighter.facing * 1.4,
+            vy: 9.8,
+            w: 44,
+            h: 54,
+            dmg: 11,
+            text: bolts[i] ?? "CHOQUE!",
+            kind: "shock_bolt",
+            life: 92,
+          },
+          "#facc15",
+          "thunder",
         );
       }
       return;

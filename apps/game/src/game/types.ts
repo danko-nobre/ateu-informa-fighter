@@ -9,6 +9,7 @@ export type OpponentId =
   | "stalin_kawaii"
   | "capitao_burnout"
   | "crepe"
+  | "gaiofato"
   | "grande_lider"
   | "stalin_vargas";
 
@@ -88,6 +89,7 @@ type SpecialType =
   | "golden_coin"
   | "templar_lore"
   | "crepe_tactic"
+  | "pikachu_shock"
   | "sectario_wave"
   | "siberia";
 
@@ -108,6 +110,7 @@ export type ProjectileKind =
   | "ratio_spam"
   | "templar_tome"
   | "crepe_scroll"
+  | "shock_bolt"
   | "backstab_knife"
   | SpecialType;
 
@@ -354,6 +357,7 @@ export type SuperCutinPayload =
   | { kind: "pavanaton_super" }
   | { kind: "brasao_history" }
   | { kind: "crepe_super" }
+  | { kind: "gaiofato_super" }
   | { kind: "lider_stampede" }
   | { kind: "lider_crack" }
   | { kind: "stalin_vargas_plan" }

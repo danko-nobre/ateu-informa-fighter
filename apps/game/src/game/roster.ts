@@ -256,6 +256,34 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "Passou o ano inteiro relativizando aliança com o PL em textão de Substack, serviu de linha auxiliar pro Grande Líder e no final o Ciro perdeu no 1º turno gritando fraude!",
   },
   {
+    id: "gaiofato",
+    name: "PIKACHU CABELUDO (GAIOFATO)",
+    shortName: "GAIOFATO",
+    handle: "@historia_cabeluda",
+    stage: "kremlin",
+    color: "#eab308",
+    hp: 138,
+    speed: 4.5,
+    aggr: 0.78,
+    sizeClass: "small",
+    archetype: "pixie",
+    specialName: "CHOQUE DO PIX!!",
+    specialType: "pikachu_shock",
+    projText: "ERROU O TIMING!",
+    taunts: [
+      "FODA-SE SE O LULA TIROU MILHÕES DA FOME!!",
+      "ERROU O TIMING!!",
+      "E O CABELEIREIRO HEIN?!",
+      "O VÍDEO DE FUNDO PRETO TAVA CERTO!!",
+      "PIKACHU DO GRANDE LÍDER EM AÇÃO!!",
+      "TERRA ARRASADA!! VOU GRAVAR UM CORTE!!",
+    ],
+    winQuote:
+      "Errou o timing! Já gravei vídeo de fundo preto no História Cabeluda dando razão pro pânico do Pix — agora deixa eu elogiar o Grande Líder!",
+    pedroWinQuote:
+      "Pikachu do Grande Líder! Repete piadinha da direita contra a Erika Hilton, dá corda pra vídeo de fundo preto sobre o Pix e ainda mete 'foda-se quem saiu da fome'!",
+  },
+  {
     id: "grande_lider",
     name: "GRANDE LÍDER",
     shortName: "GRANDE LÍDER",
@@ -346,9 +374,9 @@ export const ARCADE_CHAPTERS: readonly ArcadeChapter[] = [
     id: "oportunismo",
     number: 4,
     title: "Oportunismo",
-    subtitle: "Relativização de Substack, sectarismo sem camisa e a fusão final",
+    subtitle: "Relativização de Substack, Pikachu do Grande Líder e a fusão final",
     accent: "#991b1b",
-    opponentIds: ["crepe", "grande_lider", "stalin_vargas"],
+    opponentIds: ["crepe", "gaiofato", "grande_lider", "stalin_vargas"],
   },
 ];
 

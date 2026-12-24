@@ -130,25 +130,33 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
   {
     oppId: "crepe",
     code: "4a",
-    x: 752,
-    y: 214,
+    x: 746,
+    y: 196,
     briefing:
       "Linha auxiliar do Grande Líder em forma de crepe: escreve textão no Substack relativizando aliança com o PL e critica o governo da mesa do podcast.",
   },
   {
-    oppId: "grande_lider",
+    oppId: "gaiofato",
     code: "4b",
-    x: 816,
-    y: 296,
+    x: 822,
+    y: 176,
+    briefing:
+      "O Pikachu do Grande Líder: dispara choques de 'Errou o timing!', 'E o cabeleireiro?!' e dá corda pra vídeo de fundo preto sobre o Pix.",
+  },
+  {
+    oppId: "grande_lider",
+    code: "4c",
+    x: 804,
+    y: 304,
     isBoss: true,
     briefing:
       "Caudilho oportunista: faz entrismo pra implodir partidos num projeto de poder pessoal e racha a tela inteira.",
   },
   {
     oppId: "stalin_vargas",
-    code: "4c",
-    x: 888,
-    y: 196,
+    code: "4d",
+    x: 892,
+    y: 238,
     isBoss: true,
     briefing:
       "A fusão final do nazbolismo de internet: mistura cirismo, getulismo, stalinismo e passa pano pra integralista em nome da 'frente patriótica'.",

@@ -140,6 +140,28 @@ export function drawProjectiles(
       }
       ctx.restore();
       drawProjectileLabel(ctx, pr.text, -40, "#fde68a", 11);
+    } else if (pr.kind === "shock_bolt") {
+      const jitter = Math.sin(tick * 1.4) * 3;
+      ctx.save();
+      ctx.rotate(Math.atan2(pr.vy, pr.vx));
+      ctx.shadowColor = "#facc15";
+      ctx.shadowBlur = 12;
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 5;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(-26, jitter);
+      ctx.lineTo(-10, -10 - jitter);
+      ctx.lineTo(2, 8 + jitter);
+      ctx.lineTo(14, -8 - jitter);
+      ctx.lineTo(28, 0);
+      ctx.stroke();
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -30, "#fef08a", 11);
     } else if (pr.kind === "backstab_knife") {
       ctx.save();
       ctx.rotate(Math.atan2(pr.vy, pr.vx));
