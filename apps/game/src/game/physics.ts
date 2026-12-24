@@ -1,4 +1,4 @@
-import { applyDamage, canAct } from "./combat";
+import { applyDamage, canAct, completeFighterTaunt } from "./combat";
 import {
   ARENA_MARGIN_X,
   ARENA_WIDTH,
@@ -48,6 +48,7 @@ export function updateFighter(
   }
   if (fighter.specialCooldown > 0) fighter.specialCooldown--;
   if (fighter.tauntCooldown > 0) fighter.tauntCooldown--;
+  if (fighter.passiveCooldown > 0) fighter.passiveCooldown--;
   if (fighter.dashCooldown > 0) fighter.dashCooldown--;
   if (fighter.dashTimer > 0) {
     fighter.dashTimer--;
@@ -78,9 +79,9 @@ export function updateFighter(
         state.tick - fighter.lastTapTick <= DOUBLE_TAP_WINDOW_TICKS
       ) {
         const isForward = tapDir === fighter.facing;
-        fighter.vx = tapDir * (isForward ? 12.2 : 10.6);
-        fighter.vy = isForward ? -4.2 : -5.4;
-        fighter.dashTimer = isForward ? 13 : 14;
+        fighter.vx = tapDir * (isForward ? 11.5 : 10.6);
+        fighter.vy = isForward ? 0 : -5.4;
+        fighter.dashTimer = isForward ? 11 : 14;
         fighter.dashCooldown = isForward ? 20 : 24;
         fighter.lastTapDir = 0;
         if (!isForward) {
@@ -129,6 +130,9 @@ export function updateFighter(
   } else if (state.phase === "round_end" && fighter.y >= GROUND_Y && fighter.state !== "ko") {
     fighter.vx *= 0.6;
     if (Math.abs(fighter.vx) < VELOCITY_STOP_EPSILON) fighter.vx = 0;
+  } else if (!fighter.isPlayer && fighter.state === "crouch" && fighter.y >= GROUND_Y) {
+    fighter.vx *= 0.65;
+    if (Math.abs(fighter.vx) < VELOCITY_STOP_EPSILON) fighter.vx = 0;
   }
 
   if (TIMED_STATES.includes(fighter.state)) {
@@ -155,7 +159,7 @@ export function updateFighter(
         const dy = Math.abs(other.y - fighter.y);
         const effectiveReach = melee.reach + Math.round(other.w * 0.45);
         const verticalTol = Math.max(melee.verticalTolerance, Math.round(other.h * 0.76));
-        if (dx > -16 && dx < effectiveReach && dy < verticalTol) {
+        if (other.invuln <= 0 && dx > -16 && dx < effectiveReach && dy < verticalTol) {
           fighter.hasHit = true;
           const dmg =
             fighter.furyTimer > 0
@@ -172,12 +176,17 @@ export function updateFighter(
             melee.isLow,
             playerInput,
             rng,
+            undefined,
+            { isOverhead: melee.isOverhead },
           );
         }
       }
     }
 
     if (fighter.stateTimer >= fighter.stateDur) {
+      if (fighter.state === "taunt") {
+        completeFighterTaunt(state, fighter, rng);
+      }
       fighter.state =
         fighter.y < GROUND_Y ? "jump" : fighter.isPlayer && playerInput.down ? "crouch" : "idle";
     }
@@ -214,7 +223,13 @@ export function separateFighters(state: GameState): void {
   if (Math.abs(dx) < minDist && Math.abs(state.p2.y - state.p1.y) < PUSH_VERTICAL_THRESHOLD) {
     const push = (minDist - Math.abs(dx)) / 2;
     const sign = dx >= 0 ? 1 : -1;
-    state.p1.x = Math.max(ARENA_MARGIN_X, state.p1.x - sign * push);
-    state.p2.x = Math.min(ARENA_WIDTH - ARENA_MARGIN_X, state.p2.x + sign * push);
+    state.p1.x = Math.max(
+      ARENA_MARGIN_X,
+      Math.min(ARENA_WIDTH - ARENA_MARGIN_X, state.p1.x - sign * push),
+    );
+    state.p2.x = Math.max(
+      ARENA_MARGIN_X,
+      Math.min(ARENA_WIDTH - ARENA_MARGIN_X, state.p2.x + sign * push),
+    );
   }
 }

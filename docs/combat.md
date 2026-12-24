@@ -20,28 +20,34 @@ Hitboxes, duração dos golpes, alcance, dano, knockback, chip damage e altura d
 
 Os arquétipos definem o perfil da IA e são exibidos ao jogador com nomes satíricos: `shoto` (**SHOTO**), `rushdown` (**GENTE RUIM**), `zoner` (**ZONER**), `grappler` (**TAPORRA**), `footsies` (**RASTEIRO**), `mixup` (**DOIDÃO**), `bait_punish` (**BAITEIRO**), `pixie` (**PENTELHO**), `trapper` (**SACANA**), `big_body` (**INSUPORTÁVEL**) e `frouxo` (**FROUXO**).
 
-## Defesa (Hold-Back-to-Block) e Feedback de Impacto
+## Defesa (Hold-Back-to-Block), Overhead e Feedback de Impacto
 
-- Segurar para trás em pé defende golpes altos e médios; segurar abaixado + para trás defende golpes baixos (`crouch_punch`, `crouch_kick`, ondas de choque e manada).
-- Golpe defendido aplica o `chipRatio` do porte do atacante (mínimo `1`, nunca derruba abaixo de `1 HP`), aplica `45%` do knockback e concede `+6` de barra ao defensor e `+4` ao atacante.
+- Segurar para trás em pé defende golpes altos, médios e **overheads** (`jump_kick`).
+- Segurar abaixado + para trás defende golpes baixos (`crouch_punch`, `crouch_kick`, ondas de choque baixas e manada), mas **é quebrado por voadoras (`jump_kick` overhead)** e por **agarrões de comando (`unblockable`)**.
+- Golpe defendido aplica o `chipRatio` do porte do atacante (mínimo `1`, nunca derruba abaixo de `1 HP`), aplica `hitstop = 3`, `45%` do knockback e concede `+4` de barra ao defensor e `+2` ao atacante (`0` se vier de Ultimate).
+- **Projectile Clash:** projéteis normais de lados opostos se anulam no ar (`CLASH!`); projéteis de Ultimate (`isSuper`) atravessam e destroem projéteis normais.
 - Partículas de impacto, `hitBursts`, popups numéricos (`-<dmg>`) e `"DEFENDEU! -<chip>"` nascem sempre na posição do defensor.
 
-## Golpes, barra, telegraphs e balões de fala
+## Golpes, Barra de Ultimate, Hyper Clash e Telegraphs
 
-- **Pedro Ivo:** Soco (`J`/`Z`, `↓+J` baixo), Chute (`K`/`X`, `↓+K` rasteira, `↑+K` voadora), Especial/Xingamento (`L`/`C`), Provocar (`T`, `+14` barra), Ultimate (`Espaço`/`U`/`V` com barra em `100`, exibido como keycap diretamente na barra de ULT).
-- **Dano base corpo a corpo:** soco `7` (`17` ticks), soco abaixado `7` (`15` ticks), rasteira `10`, chute/voadora `11` (`24` ticks). Em estado de fúria (`furyTimer > 0`), o dano aumenta `35%`.
-- **Telegraphs obrigatórios (`state.telegraphs`):** todos os ataques aéreos, projéteis fora da tela, investidas laterais (Mustang, Cacatua, manada, cavaleiro templário) e facadas diagonais desenham primeiro uma linha pontilhada animada (`scheduleTelegraphedProjectile` / `scheduleLaneTelegraph`) antes do impacto.
-- **Balões de fala nos cantos inferiores:** todas as falas de combate aparecem nos cantos inferiores esquerdo (`p1`) e direito (`p2`) com recorte do sprite; participações extras (`cameo`, `cockatoo`, `f50`) empilham acima do balão principal do oponente sem atropelá-lo.
+- **Pedro Ivo:** Soco (`J`/`Z`, `↓+J` baixo), Chute (`K`/`X`, `↓+K` rasteira, `↑+K` voadora overhead), Especial/Xingamento (`L`/`C`, cooldown `62` ticks, máximo `2` projéteis ativos), Provocar (`T`, cooldown `180` ticks, `+15` barra ao completar sem ser interrompido), Ultimate (`Espaço`/`U`/`V` com barra em `100`, cancelável a partir de golpes que conectaram ou especiais).
+- **Economia de barra (`MAX_METER = 100`):** hit leve `+6`, hit pesado `+9`, hit sofrido `+6`, defesa `+4`/`+2`. **Golpes de Ultimate dão `0` de barra ao atacante** e não existem multiplicadores nem regenerações ocultas.
+- **Taunt interrompível:** toda carga de barra/fúria via provocação (`Pedro +15`, `Grande Líder +28`, `Stalin-Vargas +24 + Fúria 4s`, demais `+14`) exibe barra de carregamento sobre a cabeça e só é entregue ao terminar a animação; bater durante a pose cancela o ganho (`TAUNT INTERROMPIDO!`).
+- **Super Freeze e Hyper Clash:** ativar Ultimate trava a arena durante o cut-in (`58` ticks) e concede `18` ticks de invulnerabilidade de ativação. Se o oponente com barra cheia apertar Ultimate durante o cut-in do rival, dispara **HYPER CLASH!!**: cancela a Ultimate com explosão simétrica, devolve `50%` de barra para ambos e retorna ao neutro.
+- **Especiais padronizados:** especiais de CPU têm `8` ticks de startup interrompível (`COUNTER!!`), cooldown de `76` ticks (leves) ou `108+` ticks (pesados/invocações/curas) e limite de `2` projéteis ativos por lutador.
+- **Telegraphs obrigatórios (`state.telegraphs`):** todos os ataques aéreos, projéteis fora da tela, investidas laterais e facadas diagonais desenham primeiro uma linha pontilhada animada antes do impacto.
+- **Balões de fala nos cantos inferiores:** falas de combate aparecem nos cantos inferiores (`p1` e `p2`); cameos (`cameo`, `cockatoo`, `f50`) empilham acima do balão principal do oponente.
+- **Indicadores visuais no HUD e sprite:** pílulas abaixo das barras exibem `FÚRIA +35%`, `CONGELADO`, `INVERTIDO` e `ESCUDO PRONTO / Ns`; lutadores exibem aura tracejada quando o escudo retórico está pronto e piscam durante invulnerabilidade.
 - **Partida:** melhor de 3 rounds (`2` vitórias), relógio de `99s` por round. Ao zerar o HP ocorre `K.O.!!` com `hitstop = 14`; ao zerar o tempo vence quem tiver mais HP.
 
 ## Mecânicas especiais de chefes e modo Hardcore
 
-- **Interferências do Grande Líder (exclusivo do modo Hardcore):** nas lutas do capítulo **Olavismo**, o Grande Líder pode disparar uma facada diagonal telegrafada pelas costas do Pedro Ivo; nas lutas do capítulo **Esquerdismo**, pode fortalecer a energia dos inimigos via diálogo/chat (sem entrar fisicamente na arena).
-- **W.O. do Capitão Burnout:** ele recua e defende sem atacar enquanto a Cacatua aparece nos balões pedindo paz. Ao acionar o evento, o Grande Líder entra na arena gritando `"SECTÁRIO!!"`, dispara chuva de facas nas costas do Capitão Burnout (zerando o HP dele durante a cutscene de `510` ticks / `8,5s` sincronizada com `wo_sectario.mp3`), o Capitão se rende e a campanha avança.
-- **Rachar Tudo (Grande Líder):** o Grande Líder carrega barra `1.75×` mais rápido e prioriza rachar a tela ao meio com separação visual das duas metades e aberração cromática. O racha inverte esquerda/direita imediatamente, bloqueia Xingar e Ultimate do Pedro Ivo enquanto ativo e abre um QTE com barra de progresso de `95` ticks exigindo `4` toques em soco ou ultimate (`J`/`Z`/`Espaço`, controle ou touch). Completar anula o racha e contra-ataca com `12` de dano; falhar causa `14` de dano e mantém controles invertidos por `240` ticks (`4s`).
-- **Passivas de contra-ataque/bloqueio:** Brasão de Armas (`NÃO EXISTIU!`), O Crepe (`AUTOCRÍTICA PREVENTIVA!`), Pikachu do Grande Líder (`PUREZA REVOLUCIONÁRIA!`) e Pescador da MMT (`ADULTO NA SALA!`) possuem chance de anular/bloquear golpes pesados e ganhar barra de Ultimate.
-- **Mini Burnout (Pikachu do Grande Líder):** especial que invoca um mini Capitão Burnout na arena para tomar facada nas costas, concedendo `+26 ULT`, `+12 HP` e fúria ao Pikachu.
-- **Banimento para Sibéria (Stalin-Vargas):** projétil de gelo que congela o alvo por `85` ticks caso acerte sem defesa.
+- **Interferências do Grande Líder (exclusivo do modo Hardcore):** nas lutas do capítulo **Olavismo**, o Grande Líder pode disparar uma facada diagonal telegrafada pelas costas do Pedro Ivo; nas lutas do capítulo **Esquerdismo**, pode fortalecer a energia dos inimigos (`+18 ULT`, `+8 HP`, fúria `2,5s`) via diálogo/chat.
+- **W.O. do Capitão Burnout:** ele recua e defende sem atacar enquanto a Cacatua aparece nos balões pedindo paz. Ao acionar o evento, o Grande Líder entra na arena gritando `"SECTÁRIO!!"`, dispara chuva de facas nas costas do Capitão Burnout durante a cutscene de `510` ticks (`8,5s` sincronizada com `wo_sectario.mp3`), o Capitão se rende e a campanha avança.
+- **Rachar Tudo (Grande Líder):** o racha parte a tela em duas metades com aberração cromática, inverte esquerda/direita imediatamente, bloqueia Xingar e Ultimate do Pedro Ivo e abre um QTE com barra de progresso de `95` ticks exigindo `4` toques em soco ou ultimate (`J`/`Z`/`Espaço`, controle ou touch). Completar anula o racha e contra-ataca com `12` de dano; falhar causa `14` de dano e mantém controles invertidos por `240` ticks (`4s`).
+- **Escudo de Retórica recarregável (`7s`, zero RNG):** Brasão de Armas (`NÃO EXISTIU!`), O Crepe (`AUTOCRÍTICA PREVENTIVA!`), Pikachu do Grande Líder (`PUREZA REVOLUCIONÁRIA!`) e Pescador da MMT (`ADULTO NA SALA!`) bloqueiam deterministicamente 1 golpe forte não-Ultimate enquanto em guarda, ganham `+10 ULT` e entram em recarga visível de `420` ticks (`7s`).
+- **Mini Burnout interrompível (Pikachu do Grande Líder):** especial que invoca um mini Capitão Burnout para tomar facada nas costas (`+18 ULT`, `+8 HP`, fúria `2,5s`); acertar o Pikachu antes da facada cancela o bônus (`FACADA INTERROMPIDA!`).
+- **Expurgo Ideológico e Sibéria (Stalin-Vargas):** a curta distância aplica agarrão de comando indefensável (`16` de dano); à distância dispara raio de gelo (`48` ticks / `0,8s` de congelamento, sem freeze-lock).
 
 ## Modo Briga de Rua — Vale do Nilo (Beat 'em Up 2.5D)
 

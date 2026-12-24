@@ -1,16 +1,26 @@
-import { ARENA_WIDTH, GROUND_Y } from "./constants";
+import { applyDamage } from "./combat";
+import {
+  ARENA_WIDTH,
+  GROUND_Y,
+  MAX_ACTIVE_SPECIAL_PROJECTILES,
+  SPECIAL_HEAVY_COOLDOWN_TICKS,
+  SPECIAL_LIGHT_COOLDOWN_TICKS,
+  SPECIAL_STARTUP_TICKS,
+} from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
 import { PEDRO_RANTS } from "./roster";
 import {
   addFloatingText,
   addSpeech,
+  getOpponentFighter,
   pickRandom,
   scheduleAction,
   scheduleLaneTelegraph,
+  scheduleTelegraphedProjectile,
   spawnAfterimage,
   spawnParticles,
 } from "./state";
-import type { Fighter, GameState, Rng } from "./types";
+import type { Fighter, FighterSide, GameState, Rng } from "./types";
 
 const GRANDE_LIDER_ACCUSATIONS = [
   "CARL SCHMITT É GIGANTE!",
@@ -53,14 +63,37 @@ const PAVANATON_COIN_LINES = [
   "MOEDA DO FARAÓ!",
 ] as const;
 
+const PLAYER_SPECIAL_COOLDOWN_TICKS = 62;
+const NEUTRAL_DIR = { left: false, right: false, up: false, down: false } as const;
+
+export function countActiveSpecialProjectiles(
+  state: Readonly<GameState>,
+  owner: FighterSide,
+): number {
+  let count = 0;
+  for (const pr of state.projectiles) {
+    if (pr.owner === owner && !pr.isSuper && pr.dmg > 0) count++;
+  }
+  return count;
+}
+
 export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rng): void {
   if (fighter.specialCooldown > 0) return;
+
+  if (countActiveSpecialProjectiles(state, fighter.side) >= MAX_ACTIVE_SPECIAL_PROJECTILES) {
+    if (fighter.isPlayer) {
+      addFloatingText(state, fighter.x, fighter.y - 166, "AGUARDE O PROJÉTIL!", "#94a3b8", 13);
+    }
+    return;
+  }
 
   fighter.state = "special";
   fighter.stateTimer = 0;
   fighter.stateDur = 28;
   fighter.hasHit = false;
-  fighter.specialCooldown = 46;
+  fighter.specialCooldown = fighter.isPlayer
+    ? PLAYER_SPECIAL_COOLDOWN_TICKS
+    : SPECIAL_LIGHT_COOLDOWN_TICKS;
   spawnAfterimage(state, fighter);
 
   if (fighter.isPlayer) {
@@ -87,12 +120,45 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
     return;
   }
 
+  emitSfx(state, "whiff");
+  scheduleAction(state, SPECIAL_STARTUP_TICKS, {
+    kind: "execute_special",
+    owner: fighter.side,
+  });
+}
+
+export function executePendingSpecial(state: GameState, fighter: Fighter, rng: Rng): void {
   const opp = fighter.opp;
   if (!opp) return;
 
-  addSpeech(state, fighter.side, opp.specialName, "#fff", opp.color);
+  const target = getOpponentFighter(state, fighter.side);
+  const dist = Math.abs(target.x - fighter.x);
 
   if (opp.specialType === "jet") {
+    if (dist < 240 && rng() < 0.58) {
+      fighter.vx = fighter.facing * 12.2;
+      spawnAfterimage(state, fighter);
+      addSpeech(state, fighter.side, "MOGGADO!! BASED!!", "#fff", "#dc2626", 85);
+      emitSfx(state, "special");
+      state.shockwaves.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 42,
+        y: GROUND_Y,
+        r: 18,
+        maxR: 165,
+        hasHit: false,
+        dmg: 10,
+      });
+      spawnParticles(state, rng, fighter.x + fighter.facing * 24, GROUND_Y - 12, "#ef4444", 16, 6);
+      emitChat(state, '🧱 TIJOLO METEU AVANÇO RUSHDOWN "MOGGADO!!"', {
+        name: "tijolo_da_revolucao",
+        color: "#ef4444",
+      });
+      return;
+    }
+
+    fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
+    addSpeech(state, fighter.side, opp.specialName, "#fff", opp.color);
     emitSfx(state, "jet");
     const f50Lines = [
       "BASED!! RADAR TRAVADO!!",
@@ -130,22 +196,53 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
 
   if (opp.specialType === "f50_missiles") {
     emitSfx(state, "jet");
-    for (const mi of [0, 1]) {
-      scheduleAction(state, mi * 8, {
-        kind: "spawn_projectile",
-        projectile: {
+    if (rng() < 0.58) {
+      addSpeech(state, fighter.side, "MÍSSEIS F-50!", "#fff", opp.color);
+      for (const mi of [0, 1]) {
+        scheduleAction(state, mi * 8, {
+          kind: "spawn_projectile",
+          projectile: {
+            owner: fighter.side,
+            x: fighter.x + fighter.facing * 54,
+            y: fighter.y - 68 - mi * 34,
+            vx: fighter.facing * (10.2 + mi * 1.2),
+            vy: 0,
+            w: 64,
+            h: 22,
+            dmg: 9,
+            text: "F-50",
+            kind: "hmissile",
+            life: 95,
+          },
+        });
+      }
+    } else {
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
+      addSpeech(state, fighter.side, "RADAR TRAVADO!! BOMBA AÉREA!!", "#fff", "#0284c7", 90);
+      const dropX = Math.max(96, Math.min(ARENA_WIDTH - 96, target.x + (rng() * 60 - 30)));
+      scheduleTelegraphedProjectile(
+        state,
+        0,
+        24,
+        {
           owner: fighter.side,
-          x: fighter.x + fighter.facing * 54,
-          y: fighter.y - 68 - mi * 34,
-          vx: fighter.facing * (10.2 + mi * 1.2),
-          vy: 0,
-          w: 64,
-          h: 22,
-          dmg: 9,
-          text: "F-50",
-          kind: "hmissile",
-          life: 95,
+          x: dropX,
+          y: -24,
+          vx: 0,
+          vy: 8.8,
+          w: 30,
+          h: 42,
+          dmg: 12,
+          text: "BASED!",
+          kind: "missile",
+          life: 84,
         },
+        "#38bdf8",
+        "whiff",
+      );
+      emitChat(state, "✈️ CAÇA F-50 TRAVOU RADAR E SOLTOU BOMBA TELEGRAFADA!!", {
+        name: "caca_f50_proletario",
+        color: "#38bdf8",
       });
     }
     return;
@@ -160,13 +257,15 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         owner: fighter.side,
         x: fighter.x + fighter.facing * 54,
         y: fighter.y - 84,
-        vx: fighter.facing * 8.4,
+        vx: fighter.facing * 8.0,
         vy: 0,
-        drag: 0.962,
-        drainMeter: 12,
+        drag: 0.96,
+        drainMeter: 10,
+        drainLabel: "GLOBALISTA! -ULT",
+        drainColor: "#c084fc",
         w: 112,
         h: 54,
-        dmg: 11,
+        dmg: 10,
         text: conspiracy,
         kind: "pipe_smoke",
         life: 125,
@@ -176,6 +275,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         color: "#a8a29e",
       });
     } else {
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
       addSpeech(state, fighter.side, "VOCÊ É UM ANALFABETO FUNCIONAL!!", "#f5f5f4", "#581c87", 95);
       emitSfx(state, "thunder");
       state.shake = 10;
@@ -200,7 +300,9 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         hasHit: false,
         color: "#a855f7",
         dmg: 10,
-        drainMeter: 14,
+        drainMeter: 12,
+        drainLabel: "ANALFABETO! -ULT",
+        drainColor: "#c084fc",
       });
       spawnParticles(state, rng, fighter.x, fighter.y - 90, "#a855f7", 18, 6.5);
       emitChat(state, '💀 VELHO FASCISTA BERROU: "VOCÊ É UM ANALFABETO FUNCIONAL!!" (-PISTOLA)', {
@@ -213,6 +315,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
 
   if (opp.specialType === "fake_mustang") {
     if (rng() < 0.5) {
+      fighter.specialCooldown = 92;
       const label = pickRandom(NANDO_MUSTANG_LINES, rng);
       addSpeech(state, fighter.side, label, "#fef08a", "#78350f");
       emitSfx(state, "jet");
@@ -292,6 +395,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         life: 115,
       });
     } else {
+      fighter.specialCooldown = 96;
       const offsets = [
         { dx: 54, dy: -116 },
         { dx: 34, dy: -66 },
@@ -323,6 +427,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
   if (opp.specialType === "templar_lore") {
     emitSfx(state, "special");
     if (rng() < 0.55) {
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
       addSpeech(state, fighter.side, "FONTE: CONFIA NO PAI!!", "#fef9c3", "#991b1b", 95);
       scheduleLaneTelegraph(state, 0, 20, fighter.facing < 0, GROUND_Y - 54, "#facc15", {
         kind: "spawn_stampede",
@@ -354,7 +459,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         color: "#ef4444",
       });
     } else {
-      fighter.meter = Math.min(100, fighter.meter + 8);
+      fighter.specialCooldown = 96;
       addSpeech(state, fighter.side, "FONTE: CONFIA NO PAI!!", "#fef9c3", "#7f1d1d", 95);
       const citations = ["FONTE: CONFIA!", "IMPÉRIO!", "MITOLOGIA!"] as const;
       for (let i = 0; i < citations.length; i++) {
@@ -387,7 +492,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
 
   if (opp.specialType === "crepe_tactic") {
     const roll = rng();
-    if (roll < 0.38) {
+    if (roll < 0.4) {
       const crepeLines = [
         "O GRANDE LÍDER JÁ EXPLICOU ISSO, COMPANHEIRO!!",
         "GRANDE LÍDER, VOCÊ É A CONSCIÊNCIA CRÍTICA DO NOSSO TEMPO!!",
@@ -420,8 +525,8 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         name: "fred_crepe",
         color: "#f59e0b",
       });
-    } else if (roll < 0.7) {
-      fighter.meter = Math.min(100, fighter.meter + 12);
+    } else if (roll < 0.72) {
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
       addSpeech(
         state,
         fighter.side,
@@ -436,11 +541,13 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         x: fighter.x + fighter.facing * 26,
         y: GROUND_Y,
         r: 22,
-        maxR: 240,
+        maxR: 230,
         hasHit: false,
         color: "#22c55e",
         dmg: 9,
-        drainMeter: 16,
+        drainMeter: 12,
+        drainLabel: "PASSADA DE PANO! -ULT",
+        drainColor: "#4ade80",
       });
       spawnParticles(state, rng, fighter.x, fighter.y - 88, "#facc15", 16, 6);
       spawnParticles(state, rng, fighter.x, fighter.y - 88, "#22c55e", 12, 5.5);
@@ -453,6 +560,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         },
       );
     } else {
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
       addSpeech(
         state,
         fighter.side,
@@ -487,7 +595,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
 
   if (opp.specialType === "pikachu_shock") {
     const roll = rng();
-    if (roll < 0.3) {
+    if (roll < 0.34) {
       const shockLines = [
         "FODA-SE SE TIROU MILHÕES DA FOME, COMPANHEIRO!!",
         "VOCÊ ERROU COMPLETAMENTE O TIMING!!",
@@ -519,7 +627,8 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         name: "historia_cabeluda",
         color: "#facc15",
       });
-    } else if (roll < 0.54) {
+    } else if (roll < 0.6) {
+      fighter.specialCooldown = 96;
       addSpeech(
         state,
         fighter.side,
@@ -561,8 +670,8 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         name: "historia_cabeluda",
         color: "#fde047",
       });
-    } else if (roll < 0.76) {
-      fighter.meter = Math.min(100, fighter.meter + 12);
+    } else if (roll < 0.82) {
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
       fighter.vx = -fighter.facing * 7.2;
       fighter.vy = -8.5;
       addSpeech(
@@ -579,11 +688,13 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         x: fighter.x + fighter.facing * 24,
         y: GROUND_Y,
         r: 22,
-        maxR: 235,
+        maxR: 225,
         hasHit: false,
         color: "#facc15",
         dmg: 9,
-        drainMeter: 12,
+        drainMeter: 10,
+        drainLabel: "DESEMBARQUE! -ULT",
+        drainColor: "#facc15",
       });
       spawnParticles(state, rng, fighter.x, fighter.y - 82, "#facc15", 20, 7);
       spawnParticles(state, rng, fighter.x, fighter.y - 82, "#38bdf8", 12, 6);
@@ -596,6 +707,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         },
       );
     } else {
+      fighter.specialCooldown = 124;
       const gagX = Math.max(76, Math.min(ARENA_WIDTH - 76, fighter.x - fighter.facing * 94));
       state.burnoutGag = {
         x: gagX,
@@ -624,7 +736,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
       );
       emitChat(
         state,
-        "🔪⚡ PIKACHU DO LÍDER ESFAQUEOU UM MINI CAP. BURNOUT NAS COSTAS PRA INFLAR O EGO!! (+ULT / +FÚRIA)",
+        "🔪⚡ PIKACHU DO LÍDER CHAMOU MINI BURNOUT! BATA NO PIKACHU PRA INTERROMPER!",
         {
           name: "historia_cabeluda",
           color: "#facc15",
@@ -636,7 +748,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
 
   if (opp.specialType === "mmt_fishing") {
     const roll = rng();
-    if (roll < 0.36) {
+    if (roll < 0.42) {
       const fishLines = [
         "ENTRE ESSES DOIS? EU SOU UM HOMEM ADULTO — EU VOU PESCAR!!",
         "HADDAD É NEOLIBERAL!! NÃO TEM DIFERENÇA SUBSTANCIAL!!",
@@ -669,9 +781,20 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         name: "policial_bom_mmt",
         color: "#38bdf8",
       });
-    } else if (roll < 0.68) {
-      fighter.hp = Math.min(fighter.maxHp, fighter.hp + 10);
-      fighter.meter = Math.min(100, fighter.meter + 14);
+    } else if (roll < 0.72) {
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
+      const heal = Math.min(6, fighter.maxHp - fighter.hp);
+      if (heal > 0) {
+        fighter.hp += heal;
+        addFloatingText(
+          state,
+          fighter.x,
+          fighter.y - 178,
+          `VÍDEO NA SEQUÊNCIA +${heal} HP`,
+          "#38bdf8",
+          15,
+        );
+      }
       addSpeech(
         state,
         "cameo",
@@ -694,23 +817,26 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         x: fighter.x + fighter.facing * 26,
         y: GROUND_Y,
         r: 22,
-        maxR: 250,
+        maxR: 235,
         hasHit: false,
         color: "#38bdf8",
         dmg: 10,
-        drainMeter: 14,
+        drainMeter: 10,
+        drainLabel: "CONTEXTUALIZANDO! -ULT",
+        drainColor: "#38bdf8",
       });
       spawnParticles(state, rng, fighter.x, fighter.y - 88, "#38bdf8", 18, 6);
       spawnParticles(state, rng, fighter.x, fighter.y - 88, "#facc15", 10, 5);
       emitChat(
         state,
-        "🎬🎣 PESCADOR DA MMT GRAVOU VÍDEO NA SEQUÊNCIA PASSANDO PANO PRO GRANDE LÍDER!! (+10 HP / -PISTOLA)",
+        "🎬🎣 PESCADOR DA MMT GRAVOU VÍDEO NA SEQUÊNCIA PASSANDO PANO PRO GRANDE LÍDER!! (+6 HP)",
         {
           name: "policial_bom_mmt",
           color: "#38bdf8",
         },
       );
     } else {
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
       const shout = "SOU O ADULTO NA SALA!! VAMOS APAZIGUAR E IR PESCAR!!";
       addSpeech(
         state,
@@ -728,8 +854,9 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
           owner: fighter.side,
           x: fighter.facing < 0 ? ARENA_WIDTH + 110 : -110,
           y: GROUND_Y - 125,
-          vx: fighter.facing * 9.4,
+          vx: fighter.facing * 9.0,
           shout,
+          dmg: 11,
           hasHit: false,
         },
       });
@@ -765,6 +892,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         });
       }
     } else {
+      fighter.specialCooldown = 96;
       addSpeech(state, fighter.side, "PANFLETAGEM DO DCE!!", "#fff", "#be123c");
       for (let i = 0; i < 3; i++) {
         scheduleAction(state, i * 6, {
@@ -808,6 +936,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         life: 92,
       });
     } else {
+      fighter.specialCooldown = 92;
       addSpeech(state, fighter.side, "SPAM NO X!! L + RATIO + UwU!!", "#f5d0fe", "#6b21a8");
       const tags = ["L!", "RATIO!", "UWU!"] as const;
       for (let i = 0; i < tags.length; i++) {
@@ -834,8 +963,30 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
   }
 
   if (opp.specialType === "sectario_wave") {
+    if (dist < 245 && rng() < 0.55) {
+      fighter.vx = fighter.facing * 11.4;
+      spawnAfterimage(state, fighter);
+      addSpeech(state, fighter.side, "RACHE IMEDIATAMENTE!!", "#fff", "#991b1b", 90);
+      emitSfx(state, "crack");
+      state.shockwaves.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 44,
+        y: GROUND_Y,
+        r: 20,
+        maxR: 185,
+        hasHit: false,
+        color: "#dc2626",
+        dmg: 11,
+      });
+      spawnParticles(state, rng, fighter.x + fighter.facing * 32, GROUND_Y - 16, "#ef4444", 18, 7);
+      emitChat(state, '💪 GRANDE LÍDER METEU AVANÇO "RACHE IMEDIATAMENTE!!"', {
+        name: "grande_lider_oficial",
+        color: "#ef4444",
+      });
+      return;
+    }
+
     const accusation = pickRandom(GRANDE_LIDER_ACCUSATIONS, rng);
-    fighter.meter = Math.min(100, fighter.meter + 10);
     addSpeech(state, fighter.side, accusation, "#fff", "#991b1b");
     emitSfx(state, "thunder");
     state.projectiles.push({
@@ -859,7 +1010,42 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
   }
 
   if (opp.specialType === "siberia") {
-    if (rng() < 0.52) {
+    if (dist < 165 && target.y >= GROUND_Y - 40) {
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
+      fighter.vx = fighter.facing * 7.5;
+      addSpeech(
+        state,
+        fighter.side,
+        "EXPURGO IDEOLÓGICO!! ASSINA O PROJETO NACIONAL!!",
+        "#fef08a",
+        "#7f1d1d",
+        105,
+      );
+      emitSfx(state, "crack");
+      spawnParticles(state, rng, target.x, target.y - 88, "#f97316", 22, 7.5);
+      applyDamage(
+        state,
+        fighter,
+        target,
+        16,
+        11.5,
+        -7.2,
+        true,
+        false,
+        NEUTRAL_DIR,
+        rng,
+        undefined,
+        { unblockable: true },
+      );
+      emitChat(state, "🏛️ STALIN-VARGAS APLICOU EXPURGO IDEOLÓGICO (AGARRÃO QUEBRA-DEFESA!!)", {
+        name: "projeto_nacional_v47",
+        color: "#f97316",
+      });
+      return;
+    }
+
+    if (rng() < 0.54) {
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
       addSpeech(
         state,
         fighter.side,
@@ -887,6 +1073,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         color: "#84cc16",
       });
     } else {
+      fighter.specialCooldown = 118;
       addSpeech(
         state,
         fighter.side,

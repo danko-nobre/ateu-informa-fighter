@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { triggerAction } from "./actions";
 import { applyDamage, handleScreenCrackQteInput } from "./combat";
-import { MAX_METER, PLAYER_WALK_SPEED, QTE_INVERTED_TICKS } from "./constants";
+import {
+  MAX_METER,
+  PASSIVE_SHIELD_COOLDOWN_TICKS,
+  PLAYER_WALK_SPEED,
+  QTE_INVERTED_TICKS,
+  SPECIAL_STARTUP_TICKS,
+  SUPER_CLASH_REFUND_METER,
+} from "./constants";
 import { getFighterMeleeSpec, SIZE_CLASS_SPECS } from "./frame-data";
 import { startMatch } from "./match";
 import { ARCADE_CHAPTERS, getOpponentIndexById, OPPONENTS } from "./roster";
@@ -183,12 +190,15 @@ describe("combat rules", () => {
     const state = createFightState(getOpponentIndexById("velho_fascista"));
     expect(state.p2.opp?.id).toBe("velho_fascista");
     triggerAction(state, state.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(state, NEUTRAL_INPUT, () => 0.2);
     expect(state.projectiles.some((pr) => pr.kind === "pipe_smoke")).toBe(true);
 
+    state.projectiles.length = 0;
     state.p2.state = "idle";
     state.p2.specialCooldown = 0;
     state.p2.hp = 60;
     triggerAction(state, state.p2, "special", NEUTRAL_INPUT, () => 0.9);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(state, NEUTRAL_INPUT, () => 0.9);
     expect(state.shockwaves.length).toBeGreaterThan(0);
     expect(state.p2.hp).toBeGreaterThan(60);
 
@@ -209,14 +219,15 @@ describe("combat rules", () => {
     const state = createFightState(getOpponentIndexById("nando_duo"));
     expect(state.p2.opp?.id).toBe("nando_duo");
     triggerAction(state, state.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(state, NEUTRAL_INPUT, () => 0.2);
     expect(state.projectiles.some((pr) => pr.kind === "fake_mustang")).toBe(true);
 
     state.projectiles.length = 0;
     state.p2.state = "idle";
     state.p2.specialCooldown = 0;
     triggerAction(state, state.p2, "special", NEUTRAL_INPUT, () => 0.8);
-    for (let i = 0; i < 12; i++) {
-      stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS + 12; i++) {
+      stepGame(state, NEUTRAL_INPUT, () => 0.8);
     }
     expect(state.projectiles.some((pr) => pr.kind === "guitar_note")).toBe(true);
 
@@ -241,7 +252,8 @@ describe("combat rules", () => {
   it("differentiates Krupskaia, Stalin Kawaii, and Pavanaton specials and ultimates", () => {
     const krupskaia = createFightState(getOpponentIndexById("krupskaia"));
     triggerAction(krupskaia, krupskaia.p2, "special", NEUTRAL_INPUT, () => 0.2);
-    for (let i = 0; i < 12; i++) stepGame(krupskaia, NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS + 12; i++)
+      stepGame(krupskaia, NEUTRAL_INPUT, () => 0.2);
     expect(krupskaia.projectiles.some((pr) => pr.kind === "mega_wave")).toBe(true);
 
     krupskaia.projectiles.length = 0;
@@ -258,6 +270,7 @@ describe("combat rules", () => {
 
     const stalin = createFightState(getOpponentIndexById("stalin_kawaii"));
     triggerAction(stalin, stalin.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(stalin, NEUTRAL_INPUT, () => 0.2);
     expect(stalin.projectiles.some((pr) => pr.kind === "rgb_keyboard")).toBe(true);
     stalin.p2.state = "idle";
     stalin.p2.meter = MAX_METER;
@@ -266,6 +279,7 @@ describe("combat rules", () => {
 
     const pav = createFightState(getOpponentIndexById("pavanaton"));
     triggerAction(pav, pav.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(pav, NEUTRAL_INPUT, () => 0.2);
     expect(
       pav.projectiles.some((pr) => pr.kind === "golden_coin" && (pr.bouncesLeft ?? 0) > 0),
     ).toBe(true);
@@ -277,12 +291,15 @@ describe("combat rules", () => {
 
     const brasao = createFightState(getOpponentIndexById("brasao_armas"));
     const hpBefore = brasao.p2.hp;
-    applyDamage(brasao, brasao.p1, brasao.p2, 12, 6, 0, true, false, NEUTRAL_INPUT, () => 0.05);
+    applyDamage(brasao, brasao.p1, brasao.p2, 12, 6, 0, true, false, NEUTRAL_INPUT, FIXED_RNG);
     expect(brasao.p2.hp).toBe(hpBefore);
+    expect(brasao.p2.passiveCooldown).toBe(PASSIVE_SHIELD_COOLDOWN_TICKS);
     expect(brasao.p2.meter).toBeGreaterThan(0);
 
+    brasao.hitstop = 0;
     brasao.p2.state = "idle";
     triggerAction(brasao, brasao.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(brasao, NEUTRAL_INPUT, () => 0.2);
     expect(brasao.telegraphs.length).toBeGreaterThan(0);
     expect(brasao.projectiles.some((pr) => pr.kind === "templar_tome")).toBe(true);
     for (let i = 0; i < 22; i++) stepGame(brasao, NEUTRAL_INPUT, FIXED_RNG);
@@ -297,6 +314,7 @@ describe("combat rules", () => {
 
     const crepe = createFightState(getOpponentIndexById("crepe"));
     triggerAction(crepe, crepe.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(crepe, NEUTRAL_INPUT, () => 0.2);
     expect(crepe.projectiles.some((pr) => pr.kind === "crepe_scroll")).toBe(true);
     crepe.p2.state = "idle";
     crepe.p2.meter = MAX_METER;
@@ -309,6 +327,7 @@ describe("combat rules", () => {
 
     const gaiofato = createFightState(getOpponentIndexById("gaiofato"));
     triggerAction(gaiofato, gaiofato.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(gaiofato, NEUTRAL_INPUT, () => 0.2);
     expect(gaiofato.projectiles.some((pr) => pr.kind === "shock_bolt")).toBe(true);
     gaiofato.p2.state = "idle";
     gaiofato.p2.meter = MAX_METER;
@@ -319,6 +338,7 @@ describe("combat rules", () => {
 
     const pescador = createFightState(getOpponentIndexById("pescador_mmt"));
     triggerAction(pescador, pescador.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(pescador, NEUTRAL_INPUT, () => 0.2);
     expect(pescador.projectiles.some((pr) => pr.kind === "fishing_hook")).toBe(true);
     pescador.p2.state = "idle";
     pescador.p2.meter = MAX_METER;
@@ -478,12 +498,15 @@ describe("combat rules", () => {
     esquerdismo.p2.meter = 0;
     stepGame(esquerdismo, NEUTRAL_INPUT, () => 0.1);
     expect(esquerdismo.cameoLider).toBeNull();
-    expect(esquerdismo.p2.meter).toBeGreaterThanOrEqual(26);
+    expect(esquerdismo.p2.meter).toBeGreaterThanOrEqual(18);
     expect(esquerdismo.p2.furyTimer).toBeGreaterThan(0);
     expect(esquerdismo.speechBubbles.some((b) => b.target === "cameo")).toBe(true);
 
     const tijolo = createFightState(getOpponentIndexById("tijolo"));
+    tijolo.p2.x = 750;
+    tijolo.p1.x = 220;
     triggerAction(tijolo, tijolo.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(tijolo, NEUTRAL_INPUT, FIXED_RNG);
     expect(tijolo.speechBubbles.some((b) => b.target === "p2")).toBe(true);
     expect(tijolo.speechBubbles.some((b) => b.target === "f50")).toBe(true);
     expect(tijolo.telegraphs.length).toBeGreaterThan(0);
@@ -492,6 +515,159 @@ describe("combat rules", () => {
     triggerAction(tijolo, tijolo.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
     for (let i = 0; i < 65; i++) stepGame(tijolo, NEUTRAL_INPUT, FIXED_RNG);
     expect(tijolo.speechBubbles.some((b) => b.target === "cockatoo")).toBe(true);
+  });
+
+  it("cancels simultaneous ultimates with Hyper Clash and refunds 50% meter", () => {
+    const state = createFightState(getOpponentIndexById("pavanaton"));
+    state.p1.meter = MAX_METER;
+    state.p2.meter = MAX_METER;
+
+    triggerAction(state, state.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.superCutin?.fighterSide).toBe("p2");
+
+    triggerAction(state, state.p1, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.superCutin).toBeNull();
+    expect(state.p1.state).toBe("idle");
+    expect(state.p2.state).toBe("idle");
+    expect(state.p1.meter).toBe(SUPER_CLASH_REFUND_METER);
+    expect(state.p2.meter).toBe(SUPER_CLASH_REFUND_METER);
+    expect(state.announcerText).toBe("HYPER CLASH!!");
+  });
+
+  it("clashes normal projectiles against each other while super projectiles pierce through", () => {
+    const state = createFightState(getOpponentIndexById("pavanaton"));
+    state.projectiles.push(
+      {
+        owner: "p1",
+        x: 470,
+        y: 390,
+        vx: 9,
+        vy: 0,
+        w: 80,
+        h: 36,
+        dmg: 11,
+        text: "P1",
+        kind: "rant",
+        life: 60,
+      },
+      {
+        owner: "p2",
+        x: 485,
+        y: 390,
+        vx: -9,
+        vy: 0,
+        w: 80,
+        h: 36,
+        dmg: 11,
+        text: "P2",
+        kind: "golden_coin",
+        life: 60,
+      },
+    );
+    stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.projectiles).toHaveLength(0);
+
+    state.projectiles.push(
+      {
+        owner: "p1",
+        x: 470,
+        y: 390,
+        vx: 11,
+        vy: 0,
+        w: 112,
+        h: 46,
+        dmg: 14,
+        text: "BANIDO!",
+        kind: "ban",
+        isSuper: true,
+        life: 60,
+      },
+      {
+        owner: "p2",
+        x: 485,
+        y: 390,
+        vx: -9,
+        vy: 0,
+        w: 80,
+        h: 36,
+        dmg: 11,
+        text: "P2",
+        kind: "golden_coin",
+        life: 60,
+      },
+    );
+    stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.projectiles).toHaveLength(1);
+    expect(state.projectiles[0]?.kind).toBe("ban");
+  });
+
+  it("breaks crouch block with overhead attacks and grants zero attacker meter on super hits", () => {
+    const state = createFightState(getOpponentIndexById("pavanaton"));
+    const crouchBack: DirectionalInput = { left: true, right: false, up: false, down: true };
+    state.p1.state = "crouch";
+    const startHp = state.p1.hp;
+
+    applyDamage(
+      state,
+      state.p2,
+      state.p1,
+      11,
+      8,
+      0,
+      true,
+      false,
+      crouchBack,
+      FIXED_RNG,
+      undefined,
+      {
+        isOverhead: true,
+      },
+    );
+    expect(state.p1.hp).toBe(startHp - 11);
+    expect(state.p1.state).toBe("hurt");
+
+    state.p1.meter = 0;
+    state.p2.state = "idle";
+    applyDamage(
+      state,
+      state.p1,
+      state.p2,
+      14,
+      7,
+      0,
+      true,
+      false,
+      NEUTRAL_INPUT,
+      FIXED_RNG,
+      undefined,
+      {
+        fromSuper: true,
+      },
+    );
+    expect(state.p1.meter).toBe(0);
+  });
+
+  it("interrupts taunt meter charging when hit and lets Stalin-Vargas command grab through guard", () => {
+    const state = createFightState(getOpponentIndexById("grande_lider"));
+    state.p2.tauntCooldown = 0;
+    state.p2.meter = 0;
+    triggerAction(state, state.p2, "taunt", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p2.tauntMeterPending).toBeGreaterThan(0);
+    expect(state.p2.meter).toBe(0);
+
+    applyDamage(state, state.p1, state.p2, 7, 5, 0, false, false, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p2.tauntMeterPending).toBe(0);
+    expect(state.p2.meter).toBe(6);
+
+    const sv = createFightState(getOpponentIndexById("stalin_vargas"));
+    sv.p1.x = 400;
+    sv.p2.x = 500;
+    const holdBack: DirectionalInput = { left: true, right: false, up: false, down: true };
+    sv.p1.state = "crouch";
+    const p1Hp = sv.p1.hp;
+    triggerAction(sv, sv.p2, "special", holdBack, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(sv, holdBack, FIXED_RNG);
+    expect(sv.p1.hp).toBe(p1Hp - 16);
   });
 
   it("advances deterministically by tick in stepGame", () => {

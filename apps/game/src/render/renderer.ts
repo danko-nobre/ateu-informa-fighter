@@ -102,7 +102,11 @@ export function renderGame(
   }
 
   if (state.superCutin) {
-    drawSuperCutin(ctx, state.superCutin, state.tick, assets);
+    const playerCanClash =
+      state.superCutin.fighterSide === "p2" &&
+      state.p1.meter >= 100 &&
+      !(state.screenCrack && (state.screenCrack.timer > 0 || state.screenCrack.invertedTimer > 0));
+    drawSuperCutin(ctx, state.superCutin, state.tick, assets, playerCanClash);
   }
 
   if (state.announcerTimer > 0 && state.announcerText) {

@@ -1,8 +1,9 @@
 import { canAct, triggerBasicAction } from "./combat";
+import { MAX_METER } from "./constants";
 import { emitSfx } from "./events";
 import { triggerSpecialAction } from "./specials";
 import { addFloatingText } from "./state";
-import { triggerSuperAction } from "./supers";
+import { triggerSuperAction, triggerSuperClash } from "./supers";
 import type { ActionType, DirectionalInput, Fighter, GameState, Rng } from "./types";
 
 function isPlayerSilencedByCrack(state: Readonly<GameState>, fighter: Readonly<Fighter>): boolean {
@@ -10,12 +11,16 @@ function isPlayerSilencedByCrack(state: Readonly<GameState>, fighter: Readonly<F
   return Boolean(fighter.isPlayer && crack && (crack.timer > 0 || crack.invertedTimer > 0));
 }
 
-function canHitCancelInto(
+export function canHitCancelInto(
   state: Readonly<GameState>,
   fighter: Readonly<Fighter>,
   action: ActionType,
 ): boolean {
-  if (state.phase !== "fight" || !fighter.hasHit) return false;
+  if (state.phase !== "fight" || state.superCutin !== null) return false;
+  if (fighter.state === "special" && fighter.stateTimer >= 10) {
+    return action === "super" && fighter.meter >= MAX_METER;
+  }
+  if (!fighter.hasHit) return false;
   if (fighter.state === "punch" || fighter.state === "crouch_punch") {
     return action === "kick" || action === "special" || action === "super";
   }
@@ -36,6 +41,22 @@ export function triggerAction(
   playerInput: Readonly<DirectionalInput>,
   rng: Rng,
 ): void {
+  if (
+    action === "super" &&
+    state.phase === "fight" &&
+    state.superCutin !== null &&
+    state.superCutin.fighterSide !== fighter.side &&
+    fighter.meter >= MAX_METER
+  ) {
+    if (isPlayerSilencedByCrack(state, fighter)) {
+      emitSfx(state, "whiff");
+      addFloatingText(state, fighter.x, fighter.y - 172, "ULTIMATE BLOQUEADO!", "#ef4444", 16);
+      return;
+    }
+    triggerSuperClash(state, fighter, rng);
+    return;
+  }
+
   if (!canAct(state, fighter) && !canHitCancelInto(state, fighter, action)) return;
 
   if (action === "special") {

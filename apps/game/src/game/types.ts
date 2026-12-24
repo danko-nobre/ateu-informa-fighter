@@ -241,6 +241,9 @@ export interface Fighter {
   hasHit: boolean;
   specialCooldown: number;
   tauntCooldown: number;
+  passiveCooldown: number;
+  tauntMeterPending: number;
+  tauntFuryPending: number;
   comboCount: number;
   comboTimer: number;
   invuln: number;
@@ -268,8 +271,11 @@ export interface Projectile {
   baseY?: number;
   age?: number;
   drainMeter?: number;
+  drainLabel?: string;
+  drainColor?: string;
   shatterOnHit?: boolean;
   bouncesLeft?: number;
+  isSuper?: boolean;
   w: number;
   h: number;
   dmg: number;
@@ -401,6 +407,8 @@ export interface CockatooEntity {
   vx: number;
   shout: string;
   hasHit: boolean;
+  dmg?: number;
+  isSuper?: boolean;
 }
 
 export interface StampedeEntity {
@@ -410,6 +418,7 @@ export interface StampedeEntity {
   y: number;
   vx: number;
   hasHit: boolean;
+  isSuper?: boolean;
 }
 
 export interface ScreenCrack {
@@ -440,6 +449,9 @@ export interface ShockwaveEntity {
   color?: string;
   dmg?: number;
   drainMeter?: number;
+  drainLabel?: string;
+  drainColor?: string;
+  isSuper?: boolean;
 }
 
 export interface ConspiracyTendril {
@@ -470,11 +482,13 @@ export interface TankEntity {
   y: number;
   vx: number;
   hasHit: boolean;
+  isSuper?: boolean;
 }
 
 export type ScheduledAction =
   | { kind: "pedro_intro_reply" }
   | { kind: "stalin_vargas_shockwave"; owner: FighterSide }
+  | { kind: "execute_special"; owner: FighterSide }
   | { kind: "spawn_telegraph"; telegraph: TelegraphLine }
   | { kind: "spawn_projectile"; projectile: Projectile; sfx?: SfxId }
   | { kind: "spawn_stampede"; entry: StampedeEntity }

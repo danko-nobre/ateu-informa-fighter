@@ -1,9 +1,13 @@
 import {
   ARENA_WIDTH,
+  BLOCK_HITSTOP_TICKS,
   BLOCK_KNOCKBACK_RATIO,
   BLOCK_STUN_TICKS,
   GROUND_Y,
   MAX_METER,
+  PASSIVE_SHIELD_COOLDOWN_TICKS,
+  PASSIVE_SHIELD_METER_GAIN,
+  PLAYER_TAUNT_COOLDOWN_TICKS,
   WO_HP_THRESHOLD,
 } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
@@ -43,22 +47,68 @@ const GRANDE_LIDER_FLEX_LINES = [
   "TREINO E TEORIA, CAMARADA!",
 ] as const;
 
-const DIALECTICAL_EXCUSES = [
-  "É DIALÉTICA! +ULT",
-  "REVISIONISMO! +ULT",
-  "ENTREGUISTA! +ULT",
-  "DIVERGÊNCIA SECUNDÁRIA! +ULT",
-] as const;
-
 const SHOCKWAVE_DELAY_TICKS = 11;
-const GRANDE_LIDER_METER_MULT = 1.75;
 
-function getMeterMultiplier(fighter: Readonly<Fighter>): number {
-  return !fighter.isPlayer && fighter.opp?.id === "grande_lider" ? GRANDE_LIDER_METER_MULT : 1;
+const PASSIVE_SHIELD_CONFIG: Readonly<
+  Partial<
+    Record<
+      string,
+      {
+        readonly label: string;
+        readonly speech: string;
+        readonly textColor: string;
+        readonly bgColor: string;
+        readonly particleColor: string;
+        readonly sfx: "block" | "thunder";
+      }
+    >
+  >
+> = {
+  brasao_armas: {
+    label: "NÃO EXISTIU! (+ULT)",
+    speech: "NÃO EXISTIU!! FONTE: CONFIA NO PAI!!",
+    textColor: "#fef9c3",
+    bgColor: "#991b1b",
+    particleColor: "#facc15",
+    sfx: "block",
+  },
+  crepe: {
+    label: "AUTOCRÍTICA PREVENTIVA!",
+    speech: "GRANDE LÍDER, SE EU ERREI, DESDE JÁ ME RETRATO!!",
+    textColor: "#fef3c7",
+    bgColor: "#92400e",
+    particleColor: "#f59e0b",
+    sfx: "block",
+  },
+  gaiofato: {
+    label: "PUREZA REVOLUCIONÁRIA!",
+    speech: "ISSO É CONCILIAÇÃO DE CLASSES!! VOCÊS SE VENDERAM!!",
+    textColor: "#111",
+    bgColor: "#facc15",
+    particleColor: "#facc15",
+    sfx: "thunder",
+  },
+  pescador_mmt: {
+    label: "ADULTO NA SALA!",
+    speech: "CALMA, VOCÊS ESTÃO MUITO EMOCIONADOS!! VAMOS TER MATURIDADE!!",
+    textColor: "#e0f2fe",
+    bgColor: "#0369a1",
+    particleColor: "#38bdf8",
+    sfx: "block",
+  },
+};
+
+export function hasPassiveShield(fighter: Readonly<Fighter>): boolean {
+  return Boolean(!fighter.isPlayer && fighter.opp && PASSIVE_SHIELD_CONFIG[fighter.opp.id]);
 }
 
 export function canAct(state: Readonly<GameState>, fighter: Readonly<Fighter>): boolean {
-  return state.phase === "fight" && ACTABLE_STATES.includes(fighter.state);
+  return (
+    state.phase === "fight" &&
+    state.superCutin === null &&
+    state.hitstop <= 0 &&
+    ACTABLE_STATES.includes(fighter.state)
+  );
 }
 
 function isHoldingBack(fighter: Readonly<Fighter>, input: Readonly<DirectionalInput>): boolean {
@@ -162,27 +212,39 @@ export function triggerBasicAction(
     return;
   }
 
-  if (!fighter.isPlayer && fighter.tauntCooldown > 0) return;
+  if (fighter.tauntCooldown > 0) {
+    if (fighter.isPlayer) {
+      addFloatingText(state, fighter.x, fighter.y - 166, "AGUARDE PRA PROVOCAR!", "#94a3b8", 13);
+    }
+    return;
+  }
 
   const oppId = fighter.opp?.id;
   fighter.state = "taunt";
   fighter.stateTimer = 0;
-  fighter.stateDur = oppId === "grande_lider" || oppId === "stalin_vargas" ? 54 : 32;
-  fighter.tauntCooldown = oppId === "grande_lider" ? 360 : oppId === "stalin_vargas" ? 480 : 240;
+  fighter.stateDur = oppId === "grande_lider" || oppId === "stalin_vargas" ? 54 : 36;
+  fighter.tauntCooldown = fighter.isPlayer
+    ? PLAYER_TAUNT_COOLDOWN_TICKS
+    : oppId === "grande_lider"
+      ? 360
+      : oppId === "stalin_vargas"
+        ? 480
+        : 280;
+  fighter.tauntMeterPending = 0;
+  fighter.tauntFuryPending = 0;
 
   if (fighter.isPlayer) {
-    fighter.meter = Math.min(MAX_METER, fighter.meter + 14);
+    fighter.tauntMeterPending = 15;
     emitVoice(state, "pedro_taunt");
     addSpeech(state, fighter.side, "SUA MÃE AQUELA VAGABUNDA DO CARALHO!", "#111", "#fde047", 105);
-    addFloatingText(state, fighter.x, fighter.y - 166, "+PISTOLA!", "#facc15", 16);
     return;
   }
 
   if (oppId === "grande_lider") {
-    fighter.meter = Math.min(MAX_METER, fighter.meter + 36);
+    fighter.tauntMeterPending = 28;
     emitSfx(state, "flex");
     emitVoice(state, "taunt_camisa");
-    spawnParticles(state, rng, fighter.x, fighter.y - 110, "#facc15", 18, 6);
+    spawnParticles(state, rng, fighter.x, fighter.y - 110, "#facc15", 14, 5.5);
     addSpeech(
       state,
       fighter.side,
@@ -191,8 +253,8 @@ export function triggerBasicAction(
       "#facc15",
       105,
     );
-    addFloatingText(state, fighter.x, fighter.y - 178, "SHAPE +36% ULTIMATE!", "#facc15", 17);
-    emitChat(state, "💪 O GRANDE LÍDER TIROU A CAMISA PRA DAR TAUNT!! KKKKKKK", {
+    addFloatingText(state, fighter.x, fighter.y - 178, "CARREGANDO SHAPE...", "#facc15", 15);
+    emitChat(state, "💪 O GRANDE LÍDER TIROU A CAMISA PRA CARREGAR A BARRA! INTERROMPA!", {
       name: "viewer_das_3h",
       color: "#34d399",
     });
@@ -200,21 +262,10 @@ export function triggerBasicAction(
   }
 
   if (oppId === "stalin_vargas") {
-    fighter.meter = Math.min(MAX_METER, fighter.meter + 30);
-    fighter.furyTimer = 260;
+    fighter.tauntMeterPending = 24;
+    fighter.tauntFuryPending = 240;
     emitSfx(state, "flex");
-    state.superFlash = 16;
-    state.shake = 12;
-    spawnParticles(
-      state,
-      rng,
-      fighter.x + fighter.facing * 18,
-      fighter.y - 185,
-      "#fef08a",
-      26,
-      7.5,
-    );
-    spawnParticles(state, rng, fighter.x, fighter.y - 120, "#ef4444", 22, 6.5);
+    spawnParticles(state, rng, fighter.x, fighter.y - 120, "#ef4444", 16, 5.5);
     addSpeech(
       state,
       fighter.side,
@@ -223,8 +274,8 @@ export function triggerBasicAction(
       "#7f1d1d",
       115,
     );
-    addFloatingText(state, fighter.x, fighter.y - 190, "DIALÉTICA +35% DANO!", "#ef4444", 18);
-    emitChat(state, "🔥 STALIN-VARGAS ENTROU EM MODO FÚRIA NACIONAL-POPULAR!!", {
+    addFloatingText(state, fighter.x, fighter.y - 190, "CARREGANDO FÚRIA...", "#ef4444", 15);
+    emitChat(state, "🔥 STALIN-VARGAS ESTÁ CARREGANDO FÚRIA NACIONAL-POPULAR! BATA NELE!", {
       name: "projeto_nacional_v47",
       color: "#ef4444",
     });
@@ -232,14 +283,42 @@ export function triggerBasicAction(
   }
 
   if (fighter.opp) {
-    fighter.meter = Math.min(MAX_METER, fighter.meter + 12);
+    fighter.tauntMeterPending = 14;
     addSpeech(state, fighter.side, pickRandom(fighter.opp.taunts, rng), "#fff", fighter.opp.color);
+  }
+}
+
+export function completeFighterTaunt(state: GameState, fighter: Fighter, rng: Rng): void {
+  if (fighter.tauntMeterPending <= 0 && fighter.tauntFuryPending <= 0) return;
+
+  const meterGain = fighter.tauntMeterPending;
+  const furyGain = fighter.tauntFuryPending;
+  fighter.tauntMeterPending = 0;
+  fighter.tauntFuryPending = 0;
+
+  if (meterGain > 0) {
+    fighter.meter = Math.min(MAX_METER, fighter.meter + meterGain);
+    spawnParticles(state, rng, fighter.x, fighter.y - 115, "#facc15", 14, 5.5);
+    addFloatingText(state, fighter.x, fighter.y - 178, `+${meterGain}% ULT!`, "#facc15", 16);
+  }
+  if (furyGain > 0) {
+    fighter.furyTimer = Math.max(fighter.furyTimer, furyGain);
+    state.superFlash = 14;
+    state.shake = 10;
+    spawnParticles(state, rng, fighter.x, fighter.y - 120, "#ef4444", 20, 6.5);
+    addFloatingText(state, fighter.x, fighter.y - 200, "FÚRIA +35% DANO!", "#ef4444", 17);
   }
 }
 
 export interface ImpactPoint {
   readonly x: number;
   readonly y: number;
+}
+
+export interface DamageOptions {
+  readonly fromSuper?: boolean;
+  readonly isOverhead?: boolean;
+  readonly unblockable?: boolean;
 }
 
 export function applyDamage(
@@ -254,15 +333,22 @@ export function applyDamage(
   playerInput: Readonly<DirectionalInput>,
   rng: Rng,
   impactPoint?: ImpactPoint,
+  options?: DamageOptions,
 ): void {
   if (defender.invuln > 0 || defender.state === "ko") return;
+
+  const fromSuper = Boolean(options?.fromSuper);
+  const isOverhead = Boolean(options?.isOverhead);
+  const unblockable = Boolean(options?.unblockable);
 
   const holdingBack = isHoldingBack(defender, playerInput);
   const crouched =
     defender.state === "crouch" ||
+    defender.state === "crouch_block" ||
     (defender.isPlayer && playerInput.down && defender.y >= GROUND_Y);
   const canGuard = GUARDABLE_STATES.includes(defender.state) && defender.y >= GROUND_Y;
-  const blocked = canGuard && holdingBack && (!isLow || crouched);
+  const blocked =
+    !unblockable && canGuard && holdingBack && (!isLow || crouched) && (!isOverhead || !crouched);
 
   const towardAttacker = attacker.x < defender.x ? -1 : 1;
   const frontEdgeOffset = Math.min(defender.w * 0.38, Math.abs(attacker.x - defender.x) * 0.45);
@@ -288,14 +374,11 @@ export function applyDamage(
     defender.state = crouched ? "crouch_block" : "block";
     defender.stateTimer = 0;
     defender.stateDur = BLOCK_STUN_TICKS;
-    defender.meter = Math.min(
-      MAX_METER,
-      defender.meter + Math.round(6 * getMeterMultiplier(defender)),
-    );
-    attacker.meter = Math.min(
-      MAX_METER,
-      attacker.meter + Math.round(4 * getMeterMultiplier(attacker)),
-    );
+    defender.meter = Math.min(MAX_METER, defender.meter + 4);
+    if (!fromSuper) {
+      attacker.meter = Math.min(MAX_METER, attacker.meter + 2);
+    }
+    state.hitstop = Math.max(state.hitstop, BLOCK_HITSTOP_TICKS);
     emitSfx(state, "block");
     spawnHitBurst(state, hitX, hitY, "block", attacker.facing);
     spawnParticles(state, rng, hitX, hitY, "#38bdf8", 12, 5.5);
@@ -305,104 +388,53 @@ export function applyDamage(
     return;
   }
 
+  const shieldCfg =
+    !defender.isPlayer && defender.opp ? PASSIVE_SHIELD_CONFIG[defender.opp.id] : undefined;
   if (
-    !defender.isPlayer &&
-    defender.opp?.id === "brasao_armas" &&
+    shieldCfg &&
+    defender.passiveCooldown <= 0 &&
+    !fromSuper &&
+    !unblockable &&
+    canGuard &&
     dmg >= 8 &&
-    defender.hp > dmg &&
-    rng() < 0.16
+    defender.hp > dmg
   ) {
     defender.state = "block";
     defender.stateTimer = 0;
-    defender.stateDur = 14;
-    defender.meter = Math.min(MAX_METER, defender.meter + 12);
-    emitSfx(state, "block");
-    spawnParticles(state, rng, hitX, hitY, "#facc15", 14, 5.5);
-    addSpeech(
+    defender.stateDur = BLOCK_STUN_TICKS;
+    defender.vx = (attacker.x < defender.x ? 1 : -1) * (knockX * 0.35);
+    defender.passiveCooldown = PASSIVE_SHIELD_COOLDOWN_TICKS;
+    defender.meter = Math.min(MAX_METER, defender.meter + PASSIVE_SHIELD_METER_GAIN);
+    state.hitstop = 6;
+    emitSfx(state, shieldCfg.sfx);
+    spawnHitBurst(state, hitX, hitY, "block", attacker.facing);
+    spawnParticles(state, rng, hitX, hitY, shieldCfg.particleColor, 18, 6.5);
+    addSpeech(state, defender.side, shieldCfg.speech, shieldCfg.textColor, shieldCfg.bgColor, 90);
+    addFloatingText(
       state,
-      defender.side,
-      "NÃO EXISTIU!! FONTE: CONFIA NO PAI!!",
-      "#fef9c3",
-      "#991b1b",
-      85,
+      defender.x,
+      defender.y - 178,
+      shieldCfg.label,
+      shieldCfg.particleColor,
+      16,
     );
-    addFloatingText(state, defender.x, defender.y - 178, "NÃO EXISTIU! (+REF)", "#facc15", 17);
     return;
   }
 
-  if (
-    !defender.isPlayer &&
-    defender.opp?.id === "crepe" &&
-    dmg >= 8 &&
-    defender.hp > dmg &&
-    rng() < 0.18
-  ) {
-    defender.state = "block";
-    defender.stateTimer = 0;
-    defender.stateDur = 14;
-    defender.meter = Math.min(MAX_METER, defender.meter + 14);
-    emitSfx(state, "block");
-    spawnParticles(state, rng, hitX, hitY, "#f59e0b", 14, 5.5);
-    addSpeech(
-      state,
-      defender.side,
-      "GRANDE LÍDER, SE EU ERREI, DESDE JÁ ME RETRATO!!",
-      "#fef3c7",
-      "#92400e",
-      90,
-    );
-    addFloatingText(state, defender.x, defender.y - 178, "AUTOCRÍTICA PREVENTIVA!", "#facc15", 16);
-    return;
-  }
+  const interruptedTaunt =
+    defender.state === "taunt" && (defender.tauntMeterPending > 0 || defender.tauntFuryPending > 0);
+  const interruptedSpecial = defender.state === "special" && defender.stateTimer < 8;
+  defender.tauntMeterPending = 0;
+  defender.tauntFuryPending = 0;
 
   if (
     !defender.isPlayer &&
     defender.opp?.id === "gaiofato" &&
-    dmg >= 8 &&
-    defender.hp > dmg &&
-    rng() < 0.16
+    state.burnoutGag &&
+    !state.burnoutGag.stabbed
   ) {
-    defender.state = "block";
-    defender.stateTimer = 0;
-    defender.stateDur = 14;
-    defender.meter = Math.min(MAX_METER, defender.meter + 12);
-    emitSfx(state, "thunder");
-    spawnParticles(state, rng, hitX, hitY, "#facc15", 16, 6);
-    addSpeech(
-      state,
-      defender.side,
-      "ISSO É CONCILIAÇÃO DE CLASSES!! VOCÊS SE VENDERAM!!",
-      "#111",
-      "#facc15",
-      90,
-    );
-    addFloatingText(state, defender.x, defender.y - 178, "PUREZA REVOLUCIONÁRIA!", "#facc15", 16);
-    return;
-  }
-
-  if (
-    !defender.isPlayer &&
-    defender.opp?.id === "pescador_mmt" &&
-    dmg >= 8 &&
-    defender.hp > dmg &&
-    rng() < 0.18
-  ) {
-    defender.state = "block";
-    defender.stateTimer = 0;
-    defender.stateDur = 16;
-    defender.meter = Math.min(MAX_METER, defender.meter + 14);
-    emitSfx(state, "block");
-    spawnParticles(state, rng, hitX, hitY, "#38bdf8", 16, 6);
-    addSpeech(
-      state,
-      defender.side,
-      "CALMA, VOCÊS ESTÃO MUITO EMOCIONADOS!! VAMOS TER MATURIDADE!!",
-      "#e0f2fe",
-      "#0369a1",
-      95,
-    );
-    addFloatingText(state, defender.x, defender.y - 178, "ADULTO NA SALA!", "#38bdf8", 16);
-    return;
+    state.burnoutGag = null;
+    addFloatingText(state, defender.x, defender.y - 202, "FACADA INTERROMPIDA!", "#34d399", 16);
   }
 
   defender.hp = Math.max(0, defender.hp - dmg);
@@ -412,25 +444,10 @@ export function applyDamage(
   defender.stateTimer = 0;
   defender.stateDur = isHeavy ? 18 : 12;
 
-  attacker.meter = Math.min(
-    MAX_METER,
-    attacker.meter + Math.round((isHeavy ? 14 : 9) * getMeterMultiplier(attacker)),
-  );
-  defender.meter = Math.min(
-    MAX_METER,
-    defender.meter + Math.round(10 * getMeterMultiplier(defender)),
-  );
-  if (!defender.isPlayer && defender.opp?.id === "stalin_vargas" && rng() < 0.22) {
-    defender.meter = Math.min(MAX_METER, defender.meter + 8);
-    addFloatingText(
-      state,
-      defender.x,
-      defender.y - 182,
-      pickRandom(DIALECTICAL_EXCUSES, rng),
-      "#84cc16",
-      15,
-    );
+  if (!fromSuper) {
+    attacker.meter = Math.min(MAX_METER, attacker.meter + (isHeavy ? 9 : 6));
   }
+  defender.meter = Math.min(MAX_METER, defender.meter + 6);
   attacker.comboCount++;
   attacker.comboTimer = 70;
 
@@ -460,6 +477,16 @@ export function applyDamage(
     isHeavy ? "#facc15" : "#ffffff",
     isHeavy ? 22 : 17,
   );
+
+  if (unblockable) {
+    addFloatingText(state, defender.x, defender.y - 196, "AGARRÃO!!", "#f97316", 18);
+  } else if (isOverhead && canGuard && holdingBack && crouched) {
+    addFloatingText(state, defender.x, defender.y - 196, "OVERHEAD!!", "#facc15", 17);
+  } else if (interruptedTaunt) {
+    addFloatingText(state, defender.x, defender.y - 196, "TAUNT INTERROMPIDO!", "#34d399", 16);
+  } else if (interruptedSpecial) {
+    addFloatingText(state, defender.x, defender.y - 196, "COUNTER!!", "#34d399", 17);
+  }
 
   if (attacker.comboCount >= 2) {
     const label = COMBO_LABELS[Math.min(attacker.comboCount, COMBO_LABELS.length - 1)] ?? "";

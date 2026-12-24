@@ -1,4 +1,5 @@
 import { getFighterDrawSize, getFighterFrameIndex, getFighterSheetKey } from "../game/animation";
+import { hasPassiveShield } from "../game/combat";
 import { GROUND_Y, MAX_METER } from "../game/constants";
 import { getFighterMeleeSpec } from "../game/frame-data";
 import type { Afterimage, CameoLider, Fighter } from "../game/types";
@@ -63,6 +64,42 @@ export function drawFighterSprite(
     ctx.beginPath();
     ctx.ellipse(0, -90, 58 + Math.sin(tick * 0.4) * 7, 88, 0, 0, Math.PI * 2);
     ctx.fill();
+  }
+
+  if (hasPassiveShield(fighter) && fighter.passiveCooldown <= 0 && fighter.state !== "ko") {
+    ctx.save();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.ellipse(0, -90, 52 + Math.sin(tick * 0.2) * 3, 76, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (
+    fighter.state === "taunt" &&
+    fighter.stateDur > 0 &&
+    (fighter.tauntMeterPending > 0 || fighter.tauntFuryPending > 0)
+  ) {
+    const prog = Math.max(0, Math.min(1, fighter.stateTimer / fighter.stateDur));
+    const barW = 74;
+    const barH = 7;
+    const bx = -barW / 2;
+    const by = -fighter.h - 28;
+    ctx.save();
+    ctx.fillStyle = "rgba(9, 11, 16, 0.88)";
+    ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
+    ctx.fillStyle = fighter.tauntFuryPending > 0 ? "#ef4444" : "#facc15";
+    ctx.fillRect(bx, by, Math.round(barW * prog), barH);
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(bx - 1, by - 1, barW + 2, barH + 2);
+    ctx.restore();
+  }
+
+  if (fighter.invuln > 0 && tick % 4 < 2) {
+    ctx.globalAlpha = 0.68;
   }
 
   ctx.scale(fighter.facing, 1);

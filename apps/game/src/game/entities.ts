@@ -1,6 +1,13 @@
 import { applyDamage } from "./combat";
-import { ARENA_WIDTH, GROUND_Y, MAX_METER, QTE_INVERTED_TICKS } from "./constants";
+import {
+  ARENA_WIDTH,
+  FREEZE_DURATION_TICKS,
+  GROUND_Y,
+  MAX_METER,
+  QTE_INVERTED_TICKS,
+} from "./constants";
 import { emitChat, emitSfx } from "./events";
+import { executePendingSpecial } from "./specials";
 import {
   addFloatingText,
   addSpeech,
@@ -55,6 +62,12 @@ export function updateScheduledTasks(state: GameState, rng: Rng): void {
         spawnParticles(state, rng, owner.x + owner.facing * 48, GROUND_Y - 8, "#78716c", 14, 7);
         break;
       }
+      case "execute_special": {
+        const owner = getFighterBySide(state, action.owner);
+        if (state.phase !== "fight" || owner.state !== "special") break;
+        executePendingSpecial(state, owner, rng);
+        break;
+      }
       case "spawn_telegraph":
         state.telegraphs.push(action.telegraph);
         break;
@@ -96,9 +109,9 @@ export function updateEntities(
       spawnHitBurst(state, gag.x, gag.y - 54, "heavy", gag.facing);
       spawnParticles(state, rng, gag.x, gag.y - 54, "#ef4444", 16, 6);
       addFloatingText(state, gag.x, gag.y - 108, "PERDÃO!!", "#fca5a5", 15);
-      state.p2.meter = Math.min(MAX_METER, state.p2.meter + 26);
-      state.p2.hp = Math.min(state.p2.maxHp, state.p2.hp + 12);
-      state.p2.furyTimer = Math.max(state.p2.furyTimer, 180);
+      state.p2.meter = Math.min(MAX_METER, state.p2.meter + 18);
+      state.p2.hp = Math.min(state.p2.maxHp, state.p2.hp + 8);
+      state.p2.furyTimer = Math.max(state.p2.furyTimer, 150);
       spawnParticles(state, rng, state.p2.x, state.p2.y - 84, "#facc15", 18, 6.5);
       addFloatingText(state, state.p2.x, state.p2.y - 184, "+EGO INFLADO!!", "#facc15", 18);
     }
@@ -149,12 +162,29 @@ export function updateEntities(
     if (
       !ck.hasHit &&
       state.phase === "fight" &&
+      target.invuln <= 0 &&
       Math.abs(ck.x - target.x) < 92 &&
       Math.abs(ck.y - (target.y - 80)) < 105
     ) {
       ck.hasHit = true;
-      applyDamage(state, owner, target, 22, 11, -8, true, false, playerInput, rng);
-      addFloatingText(state, target.x, target.y - 180, "BICADA DA CACATUA!", "#facc15", 22);
+      const dmg = ck.dmg ?? 22;
+      applyDamage(
+        state,
+        owner,
+        target,
+        dmg,
+        11,
+        -8,
+        dmg >= 15,
+        false,
+        playerInput,
+        rng,
+        undefined,
+        {
+          fromSuper: Boolean(ck.isSuper),
+        },
+      );
+      addFloatingText(state, target.x, target.y - 180, "BICADA DA CACATUA!", "#facc15", 20);
     }
     if (ck.x < -180 || ck.x > ARENA_WIDTH + 180) state.cockatoos.splice(i, 1);
   }
@@ -168,11 +198,14 @@ export function updateEntities(
     if (
       !st.hasHit &&
       state.phase === "fight" &&
+      target.invuln <= 0 &&
       Math.abs(st.x - target.x) < 48 &&
       target.y > GROUND_Y - 68
     ) {
       st.hasHit = true;
-      applyDamage(state, owner, target, 7, 5.5, -4, false, true, playerInput, rng);
+      applyDamage(state, owner, target, 7, 5.5, -4, false, true, playerInput, rng, undefined, {
+        fromSuper: Boolean(st.isSuper),
+      });
     }
     if (st.x < -120 || st.x > ARENA_WIDTH + 120) state.stampede.splice(i, 1);
   }
@@ -211,6 +244,7 @@ export function updateEntities(
     if (
       !sw.hasHit &&
       state.phase === "fight" &&
+      target.invuln <= 0 &&
       Math.abs(target.x - sw.x) < sw.r &&
       target.y >= GROUND_Y - 40
     ) {
@@ -226,10 +260,19 @@ export function updateEntities(
         !sw.color,
         playerInput,
         rng,
+        undefined,
+        { fromSuper: Boolean(sw.isSuper) },
       );
       if (sw.drainMeter && target.state === "hurt") {
         target.meter = Math.max(0, target.meter - sw.drainMeter);
-        addFloatingText(state, target.x, target.y - 178, "ANALFABETO! -PISTOLA", "#c084fc", 16);
+        addFloatingText(
+          state,
+          target.x,
+          target.y - 178,
+          sw.drainLabel ?? "-PISTOLA!",
+          sw.drainColor ?? "#c084fc",
+          16,
+        );
       }
     }
     if (sw.r >= sw.maxR) state.shockwaves.splice(i, 1);
@@ -247,11 +290,14 @@ export function updateEntities(
     if (
       !tk.hasHit &&
       state.phase === "fight" &&
+      target.invuln <= 0 &&
       Math.abs(tk.x - target.x) < 62 &&
       target.y > GROUND_Y - 64
     ) {
       tk.hasHit = true;
-      applyDamage(state, owner, target, 12, 8, -6.5, true, true, playerInput, rng);
+      applyDamage(state, owner, target, 12, 8, -6.5, true, true, playerInput, rng, undefined, {
+        fromSuper: Boolean(tk.isSuper),
+      });
     }
     if (tk.x < -140 || tk.x > ARENA_WIDTH + 140) state.tanks.splice(i, 1);
   }
@@ -312,13 +358,29 @@ export function updateEntities(
         if (
           !td.hasHit &&
           state.phase === "fight" &&
+          target.invuln <= 0 &&
           Math.abs(target.x - td.x) < 46 &&
           target.y > GROUND_Y - 165
         ) {
           td.hasHit = true;
-          applyDamage(state, owner, target, 11, 5.5, -7.5, true, false, playerInput, rng);
+          applyDamage(
+            state,
+            owner,
+            target,
+            11,
+            5.5,
+            -7.5,
+            true,
+            false,
+            playerInput,
+            rng,
+            undefined,
+            {
+              fromSuper: true,
+            },
+          );
           if (target.state === "hurt") {
-            target.meter = Math.max(0, target.meter - 12);
+            target.meter = Math.max(0, target.meter - 10);
             addFloatingText(state, td.x, GROUND_Y - 190, td.label, "#ef4444", 17);
           }
         }
@@ -333,6 +395,45 @@ export function updateEntities(
     state.historyRewrite.timer--;
     if (state.historyRewrite.timer <= 0) {
       state.historyRewrite = null;
+    }
+  }
+
+  if (state.phase === "fight" && state.projectiles.length >= 2) {
+    const clashRemove = new Set<number>();
+    for (let a = 0; a < state.projectiles.length; a++) {
+      if (clashRemove.has(a)) continue;
+      const pa = state.projectiles[a];
+      if (!pa || pa.dmg <= 0) continue;
+      for (let b = a + 1; b < state.projectiles.length; b++) {
+        if (clashRemove.has(b)) continue;
+        const pb = state.projectiles[b];
+        if (!pb || pb.dmg <= 0 || pa.owner === pb.owner) continue;
+        if (
+          Math.abs(pa.x - pb.x) < (pa.w + pb.w) * 0.42 &&
+          Math.abs(pa.y - pb.y) < (pa.h + pb.h) * 0.55
+        ) {
+          const midX = (pa.x + pb.x) / 2;
+          const midY = (pa.y + pb.y) / 2;
+          if (pa.isSuper && !pb.isSuper) {
+            clashRemove.add(b);
+          } else if (pb.isSuper && !pa.isSuper) {
+            clashRemove.add(a);
+          } else {
+            clashRemove.add(a);
+            clashRemove.add(b);
+          }
+          emitSfx(state, "block");
+          spawnHitBurst(state, midX, midY, "block", 1);
+          spawnParticles(state, rng, midX, midY, "#facc15", 14, 6);
+          addFloatingText(state, midX, midY - 22, "CLASH!", "#fde047", 15);
+          if (clashRemove.has(a)) break;
+        }
+      }
+    }
+    if (clashRemove.size > 0) {
+      for (let i = state.projectiles.length - 1; i >= 0; i--) {
+        if (clashRemove.has(i)) state.projectiles.splice(i, 1);
+      }
     }
   }
 
@@ -357,6 +458,8 @@ export function updateEntities(
     const target = getOpponentFighter(state, pr.owner);
     if (
       state.phase === "fight" &&
+      pr.dmg > 0 &&
+      target.invuln <= 0 &&
       Math.abs(pr.x - target.x) < pr.w / 2 + target.w * 0.45 &&
       pr.y > target.y - target.h &&
       pr.y < target.y + 10
@@ -373,16 +476,24 @@ export function updateEntities(
         playerInput,
         rng,
         { x: pr.x, y: pr.y },
+        { fromSuper: Boolean(pr.isSuper) },
       );
       if (pr.kind === "ice" && target.state === "hurt") {
-        target.frozenTimer = 85;
+        target.frozenTimer = FREEZE_DURATION_TICKS;
         addFloatingText(state, target.x, target.y - 175, "BUROCRATIZADO NO DIP!", "#84cc16", 18);
       }
       if (pr.drainMeter && target.state === "hurt") {
         target.meter = Math.max(0, target.meter - pr.drainMeter);
-        addFloatingText(state, target.x, target.y - 172, "-PISTOLA!", "#c084fc", 16);
+        addFloatingText(
+          state,
+          target.x,
+          target.y - 172,
+          pr.drainLabel ?? "-PISTOLA!",
+          pr.drainColor ?? "#c084fc",
+          16,
+        );
       }
-      if (pr.shatterOnHit) {
+      if (pr.shatterOnHit && target.state === "hurt") {
         const dir = Math.sign(pr.vx) || 1;
         emitSfx(state, "crack");
         spawnParticles(state, rng, pr.x, pr.y, "#f97316", 20, 7.5);
@@ -402,6 +513,7 @@ export function updateEntities(
             dmg: 6,
             text: parts[p] ?? "FIBRA!",
             kind: "mustang_part",
+            isSuper: pr.isSuper,
             life: 65,
           });
         }

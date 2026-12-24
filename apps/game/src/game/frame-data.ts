@@ -79,6 +79,7 @@ export interface MeleeFrameSpec {
   readonly knockY: number;
   readonly isHeavy: boolean;
   readonly isLow: boolean;
+  readonly isOverhead: boolean;
 }
 
 export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
@@ -93,6 +94,7 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     knockY: 0,
     isHeavy: false,
     isLow: false,
+    isOverhead: false,
   },
   crouch_punch: {
     duration: 15,
@@ -105,6 +107,7 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     knockY: 0,
     isHeavy: false,
     isLow: true,
+    isOverhead: false,
   },
   kick: {
     duration: 24,
@@ -117,6 +120,7 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     knockY: -4.5,
     isHeavy: true,
     isLow: false,
+    isOverhead: false,
   },
   crouch_kick: {
     duration: 24,
@@ -129,6 +133,7 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     knockY: -7.5,
     isHeavy: true,
     isLow: true,
+    isOverhead: false,
   },
   jump_kick: {
     duration: 24,
@@ -141,6 +146,7 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     knockY: -4.5,
     isHeavy: true,
     isLow: false,
+    isOverhead: true,
   },
 };
 
@@ -182,5 +188,6 @@ export function getFighterMeleeSpec(
     knockY: Number((base.knockY * size.knockMult).toFixed(2)),
     isHeavy: base.isHeavy,
     isLow: base.isLow,
+    isOverhead: base.isOverhead,
   };
 }

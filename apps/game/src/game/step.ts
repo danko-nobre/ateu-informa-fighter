@@ -116,9 +116,9 @@ function maybeTriggerChapterCameo(state: GameState, rng: Rng): void {
     rng() < 0.36
   ) {
     const line = pickRandom(ESQUERDISMO_BUFF_LINES, rng);
-    state.p2.meter = Math.min(MAX_METER, state.p2.meter + 26);
-    state.p2.hp = Math.min(state.p2.maxHp, state.p2.hp + 12);
-    state.p2.furyTimer = Math.max(state.p2.furyTimer, 180);
+    state.p2.meter = Math.min(MAX_METER, state.p2.meter + 18);
+    state.p2.hp = Math.min(state.p2.maxHp, state.p2.hp + 8);
+    state.p2.furyTimer = Math.max(state.p2.furyTimer, 150);
     emitSfx(state, "flex");
     addSpeech(state, "cameo", line, "#fef08a", "#991b1b", 100);
     addFloatingText(state, state.p2.x, state.p2.y - 182, "+ENERGIA DO LÍDER!", "#facc15", 18);
@@ -137,9 +137,6 @@ export function stepGame(
   rng: Rng,
 ): void {
   state.tick++;
-  if (state.superFlash > 0) state.superFlash--;
-  if (state.shake > 0) state.shake *= 0.82;
-  if (state.shake < 0.3) state.shake = 0;
   if (state.announcerTimer > 0) state.announcerTimer--;
 
   if (state.phase === "menu" || state.phase === "tower" || state.phase === "match_end") return;
@@ -156,6 +153,10 @@ export function stepGame(
     state.hitstop--;
     return;
   }
+
+  if (state.superFlash > 0) state.superFlash--;
+  if (state.shake > 0) state.shake *= 0.82;
+  if (state.shake < 0.3) state.shake = 0;
 
   updateScheduledTasks(state, rng);
 
@@ -294,6 +295,7 @@ export function stepGame(
     maybeTriggerChapterCameo(state, rng);
 
     updateAI(state, state.p2, state.p1, playerInput, rng);
+    if (state.superCutin) return;
     updateFighter(state, state.p1, state.p2, playerInput, rng);
     updateFighter(state, state.p2, state.p1, playerInput, rng);
     separateFighters(state);

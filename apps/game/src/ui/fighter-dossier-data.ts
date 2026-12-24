@@ -77,7 +77,7 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       "Revisionismo histórico de YouTube vestido de cruzado medieval: diz que a ditadura não existiu, culpa africanos pela escravidão e usa 'fonte: confia no pai'.",
     passive: {
       name: "Não Existiu!",
-      desc: "Chance de anular um golpe forte recebido alegando que o evento nunca aconteceu (+12 ULT).",
+      desc: "Escudo recarregável (7s): anula 1 golpe forte em guarda alegando que o evento nunca aconteceu (+10 ULT).",
     },
     specials: [
       {
@@ -86,7 +86,7 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       },
       {
         name: "Fonte: Confia no Pai",
-        desc: "Despeja 3 tomos templários em arco parabólico carregando barra de ULT.",
+        desc: "Despeja 3 tomos templários em arco parabólico para pressionar a meia distância.",
       },
     ],
     ultimate: {
@@ -99,6 +99,10 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
     satire:
       "Moleque de DCE que nunca leu Lênin, surfa no antipetismo de internet e chama a Cacatua pra 'apaziguar os ânimos' depois que só um lado apanhou.",
     specials: [
+      {
+        name: "Avanço Moggado",
+        desc: "Investida rápida de rushdown com onda curta baixa para encurtar espaço.",
+      },
       {
         name: "Apoio Aéreo F-50",
         desc: "Chama um caça F-50 telegrafado que cruza o céu soltando míssil + arremessa livro de Marx.",
@@ -117,6 +121,10 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       {
         name: "Mísseis F-50",
         desc: "Dispara dois mísseis horizontais rápidos em alturas diferentes para travar o espaço.",
+      },
+      {
+        name: "Bomba de Radar",
+        desc: "Trava o radar e solta uma bomba aérea telegrafada na posição do jogador.",
       },
     ],
     ultimate: {
@@ -187,7 +195,7 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       "Ajoelha pedindo aprovação do Grande Líder, defende que a aliança do Ciro com o PL era válida, chama templário de 'companheiro equivocado' e só critica o PT.",
     passive: {
       name: "Autocrítica Preventiva",
-      desc: "Ao levar golpe forte, pode bloquear na hora pedindo perdão ao Grande Líder (+14 ULT).",
+      desc: "Escudo recarregável (7s): bloqueia 1 golpe forte em guarda pedindo perdão ao Grande Líder (+10 ULT).",
     },
     specials: [
       {
@@ -196,7 +204,7 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       },
       {
         name: "Passada de Pano Verde-Amarela",
-        desc: "Onda de contextualização infinita que drena ULT do Pedro (-16) e carrega o Crepe.",
+        desc: "Onda de contextualização que drena ULT do Pedro (-12) ao acertar sem defesa.",
       },
       {
         name: "Companheiro Equivocado",
@@ -214,7 +222,7 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       "Fiscal da pureza revolucionária e Pikachu do Grande Líder: ataca a esquerda institucional, repete piada de cabeleireiro, grita 'errou o timing' e mete 'foda-se quem saiu da fome'.",
     passive: {
       name: "Pureza Revolucionária",
-      desc: "Chance de bloquear golpe forte com barreira elétrica acusando conciliação de classes (+12 ULT).",
+      desc: "Escudo recarregável (7s): bloqueia 1 golpe forte em guarda acusando conciliação (+10 ULT).",
     },
     specials: [
       {
@@ -226,8 +234,8 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
         desc: "Rajada de 3 livros de teoria sob aplauso do Grande Líder no balão superior.",
       },
       {
-        name: "Desembarque & Facada no Burnout",
-        desc: "Salta pra trás com onda elétrica ou esfaqueia um mini Cap. Burnout pra inflar o ego (+ULT/Fúria).",
+        name: "Desembarque & Mini Burnout",
+        desc: "Salta pra trás drenando ULT ou invoca mini Burnout (interrompível!) pra subir ego e fúria.",
       },
     ],
     ultimate: {
@@ -241,7 +249,7 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       "Formado em história que largou tudo pelo carguinho: paga de adulto na sala, diz que entre Haddad e Tarcísio prefere ir pescar e corre gravar vídeo na sequência passando pano pra cada atrocidade do Grande Líder.",
     passive: {
       name: "Autoridade Moral Inabalável",
-      desc: "Chance de cruzar os braços bloqueando golpes fortes ('vocês estão muito emocionados!') e ganhando +14 ULT.",
+      desc: "Escudo recarregável (7s): cruza os braços bloqueando 1 golpe forte em guarda (+10 ULT).",
     },
     specials: [
       {
@@ -250,11 +258,11 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       },
       {
         name: "Vídeo na Sequência",
-        desc: "Grande Líder fala um absurdo e ele já responde passando pano com megafone MMT (+10 HP, +14 ULT, drena pistola).",
+        desc: "Passa pano pro Grande Líder com megafone MMT (+6 HP e drena -10 ULT do Pedro).",
       },
       {
         name: "Turma do Apaziguamento",
-        desc: "Chama a Cacatua telegrafada pra fazer meio de campo e pedir calma enquanto só um lado apanha.",
+        desc: "Chama a Cacatua de apoio telegrafada pra fazer meio de campo na arena.",
       },
     ],
     ultimate: {
@@ -268,12 +276,16 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       "Formou seita na internet surfando no antipetismo, faz entrismo pra implodir partidos num projeto pessoal de poder e acusa todo mundo de sectarismo sem camisa.",
     specials: [
       {
+        name: "Avanço Rache Já!",
+        desc: "Investida rushdown agressiva com onda vermelha curta para pressionar de perto.",
+      },
+      {
         name: "Onda Sectária",
         desc: "Dispara projéteis pesados de 'NEOLIBERAL!', 'CARL SCHMITT!' e 'RACHE IMEDIATAMENTE!'.",
       },
       {
-        name: "Shape & Teoria",
-        desc: "Tira a camisa no meio da luta para provocar e carregar barra de Ultimate bem mais rápido.",
+        name: "Shape & Teoria (Taunt)",
+        desc: "Tira a camisa para carregar +28% de Ultimate — interrompível se você bater durante a pose!",
       },
     ],
     ultimate: {
@@ -286,17 +298,21 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
     satire:
       "Amálgama impossível de stalinismo estético, trabalhismo getulista, cirismo messiânico e passada de pano pra integralista sob o pretexto de 'frente patriótica'.",
     passive: {
-      name: "Contradição Dialética",
-      desc: "Ao apanhar, pode justificar como 'revisionismo' ou 'imperialismo' ganhando +8 ULT.",
+      name: "Fúria Nacional-Popular (Taunt)",
+      desc: "Ao completar o taunt sem ser interrompido, ganha +24% ULT e +35% de dano por 4 segundos.",
     },
     specials: [
       {
+        name: "Expurgo Ideológico (Agarrão)",
+        desc: "Agarrão de comando a curta distância que quebra qualquer defesa (indefensável!).",
+      },
+      {
         name: "Frente Ampla Antiliberal",
-        desc: "Invoca Templário + Tijolo juntos numa manada telegrafada em nome do BNDES.",
+        desc: "Vórtice + Templário e Tijolo juntos numa manada telegrafada em nome do BNDES.",
       },
       {
         name: "Burocratização no DIP",
-        desc: "Projétil que congela o Pedro em papelada estatal se acertar sem defesa.",
+        desc: "Projétil que congela o Pedro por 0,8s em papelada estatal se acertar sem defesa.",
       },
     ],
     ultimate: {

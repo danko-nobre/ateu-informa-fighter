@@ -1,5 +1,13 @@
-import { ARENA_HEIGHT, ARENA_WIDTH, MAX_METER } from "../game/constants";
-import type { FloatingText, GameState, SheetKey, SpeechBubble, SuperCutin } from "../game/types";
+import { hasPassiveShield } from "../game/combat";
+import { ARENA_HEIGHT, ARENA_WIDTH, MAX_METER, TICKS_PER_SECOND } from "../game/constants";
+import type {
+  Fighter,
+  FloatingText,
+  GameState,
+  SheetKey,
+  SpeechBubble,
+  SuperCutin,
+} from "../game/types";
 import {
   isImageReady,
   PORTRAIT_CELL,
@@ -222,6 +230,60 @@ export function drawHUD(
   if (p2.comboCount >= 2) {
     drawComboBadge(ctx, p2.comboCount, ARENA_WIDTH - 20, 122, "right");
   }
+
+  drawFighterStatusPills(ctx, p1, state, "left");
+  drawFighterStatusPills(ctx, p2, state, "right");
+}
+
+function drawFighterStatusPills(
+  ctx: CanvasRenderingContext2D,
+  fighter: Readonly<Fighter>,
+  state: Readonly<GameState>,
+  align: "left" | "right",
+): void {
+  const pills: { label: string; color: string; bg: string }[] = [];
+
+  if (fighter.furyTimer > 0) {
+    const secs = Math.ceil(fighter.furyTimer / TICKS_PER_SECOND);
+    pills.push({ label: `FÚRIA +35% (${secs}s)`, color: "#fef08a", bg: "#991b1b" });
+  }
+  if (fighter.frozenTimer > 0) {
+    pills.push({ label: "CONGELADO", color: "#e0f2fe", bg: "#0369a1" });
+  }
+  if (fighter.isPlayer && (state.screenCrack?.invertedTimer ?? 0) > 0) {
+    const secs = Math.ceil((state.screenCrack?.invertedTimer ?? 0) / TICKS_PER_SECOND);
+    pills.push({ label: `INVERTIDO (${secs}s)`, color: "#f5d0fe", bg: "#6b21a8" });
+  }
+  if (hasPassiveShield(fighter)) {
+    if (fighter.passiveCooldown <= 0) {
+      pills.push({ label: "ESCUDO PRONTO", color: "#090b10", bg: "#38bdf8" });
+    } else {
+      const secs = Math.ceil(fighter.passiveCooldown / TICKS_PER_SECOND);
+      pills.push({ label: `ESCUDO ${secs}s`, color: "#94a3b8", bg: "#1e293b" });
+    }
+  }
+
+  if (pills.length === 0) return;
+
+  ctx.save();
+  ctx.font = `800 9.5px ${HUD_FONT}`;
+  ctx.textBaseline = "middle";
+  let cursorX = align === "left" ? 88 : ARENA_WIDTH - 88;
+  const y = 84;
+  for (const pill of pills) {
+    const w = Math.ceil(ctx.measureText(pill.label).width) + 12;
+    const x = align === "left" ? cursorX : cursorX - w;
+    ctx.fillStyle = pill.bg;
+    ctx.fillRect(x, y, w, 15);
+    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x, y, w, 15);
+    ctx.fillStyle = pill.color;
+    ctx.textAlign = "center";
+    ctx.fillText(pill.label, x + w / 2, y + 8);
+    cursorX = align === "left" ? x + w + 5 : x - 5;
+  }
+  ctx.restore();
 }
 
 interface SpeechSpeakerInfo {
@@ -426,6 +488,7 @@ export function drawSuperCutin(
   sc: Readonly<SuperCutin>,
   tick: number,
   assets: RenderAssets,
+  playerCanClash = false,
 ): void {
   const prog = 1 - sc.timer / sc.maxTimer;
   const isPlayer = sc.fighterSide === "p1";
@@ -491,6 +554,19 @@ export function drawSuperCutin(
 
   drawHudText(ctx, sc.title, ARENA_WIDTH / 2, ARENA_HEIGHT - 76, 42, "#facc15", "center", true);
   drawHudText(ctx, sc.subtitle, ARENA_WIDTH / 2, ARENA_HEIGHT - 40, 17, "#f8fafc", "center", false);
+  if (playerCanClash && !isPlayer) {
+    const blink = tick % 12 < 6;
+    drawHudText(
+      ctx,
+      "⚡ APERTE ULTIMATE [ESPAÇO] PARA HYPER CLASH (CANCELAR)!",
+      ARENA_WIDTH / 2,
+      36,
+      16,
+      blink ? "#22d3ee" : "#fde047",
+      "center",
+      true,
+    );
+  }
   ctx.restore();
 }
 

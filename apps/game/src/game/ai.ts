@@ -1,4 +1,4 @@
-import { triggerAction } from "./actions";
+import { canHitCancelInto, triggerAction } from "./actions";
 import { canAct } from "./combat";
 import {
   AI_JUMP_VELOCITY,
@@ -6,14 +6,16 @@ import {
   ARENA_WIDTH,
   DIFFICULTY_REACT_RATE,
   GROUND_Y,
+  MAX_ACTIVE_SPECIAL_PROJECTILES,
   MAX_METER,
 } from "./constants";
 import { emitSfx } from "./events";
 import { SIZE_CLASS_SPECS } from "./frame-data";
-import { spawnParticles } from "./state";
+import { countActiveSpecialProjectiles } from "./specials";
+import { spawnAfterimage, spawnParticles } from "./state";
 import type { DirectionalInput, Fighter, FighterArchetype, GameState, Rng } from "./types";
 
-interface ArchetypeAiProfile {
+interface ArchetypeProfile {
   readonly preferredMin: number;
   readonly preferredMax: number;
   readonly closeMeleeBias: number;
@@ -23,129 +25,173 @@ interface ArchetypeAiProfile {
   readonly specialFarBias: number;
   readonly retreatBias: number;
   readonly guardBias: number;
+  readonly antiAirBias: number;
+  readonly whiffPunishBias: number;
+  readonly dashBias: number;
+  readonly comboCancelBias: number;
   readonly decisionTicks: number;
 }
 
-const ARCHETYPE_PROFILES: Readonly<Record<FighterArchetype, ArchetypeAiProfile>> = {
+const ARCHETYPE_PROFILES: Readonly<Record<FighterArchetype, ArchetypeProfile>> = {
   shoto: {
     preferredMin: 120,
-    preferredMax: 280,
+    preferredMax: 270,
     closeMeleeBias: 0.65,
     lowMixBias: 0.25,
     jumpInBias: 0.14,
-    specialMidBias: 0.22,
-    specialFarBias: 0.34,
+    specialMidBias: 0.2,
+    specialFarBias: 0.3,
     retreatBias: 0.16,
-    guardBias: 0.22,
+    guardBias: 0.3,
+    antiAirBias: 0.45,
+    whiffPunishBias: 0.35,
+    dashBias: 0.18,
+    comboCancelBias: 0.35,
     decisionTicks: 20,
   },
   rushdown: {
     preferredMin: 56,
-    preferredMax: 135,
-    closeMeleeBias: 0.86,
+    preferredMax: 140,
+    closeMeleeBias: 0.84,
     lowMixBias: 0.34,
     jumpInBias: 0.26,
-    specialMidBias: 0.12,
-    specialFarBias: 0.16,
+    specialMidBias: 0.2,
+    specialFarBias: 0.18,
     retreatBias: 0.05,
-    guardBias: 0.12,
-    decisionTicks: 14,
+    guardBias: 0.2,
+    antiAirBias: 0.28,
+    whiffPunishBias: 0.3,
+    dashBias: 0.48,
+    comboCancelBias: 0.52,
+    decisionTicks: 15,
   },
   pixie: {
     preferredMin: 56,
-    preferredMax: 160,
-    closeMeleeBias: 0.82,
+    preferredMax: 165,
+    closeMeleeBias: 0.8,
     lowMixBias: 0.42,
-    jumpInBias: 0.34,
-    specialMidBias: 0.18,
-    specialFarBias: 0.22,
-    retreatBias: 0.2,
-    guardBias: 0.08,
-    decisionTicks: 12,
+    jumpInBias: 0.36,
+    specialMidBias: 0.22,
+    specialFarBias: 0.24,
+    retreatBias: 0.22,
+    guardBias: 0.16,
+    antiAirBias: 0.24,
+    whiffPunishBias: 0.36,
+    dashBias: 0.52,
+    comboCancelBias: 0.56,
+    decisionTicks: 13,
   },
   zoner: {
-    preferredMin: 260,
+    preferredMin: 270,
     preferredMax: 520,
     closeMeleeBias: 0.42,
     lowMixBias: 0.18,
-    jumpInBias: 0.08,
-    specialMidBias: 0.42,
-    specialFarBias: 0.56,
+    jumpInBias: 0.06,
+    specialMidBias: 0.34,
+    specialFarBias: 0.48,
     retreatBias: 0.48,
-    guardBias: 0.28,
-    decisionTicks: 18,
+    guardBias: 0.38,
+    antiAirBias: 0.56,
+    whiffPunishBias: 0.28,
+    dashBias: 0.08,
+    comboCancelBias: 0.2,
+    decisionTicks: 20,
   },
   trapper: {
     preferredMin: 210,
-    preferredMax: 440,
-    closeMeleeBias: 0.46,
-    lowMixBias: 0.2,
+    preferredMax: 430,
+    closeMeleeBias: 0.48,
+    lowMixBias: 0.22,
     jumpInBias: 0.06,
-    specialMidBias: 0.44,
-    specialFarBias: 0.5,
-    retreatBias: 0.42,
-    guardBias: 0.3,
-    decisionTicks: 20,
+    specialMidBias: 0.38,
+    specialFarBias: 0.44,
+    retreatBias: 0.4,
+    guardBias: 0.36,
+    antiAirBias: 0.42,
+    whiffPunishBias: 0.3,
+    dashBias: 0.06,
+    comboCancelBias: 0.22,
+    decisionTicks: 21,
   },
   grappler: {
-    preferredMin: 64,
-    preferredMax: 150,
-    closeMeleeBias: 0.82,
-    lowMixBias: 0.22,
-    jumpInBias: 0.08,
-    specialMidBias: 0.28,
-    specialFarBias: 0.24,
+    preferredMin: 60,
+    preferredMax: 155,
+    closeMeleeBias: 0.78,
+    lowMixBias: 0.24,
+    jumpInBias: 0.06,
+    specialMidBias: 0.24,
+    specialFarBias: 0.26,
     retreatBias: 0.04,
-    guardBias: 0.34,
-    decisionTicks: 24,
+    guardBias: 0.46,
+    antiAirBias: 0.35,
+    whiffPunishBias: 0.34,
+    dashBias: 0.14,
+    comboCancelBias: 0.28,
+    decisionTicks: 22,
   },
   big_body: {
     preferredMin: 95,
-    preferredMax: 240,
+    preferredMax: 245,
     closeMeleeBias: 0.74,
-    lowMixBias: 0.2,
+    lowMixBias: 0.22,
     jumpInBias: 0.08,
-    specialMidBias: 0.3,
-    specialFarBias: 0.38,
+    specialMidBias: 0.26,
+    specialFarBias: 0.34,
     retreatBias: 0.1,
-    guardBias: 0.28,
-    decisionTicks: 24,
+    guardBias: 0.36,
+    antiAirBias: 0.38,
+    whiffPunishBias: 0.3,
+    dashBias: 0.08,
+    comboCancelBias: 0.25,
+    decisionTicks: 23,
   },
   footsies: {
-    preferredMin: 115,
-    preferredMax: 250,
-    closeMeleeBias: 0.68,
-    lowMixBias: 0.3,
+    preferredMin: 112,
+    preferredMax: 245,
+    closeMeleeBias: 0.7,
+    lowMixBias: 0.32,
     jumpInBias: 0.14,
-    specialMidBias: 0.28,
-    specialFarBias: 0.32,
-    retreatBias: 0.28,
-    guardBias: 0.3,
+    specialMidBias: 0.24,
+    specialFarBias: 0.28,
+    retreatBias: 0.26,
+    guardBias: 0.42,
+    antiAirBias: 0.52,
+    whiffPunishBias: 0.62,
+    dashBias: 0.24,
+    comboCancelBias: 0.42,
     decisionTicks: 16,
   },
   mixup: {
-    preferredMin: 75,
+    preferredMin: 72,
     preferredMax: 210,
     closeMeleeBias: 0.78,
-    lowMixBias: 0.48,
-    jumpInBias: 0.3,
+    lowMixBias: 0.5,
+    jumpInBias: 0.34,
     specialMidBias: 0.26,
-    specialFarBias: 0.3,
+    specialFarBias: 0.28,
     retreatBias: 0.12,
-    guardBias: 0.16,
+    guardBias: 0.24,
+    antiAirBias: 0.3,
+    whiffPunishBias: 0.34,
+    dashBias: 0.34,
+    comboCancelBias: 0.46,
     decisionTicks: 16,
   },
   bait_punish: {
-    preferredMin: 120,
+    preferredMin: 125,
     preferredMax: 280,
-    closeMeleeBias: 0.56,
+    closeMeleeBias: 0.58,
     lowMixBias: 0.24,
     jumpInBias: 0.1,
-    specialMidBias: 0.26,
-    specialFarBias: 0.32,
+    specialMidBias: 0.24,
+    specialFarBias: 0.3,
     retreatBias: 0.24,
-    guardBias: 0.44,
-    decisionTicks: 20,
+    guardBias: 0.56,
+    antiAirBias: 0.5,
+    whiffPunishBias: 0.68,
+    dashBias: 0.2,
+    comboCancelBias: 0.38,
+    decisionTicks: 18,
   },
   frouxo: {
     preferredMin: 340,
@@ -157,53 +203,92 @@ const ARCHETYPE_PROFILES: Readonly<Record<FighterArchetype, ArchetypeAiProfile>>
     specialFarBias: 0,
     retreatBias: 0.92,
     guardBias: 0.75,
+    antiAirBias: 0,
+    whiffPunishBias: 0,
+    dashBias: 0,
+    comboCancelBias: 0,
     decisionTicks: 15,
   },
 };
 
-function aiJump(state: GameState, ai: Fighter, vx: number, rng: Rng): void {
+function jumpAi(state: GameState, ai: Fighter, vx: number, rng: Rng): void {
   const jumpMult = SIZE_CLASS_SPECS[ai.sizeClass].jumpMult;
   ai.vy = AI_JUMP_VELOCITY * jumpMult;
   ai.vx = vx;
   ai.state = "jump";
   emitSfx(state, "jump");
-  spawnParticles(state, rng, ai.x, GROUND_Y, "#d6d3d1", 7, 3.2);
+  spawnParticles(state, rng, ai.x, GROUND_Y, "#d6d3d1", 6, 2.8);
+}
+
+function dashAiForward(state: GameState, ai: Fighter, dir: number, rng: Rng): void {
+  ai.vx = dir * 10.6;
+  ai.dashTimer = 10;
+  ai.dashCooldown = 36;
+  ai.state = "walk";
+  emitSfx(state, "whiff");
+  spawnAfterimage(state, ai);
+  spawnParticles(state, rng, ai.x - dir * 14, GROUND_Y - 4, "#e2e8f0", 8, 4.2);
+}
+
+function canCastSpecial(state: Readonly<GameState>, ai: Readonly<Fighter>): boolean {
+  return (
+    ai.specialCooldown <= 0 &&
+    countActiveSpecialProjectiles(state, ai.side) < MAX_ACTIVE_SPECIAL_PROJECTILES
+  );
 }
 
 export function updateAI(
   state: GameState,
   ai: Fighter,
-  target: Fighter,
+  target: Readonly<Fighter>,
   playerInput: Readonly<DirectionalInput>,
   rng: Rng,
 ): void {
-  if (state.phase !== "fight" || !canAct(state, ai) || !ai.opp) return;
+  if (state.phase !== "fight" || !ai.opp) return;
 
   const reactRate = DIFFICULTY_REACT_RATE[state.difficulty];
   const profile = ARCHETYPE_PROFILES[ai.archetype];
-  const dist = Math.abs(ai.x - target.x);
+  const dist = Math.abs(target.x - ai.x);
   const dir = target.x > ai.x ? 1 : -1;
+  const nearCorner = ai.x < ARENA_MARGIN_X + 75 || ai.x > ARENA_WIDTH - ARENA_MARGIN_X - 75;
+
+  if (
+    !canAct(state, ai) &&
+    ai.archetype !== "frouxo" &&
+    ai.hasHit &&
+    rng() < profile.comboCancelBias * reactRate * 0.22
+  ) {
+    if (canHitCancelInto(state, ai, "kick") && dist < 145) {
+      triggerAction(state, ai, "kick", playerInput, rng);
+      return;
+    }
+    if (canHitCancelInto(state, ai, "special") && canCastSpecial(state, ai) && dist < 210) {
+      triggerAction(state, ai, "special", playerInput, rng);
+      return;
+    }
+  }
+
+  if (!canAct(state, ai)) return;
 
   if (ai.archetype === "frouxo") {
     ai.aiTimer--;
     if (ai.aiTimer > 0) {
       if (ai.state === "walk") {
-        const sign = Math.sign(ai.vx) || -dir;
-        ai.vx = sign * ai.opp.speed;
+        ai.vx = (Math.sign(ai.vx) || -dir) * ai.opp.speed * 0.92;
       }
       return;
     }
 
-    const nearCorner = ai.x < ARENA_MARGIN_X + 75 || ai.x > ARENA_WIDTH - ARENA_MARGIN_X - 75;
-    const incomingThreat = state.projectiles.some(
-      (pr) => pr.owner === target.side && Math.abs(pr.x - ai.x) < 220,
+    const incomingProj = state.projectiles.find(
+      (pr) => pr.owner !== ai.side && Math.abs(pr.x - ai.x) < 220,
     );
-    if (incomingThreat) {
-      if (ai.y >= GROUND_Y && rng() < 0.65) {
-        aiJump(state, ai, -dir * ai.opp.speed, rng);
+
+    if (incomingProj && ai.y >= GROUND_Y) {
+      if (rng() < 0.65) {
+        jumpAi(state, ai, (nearCorner ? dir : -dir) * ai.opp.speed * 1.15, rng);
       } else {
         ai.state = "crouch";
-        ai.vx = -dir * 0.8;
+        ai.vx = 0;
       }
       ai.aiTimer = 14;
       return;
@@ -211,12 +296,12 @@ export function updateAI(
 
     if (dist < 190) {
       if (nearCorner && ai.y >= GROUND_Y) {
-        aiJump(state, ai, dir * (ai.opp.speed + 2.2), rng);
-      } else if (ai.y >= GROUND_Y && rng() < 0.45) {
-        aiJump(state, ai, -dir * (ai.opp.speed + 1.2), rng);
+        jumpAi(state, ai, dir * ai.opp.speed * 1.35, rng);
+      } else if (rng() < 0.45 && ai.y >= GROUND_Y) {
+        jumpAi(state, ai, -dir * ai.opp.speed * 1.1, rng);
       } else if (rng() < 0.45) {
         ai.state = "crouch";
-        ai.vx = -dir * 0.8;
+        ai.vx = 0;
       } else {
         ai.state = "walk";
         ai.vx = -dir * ai.opp.speed;
@@ -242,29 +327,7 @@ export function updateAI(
     return;
   }
 
-  if (ai.opp.id === "grande_lider" && state.tick % 10 === 0) {
-    ai.meter = Math.min(MAX_METER, ai.meter + 1);
-  }
-
-  if (
-    ai.opp.id === "stalin_vargas" &&
-    ai.tauntCooldown <= 0 &&
-    ai.furyTimer <= 0 &&
-    dist > 220 &&
-    rng() < 0.05
-  ) {
-    triggerAction(state, ai, "taunt", playerInput, rng);
-    ai.aiTimer = 34;
-    return;
-  }
-
-  if (ai.opp.id === "grande_lider" && ai.tauntCooldown <= 0 && dist > 250 && rng() < 0.045) {
-    triggerAction(state, ai, "taunt", playerInput, rng);
-    ai.aiTimer = 30;
-    return;
-  }
-
-  if (ai.y < GROUND_Y - 22 && dist < 135 && ai.state === "jump" && rng() < 0.35) {
+  if (ai.y < GROUND_Y - 22 && dist < 135 && ai.state === "jump" && rng() < 0.38) {
     triggerAction(state, ai, "kick", playerInput, rng);
     ai.aiTimer = 14;
     return;
@@ -272,90 +335,192 @@ export function updateAI(
 
   ai.aiTimer--;
   if (ai.aiTimer > 0) {
-    if (ai.state === "walk") {
-      const sign = Math.sign(ai.vx) || dir;
-      ai.vx = sign * ai.opp.speed * 0.88;
+    if (ai.state === "walk" && ai.dashTimer <= 0) {
+      ai.vx = (Math.sign(ai.vx) || dir) * ai.opp.speed * 0.95;
     }
     return;
   }
 
-  const threat = state.projectiles.find(
-    (pr) => pr.owner === target.side && Math.abs(pr.x - ai.x) < 180,
+  const incomingProj = state.projectiles.find(
+    (pr) => pr.owner !== ai.side && pr.dmg > 0 && Math.abs(pr.x - ai.x) < 190,
   );
-  if (threat && rng() < (0.36 + profile.guardBias * 0.5) * reactRate) {
-    if (ai.y >= GROUND_Y && rng() < (ai.sizeClass === "large" ? 0.28 : 0.58)) {
-      const jumpVx = profile.retreatBias > 0.35 ? -dir * ai.opp.speed : dir * (ai.opp.speed + 1);
-      aiJump(state, ai, jumpVx, rng);
+  if (incomingProj && ai.y >= GROUND_Y && rng() < (0.34 + profile.guardBias * 0.52) * reactRate) {
+    const jumpChance = ai.sizeClass === "large" ? 0.25 : 0.52;
+    if (rng() < jumpChance) {
+      const jumpDir = profile.retreatBias > 0.35 && !nearCorner ? -dir : dir;
+      jumpAi(state, ai, jumpDir * ai.opp.speed * 1.05, rng);
     } else {
       ai.state = "crouch";
-      ai.vx = -dir * 0.8;
+      ai.vx = 0;
     }
+    ai.aiTimer = 15;
+    return;
+  }
+
+  const targetAttackingClose =
+    dist < 155 &&
+    (target.state === "punch" ||
+      target.state === "crouch_punch" ||
+      target.state === "kick" ||
+      target.state === "crouch_kick" ||
+      target.state === "jump_kick");
+
+  if (targetAttackingClose && ai.y >= GROUND_Y && rng() < profile.guardBias * reactRate) {
+    if (target.state === "jump_kick") {
+      ai.state = "walk";
+      ai.vx = -dir * ai.opp.speed * 0.4;
+    } else if (target.state === "crouch_kick" || target.state === "crouch_punch") {
+      ai.state = "crouch";
+      ai.vx = 0;
+    } else {
+      ai.state = rng() < 0.5 ? "crouch" : "walk";
+      ai.vx = ai.state === "walk" ? -dir * ai.opp.speed * 0.45 : 0;
+    }
+    ai.aiTimer = 13;
+    return;
+  }
+
+  if (
+    target.y < GROUND_Y - 38 &&
+    dist < 155 &&
+    ai.y >= GROUND_Y &&
+    rng() < profile.antiAirBias * reactRate
+  ) {
+    ai.state = "idle";
+    ai.vx = 0;
+    triggerAction(state, ai, "kick", playerInput, rng);
     ai.aiTimer = 16;
     return;
   }
 
-  const ultimateChance = ai.opp.id === "grande_lider" ? 0.72 * reactRate : 0.38 * reactRate;
-  if (ai.meter >= MAX_METER && dist < 560 && rng() < ultimateChance) {
-    triggerAction(state, ai, "super", playerInput, rng);
-    ai.aiTimer = ai.opp.id === "grande_lider" ? 20 : 30;
+  const targetWhiffing =
+    dist >= 115 &&
+    dist < 225 &&
+    (target.state === "kick" ||
+      target.state === "crouch_kick" ||
+      target.state === "special" ||
+      target.state === "taunt") &&
+    target.stateTimer >= 8;
+
+  if (targetWhiffing && ai.y >= GROUND_Y && rng() < profile.whiffPunishBias * reactRate) {
+    if (dist < 150) {
+      ai.vx = dir * ai.opp.speed;
+      triggerAction(state, ai, "kick", playerInput, rng);
+    } else if (ai.dashCooldown <= 0 && profile.dashBias >= 0.2) {
+      dashAiForward(state, ai, dir, rng);
+    } else if (canCastSpecial(state, ai)) {
+      triggerAction(state, ai, "special", playerInput, rng);
+    } else {
+      ai.state = "walk";
+      ai.vx = dir * ai.opp.speed * 1.1;
+    }
+    ai.aiTimer = 14;
     return;
   }
 
-  const closeRange = 112 + Math.round(ai.w * 0.45);
+  if (ai.meter >= MAX_METER && target.invuln <= 0 && dist < 540) {
+    const ultimateChance = (ai.opp.id === "grande_lider" ? 0.52 : 0.34) * reactRate;
+    if (rng() < ultimateChance) {
+      triggerAction(state, ai, "super", playerInput, rng);
+      ai.aiTimer = 28;
+      return;
+    }
+  }
+
+  const isBossCharger = ai.opp.id === "grande_lider" || ai.opp.id === "stalin_vargas";
+  if (
+    isBossCharger &&
+    ai.tauntCooldown <= 0 &&
+    dist > 280 &&
+    ai.y >= GROUND_Y &&
+    (ai.opp.id === "grande_lider" || ai.furyTimer <= 0) &&
+    rng() < 0.38 * reactRate
+  ) {
+    triggerAction(state, ai, "taunt", playerInput, rng);
+    ai.aiTimer = 36;
+    return;
+  }
+
   const roll = rng();
+  const closeRange = 112 + Math.round(ai.w * 0.45);
 
   if (dist < closeRange) {
-    if (roll < profile.retreatBias * 0.75) {
+    if (
+      ai.archetype === "grappler" &&
+      canCastSpecial(state, ai) &&
+      ai.y >= GROUND_Y &&
+      rng() < 0.42 * reactRate
+    ) {
+      triggerAction(state, ai, "special", playerInput, rng);
+      ai.aiTimer = 22;
+      return;
+    }
+
+    if (nearCorner && ai.y >= GROUND_Y && roll < 0.22) {
+      jumpAi(state, ai, dir * ai.opp.speed * 1.25, rng);
+    } else if (!nearCorner && roll < profile.retreatBias * 0.65) {
       ai.state = "walk";
       ai.vx = -dir * ai.opp.speed;
     } else if (
       roll <
-      profile.retreatBias * 0.75 + profile.closeMeleeBias * ai.opp.aggr * reactRate
+      profile.retreatBias * 0.65 + profile.closeMeleeBias * ai.opp.aggr * reactRate
     ) {
-      const wantLow = rng() < profile.lowMixBias;
-      if (wantLow) {
+      if (ai.y >= GROUND_Y && rng() < profile.lowMixBias) {
         ai.state = "crouch";
+        ai.vx = 0;
+      } else {
+        ai.vx = dir * ai.opp.speed * 0.7;
       }
-      const heavyChance = ai.sizeClass === "large" ? 0.62 : ai.sizeClass === "small" ? 0.3 : 0.45;
+      const heavyChance = ai.sizeClass === "large" ? 0.62 : ai.sizeClass === "small" ? 0.32 : 0.46;
       triggerAction(state, ai, rng() < heavyChance ? "kick" : "punch", playerInput, rng);
     } else if (roll < 0.88) {
       ai.state = "crouch";
-      ai.vx = -dir * 0.8;
+      ai.vx = 0;
     } else {
       ai.state = "walk";
-      ai.vx = -dir * ai.opp.speed;
+      ai.vx = (nearCorner ? dir : -dir) * ai.opp.speed * 0.85;
     }
-    ai.aiTimer = Math.max(9, Math.round((profile.decisionTicks - 2) / reactRate));
+    ai.aiTimer = Math.max(10, Math.round((profile.decisionTicks - 2) / reactRate));
     return;
   }
 
   if (dist < profile.preferredMax) {
-    if (roll < profile.specialMidBias * reactRate && ai.specialCooldown <= 0) {
+    const canSpec = canCastSpecial(state, ai);
+    if (canSpec && roll < profile.specialMidBias * reactRate) {
       triggerAction(state, ai, "special", playerInput, rng);
-    } else if (dist < profile.preferredMin && rng() < profile.retreatBias) {
+    } else if (!nearCorner && dist < profile.preferredMin && rng() < profile.retreatBias) {
       ai.state = "walk";
       ai.vx = -dir * ai.opp.speed;
-    } else if (roll < profile.specialMidBias * reactRate + profile.jumpInBias && ai.y >= GROUND_Y) {
-      aiJump(state, ai, dir * (ai.opp.speed + 1.4), rng);
-    } else if (roll < 0.82) {
+    } else if (ai.dashCooldown <= 0 && ai.y >= GROUND_Y && roll < profile.dashBias * 0.65) {
+      dashAiForward(state, ai, dir, rng);
+    } else if (
+      ai.y >= GROUND_Y &&
+      roll < profile.jumpInBias + 0.14 &&
+      rng() < profile.jumpInBias * 1.6
+    ) {
+      jumpAi(state, ai, dir * ai.opp.speed * 1.15, rng);
+    } else if (roll < 0.84) {
       ai.state = "walk";
       ai.vx = dir * ai.opp.speed;
     } else {
       ai.state = "crouch";
-      ai.vx = -dir * 0.6;
+      ai.vx = 0;
     }
-    ai.aiTimer = Math.max(10, Math.round(profile.decisionTicks / reactRate));
+    ai.aiTimer = Math.max(11, Math.round(profile.decisionTicks / reactRate));
     return;
   }
 
-  if (roll < profile.specialFarBias * reactRate && ai.specialCooldown <= 0) {
+  const canSpecFar = canCastSpecial(state, ai);
+  if (canSpecFar && roll < profile.specialFarBias * reactRate) {
     triggerAction(state, ai, "special", playerInput, rng);
+  } else if (ai.dashCooldown <= 0 && ai.y >= GROUND_Y && roll < profile.dashBias * 0.85) {
+    dashAiForward(state, ai, dir, rng);
   } else if (roll < 0.82) {
     ai.state = "walk";
-    ai.vx = dir * ai.opp.speed * 1.08;
+    ai.vx = dir * ai.opp.speed * 1.06;
   } else if (roll < 0.9 && ai.y >= GROUND_Y && profile.jumpInBias >= 0.2) {
-    aiJump(state, ai, dir * (ai.opp.speed + 1.6), rng);
-  } else if (ai.tauntCooldown <= 0) {
+    jumpAi(state, ai, dir * ai.opp.speed * 1.2, rng);
+  } else if (ai.tauntCooldown <= 0 && roll >= 0.92) {
     triggerAction(state, ai, "taunt", playerInput, rng);
   } else {
     ai.state = "walk";

@@ -6,16 +6,21 @@ import {
   QTE_REQUIRED_HITS,
   QTE_TOTAL_TICKS,
   QTE_WINDOW_TICKS,
+  SUPER_CLASH_HITSTOP_TICKS,
+  SUPER_CLASH_REFUND_METER,
+  SUPER_INVULN_TICKS,
 } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
 import {
   addFloatingText,
   addSpeech,
   getFighterBySide,
+  getOpponentFighter,
   pickRandom,
   scheduleAction,
   scheduleLaneTelegraph,
   scheduleTelegraphedProjectile,
+  spawnHitBurst,
   spawnParticles,
 } from "./state";
 import type { Fighter, GameState, Rng, SheetKey, SuperCutinPayload } from "./types";
@@ -60,7 +65,51 @@ function startHyperCutin(
   };
 }
 
+export function triggerSuperClash(state: GameState, counterFighter: Fighter, rng: Rng): void {
+  const cutin = state.superCutin;
+  if (!cutin || cutin.fighterSide === counterFighter.side) return;
+
+  const firstFighter = getFighterBySide(state, cutin.fighterSide);
+  const other = getOpponentFighter(state, counterFighter.side);
+  state.superCutin = null;
+
+  counterFighter.meter = SUPER_CLASH_REFUND_METER;
+  firstFighter.meter = Math.min(MAX_METER, firstFighter.meter + SUPER_CLASH_REFUND_METER);
+
+  for (const f of [counterFighter, other]) {
+    f.state = "idle";
+    f.stateTimer = 0;
+    f.stateDur = 0;
+    f.invuln = Math.max(f.invuln, 16);
+    f.tauntMeterPending = 0;
+    f.tauntFuryPending = 0;
+  }
+
+  const pushDir = counterFighter.x <= other.x ? -1 : 1;
+  counterFighter.vx = pushDir * 10.5;
+  other.vx = -pushDir * 10.5;
+
+  const midX = (counterFighter.x + other.x) / 2;
+  const midY = Math.min(counterFighter.y, other.y) - 96;
+  state.hitstop = SUPER_CLASH_HITSTOP_TICKS;
+  state.shake = 22;
+  state.superFlash = 18;
+  state.announcerText = "HYPER CLASH!!";
+  state.announcerTimer = 55;
+  emitSfx(state, "crack");
+  emitSfx(state, "superFlash");
+  spawnHitBurst(state, midX, midY, "heavy", 1);
+  spawnParticles(state, rng, midX, midY, "#22d3ee", 26, 9);
+  spawnParticles(state, rng, midX, midY, "#facc15", 26, 9);
+  addFloatingText(state, midX, midY - 48, "ULTIMATE CANCELADA! (+50% ULT)", "#22d3ee", 20);
+  emitChat(state, "💥 HYPER CLASH!! OS DOIS ULTIMATES SE ANULARAM NO AR!! (+50% PISTOLA)", {
+    name: "mod_do_canal",
+    color: "#22d3ee",
+  });
+}
+
 export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng): void {
+  if (state.superCutin || fighter.state === "super") return;
   if (fighter.meter < MAX_METER) {
     if (fighter.isPlayer) {
       addFloatingText(state, fighter.x, fighter.y - 172, "ENCHA A BARRA PISTOLA!", "#f87171", 16);
@@ -73,8 +122,12 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
   fighter.meter = 0;
   fighter.state = "super";
   fighter.stateTimer = 0;
-  fighter.stateDur = 48;
-  fighter.invuln = 44;
+  fighter.stateDur = 38;
+  fighter.invuln = SUPER_INVULN_TICKS;
+  fighter.vx = 0;
+  fighter.vy = 0;
+  fighter.tauntMeterPending = 0;
+  fighter.tauntFuryPending = 0;
 
   if (fighter.isPlayer) {
     emitVoice(state, "pedro_banido");
@@ -259,7 +312,39 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
   const fighter = getFighterBySide(state, cutin.fighterSide);
   const { payload } = cutin;
   state.superCutin = null;
+  state.superFlash = 18;
+  state.shake = Math.max(state.shake, 14);
 
+  const prevScheduledLen = state.scheduled.length;
+  const prevSwLen = state.shockwaves.length;
+  const prevProjLen = state.projectiles.length;
+
+  dispatchSuperPayload(state, fighter, payload, rng);
+
+  for (let i = prevScheduledLen; i < state.scheduled.length; i++) {
+    const act = state.scheduled[i]?.action;
+    if (!act) continue;
+    if (act.kind === "spawn_projectile") act.projectile.isSuper = true;
+    else if (act.kind === "spawn_cockatoo") act.entry.isSuper = true;
+    else if (act.kind === "spawn_stampede") act.entry.isSuper = true;
+    else if (act.kind === "spawn_tank") act.entry.isSuper = true;
+  }
+  for (let i = prevSwLen; i < state.shockwaves.length; i++) {
+    const sw = state.shockwaves[i];
+    if (sw) sw.isSuper = true;
+  }
+  for (let i = prevProjLen; i < state.projectiles.length; i++) {
+    const pr = state.projectiles[i];
+    if (pr) pr.isSuper = true;
+  }
+}
+
+function dispatchSuperPayload(
+  state: GameState,
+  fighter: Fighter,
+  payload: SuperCutinPayload,
+  rng: Rng,
+): void {
   switch (payload.kind) {
     case "pedro_ban": {
       addSpeech(state, fighter.side, "BANIDO DA LIVE!!!!", "#fff", "#dc2626", 110);

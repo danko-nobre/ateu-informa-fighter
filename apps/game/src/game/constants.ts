@@ -1,6 +1,6 @@
 import type { Difficulty } from "./types";
 
-export const APP_VERSION = "0.20.2";
+export const APP_VERSION = "0.21.0";
 
 export const ARENA_WIDTH = 960;
 export const ARENA_HEIGHT = 540;
@@ -32,7 +32,20 @@ export const WO_HP_THRESHOLD = 0.65;
 
 export const BLOCK_KNOCKBACK_RATIO = 0.45;
 export const BLOCK_STUN_TICKS = 14;
+export const BLOCK_HITSTOP_TICKS = 3;
 export const FURY_DAMAGE_MULTIPLIER = 1.35;
+
+export const SUPER_INVULN_TICKS = 18;
+export const SUPER_CLASH_REFUND_METER = 50;
+export const SUPER_CLASH_HITSTOP_TICKS = 14;
+export const SPECIAL_STARTUP_TICKS = 8;
+export const SPECIAL_LIGHT_COOLDOWN_TICKS = 76;
+export const SPECIAL_HEAVY_COOLDOWN_TICKS = 108;
+export const MAX_ACTIVE_SPECIAL_PROJECTILES = 2;
+export const PLAYER_TAUNT_COOLDOWN_TICKS = 180;
+export const PASSIVE_SHIELD_COOLDOWN_TICKS = 420;
+export const PASSIVE_SHIELD_METER_GAIN = 10;
+export const FREEZE_DURATION_TICKS = 48;
 
 export const QTE_TOTAL_TICKS = 300;
 export const QTE_WINDOW_TICKS = 95;
