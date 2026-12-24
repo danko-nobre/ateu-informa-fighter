@@ -911,7 +911,7 @@ export function createGameController(): GameController {
   }
 
   function pushAmbientChat(): void {
-    if (state.phase !== "fight") return;
+    if (state.phase !== "fight" && state.phase !== "brawler") return;
     pushSystemChat(pickRandom(AMBIENT_CHAT_LINES, rng));
   }
 

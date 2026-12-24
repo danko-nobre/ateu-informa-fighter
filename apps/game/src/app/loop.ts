@@ -8,7 +8,7 @@ import { renderBrawler } from "../render/brawler-renderer";
 import { renderGame } from "../render/renderer";
 import type { GameController } from "./controller";
 
-const AMBIENT_CHAT_INTERVAL_MS = 5000;
+const AMBIENT_CHAT_INTERVAL_MS = 2800;
 
 export function startGameLoop(canvas: HTMLCanvasElement, controller: GameController): () => void {
   const context = canvas.getContext("2d");
