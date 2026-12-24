@@ -13,26 +13,26 @@ export function ChannelBar(props: ChannelBarProps) {
   return (
     <div
       id="streamBar"
-      class="flex items-center justify-between gap-2 px-2 py-1.5 bg-[var(--surface)] border border-[var(--border)]"
+      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-2 py-1.5 bg-[var(--surface)] border border-[var(--border)]"
     >
       <div class="flex items-center gap-2.5 min-w-0">
         <img
           id="channelAvatar"
           src={PEDRO_PORTRAIT_URL}
-          class="w-8 h-8 border-2 border-amber-400 object-cover shrink-0"
+          class="w-7 h-7 sm:w-8 sm:h-8 border-2 border-amber-400 object-cover shrink-0"
           alt="Ateu Informa"
         />
         <div class="min-w-0">
-          <div class="font-display text-xs sm:text-sm font-black tracking-wide uppercase truncate">
+          <div class="font-display text-[11px] sm:text-sm font-black tracking-wide uppercase truncate">
             LIVE DAS 3H — PEDRO IVO vs WEBCOMUNISTAS
           </div>
-          <div class="text-[11px] text-[var(--muted-foreground)] truncate">
+          <div class="text-[10px] sm:text-[11px] text-[var(--muted-foreground)] truncate">
             Ateu Informa • <span class="text-red-500 font-bold">● AO VIVO</span>
           </div>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 flex-wrap justify-between sm:justify-end">
         <button
           id="barMuteBtn"
           type="button"
@@ -78,7 +78,8 @@ export function ChannelBar(props: ChannelBarProps) {
           onClick={() => (inMatch() ? props.controller.togglePause() : props.controller.goMenu())}
           class="arcade-btn-frame px-2.5 py-1 text-[11px]"
         >
-          {inMatch() ? "Pausa" : "Menu"} <span class="text-[9px] opacity-65 font-mono">ESC</span>
+          {inMatch() ? "Pausa" : "Menu"}{" "}
+          <span class="hidden sm:inline text-[9px] opacity-65 font-mono">ESC</span>
         </button>
       </div>
     </div>

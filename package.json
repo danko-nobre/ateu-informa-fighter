@@ -1,6 +1,6 @@
 {
   "name": "@ateu-informa-fighter/workspace",
-  "version": "0.19.2",
+  "version": "0.19.3",
   "private": true,
   "description": "Ateu Informa Fighter II — Workspace pnpm (jogo + bancada de animações)",
   "type": "module",
