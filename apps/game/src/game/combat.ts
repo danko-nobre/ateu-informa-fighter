@@ -237,6 +237,11 @@ export function triggerBasicAction(
   }
 }
 
+export interface ImpactPoint {
+  readonly x: number;
+  readonly y: number;
+}
+
 export function applyDamage(
   state: GameState,
   attacker: Fighter,
@@ -248,6 +253,7 @@ export function applyDamage(
   isLow: boolean,
   playerInput: Readonly<DirectionalInput>,
   rng: Rng,
+  impactPoint?: ImpactPoint,
 ): void {
   if (defender.invuln > 0 || defender.state === "ko") return;
 
@@ -258,8 +264,21 @@ export function applyDamage(
   const canGuard = GUARDABLE_STATES.includes(defender.state) && defender.y >= GROUND_Y;
   const blocked = canGuard && holdingBack && (!isLow || crouched);
 
-  const hitX = (attacker.x + defender.x) / 2;
-  const hitY = isLow ? defender.y - 34 : defender.y - 84;
+  const towardAttacker = attacker.x < defender.x ? -1 : 1;
+  const frontEdgeOffset = Math.min(defender.w * 0.38, Math.abs(attacker.x - defender.x) * 0.45);
+  const defaultHitX = defender.x + towardAttacker * frontEdgeOffset;
+  const defaultHitY = isLow
+    ? defender.y - Math.round(defender.h * 0.24)
+    : defender.y - Math.round(defender.h * 0.56);
+  const hitX = impactPoint
+    ? Math.max(
+        defender.x - defender.w * 0.5,
+        Math.min(defender.x + defender.w * 0.5, impactPoint.x),
+      )
+    : defaultHitX;
+  const hitY = impactPoint
+    ? Math.max(defender.y - defender.h, Math.min(defender.y - 16, impactPoint.y))
+    : defaultHitY;
 
   if (blocked) {
     const chipRatio = SIZE_CLASS_SPECS[attacker.sizeClass].chipRatio;
@@ -280,7 +299,9 @@ export function applyDamage(
     emitSfx(state, "block");
     spawnHitBurst(state, hitX, hitY, "block", attacker.facing);
     spawnParticles(state, rng, hitX, hitY, "#38bdf8", 12, 5.5);
-    addFloatingText(state, hitX, hitY - 22, "DEFENDEU!", "#38bdf8", 16);
+    const labelX = Math.max(78, Math.min(ARENA_WIDTH - 78, defender.x));
+    const labelY = defender.y - (crouched ? Math.round(defender.h * 0.78) : defender.h + 10);
+    addFloatingText(state, labelX, labelY, "DEFENDEU!", "#38bdf8", 16);
     return;
   }
 

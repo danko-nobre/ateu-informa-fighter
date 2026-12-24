@@ -381,6 +381,23 @@ describe("combat rules", () => {
     expect(backState.p1.vx).toBeLessThan(-PLAYER_WALK_SPEED * 1.5);
   });
 
+  it("spawns hit bursts and DEFENDEU text on the defender even for full-screen attacks", () => {
+    const state = createFightState();
+    state.p1.x = 90;
+    state.p2.x = 880;
+    const holdingBack: DirectionalInput = { left: true, right: false, up: false, down: false };
+    applyDamage(state, state.p2, state.p1, 14, 7.8, 0, false, false, holdingBack, FIXED_RNG, {
+      x: 112,
+      y: state.p1.y - 90,
+    });
+    expect(state.hitBursts).toHaveLength(1);
+    expect(state.hitBursts[0]?.x).toBeGreaterThanOrEqual(state.p1.x - state.p1.w * 0.5);
+    expect(state.hitBursts[0]?.x).toBeLessThanOrEqual(state.p1.x + state.p1.w * 0.5);
+    const guardText = state.floatingTexts.find((ft) => ft.text === "DEFENDEU!");
+    expect(guardText).toBeDefined();
+    expect(guardText?.x).toBe(state.p1.x);
+  });
+
   it("advances deterministically by tick in stepGame", () => {
     const state = createFightState();
     const startX = state.p1.x;

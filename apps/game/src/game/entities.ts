@@ -333,6 +333,7 @@ export function updateEntities(
         pr.kind === "fake_mustang",
         playerInput,
         rng,
+        { x: pr.x, y: pr.y },
       );
       if (pr.kind === "ice" && target.state === "hurt") {
         target.frozenTimer = 85;
