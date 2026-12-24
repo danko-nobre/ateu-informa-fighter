@@ -174,8 +174,8 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     startHyperCutin(
       state,
       fighter,
-      "VÍDEO DE FUNDO PRETO!!",
-      "CHOQUE DO PIX + ERROU O TIMING!!",
+      "CHOQUE DO TROVÃO CABELUDO!!",
+      "ERROU O TIMING!! • PIKACHU DO GRANDE LÍDER!!",
       "#ca8a04",
       { kind: "gaiofato_super" },
     );
@@ -630,7 +630,7 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
       addSpeech(
         state,
         fighter.side,
-        "FODA-SE SE TIROU MILHÕES DA FOME — CHOQUE DO PIX!!",
+        "FODA-SE SE TIROU MILHÕES DA FOME — ERROU O TIMING!!",
         "#111",
         "#facc15",
         130,
@@ -640,18 +640,18 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
       state.shake = 18;
       emitChat(
         state,
-        "⚡🖤 GAIOFATO GRAVOU VÍDEO DE FUNDO PRETO!! CHUVA DE CHOQUES DO PIX + ERROU O TIMING!!",
+        "⚡🟡 PIKACHU CABELUDO ATIVOU CHOQUE DO TROVÃO CABELUDO!! TERRA ARRASADA + ERROU O TIMING!!",
         {
           name: "historia_cabeluda",
           color: "#facc15",
         },
       );
       const bolts = [
-        "FUNDO PRETO!",
-        "FAKE DO PIX!",
         "ERROU O TIMING!",
         "E O CABELEIREIRO?!",
         "TERRA ARRASADA!",
+        "HISTÓRIA CABELUDA!",
+        "CHOQUE DO LÍDER!",
       ] as const;
       for (let i = 0; i < bolts.length; i++) {
         const dropX = 110 + i * 185 + (rng() * 34 - 17);

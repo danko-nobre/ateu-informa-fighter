@@ -267,19 +267,19 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     aggr: 0.78,
     sizeClass: "small",
     archetype: "pixie",
-    specialName: "CHOQUE DO PIX!!",
+    specialName: "CHOQUE DO TIMING!!",
     specialType: "pikachu_shock",
     projText: "ERROU O TIMING!",
     taunts: [
       "FODA-SE SE O LULA TIROU MILHÕES DA FOME!!",
       "ERROU O TIMING!!",
       "E O CABELEIREIRO HEIN?!",
-      "O VÍDEO DE FUNDO PRETO TAVA CERTO!!",
+      "O VÍDEO DO PIX TAVA CERTO!!",
       "PIKACHU DO GRANDE LÍDER EM AÇÃO!!",
       "TERRA ARRASADA!! VOU GRAVAR UM CORTE!!",
     ],
     winQuote:
-      "Errou o timing! Já gravei vídeo de fundo preto no História Cabeluda dando razão pro pânico do Pix — agora deixa eu elogiar o Grande Líder!",
+      "Errou o timing! Já subi corte no História Cabeluda chamando tudo de terra arrasada — agora deixa eu elogiar o Grande Líder!",
     pedroWinQuote:
       "Pikachu do Grande Líder! Repete piadinha da direita contra a Erika Hilton, dá corda pra vídeo de fundo preto sobre o Pix e ainda mete 'foda-se quem saiu da fome'!",
   },

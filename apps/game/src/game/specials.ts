@@ -453,7 +453,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
       const shockLines = [
         "ERROU O TIMING!!",
         "E O CABELEIREIRO HEIN?!",
-        "VÍDEO DE FUNDO PRETO!!",
+        "FODA-SE SE TIROU DA FOME!!",
         "TERRA ARRASADA!!",
       ] as const;
       const line = pickRandom(shockLines, rng);
