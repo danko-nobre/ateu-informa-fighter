@@ -5,7 +5,7 @@ import type { OpponentDefinition } from "../../game/types";
 import { getPortraitBgStyle } from "../../platform/assets";
 import { FIGHTER_DOSSIERS } from "../fighter-dossier-data";
 
-type DossierTab = "satire" | "powers" | "ultimate";
+type DossierTab = "about" | "attacks";
 
 interface FighterDossierCardProps {
   opponent: OpponentDefinition;
@@ -20,13 +20,12 @@ const DOSSIER_TABS: readonly {
   readonly label: string;
   readonly keyHint: string;
 }[] = [
-  { id: "satire", label: "Sobre", keyHint: "1" },
-  { id: "powers", label: "Poderes", keyHint: "2" },
-  { id: "ultimate", label: "Ultimate", keyHint: "3" },
+  { id: "about", label: "Sobre", keyHint: "1" },
+  { id: "attacks", label: "Ataques", keyHint: "2" },
 ];
 
 export function FighterDossierCard(props: FighterDossierCardProps) {
-  const [tab, setTab] = createSignal<DossierTab>("satire");
+  const [tab, setTab] = createSignal<DossierTab>("about");
 
   const dossier = () => FIGHTER_DOSSIERS[props.opponent.id];
   const chapter = () => getChapterForOpponent(props.opponent.id);
@@ -36,9 +35,8 @@ export function FighterDossierCard(props: FighterDossierCardProps) {
       if (props.active === false) return;
       const activeEl = document.activeElement;
       if (activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "SELECT")) return;
-      if (e.key === "1") setTab("satire");
-      else if (e.key === "2") setTab("powers");
-      else if (e.key === "3") setTab("ultimate");
+      if (e.key === "1") setTab("about");
+      else if (e.key === "2") setTab("attacks");
     };
     window.addEventListener("keydown", onKeyDown);
     onCleanup(() => window.removeEventListener("keydown", onKeyDown));
@@ -81,7 +79,7 @@ export function FighterDossierCard(props: FighterDossierCardProps) {
             <button
               type="button"
               onClick={() => setTab(t.id)}
-              class="arcade-tab flex-1 px-1.5 py-1 text-[10px] inline-flex items-center justify-center gap-1"
+              class="arcade-tab flex-1 px-2 py-1 text-[10px] inline-flex items-center justify-center gap-1.5"
               classList={{ "is-active": tab() === t.id }}
             >
               <Show when={props.showKeyHints !== false}>
@@ -97,7 +95,7 @@ export function FighterDossierCard(props: FighterDossierCardProps) {
 
       <div class="flex-1 min-h-0 overflow-y-auto subtle-scroll pr-0.5 space-y-2 text-[11px] leading-snug">
         <Switch>
-          <Match when={tab() === "satire"}>
+          <Match when={tab() === "about"}>
             <p class="text-slate-200">{dossier().satire}</p>
             <div class="bg-[#090b10] border-l-2 border-amber-400 px-2 py-1.5">
               <div class="text-[9px] font-mono uppercase tracking-wider text-slate-400">
@@ -112,7 +110,7 @@ export function FighterDossierCard(props: FighterDossierCardProps) {
             </div>
           </Match>
 
-          <Match when={tab() === "powers"}>
+          <Match when={tab() === "attacks"}>
             <Show when={dossier().passive}>
               {(passive) => (
                 <div class="bg-amber-950/35 border border-amber-500/50 px-2 py-1.5">
@@ -123,6 +121,7 @@ export function FighterDossierCard(props: FighterDossierCardProps) {
                 </div>
               )}
             </Show>
+
             <For each={dossier().specials}>
               {(sp) => (
                 <div class="bg-[#090b10]/90 border border-slate-700/80 px-2 py-1.5">
@@ -133,14 +132,12 @@ export function FighterDossierCard(props: FighterDossierCardProps) {
                 </div>
               )}
             </For>
-          </Match>
 
-          <Match when={tab() === "ultimate"}>
-            <div class="bg-red-950/40 border border-red-500/60 px-2.5 py-2 space-y-1">
+            <div class="bg-red-950/40 border border-red-500/60 px-2 py-1.5 space-y-0.5">
               <div class="text-[9px] font-mono font-black uppercase tracking-widest text-red-400">
                 ULTIMATE (100% PISTOLA)
               </div>
-              <div class="font-display text-xs sm:text-sm font-black uppercase text-amber-300">
+              <div class="font-display text-xs font-black uppercase text-amber-300">
                 {dossier().ultimate.name}
               </div>
               <p class="text-[11px] text-slate-200">{dossier().ultimate.desc}</p>

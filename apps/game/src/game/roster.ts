@@ -359,7 +359,7 @@ export const ARCADE_CHAPTERS: readonly ArcadeChapter[] = [
     number: 2,
     title: "Oportunismo de Direita",
     subtitle: "Revisionismo templário de YouTube e fonte 'confia no pai'",
-    accent: "#b91c1c",
+    accent: "#1d4ed8",
     opponentIds: ["brasao_armas"],
   },
   {

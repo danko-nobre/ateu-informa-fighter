@@ -42,8 +42,8 @@ export const MAP_TERRITORIES: readonly TerritoryLayout[] = [
     labelX: 595,
     labelY: 138,
     path: "M 432,164 C 490,114 695,114 756,164 C 786,244 782,450 742,510 C 676,556 498,554 440,504 C 402,434 400,238 432,164 Z",
-    fill: "rgba(185, 28, 28, 0.34)",
-    stroke: "rgba(248, 113, 113, 0.7)",
+    fill: "rgba(29, 78, 216, 0.36)",
+    stroke: "rgba(96, 165, 250, 0.8)",
     imageUrl: assetUrl("/stages/olavismo/background.jpg?v=1"),
   },
   {
