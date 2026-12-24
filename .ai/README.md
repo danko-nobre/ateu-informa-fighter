@@ -4,8 +4,9 @@
 
 ## Convenções
 
-- [`conventions/code.md`](conventions/code.md) — DRY, responsabilidade única, fronteiras arquiteturais, tipagem estrita e política de comentários.
-- [`conventions/git.md`](conventions/git.md) — formato de commits, branches e proteção da `main`.
+- [`conventions/code.md`](conventions/code.md) — DRY, responsabilidade única, fronteiras arquiteturais, performance Canvas 2D, tipagem estrita e política de comentários.
+- [`conventions/sprites.md`](conventions/sprites.md) — padrão `4×4` de spritesheets, remoção de fundo/slivers, validação obrigatória e checklist completo para adicionar um lutador.
+- [`conventions/git.md`](conventions/git.md) — formato de commits, versionamento sincronizado, branches e Git LFS.
 
 ## Onde encontrar o resto
 

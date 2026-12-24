@@ -9,4 +9,15 @@ Todo acesso a áudio passa pela porta única em `apps/game/src/platform/audio/`,
 - **Pedro Ivo (`pedroVolume`, `pedroEffects`):** volume dedicado para as falas do Pedro e opção de ativar/desativar o eco de arcade (desligado por padrão).
 - **Inimigos (`enemiesVolume`, `enemiesEffects`):** volume dedicado para falas dos oponentes e opção de ativar/desativar o eco de arcade (desligado por padrão).
 - **Efeitos Sonoros (`sfxVolume`):** sintetizador retrô via Web Audio API (`apps/game/src/platform/audio/sfx.ts`) agendado diretamente no relógio de hardware (`currentTime + offset`).
-- **Música de fundo (`musicVolume`):** alterna automaticamente entre `"Pixelated Pursuit"` (`apps/game/public/audio/music/pixelated_pursuit.mp3`) no modo clássico/menus e `"Trilha do Nilo"` (`apps/game/public/audio/music/trilha_nilo.mp3`) no modo Briga de Rua, reproduzida via `<audio>` em loop com streaming por `Range` requests, pausada automaticamente quando o volume é `0%`, quando o som está em mudo ou quando a aba fica em segundo plano (`visibilitychange`).
+
+## Música de fundo por modo e oponente (`apps/game/src/platform/audio/music.ts`)
+
+A trilha alterna automaticamente conforme o modo e o oponente ativo, reproduzida via `<audio>` em loop com streaming por `Range` requests, pausada quando o volume é `0%`, em mudo ou quando a aba fica em segundo plano (`visibilitychange`):
+
+| Trilha (`MusicTrack`)  | Arquivo (`public/audio/music/`) | Onde toca                                             |
+| ---------------------- | ------------------------------- | ----------------------------------------------------- |
+| `classic`              | `pixelated_pursuit.mp3`         | Menus, mapa e demais oponentes sem trilha dedicada    |
+| `velho_fascista_morto` | `velho_fascista_morto.mp3`      | Velho Fascista Morto (`velho_fascista`)               |
+| `calma_o_caralho`      | `calma_o_caralho.mp3`           | Nando Moura & Nando Moura Teen (`nando_duo`)          |
+| `nile`                 | `trilha_nilo.mp3`               | Pavanaton (`pavanaton`) e modo Briga de Rua           |
+| `nkvd_teen`            | `nkvd_teen.mp3`                 | Tijolo (`tijolo`), Krupskaia (`krupskaia`), Stalin_07 |

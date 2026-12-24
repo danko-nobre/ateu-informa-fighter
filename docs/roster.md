@@ -1,39 +1,54 @@
-# Roster, Capítulos do Modo Arcade e Cenários
+# Roster, Capítulos do Modo Luta e Cenários
 
 ## Jogador
 
-- **Pedro Ivo** (`pedro.png`, spritesheet `4×4` de `256×256` por célula, `115 HP`, velocidade `4.9`).
-- 12 xingamentos sorteados no especial (`L`), cada um sincronizado com seu clipe de voz e orbe de energia, além de despedidas de vitória com voz própria.
+- **Pedro Ivo** (`pedro.png`, spritesheet `4×4` de `256×256` por célula, `115 HP`, porte `Médio`, arquétipo `Shoto`, velocidade `4.9`).
+- 12 xingamentos sorteados no especial (`L`), cada um sincronizado com seu clipe de voz e orbe de energia, além de despedidas de vitória com voz própria e frase de vitória específica contra cada oponente.
 - Ultimate **BANIDO DA LIVE** com cut-in estilo arcade e sequência de 3 projéteis de banimento.
 
-## Modo Arcade — Capítulos (4 capítulos, 10 batalhas)
+## Modo Luta (1v1) — 6 Capítulos (14 oponentes jogáveis + slots `?` Em Breve)
 
-Todos os 11 lutadores do jogo (Pedro Ivo + 10 oponentes) usam o spritesheet unificado `4×4` (16 poses de `256×256` com walk cycle alternado e pulo neutro dedicado).
+O Modo Luta unifica a Campanha Arcade e a Luta Rápida no mesmo mapa panorâmico (`2400×640`): clicar em qualquer inimigo exibe seu dossiê lateral (`Sobre` + `Ataques`) com botão dedicado de **Luta Rápida** e controle de campanha. Slots `?` ficam visíveis nos capítulos em expansão e são pulados automaticamente na campanha.
 
-| Capítulo           | Batalha | Oponente                       | Cenário padrão | HP base | Especial                                                        | Ultimate / Evento                                         |
-| ------------------ | ------- | ------------------------------ | -------------- | ------- | --------------------------------------------------------------- | --------------------------------------------------------- |
-| **1. Olavismo**    | a       | Velho Fascista Morto           | Sala Branca    | 96      | Baforada Globalista (conspirações aleatórias)                   | **Curso do Além** (4 rajadas negacionistas)               |
-| **1. Olavismo**    | b       | Nando Moura & Nando Moura Teen | Sala Branca    | 104     | Mustang Falso (carro de fibra de vidro batido)                  | **Mestres do Capitalismo** (frota de 3 Mustangs)          |
-| **1. Olavismo**    | c       | Pavanaton — Faraó do Capital   | Sala Branca    | 108     | Moeda do Faraó (projétil giratório `$`)                         | **Teoria do Útero** (chuva de 4 moedas de ouro)           |
-| **2. Esquerdismo** | a       | Tijolo da Revolução            | Praça Vermelha | 108     | Caça F-50 + livro _O Capital_                                   | **TCHHHHIIIIIO!!** (Cacatua Gigante)                      |
-| **2. Esquerdismo** | b       | Caça F-50                      | Praça Vermelha | 112     | Rajada dupla de mísseis                                         | **Bombardeio BASED** (5 bombas + flood no chat)           |
-| **2. Esquerdismo** | c       | Krupskaiaboladona              | Sala Branca    | 116     | Nota de Repúdio                                                 | **Cancelamento em Massa** (2 threads)                     |
-| **2. Esquerdismo** | d       | Stalin_Kawaii_2007             | Sala Branca    | 120     | Ratio + L                                                       | **Cancelamento em Massa** (2 threads)                     |
-| **3. Covardismo**  | a       | Capitão Burnout                | Sala Branca    | 124     | Live de 6 Horas                                                 | Sem ultimate; **W.O.** com entrada do Grande Líder        |
-| **4. Oportunismo** | a       | Grande Líder                   | Sala Branca    | 158     | Acusações aleatórias + Taunt sem camisa (barra rápida)          | **Rachar Tudo** (inversão + bloqueio) ou **Jogar o Gado** |
-| **4. Oportunismo** | b       | Stalin-Vargas (Chefe Final)    | Praça Vermelha | 165     | Banimento para Sibéria / Coletivização Total / Golpe Devastador | **Plano Quinquenal** (3 tanques + 7 bombas diagonais)     |
+| Cap.                           | Cód. | Oponente                       | Porte   | Arquétipo    | Cenário        | HP  | Passiva / Destaque                                                    | Especial(is)                                                          | Ultimate / Evento                                                    |
+| ------------------------------ | ---- | ------------------------------ | ------- | ------------ | -------------- | --- | --------------------------------------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| **1. Olavismo**                | 1a   | Velho Fascista Morto           | Médio   | Sacana       | Olavismo       | 96  | —                                                                     | Baforada Filosófica (nuvem tóxica / onda psicológica + cura)          | **A Grande Conspiração** (teia vermelha + rajadas negacionistas)     |
+| **1. Olavismo**                | 1b   | Nando Moura & Nando Moura Teen | Médio   | Doidão       | Olavismo       | 106 | —                                                                     | Mustang da Shopee (carro de fibra + peças) / Solo da Indignação       | **Apocalipse do Mustang** (frota de 3 Mustangs de fibra)             |
+| **2. Oportunismo de Direita**  | 2a   | Brasão de Armas                | Médio   | Baiteiro     | Olavismo       | 114 | **Não Existiu!**: anula golpe forte (`+ULT`) alegando que não houve   | Fonte: Confia no Pai (tomos bibliográficos / cavaleiros)              | **A História Não Contada** (reescreve arena + carimbo de apagamento) |
+| **3. Bolsonarismo**            | 3a   | Pavanaton — Faraó do Capital   | Grande  | Insuportável | Vale do Nilo   | 126 | —                                                                     | Moeda do Faraó (projétil giratório `$` com sprite próprio)            | **Teoria do Útero** (chuva telegrafada de moedas de ouro)            |
+| **4. Esquerdismo**             | 4a   | Tijolo da Revolução            | Pequeno | Gente Ruim   | Esquerdismo    | 98  | —                                                                     | Caça F-50 + livro _O Capital_ (com falas nos cantos inferiores)       | **TCHHHHIIIIIO!!** (Cacatua Gigante telegrafada)                     |
+| **4. Esquerdismo**             | 4b   | Caça F-50                      | Médio   | Zoner        | Esquerdismo    | 106 | —                                                                     | Rajada dupla de mísseis F-50                                          | **Bombardeio BASED** (5 bombas aéreas telegrafadas + flood no chat)  |
+| **4. Esquerdismo**             | 4c   | Krupskaiaboladona              | Pequeno | Rasteiro     | Esquerdismo    | 102 | —                                                                     | Nota de Repúdio no Megafone / Panfletagem do DCE                      | **Cancelamento em Massa** (threads + chuva de tweets telegrafada)    |
+| **4. Esquerdismo**             | 4d   | Stalin_Kawaii_2007             | Pequeno | Pentelho     | Esquerdismo    | 94  | —                                                                     | Teclado RGB Voador / Spam no X (`Ratio + L + UwU`)                    | **Botnet UwU + Ratio** (rajada aérea telegrafada)                    |
+| **5. Covardismo**              | 5a   | Capitão Burnout                | Médio   | Frouxo       | Covardismo     | 124 | Foge e defende sem bater enquanto a Cacatua pede paz nos cantos       | Live de 6 Horas                                                       | **W.O.** (`8,5s`): Grande Líder entra + chuva de facas nas costas    |
+| **6. Oportunismo de Esquerda** | 6a   | O Crepe                        | Médio   | Baiteiro     | Praça Vermelha | 148 | **Autocrítica Preventiva**: bloqueia golpe forte ajoelhando (`+ULT`)  | Benção do Grande Líder / Passada de Pano Verde-Amarela / Templário    | **A Grande Convergência** (Templário + Stalin-Vargas + Grande Líder) |
+| **6. Oportunismo de Esquerda** | 6b   | Pikachu do Grande Líder        | Pequeno | Pentelho     | Praça Vermelha | 138 | **Pureza Revolucionária**: barreira elétrica em golpe forte (`+ULT`)  | Indignação Seletiva / História Cabeluda / Desembarque / Mini Burnout  | **Revolução Contra a Revolução** (chuva telegrafada de 5 raios)      |
+| **6. Oportunismo de Esquerda** | 6c   | Pescador da MMT                | Médio   | Zoner        | Praça Vermelha | 144 | **Autoridade Moral Inabalável**: cruza braços em golpe forte (`+ULT`) | Isca da MMT (`fishing_hook`) / Vídeo na Sequência / Chama Cacatua     | **Abstenção Consciente** (onda + 5 iscas telegrafadas + Cacatua)     |
+| **6. Oportunismo de Esquerda** | 6d   | Grande Líder                   | Grande  | Gente Ruim   | Praça Vermelha | 158 | Carrega barra `1.75×` mais rápido; interfere no modo Hardcore         | Onda Sectária + Taunt sem camisa (Shape & Teoria)                     | **Rachar Tudo** (tela partida em 2 + QTE) ou **Jogar o Gado**        |
+| **6. Oportunismo de Esquerda** | 6e   | Stalin-Vargas (Chefe Final)    | Grande  | Taporra      | Praça Vermelha | 175 | Fúria Histórica (`+30` barra e `+35%` dano por `260` ticks)           | Frente Patriótica / Banimento p/ Sibéria (gelo) / Coletivização Total | **Plano Quinquenal** (3 tanques + 7 bombas diagonais telegrafadas)   |
 
 ## Padrão de Spritesheet (`4×4`, 16 poses)
 
-Referência visual com todas as 16 poses, linha de chão e linha aérea: [`spritesheet-template-4x4.png`](spritesheet-template-4x4.png) (`1024×1024`, células de `256×256`, PNG transparente, personagem sempre olhando para a direita `→`).
+Todos os 15 lutadores (Pedro Ivo + 14 oponentes) usam o spritesheet unificado `1024×1024` (`4×4` células de `256×256`, PNG com canal alfa transparente, personagem olhando para a direita `→`). Referência visual: [`spritesheet-template-4x4.png`](spritesheet-template-4x4.png).
 
-- **Linha 1 (Base & Walk Cycle `[1, 2, 3, 2]`):** `#0` `idle` • `#1` passo frente (perna D) • `#2` passagem • `#3` passo alternado (perna E)
+- **Linha 1 (Base & Walk Cycle `[1, 2, 3, 2]`):** `#0` `idle` • `#1` passo frente • `#2` passagem • `#3` passo alternado
 - **Linha 2 (Ar & Defesa):** `#4` `jump` (pulo neutro, sem golpe) • `#5` `jump_kick` (voadora) • `#6` `block` • `#7` `crouch` / `crouch_block`
 - **Linha 3 (Ataques):** `#8` `punch` • `#9` `kick` • `#10` `crouch_punch` / `crouch_kick` (rasteira) • `#11` `special`
 - **Linha 4 (Super & Reações):** `#12` `super` • `#13` `hurt` • `#14` `ko` • `#15` `win` / `taunt`
 
-## Cenários
+**Regras obrigatórias de arte e qualidade (validadas por `tests/e2e/sprites.spec.ts`):**
 
-- **Praça Vermelha (`kremlin`):** imagem pixel art `public/stages/praca_vermelha/background.jpg` com scrim superior para contraste do HUD.
+- **Partículas, projéteis e props ficam fora do spritesheet:** efeitos extras são desenhados em `render/entities.ts`, `render/fx.ts` e nos atlases compartilhados (`fx_atlas.png`, `fx_specials.png`, `props_extra.png`).
+- **Fundo 100% transparente e sem sobras:** zero fundo branco/chroma-spill, bordas com anti-alias suave e sem fragmentos invadindo células vizinhas.
+- **Alinhamento padronizado:** poses de chão alinhadas na linha de base (`y ≈ 244px` na célula `256×256`) e poses aéreas (`#4` e `#5`) elevadas (`maxY <= 236`).
+
+## Cenários (6 arenas)
+
+Todos os cenários ilustrados incluem camadas ambientais animadas em `render/stage.ts` (alternáveis ao vivo pelo botão `FX PALCO` no profiler):
+
+- **Olavismo (`olavismo`):** escritório escuro em `public/stages/olavismo/background.jpg` com lâmpada cintilante, poeira e fumaça de cachimbo.
+- **Vale do Nilo (`nile`):** panorama `public/stages/vale_do_nilo/background.webp` com sol pulsante, areia ao vento e **cameo animado do Pescador da MMT** sentado na margem do rio pescando (presente no 1v1 e com parallax no modo Briga de Rua).
+- **Esquerdismo (`esquerdismo`):** cenário `public/stages/esquerdismo/background.jpg` com brilho RGB pulsante, caça F-50 cruzando o céu e panfletos voando.
+- **Covardismo (`covardismo`):** estúdio de live `public/stages/covardismo/background.jpg` com chuva na janela, letreiro piscante, equalizador de áudio e fumaça de café.
+- **Praça Vermelha (`kremlin`):** cenário `public/stages/praca_vermelha/background.jpg` com holofotes cruzados e partículas caindo.
 - **Sala Branca (`training`):** grade arquitetônica minimalista desenhada diretamente no Canvas 2D.
-- **Vale do Nilo (`vale_do_nilo`):** panorama horizontal `public/stages/vale_do_nilo/background.webp` usado no modo **Briga de Rua** com 4 zonas contínuas (`Margens do Nilo`, `Portal dos Escribas`, `Guarda do Templo` e `Palácio do Faraó`).

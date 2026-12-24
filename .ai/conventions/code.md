@@ -4,7 +4,7 @@
 
 - **DRY (Zero Code Dupe):** cada regra de negócio, tabela de dados, constante física ou cálculo existe em um único lugar.
 - **SRP (Responsabilidade Única por Arquivo):** cada módulo tem uma única razão para mudar. Divida por responsabilidade real, nunca por camadas vazias de cerimônia.
-- **Sem números mágicos:** velocidades, danos, durações, cooldowns, dimensões de arena e limites de hitbox ficam nomeados em `src/game/constants.ts` ou no módulo dono do domínio.
+- **Sem números mágicos:** velocidades, danos, durações, cooldowns, dimensões de arena e limites de hitbox ficam nomeados em `src/game/constants.ts`, `src/game/frame-data.ts` ou no módulo dono do domínio.
 - **Tipagem estrita:** `strict: true` e `noUncheckedIndexedAccess: true`. `any`, `@ts-ignore` e `enum` são proibidos (prefira union types literais e objetos `as const`).
 - **Idioma:** nomes de pastas, arquivos, tipos, funções e variáveis sempre em inglês. Textos visíveis ao jogador e documentação em prosa em português.
 
@@ -25,13 +25,21 @@ O padrão do repositório é **nenhum comentário no código**.
 4. **Áudio tem porta única:** nada fora de `src/platform/audio/` instancia `AudioContext`, `OfflineAudioContext` ou `Audio`.
 5. **Input e persistência isolados:** nada fora de `src/platform/storage.ts` acessa `localStorage`.
 
+## Regras de Performance (Canvas 2D e Mobile)
+
+- **Nunca use `ctx.filter` nem `ctx.shadowBlur` no Canvas 2D:** para flashes de dano/bloqueio use `globalCompositeOperation = "lighter"`; para brilho em raios/linhas use traço duplo sem blur.
+- **Não sobrescreva `ctx.imageSmoothingQuality` dentro de `src/render/`:** a qualidade é definida uma única vez por frame em `src/app/loop.ts` (`"low"` no mobile, `"medium"` no desktop).
+- **Nunca chame `getBoundingClientRect()` dentro de `requestAnimationFrame`:** use `ResizeObserver` para medir o canvas apenas quando o layout mudar.
+- **UI responsiva mobile:** menus, mapa e barra inferior devem funcionar tanto em landscape quanto em portrait estreito (`360px`), ocultando legendas de teclado em telas `< sm` ou modo mobile.
+- **Acessibilidade de menus:** toda tela e aba navegável precisa responder a teclado (`Q`/`E`, `Tab`, setas, `Enter`, `Esc`), controle (`L1`/`R1`, D-Pad/Stick, `A`/`B`) e touch, exibindo atalhos junto dos próprios botões (sem textos soltos espalhados).
+
 ## Qualidade automatizada
 
 `pnpm verify` executa em sequência:
 
-- `cspell` (ortografia em inglês, português e identificadores)
+- `cspell` (ortografia em inglês, português e identificadores — adicione termos novos do jogo em `cspell.json`)
 - `oxfmt --check` (formatação)
 - `knip` (arquivos, exports e dependências não utilizadas)
 - `eslint . --max-warnings 0` (regras TypeScript e SolidJS)
-- `tsc --noEmit` (checagem de tipos)
+- `tsc --noEmit` (checagem de tipos em `apps/game` e `apps/lab`)
 - `vitest run` (testes unitários de regras de jogo e fronteiras arquiteturais)
