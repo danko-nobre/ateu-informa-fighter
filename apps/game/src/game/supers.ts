@@ -8,7 +8,15 @@ import {
   QTE_WINDOW_TICKS,
 } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
-import { addFloatingText, addSpeech, getFighterBySide, pickRandom, scheduleAction } from "./state";
+import {
+  addFloatingText,
+  addSpeech,
+  getFighterBySide,
+  pickRandom,
+  scheduleAction,
+  scheduleLaneTelegraph,
+  scheduleTelegraphedProjectile,
+} from "./state";
 import type { Fighter, GameState, Rng, SheetKey, SuperCutinPayload } from "./types";
 
 const COCKATOO_LINES = [
@@ -249,13 +257,16 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
       emitSfx(state, "squawk");
       const shout = pickRandom(COCKATOO_LINES, rng);
       addSpeech(state, "cockatoo", shout, "#111", "#facc15", 115);
-      state.cockatoos.push({
-        owner: fighter.side,
-        x: fighter.facing < 0 ? ARENA_WIDTH + 110 : -110,
-        y: GROUND_Y - 125,
-        vx: fighter.facing * 9.2,
-        shout,
-        hasHit: false,
+      scheduleLaneTelegraph(state, 0, 24, fighter.facing < 0, GROUND_Y - 125, "#facc15", {
+        kind: "spawn_cockatoo",
+        entry: {
+          owner: fighter.side,
+          x: fighter.facing < 0 ? ARENA_WIDTH + 110 : -110,
+          y: GROUND_Y - 125,
+          vx: fighter.facing * 9.2,
+          shout,
+          hasHit: false,
+        },
       });
       emitChat(state, `🦜 CACATUA GIGANTE: "${shout}"`, {
         name: "cacatua_do_tio",
@@ -281,10 +292,11 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
       }
       for (let m = 0; m < 5; m++) {
         const dropX = 110 + m * 175 + (rng() * 40 - 20);
-        scheduleAction(state, m * 10, {
-          kind: "spawn_projectile",
-          sfx: "whiff",
-          projectile: {
+        scheduleTelegraphedProjectile(
+          state,
+          m * 10,
+          22,
+          {
             owner: fighter.side,
             x: dropX,
             y: -20,
@@ -297,7 +309,9 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
             kind: "missile",
             life: 90,
           },
-        });
+          "#38bdf8",
+          "whiff",
+        );
       }
       return;
     }
@@ -371,10 +385,11 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
       ] as const;
       for (let i = 0; i < boxes.length; i++) {
         const dropX = 140 + i * 215 + (rng() * 50 - 25);
-        scheduleAction(state, i * 10, {
-          kind: "spawn_projectile",
-          sfx: "whiff",
-          projectile: {
+        scheduleTelegraphedProjectile(
+          state,
+          i * 10,
+          22,
+          {
             owner: fighter.side,
             x: dropX,
             y: -26,
@@ -388,12 +403,15 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
             kind: "shopee_box",
             life: 95,
           },
-        });
+          "#f59e0b",
+          "whiff",
+        );
       }
-      scheduleAction(state, 46, {
-        kind: "spawn_projectile",
-        sfx: "jet",
-        projectile: {
+      scheduleTelegraphedProjectile(
+        state,
+        36,
+        24,
+        {
           owner: fighter.side,
           x: fighter.facing < 0 ? ARENA_WIDTH + 80 : -80,
           y: GROUND_Y - 30,
@@ -407,7 +425,9 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
           kind: "fake_mustang",
           life: 110,
         },
-      });
+        "#ef4444",
+        "jet",
+      );
       return;
     }
 
@@ -431,10 +451,11 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
       });
       for (let i = 0; i < 6; i++) {
         const dropX = 100 + i * 150 + (rng() * 36 - 18);
-        scheduleAction(state, i * 8, {
-          kind: "spawn_projectile",
-          sfx: "special",
-          projectile: {
+        scheduleTelegraphedProjectile(
+          state,
+          i * 8,
+          20,
+          {
             owner: fighter.side,
             x: dropX,
             y: -26,
@@ -449,7 +470,9 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
             kind: "golden_coin",
             life: 110,
           },
-        });
+          "#facc15",
+          "special",
+        );
       }
       return;
     }
@@ -472,7 +495,7 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
         },
       );
       for (const k of [0, 1]) {
-        scheduleAction(state, k * 24, {
+        scheduleLaneTelegraph(state, k * 24, 20, fighter.facing < 0, GROUND_Y - 54, "#ef4444", {
           kind: "spawn_stampede",
           entry: {
             owner: fighter.side,
@@ -487,10 +510,11 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
       const chapters = ["PESQUISA!", "ROTEIRO!", "EDIÇÃO!", "DIREÇÃO!"] as const;
       for (let i = 0; i < chapters.length; i++) {
         const dropX = 135 + i * 215 + (rng() * 44 - 22);
-        scheduleAction(state, i * 11, {
-          kind: "spawn_projectile",
-          sfx: "whiff",
-          projectile: {
+        scheduleTelegraphedProjectile(
+          state,
+          i * 11,
+          20,
+          {
             owner: fighter.side,
             x: dropX,
             y: -26,
@@ -504,7 +528,9 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
             kind: "templar_tome",
             life: 96,
           },
-        });
+          "#facc15",
+          "whiff",
+        );
       }
       return;
     }
@@ -516,7 +542,7 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
         color: "#ef4444",
       });
       STAMPEDE_HERD.forEach((sheetKey, idx) => {
-        scheduleAction(state, idx * 10, {
+        scheduleLaneTelegraph(state, idx * 10, 22, fighter.facing < 0, GROUND_Y - 54, "#ef4444", {
           kind: "spawn_stampede",
           entry: {
             owner: fighter.side,
@@ -573,7 +599,7 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
         },
       );
       for (let t = 0; t < 3; t++) {
-        scheduleAction(state, t * 19, {
+        scheduleLaneTelegraph(state, t * 19, 24, fighter.facing < 0, GROUND_Y - 46, "#ef4444", {
           kind: "spawn_tank",
           entry: {
             owner: fighter.side,
@@ -591,25 +617,34 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
         "krupskaia",
       ];
       frenteHerd.forEach((sheetKey, idx) => {
-        scheduleAction(state, 10 + idx * 14, {
-          kind: "spawn_stampede",
-          entry: {
-            owner: fighter.side,
-            sheetKey,
-            x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
-            y: GROUND_Y,
-            vx: fighter.facing * (7.8 + (idx % 2) * 1.3),
-            hasHit: false,
+        scheduleLaneTelegraph(
+          state,
+          10 + idx * 14,
+          20,
+          fighter.facing < 0,
+          GROUND_Y - 54,
+          "#facc15",
+          {
+            kind: "spawn_stampede",
+            entry: {
+              owner: fighter.side,
+              sheetKey,
+              x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+              y: GROUND_Y,
+              vx: fighter.facing * (7.8 + (idx % 2) * 1.3),
+              hasHit: false,
+            },
           },
-        });
+        );
       });
       const labels = ["BNDES!", "PETROBRAS!", "PROJETO v47!", "SOBERANIA!", "DIALÉTICA!"] as const;
       for (let m = 0; m < labels.length; m++) {
         const dropX = 125 + m * 175;
-        scheduleAction(state, m * 9, {
-          kind: "spawn_projectile",
-          sfx: "jet",
-          projectile: {
+        scheduleTelegraphedProjectile(
+          state,
+          m * 9,
+          22,
+          {
             owner: fighter.side,
             x: dropX - fighter.facing * 120,
             y: -25,
@@ -622,7 +657,9 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
             kind: "missile",
             life: 95,
           },
-        });
+          "#ef4444",
+          "jet",
+        );
       }
       return;
     }
@@ -685,10 +722,11 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
       ] as const;
       for (let i = 0; i < tweets.length; i++) {
         const dropX = 120 + i * 180 + (rng() * 34 - 17);
-        scheduleAction(state, i * 9, {
-          kind: "spawn_projectile",
-          sfx: "bleep",
-          projectile: {
+        scheduleTelegraphedProjectile(
+          state,
+          i * 9,
+          22,
+          {
             owner: fighter.side,
             x: dropX - fighter.facing * 90,
             y: -26,
@@ -701,7 +739,9 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
             kind: "cancel_tweet",
             life: 95,
           },
-        });
+          "#fb7185",
+          "bleep",
+        );
       }
     }
   }

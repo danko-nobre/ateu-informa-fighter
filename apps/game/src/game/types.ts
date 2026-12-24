@@ -324,12 +324,12 @@ export interface SpeechBubble {
   maxLife: number;
 }
 
-export interface BackstabWarning {
-  side: "left" | "right";
+export interface TelegraphLine {
   startX: number;
   startY: number;
   targetX: number;
   targetY: number;
+  color: string;
   timer: number;
   maxTimer: number;
 }
@@ -448,9 +448,12 @@ export interface TankEntity {
 export type ScheduledAction =
   | { kind: "pedro_intro_reply" }
   | { kind: "stalin_vargas_shockwave"; owner: FighterSide }
+  | { kind: "spawn_telegraph"; telegraph: TelegraphLine }
   | { kind: "spawn_projectile"; projectile: Projectile; sfx?: SfxId }
   | { kind: "spawn_stampede"; entry: StampedeEntity }
   | { kind: "spawn_tank"; entry: TankEntity }
+  | { kind: "spawn_jet"; entry: JetEntity }
+  | { kind: "spawn_cockatoo"; entry: CockatooEntity }
   | { kind: "emit_chat"; text: string; author: ChatAuthor };
 
 interface ScheduledTask {
@@ -498,7 +501,7 @@ export interface GameState {
   burnoutWOTriggered: boolean;
   lastWinWasWO: boolean;
   cameoLider: CameoLider | null;
-  backstabWarning: BackstabWarning | null;
+  telegraphs: TelegraphLine[];
   superCutin: SuperCutin | null;
   cockatoos: CockatooEntity[];
   stampede: StampedeEntity[];

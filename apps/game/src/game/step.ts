@@ -19,6 +19,7 @@ import {
   scheduleAction,
   spawnHitBurst,
   spawnParticles,
+  spawnTelegraph,
 } from "./state";
 import { resolveSuperCutin } from "./supers";
 import type { DirectionalInput, GameState, OpponentId, Rng } from "./types";
@@ -59,6 +60,7 @@ const ESQUERDISMO_BUFF_LINES = [
 ] as const;
 
 function maybeTriggerChapterCameo(state: GameState, rng: Rng): void {
+  if (state.difficulty !== "hard") return;
   const oppId = state.p2.opp?.id;
   if (!oppId) return;
 
@@ -66,7 +68,7 @@ function maybeTriggerChapterCameo(state: GameState, rng: Rng): void {
     OLAVISMO_IDS.includes(oppId) &&
     state.fightElapsed >= 180 &&
     state.fightElapsed % 95 === 0 &&
-    !state.backstabWarning &&
+    state.telegraphs.length === 0 &&
     rng() < 0.36
   ) {
     const backDir = -state.p1.facing;
@@ -80,15 +82,7 @@ function maybeTriggerChapterCameo(state: GameState, rng: Rng): void {
     const speed = 10.6;
     const delayTicks = 48;
     const line = pickRandom(OLAVISMO_AUXILIAR_LINES, rng);
-    state.backstabWarning = {
-      side: backDir < 0 ? "left" : "right",
-      startX,
-      startY,
-      targetX,
-      targetY,
-      timer: delayTicks,
-      maxTimer: delayTicks,
-    };
+    spawnTelegraph(state, startX, startY, targetX, targetY, delayTicks, "#ef4444");
     emitSfx(state, "block");
     addSpeech(state, "cameo", line, "#fff", "#dc2626", 115);
     scheduleAction(state, delayTicks, {
@@ -289,10 +283,12 @@ export function stepGame(
       }
     }
 
-    if (state.backstabWarning) {
-      state.backstabWarning.timer--;
-      if (state.backstabWarning.timer <= 0) {
-        state.backstabWarning = null;
+    for (let i = state.telegraphs.length - 1; i >= 0; i--) {
+      const tg = state.telegraphs[i];
+      if (!tg) continue;
+      tg.timer--;
+      if (tg.timer <= 0) {
+        state.telegraphs.splice(i, 1);
       }
     }
     maybeTriggerChapterCameo(state, rng);

@@ -1,5 +1,6 @@
 import { getFighterFrameIndex, getFighterSheetKey } from "./animation";
 import {
+  ARENA_WIDTH,
   DIFFICULTY_HP_MULT,
   GROUND_Y,
   INITIAL_ROUND_TIME,
@@ -16,9 +17,12 @@ import type {
   GameState,
   HitBurstKind,
   OpponentDefinition,
+  Projectile,
   Rng,
   ScheduledAction,
+  SfxId,
   SpeechTarget,
+  TelegraphLine,
 } from "./types";
 
 export function createFighter(
@@ -95,7 +99,7 @@ export function createGameState(): GameState {
     burnoutWOTriggered: false,
     lastWinWasWO: false,
     cameoLider: null,
-    backstabWarning: null,
+    telegraphs: [],
     superCutin: null,
     cockatoos: [],
     stampede: [],
@@ -213,6 +217,96 @@ export function scheduleAction(
   onlyDuringFight = true,
 ): void {
   state.scheduled.push({ ticksLeft, onlyDuringFight, action });
+}
+
+export function spawnTelegraph(
+  state: GameState,
+  startX: number,
+  startY: number,
+  targetX: number,
+  targetY: number,
+  duration: number,
+  color = "#ef4444",
+): void {
+  state.telegraphs.push({
+    startX,
+    startY,
+    targetX,
+    targetY,
+    color,
+    timer: duration,
+    maxTimer: duration,
+  });
+}
+
+export function scheduleTelegraphedProjectile(
+  state: GameState,
+  delayTicks: number,
+  leadTicks: number,
+  projectile: Projectile,
+  color: string,
+  sfx?: SfxId,
+): void {
+  const startX = Math.max(14, Math.min(ARENA_WIDTH - 14, projectile.x));
+  const startY = Math.max(18, Math.min(GROUND_Y - 18, projectile.y));
+  const falling = projectile.vy > 0;
+  const targetX = falling
+    ? Math.max(
+        28,
+        Math.min(
+          ARENA_WIDTH - 28,
+          projectile.x + projectile.vx * ((GROUND_Y - 36 - projectile.y) / projectile.vy),
+        ),
+      )
+    : projectile.vx >= 0
+      ? ARENA_WIDTH - 28
+      : 28;
+  const targetY = falling ? GROUND_Y - 36 : startY;
+  const telegraph: TelegraphLine = {
+    startX,
+    startY,
+    targetX,
+    targetY,
+    color,
+    timer: leadTicks,
+    maxTimer: leadTicks,
+  };
+  if (delayTicks <= 0) {
+    state.telegraphs.push(telegraph);
+  } else {
+    scheduleAction(state, delayTicks, { kind: "spawn_telegraph", telegraph });
+  }
+  scheduleAction(state, delayTicks + leadTicks, {
+    kind: "spawn_projectile",
+    projectile,
+    sfx,
+  });
+}
+
+export function scheduleLaneTelegraph(
+  state: GameState,
+  delayTicks: number,
+  leadTicks: number,
+  fromRight: boolean,
+  y: number,
+  color: string,
+  action: ScheduledAction,
+): void {
+  const telegraph: TelegraphLine = {
+    startX: fromRight ? ARENA_WIDTH - 14 : 14,
+    startY: y,
+    targetX: fromRight ? 36 : ARENA_WIDTH - 36,
+    targetY: y,
+    color,
+    timer: leadTicks,
+    maxTimer: leadTicks,
+  };
+  if (delayTicks <= 0) {
+    state.telegraphs.push(telegraph);
+  } else {
+    scheduleAction(state, delayTicks, { kind: "spawn_telegraph", telegraph });
+  }
+  scheduleAction(state, delayTicks + leadTicks, action);
 }
 
 export function pickRandom<T>(items: readonly T[], rng: Rng): T {

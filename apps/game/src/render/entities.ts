@@ -1,6 +1,5 @@
 import { ARENA_HEIGHT, ARENA_WIDTH, GROUND_Y, QTE_WINDOW_TICKS } from "../game/constants";
 import type {
-  BackstabWarning,
   CockatooEntity,
   ConspiracyWebEntity,
   HistoryRewriteEntity,
@@ -12,6 +11,7 @@ import type {
   ShockwaveEntity,
   StampedeEntity,
   TankEntity,
+  TelegraphLine,
   VortexEntity,
 } from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
@@ -823,69 +823,74 @@ export function drawScreenCrack(
   ctx.restore();
 }
 
-export function drawBackstabWarning(
+export function drawTelegraphLines(
   ctx: CanvasRenderingContext2D,
-  warning: Readonly<BackstabWarning>,
+  telegraphs: readonly TelegraphLine[],
   tick: number,
 ): void {
-  const progress = 1 - warning.timer / Math.max(1, warning.maxTimer);
-  const lineReach = Math.min(1, progress / 0.48);
-  const lockPhase = Math.max(0, (progress - 0.48) / 0.52);
-  const pulse = 0.6 + Math.sin(tick * 0.6) * 0.4;
+  for (const tg of telegraphs) {
+    const progress = 1 - tg.timer / Math.max(1, tg.maxTimer);
+    const lineReach = Math.min(1, progress / 0.48);
+    const lockPhase = Math.max(0, (progress - 0.48) / 0.52);
+    const pulse = 0.6 + Math.sin(tick * 0.6) * 0.4;
 
-  const endX = warning.startX + (warning.targetX - warning.startX) * lineReach;
-  const endY = warning.startY + (warning.targetY - warning.startY) * lineReach;
+    const endX = tg.startX + (tg.targetX - tg.startX) * lineReach;
+    const endY = tg.startY + (tg.targetY - tg.startY) * lineReach;
 
-  ctx.save();
-  ctx.globalAlpha = 0.35 + pulse * 0.45;
-  ctx.strokeStyle = lockPhase > 0.72 ? "#facc15" : "#ef4444";
-  ctx.lineWidth = 2 + lockPhase * 2.2;
-  ctx.setLineDash([9, 7]);
-  ctx.lineDashOffset = -tick * 2.5;
-  ctx.beginPath();
-  ctx.moveTo(warning.startX, warning.startY);
-  ctx.lineTo(endX, endY);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  const badgeX = Math.max(28, Math.min(ARENA_WIDTH - 28, warning.startX));
-  const badgeY = Math.max(96, warning.startY);
-  ctx.globalAlpha = 0.88 + pulse * 0.12;
-  traceChamferRect(ctx, badgeX - 18, badgeY - 18, 36, 36, 7);
-  ctx.fillStyle = "rgba(127, 29, 29, 0.92)";
-  ctx.fill();
-  ctx.strokeStyle = lockPhase > 0.65 ? "#facc15" : "#ef4444";
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  drawHudText(ctx, "!", badgeX, badgeY + 1, 20, "#fef08a", "center", true);
-
-  if (lineReach >= 0.95) {
-    const reticleR = 26 - lockPhase * 12;
     ctx.save();
-    ctx.translate(warning.targetX, warning.targetY);
-    ctx.rotate(tick * 0.14);
-    ctx.strokeStyle = lockPhase > 0.7 ? "#facc15" : "#ef4444";
-    ctx.lineWidth = 2.2;
+    ctx.globalAlpha = 0.35 + pulse * 0.45;
+    ctx.strokeStyle = lockPhase > 0.72 ? "#facc15" : tg.color;
+    ctx.lineWidth = 2 + lockPhase * 2.2;
+    ctx.setLineDash([9, 7]);
+    ctx.lineDashOffset = -tick * 2.5;
     ctx.beginPath();
-    ctx.arc(0, 0, Math.max(8, reticleR), 0, Math.PI * 2);
+    ctx.moveTo(tg.startX, tg.startY);
+    ctx.lineTo(endX, endY);
     ctx.stroke();
-    for (let i = 0; i < 4; i++) {
-      const a = (i * Math.PI) / 2;
+    ctx.setLineDash([]);
+
+    const badgeX = Math.max(24, Math.min(ARENA_WIDTH - 24, tg.startX));
+    const badgeY = Math.max(88, Math.min(GROUND_Y - 24, tg.startY));
+    ctx.globalAlpha = 0.88 + pulse * 0.12;
+    traceChamferRect(ctx, badgeX - 15, badgeY - 15, 30, 30, 6);
+    ctx.fillStyle = "rgba(9, 11, 16, 0.9)";
+    ctx.fill();
+    ctx.strokeStyle = lockPhase > 0.65 ? "#facc15" : tg.color;
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+    drawHudText(ctx, "!", badgeX, badgeY + 1, 18, "#fef08a", "center", true);
+
+    if (lineReach >= 0.95) {
+      const reticleR = 24 - lockPhase * 11;
+      ctx.save();
+      ctx.translate(tg.targetX, tg.targetY);
+      ctx.rotate(tick * 0.14);
+      ctx.strokeStyle = lockPhase > 0.7 ? "#facc15" : tg.color;
+      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * (reticleR + 6), Math.sin(a) * (reticleR + 6));
-      ctx.lineTo(Math.cos(a) * Math.max(4, reticleR - 5), Math.sin(a) * Math.max(4, reticleR - 5));
+      ctx.arc(0, 0, Math.max(7, reticleR), 0, Math.PI * 2);
       ctx.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = (i * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * (reticleR + 5), Math.sin(a) * (reticleR + 5));
+        ctx.lineTo(
+          Math.cos(a) * Math.max(4, reticleR - 4),
+          Math.sin(a) * Math.max(4, reticleR - 4),
+        );
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    if (lockPhase > 0.78) {
+      const flash = (lockPhase - 0.78) / 0.22;
+      ctx.globalAlpha = flash * 0.85;
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(badgeX, badgeY, 6 + flash * 14, 0, Math.PI * 2);
+      ctx.fill();
     }
     ctx.restore();
   }
-
-  if (lockPhase > 0.78) {
-    const flash = (lockPhase - 0.78) / 0.22;
-    ctx.globalAlpha = flash * 0.9;
-    ctx.fillStyle = "#fef08a";
-    ctx.beginPath();
-    ctx.arc(badgeX, badgeY, 8 + flash * 16, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
 }

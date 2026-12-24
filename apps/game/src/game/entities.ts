@@ -6,6 +6,7 @@ import {
   addSpeech,
   getFighterBySide,
   getOpponentFighter,
+  scheduleTelegraphedProjectile,
   spawnParticles,
 } from "./state";
 import type { DirectionalInput, GameState, ProjectileKind, Rng } from "./types";
@@ -53,6 +54,9 @@ export function updateScheduledTasks(state: GameState, rng: Rng): void {
         spawnParticles(state, rng, owner.x + owner.facing * 48, GROUND_Y - 8, "#78716c", 14, 7);
         break;
       }
+      case "spawn_telegraph":
+        state.telegraphs.push(action.telegraph);
+        break;
       case "spawn_projectile":
         state.projectiles.push(action.projectile);
         if (action.sfx) emitSfx(state, action.sfx);
@@ -62,6 +66,12 @@ export function updateScheduledTasks(state: GameState, rng: Rng): void {
         break;
       case "spawn_tank":
         state.tanks.push(action.entry);
+        break;
+      case "spawn_jet":
+        state.jets.push(action.entry);
+        break;
+      case "spawn_cockatoo":
+        state.cockatoos.push(action.entry);
         break;
       case "emit_chat":
         emitChat(state, action.text, action.author);
@@ -82,19 +92,26 @@ export function updateEntities(
     spawnParticles(state, rng, jet.x - Math.sign(jet.vx) * 40, jet.y + 6, "#f97316", 1, 2);
     if (!jet.dropped && Math.abs(jet.x - state.p1.x) < 60) {
       jet.dropped = true;
-      state.projectiles.push({
-        owner: jet.owner,
-        x: jet.x,
-        y: jet.y + 24,
-        vx: Math.sign(jet.vx) * 2.2,
-        vy: 7.2,
-        w: 26,
-        h: 38,
-        dmg: 13,
-        text: "F-50",
-        kind: "missile",
-        life: 80,
-      });
+      scheduleTelegraphedProjectile(
+        state,
+        0,
+        16,
+        {
+          owner: jet.owner,
+          x: jet.x,
+          y: jet.y + 24,
+          vx: Math.sign(jet.vx) * 2.2,
+          vy: 7.2,
+          w: 26,
+          h: 38,
+          dmg: 13,
+          text: "F-50",
+          kind: "missile",
+          life: 80,
+        },
+        "#f97316",
+        "whiff",
+      );
     }
     if (jet.x < -160 || jet.x > ARENA_WIDTH + 160) state.jets.splice(i, 1);
   }

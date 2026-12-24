@@ -283,8 +283,10 @@ describe("combat rules", () => {
 
     brasao.p2.state = "idle";
     triggerAction(brasao, brasao.p2, "special", NEUTRAL_INPUT, () => 0.2);
-    expect(brasao.stampede.some((s) => s.sheetKey === "brasao_armas")).toBe(true);
+    expect(brasao.telegraphs.length).toBeGreaterThan(0);
     expect(brasao.projectiles.some((pr) => pr.kind === "templar_tome")).toBe(true);
+    for (let i = 0; i < 22; i++) stepGame(brasao, NEUTRAL_INPUT, FIXED_RNG);
+    expect(brasao.stampede.some((s) => s.sheetKey === "brasao_armas")).toBe(true);
 
     brasao.p2.state = "idle";
     brasao.p2.meter = MAX_METER;
@@ -414,13 +416,21 @@ describe("combat rules", () => {
     expect(hitState.floatingTexts.some((ft) => ft.text === "-14")).toBe(true);
   });
 
-  it("triggers Grande Lider backstab cameo in Olavismo and buff cameo in Esquerdismo", () => {
+  it("triggers Grande Lider chapter cameos only on hard difficulty with telegraphed attacks", () => {
+    const normalOlavismo = createFightState(getOpponentIndexById("velho_fascista"));
+    normalOlavismo.difficulty = "normal";
+    normalOlavismo.fightElapsed = 189;
+    stepGame(normalOlavismo, NEUTRAL_INPUT, () => 0.1);
+    expect(normalOlavismo.telegraphs).toHaveLength(0);
+    expect(normalOlavismo.speechBubbles.some((b) => b.target === "cameo")).toBe(false);
+
     const olavismo = createFightState(getOpponentIndexById("velho_fascista"));
+    olavismo.difficulty = "hard";
     olavismo.fightElapsed = 189;
     stepGame(olavismo, NEUTRAL_INPUT, () => 0.1);
     expect(olavismo.cameoLider).toBeNull();
-    expect(olavismo.backstabWarning).not.toBeNull();
-    expect(olavismo.backstabWarning?.startY).toBeLessThan(olavismo.backstabWarning?.targetY ?? 0);
+    expect(olavismo.telegraphs).toHaveLength(1);
+    expect(olavismo.telegraphs[0]?.startY).toBeLessThan(olavismo.telegraphs[0]?.targetY ?? 0);
     expect(olavismo.projectiles.some((pr) => pr.kind === "backstab_knife")).toBe(false);
     expect(olavismo.speechBubbles.some((b) => b.target === "cameo")).toBe(true);
     for (let i = 0; i < 48; i++) stepGame(olavismo, NEUTRAL_INPUT, () => 0.9);
@@ -429,6 +439,7 @@ describe("combat rules", () => {
     expect(knife?.vy).toBeGreaterThan(0);
 
     const esquerdismo = createFightState(getOpponentIndexById("stalin_kawaii"));
+    esquerdismo.difficulty = "hard";
     esquerdismo.fightElapsed = 299;
     esquerdismo.p2.meter = 0;
     stepGame(esquerdismo, NEUTRAL_INPUT, () => 0.1);
@@ -441,6 +452,7 @@ describe("combat rules", () => {
     triggerAction(tijolo, tijolo.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
     expect(tijolo.speechBubbles.some((b) => b.target === "p2")).toBe(true);
     expect(tijolo.speechBubbles.some((b) => b.target === "f50")).toBe(true);
+    expect(tijolo.telegraphs.length).toBeGreaterThan(0);
     tijolo.p2.state = "idle";
     tijolo.p2.meter = MAX_METER;
     triggerAction(tijolo, tijolo.p2, "super", NEUTRAL_INPUT, FIXED_RNG);

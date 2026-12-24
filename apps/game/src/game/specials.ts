@@ -6,6 +6,7 @@ import {
   addSpeech,
   pickRandom,
   scheduleAction,
+  scheduleLaneTelegraph,
   spawnAfterimage,
   spawnParticles,
 } from "./state";
@@ -100,12 +101,15 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
       "MBL TAVA CERTO!! FOGO!!",
     ] as const;
     addSpeech(state, "f50", pickRandom(f50Lines, rng), "#fff", "#0284c7", 90);
-    state.jets.push({
-      owner: fighter.side,
-      x: fighter.facing < 0 ? ARENA_WIDTH + 100 : -100,
-      y: 120,
-      vx: fighter.facing * 12.5,
-      dropped: false,
+    scheduleLaneTelegraph(state, 0, 22, fighter.facing < 0, 120, "#38bdf8", {
+      kind: "spawn_jet",
+      entry: {
+        owner: fighter.side,
+        x: fighter.facing < 0 ? ARENA_WIDTH + 100 : -100,
+        y: 120,
+        vx: fighter.facing * 12.5,
+        dropped: false,
+      },
     });
     state.projectiles.push({
       owner: fighter.side,
@@ -320,13 +324,16 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
     emitSfx(state, "special");
     if (rng() < 0.55) {
       addSpeech(state, fighter.side, "FONTE: CONFIA NO PAI!!", "#fef9c3", "#991b1b", 95);
-      state.stampede.push({
-        owner: fighter.side,
-        sheetKey: "brasao_armas",
-        x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
-        y: GROUND_Y,
-        vx: fighter.facing * 9.8,
-        hasHit: false,
+      scheduleLaneTelegraph(state, 0, 20, fighter.facing < 0, GROUND_Y - 54, "#facc15", {
+        kind: "spawn_stampede",
+        entry: {
+          owner: fighter.side,
+          sheetKey: "brasao_armas",
+          x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+          y: GROUND_Y,
+          vx: fighter.facing * 9.8,
+          hasHit: false,
+        },
       });
       state.projectiles.push({
         owner: fighter.side,
@@ -543,7 +550,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
       };
       const frenteAllies = ["brasao_armas", "tijolo"] as const;
       frenteAllies.forEach((ally, idx) => {
-        scheduleAction(state, idx * 12, {
+        scheduleLaneTelegraph(state, idx * 12, 20, fighter.facing < 0, GROUND_Y - 54, "#ef4444", {
           kind: "spawn_stampede",
           entry: {
             owner: fighter.side,
