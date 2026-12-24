@@ -229,7 +229,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
   },
   {
     id: "crepe",
-    name: "O CREPE (FREDERICO KREPE)",
+    name: "O CREPE",
     shortName: "O CREPE",
     handle: "@fred_crepe",
     stage: "kremlin",
@@ -257,8 +257,8 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
   },
   {
     id: "gaiofato",
-    name: "PIKACHU CABELUDO (GAIOFATO)",
-    shortName: "GAIOFATO",
+    name: "PIKACHU CABELUDO",
+    shortName: "PIKACHU CABELUDO",
     handle: "@historia_cabeluda",
     stage: "kremlin",
     color: "#eab308",
