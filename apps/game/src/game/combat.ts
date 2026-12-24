@@ -380,6 +380,31 @@ export function applyDamage(
     return;
   }
 
+  if (
+    !defender.isPlayer &&
+    defender.opp?.id === "pescador_mmt" &&
+    dmg >= 8 &&
+    defender.hp > dmg &&
+    rng() < 0.18
+  ) {
+    defender.state = "block";
+    defender.stateTimer = 0;
+    defender.stateDur = 16;
+    defender.meter = Math.min(MAX_METER, defender.meter + 14);
+    emitSfx(state, "block");
+    spawnParticles(state, rng, hitX, hitY, "#38bdf8", 16, 6);
+    addSpeech(
+      state,
+      defender.side,
+      "CALMA, VOCÊS ESTÃO MUITO EMOCIONADOS!! VAMOS TER MATURIDADE!!",
+      "#e0f2fe",
+      "#0369a1",
+      95,
+    );
+    addFloatingText(state, defender.x, defender.y - 178, "ADULTO NA SALA!", "#38bdf8", 16);
+    return;
+  }
+
   defender.hp = Math.max(0, defender.hp - dmg);
   defender.vx = (attacker.x < defender.x ? 1 : -1) * knockX;
   if (knockY) defender.vy = knockY;

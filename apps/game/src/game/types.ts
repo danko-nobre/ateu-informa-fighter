@@ -10,6 +10,7 @@ export type OpponentId =
   | "capitao_burnout"
   | "crepe"
   | "gaiofato"
+  | "pescador_mmt"
   | "grande_lider"
   | "stalin_vargas";
 
@@ -96,6 +97,7 @@ type SpecialType =
   | "templar_lore"
   | "crepe_tactic"
   | "pikachu_shock"
+  | "mmt_fishing"
   | "sectario_wave"
   | "siberia";
 
@@ -117,6 +119,7 @@ export type ProjectileKind =
   | "templar_tome"
   | "crepe_scroll"
   | "shock_bolt"
+  | "fishing_hook"
   | "backstab_knife"
   | SpecialType;
 
@@ -373,6 +376,7 @@ export type SuperCutinPayload =
   | { kind: "brasao_history" }
   | { kind: "crepe_super" }
   | { kind: "gaiofato_super" }
+  | { kind: "pescador_super" }
   | { kind: "lider_stampede" }
   | { kind: "lider_crack" }
   | { kind: "stalin_vargas_plan" }

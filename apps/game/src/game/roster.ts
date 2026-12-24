@@ -284,6 +284,34 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "O Pikachu do Grande Líder! Passa o dia atacando a esquerda institucional, repete piadinha de cabeleireiro contra a Erika Hilton, desembarca gritando 'errou o timing' e ainda mete 'foda-se quem saiu da fome'!",
   },
   {
+    id: "pescador_mmt",
+    name: "PESCADOR DA MMT",
+    shortName: "PESCADOR MMT",
+    handle: "@policial_bom_mmt",
+    stage: "kremlin",
+    color: "#0ea5e9",
+    hp: 144,
+    speed: 3.4,
+    aggr: 0.68,
+    sizeClass: "medium",
+    archetype: "zoner",
+    specialName: "VOU ALI PESCAR!!",
+    specialType: "mmt_fishing",
+    projText: "HADDAD NEOLIBERAL!",
+    taunts: [
+      "ENTRE ESSES DOIS? EU SOU UM HOMEM ADULTO — EU VOU PESCAR!!",
+      "VAMOS CONVERSAR COMO ADULTOS, PESSOAL...",
+      "NÃO ESTOU PASSANDO PANO PRO GRANDE LÍDER, ESTOU CONTEXTUALIZANDO!!",
+      "HADDAD É NEOLIBERAL!! NÃO TEM DIFERENÇA SUBSTANCIAL!!",
+      "SOU O MELHOR ECONOMISTA DO YOUTUBE (FORMADO EM HISTÓRIA)!!",
+      "VOCÊS ESTÃO MUITO EMOCIONADOS!! OUÇAM O GRANDE LÍDER!!",
+    ],
+    winQuote:
+      "Espero que você amadureça politicamente. Não sou obrigado a escolher entre dois projetos neoliberais — vou gravar um vídeo passando pano pro Grande Líder e depois vou ali pescar!",
+    pedroWinQuote:
+      "O 'melhor economista do YouTube' formado em história que largou tudo pelo carguinho: diz que entre Haddad e Tarcísio vai pescar e corre gravar vídeo na sequência passando pano pra cada atrocidade do Grande Líder!",
+  },
+  {
     id: "grande_lider",
     name: "GRANDE LÍDER",
     shortName: "GRANDE LÍDER",
@@ -392,7 +420,7 @@ export const ARCADE_CHAPTERS: readonly ArcadeChapter[] = [
     title: "Oportunismo de Esquerda",
     subtitle: "Crepe cirista, Pikachu do Líder, racha de tela e fusão nazbol",
     accent: "#991b1b",
-    opponentIds: ["crepe", "gaiofato", "grande_lider", "stalin_vargas"],
+    opponentIds: ["crepe", "gaiofato", "pescador_mmt", "grande_lider", "stalin_vargas"],
   },
 ];
 

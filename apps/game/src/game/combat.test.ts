@@ -316,6 +316,18 @@ describe("combat rules", () => {
     expect(gaiofato.superCutin?.payload.kind).toBe("gaiofato_super");
     for (let i = 0; i < 85; i++) stepGame(gaiofato, NEUTRAL_INPUT, FIXED_RNG);
     expect(gaiofato.telegraphs.length + gaiofato.projectiles.length).toBeGreaterThan(0);
+
+    const pescador = createFightState(getOpponentIndexById("pescador_mmt"));
+    triggerAction(pescador, pescador.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    expect(pescador.projectiles.some((pr) => pr.kind === "fishing_hook")).toBe(true);
+    pescador.p2.state = "idle";
+    pescador.p2.meter = MAX_METER;
+    triggerAction(pescador, pescador.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(pescador.superCutin?.payload.kind).toBe("pescador_super");
+    for (let i = 0; i < 85; i++) stepGame(pescador, NEUTRAL_INPUT, FIXED_RNG);
+    expect(
+      pescador.telegraphs.length + pescador.projectiles.length + pescador.cockatoos.length,
+    ).toBeGreaterThan(0);
   });
 
   it("blocks Pedro special and ultimate immediately while Grande Lider screen crack is active", () => {

@@ -16,6 +16,7 @@ import {
   scheduleAction,
   scheduleLaneTelegraph,
   scheduleTelegraphedProjectile,
+  spawnParticles,
 } from "./state";
 import type { Fighter, GameState, Rng, SheetKey, SuperCutinPayload } from "./types";
 
@@ -178,6 +179,18 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
       "DESEMBARQUE HISTÓRICO • SÓ SOBROU EU E O LÍDER!!",
       "#ca8a04",
       { kind: "gaiofato_super" },
+    );
+    return;
+  }
+
+  if (opp.id === "pescador_mmt") {
+    startHyperCutin(
+      state,
+      fighter,
+      "ABSTENÇÃO CONSCIENTE!!",
+      "ENTRE HADDAD E TARCÍSIO? EU SOU ADULTO — VOU PESCAR!!",
+      "#0284c7",
+      { kind: "pescador_super" },
     );
     return;
   }
@@ -690,6 +703,90 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
           "thunder",
         );
       }
+      return;
+    }
+
+    case "pescador_super": {
+      addSpeech(
+        state,
+        fighter.side,
+        "ENTRE ESSES DOIS? EU SOU UM HOMEM ADULTO — EU VOU PESCAR!!",
+        "#e0f2fe",
+        "#0284c7",
+        135,
+      );
+      addSpeech(
+        state,
+        "cameo",
+        "ISSO AÍ, MEU POLICIAL BOM!! GRAVA VÍDEO PASSANDO PANO AGORA!!",
+        "#fff",
+        "#dc2626",
+        120,
+      );
+      emitSfx(state, "thunder");
+      state.shake = 18;
+      state.shockwaves.push({
+        owner: fighter.side,
+        x: fighter.x,
+        y: GROUND_Y,
+        r: 28,
+        maxR: 340,
+        hasHit: false,
+        color: "#0ea5e9",
+        dmg: 14,
+        drainMeter: 18,
+      });
+      spawnParticles(state, rng, fighter.x, fighter.y - 80, "#38bdf8", 30, 8);
+      spawnParticles(state, rng, fighter.x, fighter.y - 80, "#e0f2fe", 22, 7);
+      const hooks = [
+        "VOU PESCAR!",
+        "HADDAD NEOLIBERAL!",
+        "ADULTO NA SALA!",
+        "MELHOR ECONOMISTA!",
+        "PASSANDO PANO!",
+      ] as const;
+      for (let i = 0; i < hooks.length; i++) {
+        const dropX = 115 + i * 182 + (rng() * 30 - 15);
+        scheduleTelegraphedProjectile(
+          state,
+          i * 8,
+          22,
+          {
+            owner: fighter.side,
+            x: dropX,
+            y: -26,
+            vx: fighter.facing * 1.2,
+            vy: 9.2,
+            w: 48,
+            h: 40,
+            dmg: 11,
+            text: hooks[i] ?? "MMT!",
+            kind: "fishing_hook",
+            life: 96,
+          },
+          "#38bdf8",
+          "whiff",
+        );
+      }
+      scheduleLaneTelegraph(state, 28, 22, fighter.facing < 0, GROUND_Y - 125, "#facc15", {
+        kind: "spawn_cockatoo",
+        entry: {
+          owner: fighter.side,
+          x: fighter.facing < 0 ? ARENA_WIDTH + 110 : -110,
+          y: GROUND_Y - 125,
+          vx: fighter.facing * 9.8,
+          shout: "VAMOS APAZIGUAR E PESCAR!!",
+          hasHit: false,
+        },
+      });
+      emitChat(
+        state,
+        "🎣🌊 PESCADOR DA MMT ATIVOU ABSTENÇÃO CONSCIENTE!! ONDA DE PESCARIA + CHUVA DE ISCAS + CACATUA!!",
+        {
+          name: "policial_bom_mmt",
+          color: "#38bdf8",
+        },
+      );
       return;
     }
 

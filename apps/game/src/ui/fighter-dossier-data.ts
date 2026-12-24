@@ -235,6 +235,33 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       desc: "Expurga todos os conciliadores com chuva telegrafada de 5 raios elétricos do céu.",
     },
   },
+  pescador_mmt: {
+    tagline: "O Policial Bom da MMT • 'Melhor Economista do YouTube'",
+    satire:
+      "Formado em história que largou tudo pelo carguinho: paga de adulto na sala, diz que entre Haddad e Tarcísio prefere ir pescar e corre gravar vídeo na sequência passando pano pra cada atrocidade do Grande Líder.",
+    passive: {
+      name: "Autoridade Moral Inabalável",
+      desc: "Chance de cruzar os braços bloqueando golpes fortes ('vocês estão muito emocionados!') e ganhando +14 ULT.",
+    },
+    specials: [
+      {
+        name: "Isca da MMT",
+        desc: "Lança anzol e boia ondulante gritando 'Haddad é neoliberal!' e 'Eu vou pescar!'.",
+      },
+      {
+        name: "Vídeo na Sequência",
+        desc: "Grande Líder fala um absurdo e ele já responde passando pano com megafone MMT (+10 HP, +14 ULT, drena pistola).",
+      },
+      {
+        name: "Turma do Apaziguamento",
+        desc: "Chama a Cacatua telegrafada pra fazer meio de campo e pedir calma enquanto só um lado apanha.",
+      },
+    ],
+    ultimate: {
+      name: "Abstenção Consciente",
+      desc: "Onda gigante de pescaria + chuva telegrafada de 5 iscas da MMT + Cacatua sob aplauso do Grande Líder.",
+    },
+  },
   grande_lider: {
     tagline: "Caudilho Oportunista & Rei do Racha",
     satire:

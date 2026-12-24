@@ -634,6 +634,113 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
     return;
   }
 
+  if (opp.specialType === "mmt_fishing") {
+    const roll = rng();
+    if (roll < 0.36) {
+      const fishLines = [
+        "ENTRE ESSES DOIS? EU SOU UM HOMEM ADULTO — EU VOU PESCAR!!",
+        "HADDAD É NEOLIBERAL!! NÃO TEM DIFERENÇA SUBSTANCIAL!!",
+        "SOU O MELHOR ECONOMISTA DO YOUTUBE (FORMADO EM HISTÓRIA)!!",
+        "NÃO VOU CAIR NESSA FALSA DICOTOMIA — TOMA ISCA DA MMT!!",
+      ] as const;
+      const line = pickRandom(fishLines, rng);
+      addSpeech(state, fighter.side, line, "#e0f2fe", "#0369a1", 105);
+      emitSfx(state, "whiff");
+      const baseY = fighter.y - 82;
+      state.projectiles.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 52,
+        y: baseY,
+        baseY,
+        vx: fighter.facing * 8.8,
+        vy: 0,
+        waveAmp: 26,
+        waveFreq: 0.24,
+        age: 0,
+        w: 52,
+        h: 34,
+        dmg: 11,
+        text: "HADDAD NEOLIBERAL!",
+        kind: "fishing_hook",
+        life: 105,
+      });
+      spawnParticles(state, rng, fighter.x + fighter.facing * 52, baseY, "#38bdf8", 12, 5.5);
+      emitChat(state, `🎣 PESCADOR DA MMT LANÇOU ISCA DE ABSTENÇÃO: "${line}"`, {
+        name: "policial_bom_mmt",
+        color: "#38bdf8",
+      });
+    } else if (roll < 0.68) {
+      fighter.hp = Math.min(fighter.maxHp, fighter.hp + 10);
+      fighter.meter = Math.min(100, fighter.meter + 14);
+      addSpeech(
+        state,
+        "cameo",
+        "LULA É NEOLIBERAL E QUEM DISCORDAR É PELEGO!!",
+        "#fff",
+        "#dc2626",
+        95,
+      );
+      addSpeech(
+        state,
+        fighter.side,
+        "VÍDEO NA SEQUÊNCIA!! NÃO ESTOU PASSANDO PANO PRO LÍDER, ESTOU CONTEXTUALIZANDO!!",
+        "#e0f2fe",
+        "#0284c7",
+        110,
+      );
+      emitSfx(state, "flex");
+      state.shockwaves.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 26,
+        y: GROUND_Y,
+        r: 22,
+        maxR: 250,
+        hasHit: false,
+        color: "#38bdf8",
+        dmg: 10,
+        drainMeter: 14,
+      });
+      spawnParticles(state, rng, fighter.x, fighter.y - 88, "#38bdf8", 18, 6);
+      spawnParticles(state, rng, fighter.x, fighter.y - 88, "#facc15", 10, 5);
+      emitChat(
+        state,
+        "🎬🎣 PESCADOR DA MMT GRAVOU VÍDEO NA SEQUÊNCIA PASSANDO PANO PRO GRANDE LÍDER!! (+10 HP / -PISTOLA)",
+        {
+          name: "policial_bom_mmt",
+          color: "#38bdf8",
+        },
+      );
+    } else {
+      const shout = "SOU O ADULTO NA SALA!! VAMOS APAZIGUAR E IR PESCAR!!";
+      addSpeech(
+        state,
+        fighter.side,
+        "CHAMEI A CACATUA!! A GENTE É A TURMA DOS ADULTOS NA SALA!!",
+        "#e0f2fe",
+        "#0369a1",
+        105,
+      );
+      addSpeech(state, "cockatoo", shout, "#111", "#facc15", 110);
+      emitSfx(state, "special");
+      scheduleLaneTelegraph(state, 0, 22, fighter.facing < 0, GROUND_Y - 125, "#38bdf8", {
+        kind: "spawn_cockatoo",
+        entry: {
+          owner: fighter.side,
+          x: fighter.facing < 0 ? ARENA_WIDTH + 110 : -110,
+          y: GROUND_Y - 125,
+          vx: fighter.facing * 9.4,
+          shout,
+          hasHit: false,
+        },
+      });
+      emitChat(state, `🦜🎣 PESCADOR DA MMT CHAMOU A CACATUA PRA FAZER MEIO DE CAMPO: "${shout}"`, {
+        name: "cacatua_do_tio",
+        color: "#facc15",
+      });
+    }
+    return;
+  }
+
   if (opp.specialType === "walltext") {
     emitSfx(state, "special");
     if (rng() < 0.55) {
