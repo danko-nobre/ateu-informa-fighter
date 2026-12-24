@@ -25,7 +25,7 @@ export interface ArcadeChapter {
 
 export type SheetKey = "pedro" | OpponentId;
 
-export type StageId = "kremlin" | "training";
+export type StageId = "olavismo" | "nile" | "esquerdismo" | "covardismo" | "kremlin" | "training";
 export type StagePreference = "auto" | StageId;
 export type Difficulty = "easy" | "normal" | "hard";
 export type GameMode = "arcade" | "quick" | "brawler";

@@ -3,25 +3,222 @@ import type { GameState, StageId } from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
 
 export function resolveStage(state: Readonly<GameState>): StageId {
-  if (state.stagePreference === "kremlin") return "kremlin";
-  if (state.stagePreference === "training") return "training";
+  if (state.stagePreference !== "auto") return state.stagePreference;
   return state.p2.opp?.stage ?? "kremlin";
+}
+
+function drawTopHudScrim(ctx: CanvasRenderingContext2D, alpha = 0.45): void {
+  const tg = ctx.createLinearGradient(0, 0, 0, 96);
+  tg.addColorStop(0, `rgba(0,0,0,${alpha})`);
+  tg.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = tg;
+  ctx.fillRect(0, 0, ARENA_WIDTH, 96);
+}
+
+function drawOlavismoAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
+  ctx.save();
+  const lampFlicker = 0.24 + Math.sin(tick * 0.17) * 0.05 + Math.sin(tick * 0.43) * 0.025;
+  const bulbGlow = ctx.createRadialGradient(348, 122, 6, 348, 122, 130);
+  bulbGlow.addColorStop(0, `rgba(253, 224, 71, ${lampFlicker})`);
+  bulbGlow.addColorStop(1, "rgba(253, 224, 71, 0)");
+  ctx.fillStyle = bulbGlow;
+  ctx.fillRect(200, 0, 300, 260);
+
+  const deskGlow = ctx.createRadialGradient(398, 286, 8, 398, 286, 115);
+  deskGlow.addColorStop(0, `rgba(251, 191, 36, ${lampFlicker + 0.08})`);
+  deskGlow.addColorStop(1, "rgba(251, 191, 36, 0)");
+  ctx.fillStyle = deskGlow;
+  ctx.fillRect(270, 170, 260, 230);
+
+  for (let i = 0; i < 14; i++) {
+    const phase = (tick * 0.45 + i * 37) % 180;
+    const t = phase / 180;
+    const x = 660 + ((i * 53) % 240) - t * 90;
+    const y = 78 + ((i * 29) % 130) + t * 95;
+    ctx.fillStyle = `rgba(254, 240, 138, ${Math.sin(t * Math.PI) * 0.42})`;
+    ctx.beginPath();
+    ctx.arc(x, y, 1.5 + (i % 2), 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  for (let s = 0; s < 5; s++) {
+    const age = (tick * 0.7 + s * 28) % 140;
+    const t = age / 140;
+    const sx = 330 + s * 16 + Math.sin(tick * 0.06 + s) * 14;
+    const sy = 318 - t * 145;
+    ctx.fillStyle = `rgba(226, 232, 240, ${Math.sin(t * Math.PI) * 0.14})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 8 + t * 18, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawNileAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
+  ctx.save();
+  const sunPulse = 0.12 + Math.sin(tick * 0.04) * 0.04;
+  const sunGrad = ctx.createRadialGradient(820, 60, 10, 820, 60, 260);
+  sunGrad.addColorStop(0, `rgba(254, 240, 138, ${sunPulse})`);
+  sunGrad.addColorStop(1, "rgba(254, 240, 138, 0)");
+  ctx.fillStyle = sunGrad;
+  ctx.fillRect(540, 0, 420, 320);
+
+  for (let i = 0; i < 20; i++) {
+    const x = ARENA_WIDTH - ((tick * (1.2 + (i % 3) * 0.45) + i * 71) % (ARENA_WIDTH + 60)) + 30;
+    const y = 130 + ((i * 43) % 270) + Math.sin(tick * 0.05 + i) * 6;
+    ctx.fillStyle = "rgba(253, 224, 71, 0.24)";
+    ctx.fillRect(x, y, 4 + (i % 4) * 2, 1.5);
+  }
+  ctx.restore();
+}
+
+function drawEsquerdismoAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
+  ctx.save();
+  const rgbHue = (tick * 2.4) % 360;
+  const pcGlow = ctx.createRadialGradient(382, 322, 10, 382, 322, 125);
+  pcGlow.addColorStop(0, `hsla(${rgbHue}, 95%, 60%, 0.28)`);
+  pcGlow.addColorStop(1, `hsla(${rgbHue}, 95%, 60%, 0)`);
+  ctx.fillStyle = pcGlow;
+  ctx.fillRect(240, 200, 280, 210);
+
+  const jetX = ((tick * 1.45) % (ARENA_WIDTH + 240)) - 120;
+  const jetY = 72 + Math.sin(tick * 0.02) * 8;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(jetX - 85, jetY + 12);
+  ctx.lineTo(jetX, jetY);
+  ctx.stroke();
+  ctx.fillStyle = "rgba(248, 250, 252, 0.72)";
+  ctx.beginPath();
+  ctx.moveTo(jetX + 8, jetY - 1);
+  ctx.lineTo(jetX - 5, jetY - 4);
+  ctx.lineTo(jetX - 3, jetY + 3);
+  ctx.closePath();
+  ctx.fill();
+
+  for (let i = 0; i < 9; i++) {
+    const x = ((tick * (0.9 + (i % 3) * 0.3) + i * 117) % (ARENA_WIDTH + 40)) - 20;
+    const y = 110 + ((i * 59 + tick * 0.55) % 260);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(tick * 0.08 + i) * 0.6);
+    ctx.fillStyle = i % 2 === 0 ? "rgba(239, 68, 68, 0.45)" : "rgba(250, 204, 21, 0.45)";
+    ctx.fillRect(-5, -3, 10, 6);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawCovardismoAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 12, 355, 360);
+  ctx.clip();
+  ctx.strokeStyle = "rgba(186, 230, 253, 0.28)";
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < 34; i++) {
+    const rx = ((i * 31 + tick * 3.6) % 380) - 10;
+    const ry = ((i * 53 + tick * 11.5) % 380) - 20;
+    ctx.beginPath();
+    ctx.moveTo(rx, ry);
+    ctx.lineTo(rx - 8, ry + 22);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  ctx.save();
+  const blink = 0.45 + Math.sin(tick * 0.18) * 0.45;
+  const signGlow = ctx.createRadialGradient(632, 128, 8, 632, 128, 92);
+  signGlow.addColorStop(0, `rgba(239, 68, 68, ${blink * 0.42})`);
+  signGlow.addColorStop(1, "rgba(239, 68, 68, 0)");
+  ctx.fillStyle = signGlow;
+  ctx.fillRect(530, 40, 210, 180);
+
+  if (Math.floor(tick / 24) % 2 === 0) {
+    ctx.fillStyle = "rgba(239, 68, 68, 0.35)";
+    ctx.fillRect(640, 234, 42, 24);
+  }
+
+  for (let b = 0; b < 7; b++) {
+    const h = 4 + Math.abs(Math.sin(tick * 0.22 + b * 0.9)) * 18;
+    ctx.fillStyle = b % 2 === 0 ? "rgba(56, 189, 248, 0.65)" : "rgba(168, 85, 247, 0.65)";
+    ctx.fillRect(566 + b * 7, 254 - h / 2, 4, h);
+  }
+
+  for (let s = 0; s < 3; s++) {
+    const age = (tick * 0.6 + s * 32) % 96;
+    const t = age / 96;
+    const sx = 362 + s * 18 + Math.sin(tick * 0.08 + s) * 5;
+    const sy = 294 - t * 44;
+    ctx.fillStyle = `rgba(226, 232, 240, ${Math.sin(t * Math.PI) * 0.22})`;
+    ctx.beginPath();
+    ctx.arc(sx, sy, 3 + t * 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawKremlinAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
+  ctx.save();
+  const sweepA = Math.sin(tick * 0.022) * 0.32;
+  const sweepB = Math.cos(tick * 0.019) * 0.28;
+  for (const beam of [
+    { x: 220, angle: sweepA, color: "rgba(239, 68, 68, 0.08)" },
+    { x: 740, angle: sweepB, color: "rgba(250, 204, 21, 0.07)" },
+  ]) {
+    ctx.save();
+    ctx.translate(beam.x, 385);
+    ctx.rotate(beam.angle);
+    ctx.fillStyle = beam.color;
+    ctx.beginPath();
+    ctx.moveTo(-14, 0);
+    ctx.lineTo(-95, -420);
+    ctx.lineTo(95, -420);
+    ctx.lineTo(14, 0);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  for (let i = 0; i < 28; i++) {
+    const x = ((i * 73 + tick * (0.7 + (i % 3) * 0.35)) % (ARENA_WIDTH + 20)) - 10;
+    const y = ((i * 41 + tick * (1.1 + (i % 4) * 0.25)) % 390) - 10;
+    ctx.fillStyle = i % 5 === 0 ? "rgba(250, 204, 21, 0.36)" : "rgba(255, 255, 255, 0.38)";
+    ctx.beginPath();
+    ctx.arc(x, y, i % 4 === 0 ? 2.2 : 1.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
 }
 
 export function drawStage(
   ctx: CanvasRenderingContext2D,
   stage: StageId,
+  tick: number,
   assets: RenderAssets,
 ): void {
-  if (stage === "kremlin" && isImageReady(assets.pracaStage)) {
+  const stageImageMap: Partial<Record<StageId, HTMLImageElement>> = {
+    olavismo: assets.olavismoStage,
+    nile: assets.nileStage,
+    esquerdismo: assets.esquerdismoStage,
+    covardismo: assets.covardismoStage,
+    kremlin: assets.pracaStage,
+  };
+
+  const bg = stageImageMap[stage];
+  if (bg && isImageReady(bg)) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(assets.pracaStage, 0, 0, ARENA_WIDTH, ARENA_HEIGHT);
-    const tg = ctx.createLinearGradient(0, 0, 0, 96);
-    tg.addColorStop(0, "rgba(0,0,0,0.45)");
-    tg.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = tg;
-    ctx.fillRect(0, 0, ARENA_WIDTH, 96);
+    ctx.drawImage(bg, 0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+
+    if (stage === "olavismo") drawOlavismoAmbient(ctx, tick);
+    else if (stage === "nile") drawNileAmbient(ctx, tick);
+    else if (stage === "esquerdismo") drawEsquerdismoAmbient(ctx, tick);
+    else if (stage === "covardismo") drawCovardismoAmbient(ctx, tick);
+    else if (stage === "kremlin") drawKremlinAmbient(ctx, tick);
+
+    drawTopHudScrim(ctx, 0.45);
     return;
   }
 
@@ -62,9 +259,5 @@ export function drawStage(
     ctx.stroke();
   }
 
-  const tg = ctx.createLinearGradient(0, 0, 0, 94);
-  tg.addColorStop(0, "rgba(15,23,42,0.55)");
-  tg.addColorStop(1, "rgba(15,23,42,0)");
-  ctx.fillStyle = tg;
-  ctx.fillRect(0, 0, ARENA_WIDTH, 94);
+  drawTopHudScrim(ctx, 0.55);
 }

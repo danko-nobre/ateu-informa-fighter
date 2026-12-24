@@ -37,7 +37,7 @@ export function renderGame(
     ctx.translate((rng() - 0.5) * state.shake, (rng() - 0.5) * state.shake);
   }
 
-  drawStage(ctx, resolveStage(state), assets);
+  drawStage(ctx, resolveStage(state), state.tick, assets);
 
   if (state.superFlash > 0) {
     ctx.fillStyle = `rgba(10, 5, 25, ${Math.min(0.76, state.superFlash / 26)})`;

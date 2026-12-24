@@ -33,6 +33,9 @@ export interface RenderAssets {
   readonly pedroPortrait: HTMLImageElement;
   readonly pracaStage: HTMLImageElement;
   readonly nileStage: HTMLImageElement;
+  readonly olavismoStage: HTMLImageElement;
+  readonly esquerdismoStage: HTMLImageElement;
+  readonly covardismoStage: HTMLImageElement;
   readonly fxAtlas: HTMLImageElement;
   readonly fxSpecials: HTMLImageElement;
   readonly propsAtlas: HTMLImageElement;

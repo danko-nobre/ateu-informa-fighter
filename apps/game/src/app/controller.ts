@@ -65,7 +65,15 @@ import {
 
 const SETTINGS_TABS: readonly SettingsTab[] = ["sound", "music", "controls", "other"];
 const DIFFICULTIES: readonly Difficulty[] = ["easy", "normal", "hard"];
-const STAGES: readonly StagePreference[] = ["auto", "kremlin", "training"];
+const STAGES: readonly StagePreference[] = [
+  "auto",
+  "olavismo",
+  "nile",
+  "esquerdismo",
+  "covardismo",
+  "kremlin",
+  "training",
+];
 const CONTROL_PREFERENCES: readonly ControlPreference[] = ["auto", "desktop", "mobile", "gamepad"];
 const VOLUME_STEP = 0.05;
 

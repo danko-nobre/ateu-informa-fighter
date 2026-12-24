@@ -100,7 +100,7 @@ export function renderLabStage(
   ctx.clearRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
 
   if (options.backdrop === "kremlin" || options.backdrop === "training") {
-    drawStage(ctx, options.backdrop, assets);
+    drawStage(ctx, options.backdrop, tick, assets);
   } else {
     drawStudioBackdrop(ctx, options.backdrop);
   }

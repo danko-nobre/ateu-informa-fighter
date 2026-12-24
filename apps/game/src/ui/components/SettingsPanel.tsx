@@ -30,6 +30,10 @@ const CONTROL_PREF_OPTIONS: readonly {
 
 const STAGE_OPTIONS: readonly { readonly value: StagePreference; readonly label: string }[] = [
   { value: "auto", label: "Padrão" },
+  { value: "olavismo", label: "Porão Olavista" },
+  { value: "nile", label: "Vale do Nilo" },
+  { value: "esquerdismo", label: "Pátio do DCE" },
+  { value: "covardismo", label: "Estúdio 4h AM" },
   { value: "kremlin", label: "Praça Vermelha" },
   { value: "training", label: "Sala Branca" },
 ];
