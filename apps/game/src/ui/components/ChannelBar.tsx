@@ -1,6 +1,5 @@
 import type { GameController } from "../../app/controller";
 import { isInMatchPhase } from "../../app/store";
-import { APP_VERSION } from "../../game/constants";
 import { PEDRO_PORTRAIT_URL } from "../../platform/assets";
 
 interface ChannelBarProps {
@@ -28,8 +27,7 @@ export function ChannelBar(props: ChannelBarProps) {
             LIVE DAS 3H — PEDRO IVO vs WEBCOMUNISTAS
           </div>
           <div class="text-[11px] text-[var(--muted-foreground)] truncate">
-            Ateu Informa • <span class="text-red-500 font-bold">● AO VIVO</span> •{" "}
-            <span class="font-mono">v{APP_VERSION}</span>
+            Ateu Informa • <span class="text-red-500 font-bold">● AO VIVO</span>
           </div>
         </div>
       </div>

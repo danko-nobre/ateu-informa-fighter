@@ -22,21 +22,8 @@ export function PerfProfilerOverlay(props: PerfProfilerOverlayProps) {
   const snap = () => profiler().snapshot();
 
   return (
-    <div class="absolute top-1.5 right-1.5 z-40 pointer-events-none flex flex-col items-end gap-1 select-none">
-      <Show
-        when={profiler().enabled()}
-        fallback={
-          <button
-            id="perfToggleCornerBtn"
-            type="button"
-            onClick={() => profiler().toggle()}
-            title="Abrir profiler de FPS (F3)"
-            class="pointer-events-auto px-1.5 py-0.5 text-[9px] font-mono font-black uppercase tracking-wider bg-[#070a10]/65 hover:bg-[#070a10]/95 text-slate-300 hover:text-amber-300 border border-slate-700/70 rounded cursor-pointer"
-          >
-            FPS
-          </button>
-        }
-      >
+    <Show when={profiler().enabled()}>
+      <div class="absolute top-1.5 right-1.5 z-40 pointer-events-none flex flex-col items-end gap-1 select-none">
         <div
           id="perfProfilerPanel"
           class="pointer-events-auto w-[228px] bg-[#060911]/92 border border-amber-400/70 rounded p-2 text-[10px] font-mono text-slate-200 shadow-xl space-y-1.5"
@@ -138,7 +125,7 @@ export function PerfProfilerOverlay(props: PerfProfilerOverlayProps) {
             </button>
           </div>
         </div>
-      </Show>
-    </div>
+      </div>
+    </Show>
   );
 }
