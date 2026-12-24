@@ -25,7 +25,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
   const navLegend = () =>
     effectiveMode() === "gamepad"
       ? "D-Pad Navegar • A Confirmar • B Voltar • L1/R1 Abas"
-      : "↑↓←→ Navegar • Enter Confirmar • Esc Voltar";
+      : "↑↓←→ Navegar • Enter Confirmar • Esc Voltar • Q/E Abas";
 
   return (
     <div

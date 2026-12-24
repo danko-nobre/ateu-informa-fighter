@@ -471,8 +471,18 @@ export function createGameController(): GameController {
     const inSettings =
       (uiStore.ui.paused && uiStore.ui.pauseScreen === "settings") ||
       (state.phase === "menu" && uiStore.ui.menuScreen === "settings");
-    if (!inSettings) return;
-    setSettingsTab(stepList(SETTINGS_TABS, uiStore.ui.settingsTab, delta));
+    if (inSettings) {
+      setSettingsTab(stepList(SETTINGS_TABS, uiStore.ui.settingsTab, delta));
+      return;
+    }
+    const canCycleDifficulty =
+      !uiStore.ui.paused &&
+      (state.phase === "tower" ||
+        (state.phase === "menu" &&
+          (uiStore.ui.menuScreen === "play" || uiStore.ui.menuScreen === "quick_select")));
+    if (canCycleDifficulty) {
+      setDifficulty(stepList(DIFFICULTIES, uiStore.ui.difficulty, delta));
+    }
   }
 
   function confirmMenu(): void {

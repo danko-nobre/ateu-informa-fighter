@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, For, onCleanup, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, type JSX, onCleanup, Show } from "solid-js";
 import { getPortraitBgStyle } from "../../platform/assets";
 import type {
   CampaignMapAction,
@@ -23,6 +23,7 @@ interface CampaignMapOverlayProps {
   focusedActionIndex: number;
   statusLabel: string;
   navLegend: string;
+  topRightSlot?: JSX.Element;
   actions: readonly CampaignMapAction[];
   onInspectNode: (index: number) => void;
   onFocusAction: (index: number) => void;
@@ -324,6 +325,10 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
         </h2>
         <div class="text-[11px] text-neutral-300/90 drop-shadow">{props.subtitle}</div>
       </div>
+
+      <Show when={props.topRightSlot}>
+        <div class="absolute top-3 right-3 z-10 pointer-events-auto">{props.topRightSlot}</div>
+      </Show>
 
       <div class="absolute bottom-2.5 left-2.5 right-2.5 z-10 flex items-end justify-between gap-2.5 pointer-events-none">
         <Show when={inspectedNode()}>

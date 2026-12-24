@@ -130,6 +130,7 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     onKeyCastUp: (key) => controller.recordKeycastRelease("key", key.toLowerCase()),
     onKeyCastClear: () => controller.clearKeycast(),
     onOverlayNavigate: (dx, dy) => controller.navigateActiveOverlay(dx, dy),
+    onOverlayCycleTab: (delta) => controller.cycleSettingsTab(delta),
     onOverlayConfirm: () => controller.confirmActiveOverlay(),
     onOverlayBack: () => controller.backActiveOverlay(),
     onPauseToggle: () => controller.togglePause(),

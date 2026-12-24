@@ -9,6 +9,7 @@ export interface KeyboardBindingCallbacks {
   onKeyCastUp(key: string): void;
   onKeyCastClear(): void;
   onOverlayNavigate(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void;
+  onOverlayCycleTab(delta: -1 | 1): void;
   onOverlayConfirm(): void;
   onOverlayBack(): void;
   onPauseToggle(): void;
@@ -47,14 +48,24 @@ export function bindKeyboardInput(
     const k = e.key.toLowerCase();
 
     if (callbacks.isOverlayActive()) {
-      if (PREVENTED_KEYS.has(k) || k === "enter" || k === "escape" || k === "backspace") {
+      if (
+        PREVENTED_KEYS.has(k) ||
+        k === "enter" ||
+        k === "escape" ||
+        k === "backspace" ||
+        k === "tab"
+      ) {
         e.preventDefault();
       }
       if (k === "arrowup" || k === "w") callbacks.onOverlayNavigate(0, -1);
       else if (k === "arrowdown" || k === "s") callbacks.onOverlayNavigate(0, 1);
       else if (k === "arrowleft" || k === "a") callbacks.onOverlayNavigate(-1, 0);
       else if (k === "arrowright" || k === "d") callbacks.onOverlayNavigate(1, 0);
-      else if (!e.repeat && (k === "enter" || k === " ")) callbacks.onOverlayConfirm();
+      else if (!e.repeat && (k === "q" || k === "[" || (k === "tab" && e.shiftKey))) {
+        callbacks.onOverlayCycleTab(-1);
+      } else if (!e.repeat && (k === "e" || k === "]" || (k === "tab" && !e.shiftKey))) {
+        callbacks.onOverlayCycleTab(1);
+      } else if (!e.repeat && (k === "enter" || k === " ")) callbacks.onOverlayConfirm();
       else if (!e.repeat && (k === "escape" || k === "backspace")) callbacks.onOverlayBack();
       return;
     }

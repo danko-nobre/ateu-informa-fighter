@@ -14,7 +14,7 @@ export function PauseOverlay(props: PauseOverlayProps) {
   const navLegend = () =>
     effectiveMode() === "gamepad"
       ? "D-Pad Navegar • A Confirmar • B/Start Continuar • L1/R1 Abas"
-      : "↑↓ Navegar • Enter Confirmar • Esc Continuar";
+      : "↑↓ Navegar • Enter Confirmar • Esc Continuar • Q/E Abas";
 
   const items = () => [
     {

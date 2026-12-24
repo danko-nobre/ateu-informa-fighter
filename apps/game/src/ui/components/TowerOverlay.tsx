@@ -1,6 +1,7 @@
-import { createMemo } from "solid-js";
+import { createMemo, For, Show } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
+import { DIFFICULTY_OPTIONS } from "../../game/constants";
 import { ARCHETYPE_LABELS, SIZE_CLASS_SPECS } from "../../game/frame-data";
 import {
   ARCADE_CHAPTERS,
@@ -79,10 +80,15 @@ export function TowerOverlay(props: TowerOverlayProps) {
     },
   ]);
 
+  const prevKey = () =>
+    effectiveMode() === "gamepad" ? "L1" : effectiveMode() === "mobile" ? "‹" : "Q";
+  const nextKey = () =>
+    effectiveMode() === "gamepad" ? "R1" : effectiveMode() === "mobile" ? "›" : "E";
+
   const navLegend = () =>
     effectiveMode() === "gamepad"
-      ? "←→ Inspecionar • ↑↓ Botões • A Confirmar • B Menu"
-      : "←→ Inspecionar • ↑↓ Botões • Enter Confirmar • Esc Menu";
+      ? "←→ Inspecionar • ↑↓ Botões • L1/R1 Dificuldade • A Confirmar • B Menu"
+      : "←→ Inspecionar • ↑↓ Botões • Q/E Dificuldade • Enter Confirmar • Esc Menu";
 
   return (
     <CampaignMapOverlay
@@ -101,6 +107,53 @@ export function TowerOverlay(props: TowerOverlayProps) {
       focusedActionIndex={ui().overlayFocusIndex}
       statusLabel={`Vitórias: ${ui().currentOppIndex}/${OPPONENTS.length}`}
       navLegend={navLegend()}
+      topRightSlot={
+        <div class="arcade-panel px-2.5 py-1.5 flex flex-col items-end gap-1">
+          <div class="flex items-center gap-1.5">
+            <span class="text-[9px] font-mono font-bold uppercase tracking-widest text-slate-400">
+              DIFICULDADE
+            </span>
+            <button
+              type="button"
+              aria-label="Dificuldade anterior"
+              onClick={() => props.controller.cycleSettingsTab(-1)}
+              class="px-1 py-0.5 text-[9px] font-mono font-black bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
+            >
+              {prevKey()}
+            </button>
+            <div class="inline-flex items-center gap-1">
+              <For each={DIFFICULTY_OPTIONS}>
+                {(opt) => {
+                  const shortLabel = opt.label.replace("Dificuldade: ", "");
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => props.controller.setDifficulty(opt.value)}
+                      class="arcade-tab px-2 py-0.5 text-[10px]"
+                      classList={{ "is-active": ui().difficulty === opt.value }}
+                    >
+                      {shortLabel}
+                    </button>
+                  );
+                }}
+              </For>
+            </div>
+            <button
+              type="button"
+              aria-label="Próxima dificuldade"
+              onClick={() => props.controller.cycleSettingsTab(1)}
+              class="px-1 py-0.5 text-[9px] font-mono font-black bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
+            >
+              {nextKey()}
+            </button>
+          </div>
+          <Show when={ui().difficulty === "hard"}>
+            <div class="text-[9px] font-mono font-bold text-red-400 uppercase tracking-wide">
+              ⚠ HARDCORE: interferências do Grande Líder ativas
+            </div>
+          </Show>
+        </div>
+      }
       actions={actions()}
       onInspectNode={(idx) => props.controller.setMapInspectedIndex(idx)}
       onFocusAction={(idx) => props.controller.setOverlayFocusIndex(idx)}

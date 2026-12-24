@@ -189,6 +189,11 @@ export function SettingsPanel(props: SettingsPanelProps) {
   const stageLabel = () =>
     STAGE_OPTIONS.find((o) => o.value === ui().stagePreference)?.label ?? ui().stagePreference;
 
+  const prevTabKey = () =>
+    effectiveMode() === "gamepad" ? "L1" : effectiveMode() === "mobile" ? "‹" : "Q";
+  const nextTabKey = () =>
+    effectiveMode() === "gamepad" ? "R1" : effectiveMode() === "mobile" ? "›" : "E";
+
   return (
     <div
       id="settingsPanel"
@@ -196,6 +201,14 @@ export function SettingsPanel(props: SettingsPanelProps) {
     >
       <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
         <div class="flex items-center gap-1 flex-wrap">
+          <button
+            type="button"
+            aria-label="Aba anterior"
+            onClick={() => props.controller.cycleSettingsTab(-1)}
+            class="px-1.5 py-0.5 text-[10px] font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
+          >
+            {prevTabKey()}
+          </button>
           <For each={TABS}>
             {(tab) => (
               <button
@@ -209,6 +222,14 @@ export function SettingsPanel(props: SettingsPanelProps) {
               </button>
             )}
           </For>
+          <button
+            type="button"
+            aria-label="Próxima aba"
+            onClick={() => props.controller.cycleSettingsTab(1)}
+            class="px-1.5 py-0.5 text-[10px] font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
+          >
+            {nextTabKey()}
+          </button>
         </div>
         <button
           id="settingsBackBtn"
