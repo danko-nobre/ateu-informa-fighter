@@ -1,12 +1,12 @@
 import { createMemo, For, Match, Switch } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
-import { APP_VERSION } from "../../game/constants";
-import { ARCHETYPE_LABELS, SIZE_CLASS_SPECS } from "../../game/frame-data";
+import { APP_VERSION, DIFFICULTY_OPTIONS } from "../../game/constants";
 import { getChapterForOpponent, getOpponentByIndex, OPPONENTS } from "../../game/roster";
 import { assetUrl } from "../../platform/asset-url";
 import { getPortraitBgStyle } from "../../platform/assets";
 import { getControlHints } from "../controls-data";
+import { FighterDossierCard } from "./FighterDossierCard";
 import { ControlHintPill } from "./Keycap";
 import { SettingsPanel } from "./SettingsPanel";
 
@@ -157,77 +157,112 @@ export function MenuOverlay(props: MenuOverlayProps) {
           </Match>
 
           <Match when={ui().menuScreen === "quick_select"}>
-            <div class="arcade-panel arcade-panel-accent w-full max-w-2xl p-3 sm:p-4 space-y-2.5">
-              <div class="flex items-center justify-between border-b border-slate-700/70 pb-1.5">
-                <span class="font-display text-xs sm:text-sm font-black uppercase tracking-[0.16em] text-amber-400">
-                  SELEÇÃO DE DESAFIANTE
-                </span>
-                <span class="text-[10px] font-mono text-slate-300 uppercase">
-                  CAP. {selectedChapter().number} • {selectedChapter().title}
-                </span>
-              </div>
-
-              <div class="flex items-center gap-3 bg-[#090b10] border border-slate-700/80 border-l-4 border-l-amber-400 p-2">
-                <div class="w-12 h-12 sm:w-14 sm:h-14 bg-[#141926] border border-slate-600/80 overflow-hidden shrink-0">
-                  <div class="w-full h-full" style={getPortraitBgStyle(selectedOpp().id)} />
-                </div>
-                <div class="min-w-0 flex-1">
-                  <div class="flex items-baseline justify-between gap-2">
-                    <div class="font-display text-sm sm:text-base font-black uppercase text-white truncate">
-                      {selectedOpp().name}
-                    </div>
-                    <span class="text-[10px] font-mono text-cyan-300 shrink-0">
-                      {SIZE_CLASS_SPECS[selectedOpp().sizeClass].label} •{" "}
-                      {ARCHETYPE_LABELS[selectedOpp().archetype]} • {selectedOpp().hp} HP
+            <div class="w-full max-w-5xl flex-1 min-h-0 flex flex-col md:flex-row gap-2.5 pb-1">
+              <div class="arcade-panel arcade-panel-accent flex-1 min-h-0 p-2.5 sm:p-3 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2 border-b border-slate-700/70 pb-1.5 flex-wrap">
+                  <span class="font-display text-xs sm:text-sm font-black uppercase tracking-[0.16em] text-amber-400">
+                    SELEÇÃO DE DESAFIANTE
+                  </span>
+                  <div class="flex items-center gap-1">
+                    <span class="text-[9px] font-mono text-slate-400 uppercase hidden sm:inline">
+                      DIFICULDADE
                     </span>
-                  </div>
-                  <div class="text-[11px] font-mono text-amber-300 truncate">
-                    ESPECIAL: {selectedOpp().specialName}
-                  </div>
-                </div>
-              </div>
-
-              <div id="opponentGrid" class="grid grid-cols-5 gap-1.5">
-                <For each={OPPONENTS}>
-                  {(opp, idx) => (
                     <button
                       type="button"
-                      onClick={() => props.controller.selectOpponent(idx())}
-                      class="p-1.5 border text-center transition-colors cursor-pointer"
-                      classList={{
-                        "border-amber-400 bg-amber-400/20 text-amber-200":
-                          ui().selectedOppIndex === idx(),
-                        "border-slate-700/90 bg-[#0d111a] text-slate-300 hover:border-slate-400 hover:bg-[#171e2e]":
-                          ui().selectedOppIndex !== idx(),
-                      }}
+                      aria-label="Dificuldade anterior"
+                      onClick={() => props.controller.cycleSettingsTab(-1)}
+                      class="px-1 py-0.5 text-[9px] font-mono font-black bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
                     >
-                      <div class="w-10 h-10 sm:w-11 sm:h-11 mx-auto mb-1 bg-black/65 border border-slate-700 overflow-hidden">
-                        <div class="w-full h-full" style={getPortraitBgStyle(opp.id)} />
-                      </div>
-                      <div class="font-display text-[10px] font-extrabold uppercase tracking-wide truncate">
-                        {opp.shortName}
-                      </div>
+                      {effectiveMode() === "gamepad" ? "L1" : "Q"}
                     </button>
-                  )}
-                </For>
+                    <For each={DIFFICULTY_OPTIONS}>
+                      {(opt) => (
+                        <button
+                          type="button"
+                          onClick={() => props.controller.setDifficulty(opt.value)}
+                          class="arcade-tab px-1.5 py-0.5 text-[9px]"
+                          classList={{ "is-active": ui().difficulty === opt.value }}
+                        >
+                          {opt.label.replace("Dificuldade: ", "")}
+                        </button>
+                      )}
+                    </For>
+                    <button
+                      type="button"
+                      aria-label="Próxima dificuldade"
+                      onClick={() => props.controller.cycleSettingsTab(1)}
+                      class="px-1 py-0.5 text-[9px] font-mono font-black bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
+                    >
+                      {effectiveMode() === "gamepad" ? "R1" : "E"}
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  id="opponentGrid"
+                  class="grid grid-cols-3 sm:grid-cols-4 gap-1.5 flex-1 min-h-0 overflow-y-auto subtle-scroll pr-0.5"
+                >
+                  <For each={OPPONENTS}>
+                    {(opp, idx) => (
+                      <button
+                        type="button"
+                        onClick={() => props.controller.selectOpponent(idx())}
+                        class="p-1.5 border text-center transition-colors cursor-pointer flex flex-col items-center justify-center"
+                        classList={{
+                          "border-amber-400 bg-amber-400/20 text-amber-200":
+                            ui().selectedOppIndex === idx(),
+                          "border-slate-700/90 bg-[#0d111a] text-slate-300 hover:border-slate-400 hover:bg-[#171e2e]":
+                            ui().selectedOppIndex !== idx(),
+                        }}
+                      >
+                        <div class="w-10 h-10 sm:w-12 sm:h-12 mb-1 bg-black/65 border border-slate-700 overflow-hidden shrink-0">
+                          <div class="w-full h-full" style={getPortraitBgStyle(opp.id)} />
+                        </div>
+                        <div class="font-display text-[9.5px] font-extrabold uppercase tracking-wide truncate w-full">
+                          {opp.shortName}
+                        </div>
+                      </button>
+                    )}
+                  </For>
+                </div>
+
+                <div class="hidden sm:flex items-center justify-between text-[9.5px] font-mono text-slate-400 pt-0.5">
+                  <span>
+                    CAP. {selectedChapter().number} • {selectedChapter().title.toUpperCase()}
+                  </span>
+                  <span>
+                    {effectiveMode() === "gamepad"
+                      ? "D-Pad Escolher • L1/R1 Dificuldade • A Lutar • B Voltar"
+                      : "↑↓←→ Escolher • 1/2/3 Abas • Q/E Dificuldade • Enter Lutar"}
+                  </span>
+                </div>
               </div>
 
-              <div class="flex items-center justify-end gap-2 pt-0.5">
-                <button
-                  type="button"
-                  onClick={() => props.controller.backMenu()}
-                  class="arcade-btn-frame px-4 py-2 text-xs"
-                >
-                  VOLTAR
-                </button>
-                <button
-                  id="startQuickBtn"
-                  type="button"
-                  onClick={() => props.controller.startQuickMatch()}
-                  class="arcade-btn-frame arcade-btn-primary is-focused px-6 py-2 text-sm"
-                >
-                  ▶ LUTAR!
-                </button>
+              <div class="w-full md:w-[34%] lg:w-[33%] shrink-0 min-h-0">
+                <FighterDossierCard
+                  opponent={selectedOpp()}
+                  active={ui().phase === "menu" && ui().menuScreen === "quick_select"}
+                  showKeyHints={effectiveMode() === "desktop"}
+                  footerSlot={
+                    <div class="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => props.controller.backMenu()}
+                        class="arcade-btn-frame px-3 py-2 text-[11px]"
+                      >
+                        VOLTAR
+                      </button>
+                      <button
+                        id="startQuickBtn"
+                        type="button"
+                        onClick={() => props.controller.startQuickMatch()}
+                        class="arcade-btn-frame arcade-btn-primary is-focused flex-1 py-2 text-xs sm:text-sm"
+                      >
+                        ▶ LUTAR!
+                      </button>
+                    </div>
+                  }
+                />
               </div>
             </div>
           </Match>

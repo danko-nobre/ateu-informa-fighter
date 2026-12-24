@@ -1,0 +1,280 @@
+import type { OpponentId } from "../game/types";
+
+interface DossierMove {
+  readonly name: string;
+  readonly desc: string;
+}
+
+interface FighterDossier {
+  readonly tagline: string;
+  readonly satire: string;
+  readonly passive?: DossierMove;
+  readonly specials: readonly DossierMove[];
+  readonly ultimate: DossierMove;
+}
+
+export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
+  velho_fascista: {
+    tagline: "O Guru do Cachimbo do Além",
+    satire:
+      "Direto do porão na Virgínia com cachimbo em brasa: negou pandemia, negou vacina, inventou feto na Pepsi e vê o Foro de São Paulo até debaixo da cama.",
+    specials: [
+      {
+        name: "Baforada Filosófica",
+        desc: "Solta nuvens tóxicas lentas de teorias da conspiração que drenam barra de ULT.",
+      },
+      {
+        name: "Analfabeto Funcional",
+        desc: "Onda psicológica que drena energia do Pedro enquanto o Velho recupera vida.",
+      },
+    ],
+    ultimate: {
+      name: "A Grande Conspiração",
+      desc: "Conecta a arena com fios vermelhos e ergue tentáculos do marxismo cultural do chão.",
+    },
+  },
+  nando_duo: {
+    tagline: "Dupla do Cavalinho & Mustang Réplica",
+    satire:
+      "Dois olavistas empilhados no cavalinho tentando vender curso de rock e review de guitarra de R$ 49,90 enquanto dirigem um Mustang de fibra de vidro batido.",
+    specials: [
+      {
+        name: "Mustang da Shopee",
+        desc: "Atropela rasteiro em alta velocidade e se desmonta em pedaços de fibra de vidro no impacto.",
+      },
+      {
+        name: "Solo da Indignação",
+        desc: "Rajada de notas desafinadas de guitarra enquanto reclama do Super Teen apertando o saco.",
+      },
+    ],
+    ultimate: {
+      name: "Apocalipse do Mustang",
+      desc: "Chuva telegrafada de caixas da Shopee seguida de um Mustang em velocidade absurda.",
+    },
+  },
+  pavanaton: {
+    tagline: "O Faraó do Capital do Vale do Nilo",
+    satire:
+      "Charlatão coberto de ouro de mentira com pirâmide de argumentos e teorias absurdas sobre o início da vida no próprio útero.",
+    specials: [
+      {
+        name: "Moeda do Faraó",
+        desc: "Arremessa moedas douradas quicantes que ricocheteiam pelo chão da arena.",
+      },
+      {
+        name: "Pirâmide de Ouro",
+        desc: "Dispara formação triangular de 3 moedas douradas em leque.",
+      },
+    ],
+    ultimate: {
+      name: "Teoria do Útero",
+      desc: "Onda de choque dourada seguida de chuva telegrafada de moedas quicantes do Nilo.",
+    },
+  },
+  brasao_armas: {
+    tagline: "Revisionista de Elmo Templário",
+    satire:
+      "Revisionismo histórico de YouTube vestido de cruzado medieval: diz que a ditadura não existiu, culpa africanos pela escravidão e usa 'fonte: confia no pai'.",
+    passive: {
+      name: "Não Existiu!",
+      desc: "Chance de anular um golpe forte recebido alegando que o evento nunca aconteceu (+12 ULT).",
+    },
+    specials: [
+      {
+        name: "Samurai é Inferior",
+        desc: "Invoca um cavaleiro templário telegrafado atropelando o chão + livro de revisão.",
+      },
+      {
+        name: "Fonte: Confia no Pai",
+        desc: "Despeja 3 tomos templários em arco parabólico carregando barra de ULT.",
+      },
+    ],
+    ultimate: {
+      name: "A História Não Contada",
+      desc: "Reescreve a arena como livro de história, invoca clones templários e chuva de tomos.",
+    },
+  },
+  tijolo: {
+    tagline: "Antipetismo de DCE + Escolta da Cacatua",
+    satire:
+      "Moleque de DCE que nunca leu Lênin, surfa no antipetismo de internet e chama a Cacatua pra 'apaziguar os ânimos' depois que só um lado apanhou.",
+    specials: [
+      {
+        name: "Apoio Aéreo F-50",
+        desc: "Chama um caça F-50 telegrafado que cruza o céu soltando míssil + arremessa livro de Marx.",
+      },
+    ],
+    ultimate: {
+      name: "Tchhhhiiiiio!! (Cacatua Gigante)",
+      desc: "Invoca a Cacatua Gigante telegrafada gritando 'Veste a camisade!' e 'Vamos apaziguar!'",
+    },
+  },
+  f50: {
+    tagline: "Superioridade Aérea no Twitter",
+    satire:
+      "Passa 24 horas no X repetindo discurso do MBL de 2013 e jurando que vai fazer revolução pilotando um caça F-50 imaginário.",
+    specials: [
+      {
+        name: "Mísseis F-50",
+        desc: "Dispara dois mísseis horizontais rápidos em alturas diferentes para travar o espaço.",
+      },
+    ],
+    ultimate: {
+      name: "Bombardeio Based",
+      desc: "Inunda o chat de 'BASED' enquanto dispara uma barragem telegrafada de 5 mísseis do céu.",
+    },
+  },
+  krupskaia: {
+    tagline: "Thread de 64 Tweets & Nota de Repúdio",
+    satire:
+      "Turma barulhenta de DCE/MES pronta pra fritar a reputação de qualquer figura da esquerda que não bajule o Grande Líder.",
+    specials: [
+      {
+        name: "Nota de Repúdio no Megafone",
+        desc: "Dispara duas ondas sonoras pesadas pelo megafone em sequência rápida.",
+      },
+      {
+        name: "Panfletagem do DCE",
+        desc: "Arremessa 3 livros/panfletos em arco cobrindo pulos e avanços.",
+      },
+    ],
+    ultimate: {
+      name: "Cancelamento em Massa",
+      desc: "Sobe thread de 99 tweets no X em chuva diagonal telegrafada pela arena inteira.",
+    },
+  },
+  stalin_kawaii: {
+    tagline: "Doença Infantil do Comunismo em RGB",
+    satire:
+      "Moleque de foto de anime que jura pegar em armas no teclado mecânico RGB, printa tudo pro Discord e acha que desinscrição em massa pauta o canal.",
+    specials: [
+      {
+        name: "Teclado RGB Voador",
+        desc: "Arremessa teclado gamer em trajetória senoidal difícil de prever.",
+      },
+      {
+        name: "Spam L + Ratio + UwU",
+        desc: "Rajada rápida de 3 tags de spam horizontal para pressionar de longe.",
+      },
+    ],
+    ultimate: {
+      name: "Botnet UwU + Ratio",
+      desc: "Aciona a botnet do Discord com onda dupla de teclados RGB e spam em zigue-zague.",
+    },
+  },
+  capitao_burnout: {
+    tagline: "O Adulto na Sala sem Bateria",
+    satire:
+      "Tomou facada nas costas do Grande Líder, fingiu que era o 'adulto na sala' pra não entrar em treta e largou o Pedro segurando a porrada sozinho.",
+    passive: {
+      name: "Frouxo / Fuga Tática",
+      desc: "Nunca ataca: apenas recua, pula e defende enquanto a Cacatua tenta apaziguar no canto.",
+    },
+    specials: [
+      {
+        name: "Live de 6 Horas",
+        desc: "Evita confronto direto até o Grande Líder aparecer de surpresa.",
+      },
+    ],
+    ultimate: {
+      name: "W.O. — Facada nas Costas",
+      desc: "Grande Líder desce gritando 'SECTÁRIO!!' com chuva de facas; todo mundo perde e a fase avança.",
+    },
+  },
+  crepe: {
+    tagline: "O Trabalhista de Schrödinger",
+    satire:
+      "Ajoelha pedindo aprovação do Grande Líder, defende que a aliança do Ciro com o PL era válida, chama templário de 'companheiro equivocado' e só critica o PT.",
+    passive: {
+      name: "Autocrítica Preventiva",
+      desc: "Ao levar golpe forte, pode bloquear na hora pedindo perdão ao Grande Líder (+14 ULT).",
+    },
+    specials: [
+      {
+        name: "Benção do Grande Líder",
+        desc: "Crepe dobrável senoidal com aval do Grande Líder no balão superior.",
+      },
+      {
+        name: "Passada de Pano Verde-Amarela",
+        desc: "Onda de contextualização infinita que drena ULT do Pedro (-16) e carrega o Crepe.",
+      },
+      {
+        name: "Companheiro Equivocado",
+        desc: "Invoca o Brasão de Armas telegrafado pra dar cabeçada em nome da frente estratégica.",
+      },
+    ],
+    ultimate: {
+      name: "A Grande Convergência",
+      desc: "Invoca Templário + Stalin-Vargas + Grande Líder contra o PT + chuva de crepes do Substack.",
+    },
+  },
+  gaiofato: {
+    tagline: "O Historiador do Desembarque",
+    satire:
+      "Fiscal da pureza revolucionária e Pikachu do Grande Líder: ataca a esquerda institucional, repete piada de cabeleireiro, grita 'errou o timing' e mete 'foda-se quem saiu da fome'.",
+    passive: {
+      name: "Pureza Revolucionária",
+      desc: "Chance de bloquear golpe forte com barreira elétrica acusando conciliação de classes (+12 ULT).",
+    },
+    specials: [
+      {
+        name: "Indignação Seletiva",
+        desc: "Raio elétrico rápido em zigue-zague gritando 'Errou o timing!' e 'E o cabeleireiro?!'.",
+      },
+      {
+        name: "História Cabeluda",
+        desc: "Rajada de 3 livros de teoria sob aplauso do Grande Líder no balão superior.",
+      },
+      {
+        name: "Desembarque & Facada no Burnout",
+        desc: "Salta pra trás com onda elétrica ou esfaqueia um mini Cap. Burnout pra inflar o ego (+ULT/Fúria).",
+      },
+    ],
+    ultimate: {
+      name: "Revolução Contra a Revolução",
+      desc: "Expurga todos os conciliadores com chuva telegrafada de 5 raios elétricos do céu.",
+    },
+  },
+  grande_lider: {
+    tagline: "Caudilho Oportunista & Rei do Racha",
+    satire:
+      "Formou seita na internet surfando no antipetismo, faz entrismo pra implodir partidos num projeto pessoal de poder e acusa todo mundo de sectarismo sem camisa.",
+    specials: [
+      {
+        name: "Onda Sectária",
+        desc: "Dispara projéteis pesados de 'NEOLIBERAL!', 'CARL SCHMITT!' e 'RACHE IMEDIATAMENTE!'.",
+      },
+      {
+        name: "Shape & Teoria",
+        desc: "Tira a camisa no meio da luta para provocar e carregar barra de Ultimate bem mais rápido.",
+      },
+    ],
+    ultimate: {
+      name: "Rachar Tudo!! / Jogar o Gado!!",
+      desc: "Racha a tela em duas metades invertendo controles e silenciando Xingar/ULT — ou solta a manada.",
+    },
+  },
+  stalin_vargas: {
+    tagline: "Fusão Final do Nazbolismo Trabalhista",
+    satire:
+      "Amálgama impossível de stalinismo estético, trabalhismo getulista, cirismo messiânico e passada de pano pra integralista sob o pretexto de 'frente patriótica'.",
+    passive: {
+      name: "Contradição Dialética",
+      desc: "Ao apanhar, pode justificar como 'revisionismo' ou 'imperialismo' ganhando +8 ULT.",
+    },
+    specials: [
+      {
+        name: "Frente Ampla Antiliberal",
+        desc: "Invoca Templário + Tijolo juntos numa manada telegrafada em nome do BNDES.",
+      },
+      {
+        name: "Burocratização no DIP",
+        desc: "Projétil que congela o Pedro em papelada estatal se acertar sem defesa.",
+      },
+    ],
+    ultimate: {
+      name: "A Grande Conciliação",
+      desc: "Tanques do BNDES, manada nazbol completa e chuva diagonal telegrafada de mísseis.",
+    },
+  },
+};

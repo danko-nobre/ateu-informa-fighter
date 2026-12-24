@@ -459,7 +459,7 @@ export function createGameController(): GameController {
       if (dx !== 0) {
         selectOpponent(state.selectedOppIndex + dx);
       } else if (dy !== 0) {
-        selectOpponent(state.selectedOppIndex + dy * 5);
+        selectOpponent(state.selectedOppIndex + dy * 4);
       }
       return;
     }
