@@ -174,8 +174,8 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     startHyperCutin(
       state,
       fighter,
-      "CHOQUE DO TROVÃO CABELUDO!!",
-      "ERROU O TIMING!! • PIKACHU DO GRANDE LÍDER!!",
+      "REVOLUÇÃO CONTRA A REVOLUÇÃO!!",
+      "DESEMBARQUE HISTÓRICO • SÓ SOBROU EU E O LÍDER!!",
       "#ca8a04",
       { kind: "gaiofato_super" },
     );
@@ -637,17 +637,24 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
       addSpeech(
         state,
         fighter.side,
-        "FODA-SE SE TIROU MILHÕES DA FOME — ERROU O TIMING!!",
+        "EU NÃO ABANDONEI O GOVERNO — ELE ABANDONOU A CLASSE!! NÃO EXISTE ESQUERDA SEM RUPTURA!!",
         "#111",
         "#facc15",
         130,
       );
-      addSpeech(state, "cameo", "PIKACHU CABELUDO, USE CHOQUE DO TROVÃO!!", "#fff", "#dc2626", 115);
+      addSpeech(
+        state,
+        "cameo",
+        "VAI, MEU PIKACHU!! EXPURGA TODOS OS CONCILIADORES!!",
+        "#fff",
+        "#dc2626",
+        115,
+      );
       emitSfx(state, "thunder");
       state.shake = 18;
       emitChat(
         state,
-        "⚡🟡 PIKACHU CABELUDO ATIVOU CHOQUE DO TROVÃO CABELUDO!! TERRA ARRASADA + ERROU O TIMING!!",
+        "⚡🚢 PIKACHU DO LÍDER ATIVOU REVOLUÇÃO CONTRA A REVOLUÇÃO!! DESEMBARQUE + CHUVA DE PURISMO!!",
         {
           name: "historia_cabeluda",
           color: "#facc15",
@@ -656,9 +663,9 @@ export function resolveSuperCutin(state: GameState, rng: Rng): void {
       const bolts = [
         "ERROU O TIMING!",
         "E O CABELEIREIRO?!",
-        "TERRA ARRASADA!",
-        "HISTÓRIA CABELUDA!",
-        "CHOQUE DO LÍDER!",
+        "DESEMBARQUE!",
+        "CONCILIAÇÃO!",
+        "RUPTURA JÁ!",
       ] as const;
       for (let i = 0; i < bolts.length; i++) {
         const dropX = 110 + i * 185 + (rng() * 34 - 17);

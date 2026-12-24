@@ -141,7 +141,7 @@ export const BRAWLER_ENEMIES: Readonly<Record<OpponentId, BrawlerEnemyConfig>> =
   },
   gaiofato: {
     id: "gaiofato",
-    name: "PIKACHU CABELUDO",
+    name: "PIKACHU DO GRANDE LÍDER",
     hp: 128,
     speed: 148,
     damage: 13,

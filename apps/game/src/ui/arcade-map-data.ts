@@ -141,7 +141,7 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     x: 822,
     y: 176,
     briefing:
-      "O Pikachu do Grande Líder: dispara choques de 'Errou o timing!', 'E o cabeleireiro?!' e dá corda pra vídeo de fundo preto sobre o Pix.",
+      "O Historiador do Desembarque e fiscal da pureza revolucionária: ataca a esquerda institucional, grita 'Errou o timing!' e 'E o cabeleireiro?!' esperando aplauso do Grande Líder.",
   },
   {
     oppId: "grande_lider",

@@ -355,6 +355,31 @@ export function applyDamage(
     return;
   }
 
+  if (
+    !defender.isPlayer &&
+    defender.opp?.id === "gaiofato" &&
+    dmg >= 8 &&
+    defender.hp > dmg &&
+    rng() < 0.16
+  ) {
+    defender.state = "block";
+    defender.stateTimer = 0;
+    defender.stateDur = 14;
+    defender.meter = Math.min(MAX_METER, defender.meter + 12);
+    emitSfx(state, "thunder");
+    spawnParticles(state, rng, hitX, hitY, "#facc15", 16, 6);
+    addSpeech(
+      state,
+      defender.side,
+      "ISSO É CONCILIAÇÃO DE CLASSES!! VOCÊS SE VENDERAM!!",
+      "#111",
+      "#facc15",
+      90,
+    );
+    addFloatingText(state, defender.x, defender.y - 178, "PUREZA REVOLUCIONÁRIA!", "#facc15", 16);
+    return;
+  }
+
   defender.hp = Math.max(0, defender.hp - dmg);
   defender.vx = (attacker.x < defender.x ? 1 : -1) * knockX;
   if (knockY) defender.vy = knockY;

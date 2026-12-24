@@ -486,15 +486,16 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
   }
 
   if (opp.specialType === "pikachu_shock") {
-    if (rng() < 0.58) {
+    const roll = rng();
+    if (roll < 0.38) {
       const shockLines = [
-        "ERROU O TIMING!!",
-        "E O CABELEIREIRO HEIN?!",
-        "FODA-SE SE TIROU DA FOME!!",
-        "TERRA ARRASADA!!",
+        "FODA-SE SE TIROU MILHÕES DA FOME, COMPANHEIRO!!",
+        "VOCÊ ERROU COMPLETAMENTE O TIMING!!",
+        "MAS E O CABELEIREIRO, HEIN?!",
+        "ISSO É CONCILIAÇÃO DE CLASSES!!",
       ] as const;
       const line = pickRandom(shockLines, rng);
-      addSpeech(state, fighter.side, line, "#111", "#facc15", 95);
+      addSpeech(state, fighter.side, line, "#111", "#facc15", 100);
       emitSfx(state, "thunder");
       const baseY = fighter.y - 74;
       state.projectiles.push({
@@ -510,35 +511,90 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         w: 58,
         h: 26,
         dmg: 10,
-        text: line.replace("!!", ""),
+        text: "ERROU O TIMING!",
         kind: "shock_bolt",
         life: 92,
       });
-      emitChat(state, `⚡ PIKACHU CABELUDO DISPAROU CHOQUE: "${line}"`, {
+      emitChat(state, `⚡ PIKACHU DO LÍDER DISPAROU INDIGNAÇÃO SELETIVA: "${line}"`, {
         name: "historia_cabeluda",
         color: "#facc15",
       });
+    } else if (roll < 0.7) {
+      addSpeech(
+        state,
+        fighter.side,
+        "VOCÊ NÃO ENTENDE O PROCESSO HISTÓRICO!!",
+        "#111",
+        "#eab308",
+        100,
+      );
+      addSpeech(
+        state,
+        "cameo",
+        "ISSO AÍ, MEU PIKACHU!! BATE NA ESQUERDA INSTITUCIONAL!!",
+        "#fff",
+        "#dc2626",
+        90,
+      );
+      const books = ["PROCESSO HISTÓRICO!", "PUREZA!", "DESEMBARQUE!"] as const;
+      for (let i = 0; i < books.length; i++) {
+        scheduleAction(state, i * 7, {
+          kind: "spawn_projectile",
+          sfx: "whiff",
+          projectile: {
+            owner: fighter.side,
+            x: fighter.x + fighter.facing * 42,
+            y: fighter.y - 90,
+            vx: fighter.facing * (6.8 + i * 1.5),
+            vy: -4.8 - i * 1.0,
+            gravity: 0.24,
+            w: 48,
+            h: 36,
+            dmg: 8,
+            text: books[i] ?? "HISTÓRIA!",
+            kind: "book",
+            life: 95,
+          },
+        });
+      }
+      emitChat(state, "📚⚡ PIKACHU DO LÍDER JOGOU BIBLIOTECA DO HISTÓRIA CABELUDA!!", {
+        name: "historia_cabeluda",
+        color: "#fde047",
+      });
     } else {
-      fighter.meter = Math.min(100, fighter.meter + 10);
-      addSpeech(state, fighter.side, "GRANDE LÍDER, EU ESCOLHO VOCÊ!!", "#111", "#eab308", 95);
+      fighter.meter = Math.min(100, fighter.meter + 12);
+      fighter.vx = -fighter.facing * 7.2;
+      fighter.vy = -8.5;
+      addSpeech(
+        state,
+        fighter.side,
+        "NÃO TENHO MAIS NADA A VER COM ISSO!! DESEMBARQUEI!!",
+        "#111",
+        "#eab308",
+        100,
+      );
       emitSfx(state, "thunder");
       state.shockwaves.push({
         owner: fighter.side,
         x: fighter.x + fighter.facing * 24,
         y: GROUND_Y,
         r: 22,
-        maxR: 230,
+        maxR: 235,
         hasHit: false,
         color: "#facc15",
         dmg: 9,
-        drainMeter: 10,
+        drainMeter: 12,
       });
       spawnParticles(state, rng, fighter.x, fighter.y - 82, "#facc15", 20, 7);
       spawnParticles(state, rng, fighter.x, fighter.y - 82, "#38bdf8", 12, 6);
-      emitChat(state, '⚡ GAIOFATO USOU CHOQUE DO TROVÃO EM ÁREA: "ERROU O TIMING!!" (-PISTOLA)', {
-        name: "historia_cabeluda",
-        color: "#fde047",
-      });
+      emitChat(
+        state,
+        '🚢⚡ PIKACHU DO LÍDER FEZ DESEMBARQUE REVOLUCIONÁRIO!! "NÃO TENHO NADA A VER COM ISSO!"',
+        {
+          name: "historia_cabeluda",
+          color: "#fde047",
+        },
+      );
     }
     return;
   }
