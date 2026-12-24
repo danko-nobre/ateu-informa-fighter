@@ -51,22 +51,9 @@ const ESQUERDISMO_BUFF_LINES = [
   "EU SOU O LÍDER!! ATACAR!!",
 ] as const;
 
-function updateTransientCameo(state: GameState, rng: Rng): void {
-  const cameo = state.cameoLider;
-  if (!cameo || cameo.life === undefined) return;
-  if (cameo.y < cameo.targetY) {
-    cameo.y = Math.min(cameo.targetY, cameo.y + 30);
-  }
-  cameo.life--;
-  if (cameo.life <= 0) {
-    spawnParticles(state, rng, cameo.x, cameo.y - 80, "#ef4444", 12, 5);
-    state.cameoLider = null;
-  }
-}
-
 function maybeTriggerChapterCameo(state: GameState, rng: Rng): void {
   const oppId = state.p2.opp?.id;
-  if (!oppId || state.cameoLider) return;
+  if (!oppId) return;
 
   if (
     OLAVISMO_IDS.includes(oppId) &&
@@ -75,24 +62,16 @@ function maybeTriggerChapterCameo(state: GameState, rng: Rng): void {
     rng() < 0.36
   ) {
     const backDir = -state.p1.facing;
-    const cameoX = Math.max(46, Math.min(ARENA_WIDTH - 46, state.p1.x + backDir * 138));
-    const towardPedro: 1 | -1 = state.p1.x >= cameoX ? 1 : -1;
+    const spawnX = Math.max(24, Math.min(ARENA_WIDTH - 24, state.p1.x + backDir * 140));
+    const towardPedro: 1 | -1 = state.p1.x >= spawnX ? 1 : -1;
     const line = pickRandom(OLAVISMO_AUXILIAR_LINES, rng);
-    state.cameoLider = {
-      x: cameoX,
-      y: GROUND_Y - 110,
-      targetY: GROUND_Y,
-      facing: towardPedro,
-      yelled: true,
-      life: 85,
-    };
     emitSfx(state, "whiff");
     addSpeech(state, "cameo", line, "#fff", "#dc2626", 100);
-    addFloatingText(state, cameoX, GROUND_Y - 190, "FACADA PELAS COSTAS!", "#ef4444", 16);
-    spawnParticles(state, rng, cameoX, GROUND_Y - 84, "#ef4444", 14, 5.5);
+    addFloatingText(state, spawnX, GROUND_Y - 148, "FACADA PELAS COSTAS!", "#ef4444", 16);
+    spawnParticles(state, rng, spawnX, state.p1.y - 78, "#ef4444", 12, 5.5);
     state.projectiles.push({
       owner: "p2",
-      x: cameoX + towardPedro * 34,
+      x: spawnX,
       y: state.p1.y - 78,
       vx: towardPedro * 8.2,
       vy: 0,
@@ -116,16 +95,7 @@ function maybeTriggerChapterCameo(state: GameState, rng: Rng): void {
     state.fightElapsed % 100 === 0 &&
     rng() < 0.36
   ) {
-    const supportX = Math.max(54, Math.min(ARENA_WIDTH - 54, state.p2.x - state.p2.facing * 105));
     const line = pickRandom(ESQUERDISMO_BUFF_LINES, rng);
-    state.cameoLider = {
-      x: supportX,
-      y: GROUND_Y - 110,
-      targetY: GROUND_Y,
-      facing: state.p2.facing,
-      yelled: true,
-      life: 85,
-    };
     state.p2.meter = Math.min(MAX_METER, state.p2.meter + 26);
     state.p2.hp = Math.min(state.p2.maxHp, state.p2.hp + 12);
     state.p2.furyTimer = Math.max(state.p2.furyTimer, 180);
@@ -293,7 +263,6 @@ export function stepGame(
       }
     }
 
-    updateTransientCameo(state, rng);
     maybeTriggerChapterCameo(state, rng);
 
     updateAI(state, state.p2, state.p1, playerInput, rng);

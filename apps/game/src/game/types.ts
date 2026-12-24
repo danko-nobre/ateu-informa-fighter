@@ -330,7 +330,6 @@ export interface CameoLider {
   targetY: number;
   facing: 1 | -1;
   yelled: boolean;
-  life?: number;
 }
 
 export type SuperCutinPayload =

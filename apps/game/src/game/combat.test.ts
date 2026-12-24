@@ -402,7 +402,7 @@ describe("combat rules", () => {
     const olavismo = createFightState(getOpponentIndexById("velho_fascista"));
     olavismo.fightElapsed = 189;
     stepGame(olavismo, NEUTRAL_INPUT, () => 0.1);
-    expect(olavismo.cameoLider).not.toBeNull();
+    expect(olavismo.cameoLider).toBeNull();
     expect(olavismo.projectiles.some((pr) => pr.kind === "backstab_knife")).toBe(true);
     expect(olavismo.speechBubbles.some((b) => b.target === "cameo")).toBe(true);
 
@@ -410,7 +410,7 @@ describe("combat rules", () => {
     esquerdismo.fightElapsed = 299;
     esquerdismo.p2.meter = 0;
     stepGame(esquerdismo, NEUTRAL_INPUT, () => 0.1);
-    expect(esquerdismo.cameoLider).not.toBeNull();
+    expect(esquerdismo.cameoLider).toBeNull();
     expect(esquerdismo.p2.meter).toBeGreaterThanOrEqual(26);
     expect(esquerdismo.p2.furyTimer).toBeGreaterThan(0);
     expect(esquerdismo.speechBubbles.some((b) => b.target === "cameo")).toBe(true);
