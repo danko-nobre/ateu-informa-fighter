@@ -65,6 +65,7 @@ export const ARCHETYPE_LABELS: Readonly<Record<FighterArchetype, string>> = {
   pixie: "PIXIE",
   trapper: "TRAPPER",
   big_body: "BIG BODY",
+  frouxo: "FROUXO",
 };
 
 export interface MeleeFrameSpec {

@@ -1,6 +1,13 @@
 import { triggerAction } from "./actions";
 import { canAct } from "./combat";
-import { AI_JUMP_VELOCITY, DIFFICULTY_REACT_RATE, GROUND_Y, MAX_METER } from "./constants";
+import {
+  AI_JUMP_VELOCITY,
+  ARENA_MARGIN_X,
+  ARENA_WIDTH,
+  DIFFICULTY_REACT_RATE,
+  GROUND_Y,
+  MAX_METER,
+} from "./constants";
 import { emitSfx } from "./events";
 import { SIZE_CLASS_SPECS } from "./frame-data";
 import { spawnParticles } from "./state";
@@ -140,6 +147,18 @@ const ARCHETYPE_PROFILES: Readonly<Record<FighterArchetype, ArchetypeAiProfile>>
     guardBias: 0.44,
     decisionTicks: 20,
   },
+  frouxo: {
+    preferredMin: 340,
+    preferredMax: 680,
+    closeMeleeBias: 0,
+    lowMixBias: 0,
+    jumpInBias: 0,
+    specialMidBias: 0,
+    specialFarBias: 0,
+    retreatBias: 0.92,
+    guardBias: 0.75,
+    decisionTicks: 15,
+  },
 };
 
 function aiJump(state: GameState, ai: Fighter, vx: number, rng: Rng): void {
@@ -164,6 +183,64 @@ export function updateAI(
   const profile = ARCHETYPE_PROFILES[ai.archetype];
   const dist = Math.abs(ai.x - target.x);
   const dir = target.x > ai.x ? 1 : -1;
+
+  if (ai.archetype === "frouxo") {
+    ai.aiTimer--;
+    if (ai.aiTimer > 0) {
+      if (ai.state === "walk") {
+        const sign = Math.sign(ai.vx) || -dir;
+        ai.vx = sign * ai.opp.speed;
+      }
+      return;
+    }
+
+    const nearCorner = ai.x < ARENA_MARGIN_X + 75 || ai.x > ARENA_WIDTH - ARENA_MARGIN_X - 75;
+    const incomingThreat = state.projectiles.some(
+      (pr) => pr.owner === target.side && Math.abs(pr.x - ai.x) < 220,
+    );
+    if (incomingThreat) {
+      if (ai.y >= GROUND_Y && rng() < 0.65) {
+        aiJump(state, ai, -dir * ai.opp.speed, rng);
+      } else {
+        ai.state = "crouch";
+        ai.vx = -dir * 0.8;
+      }
+      ai.aiTimer = 14;
+      return;
+    }
+
+    if (dist < 190) {
+      if (nearCorner && ai.y >= GROUND_Y) {
+        aiJump(state, ai, dir * (ai.opp.speed + 2.2), rng);
+      } else if (ai.y >= GROUND_Y && rng() < 0.45) {
+        aiJump(state, ai, -dir * (ai.opp.speed + 1.2), rng);
+      } else if (rng() < 0.45) {
+        ai.state = "crouch";
+        ai.vx = -dir * 0.8;
+      } else {
+        ai.state = "walk";
+        ai.vx = -dir * ai.opp.speed;
+      }
+      ai.aiTimer = 14;
+      return;
+    }
+
+    if (dist < 360 && !nearCorner) {
+      ai.state = "walk";
+      ai.vx = -dir * ai.opp.speed;
+      ai.aiTimer = 16;
+      return;
+    }
+
+    if (ai.tauntCooldown <= 0 && rng() < 0.32) {
+      triggerAction(state, ai, "taunt", playerInput, rng);
+    } else {
+      ai.state = rng() < 0.55 ? "crouch" : "idle";
+      ai.vx = 0;
+    }
+    ai.aiTimer = 20;
+    return;
+  }
 
   if (ai.opp.id === "grande_lider" && state.tick % 10 === 0) {
     ai.meter = Math.min(MAX_METER, ai.meter + 1);

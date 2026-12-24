@@ -228,7 +228,7 @@ export function drawHUD(
 }
 
 interface SpeechSpeakerInfo {
-  readonly sheetKey: SheetKey;
+  readonly sheetKey: SheetKey | "cockatoo";
   readonly name: string;
   readonly accent: string;
   readonly frameIdx: number;
@@ -254,6 +254,15 @@ function resolveSpeechSpeaker(
       name: "GRANDE LÍDER",
       accent: "#ef4444",
       frameIdx: 11,
+      alignRight: true,
+    };
+  }
+  if (bubble.target === "cockatoo") {
+    return {
+      sheetKey: "cockatoo",
+      name: "CACATUA",
+      accent: "#facc15",
+      frameIdx: 0,
       alignRight: true,
     };
   }
@@ -302,36 +311,52 @@ export function drawSpeechBubbles(
     ctx.fillStyle = "rgba(9, 11, 16, 0.92)";
     ctx.fill();
 
-    const spriteImg = assets.sprites[speaker.sheetKey];
-    const meta = assets.spriteMeta[speaker.sheetKey];
-    if (isImageReady(spriteImg)) {
-      const col = speaker.frameIdx % meta.cols;
-      const row = Math.floor(speaker.frameIdx / meta.cols);
-      ctx.save();
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = "high";
-      traceChamferRect(ctx, portraitX + 2, baseY + 2, portraitSize - 4, portraitSize - 4, 6);
-      ctx.clip();
-      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
-      ctx.fillRect(portraitX + 2, baseY + 2, portraitSize - 4, portraitSize - 4);
-      if (speaker.alignRight) {
+    if (speaker.sheetKey === "cockatoo") {
+      if (isImageReady(assets.fxAtlas)) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        traceChamferRect(ctx, portraitX + 2, baseY + 2, portraitSize - 4, portraitSize - 4, 6);
+        ctx.clip();
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.fillRect(portraitX + 2, baseY + 2, portraitSize - 4, portraitSize - 4);
         ctx.translate(portraitX + portraitSize - 2, baseY + 2);
         ctx.scale(-1, 1);
-      } else {
-        ctx.translate(portraitX + 2, baseY + 2);
+        ctx.drawImage(assets.fxAtlas, 20, 20, 216, 216, 0, 0, portraitSize - 4, portraitSize - 4);
+        ctx.restore();
       }
-      ctx.drawImage(
-        spriteImg,
-        col * meta.cell + 34,
-        row * meta.cell + 12,
-        188,
-        156,
-        0,
-        0,
-        portraitSize - 4,
-        portraitSize - 4,
-      );
-      ctx.restore();
+    } else {
+      const spriteImg = assets.sprites[speaker.sheetKey];
+      const meta = assets.spriteMeta[speaker.sheetKey];
+      if (isImageReady(spriteImg)) {
+        const col = speaker.frameIdx % meta.cols;
+        const row = Math.floor(speaker.frameIdx / meta.cols);
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+        traceChamferRect(ctx, portraitX + 2, baseY + 2, portraitSize - 4, portraitSize - 4, 6);
+        ctx.clip();
+        ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+        ctx.fillRect(portraitX + 2, baseY + 2, portraitSize - 4, portraitSize - 4);
+        if (speaker.alignRight) {
+          ctx.translate(portraitX + portraitSize - 2, baseY + 2);
+          ctx.scale(-1, 1);
+        } else {
+          ctx.translate(portraitX + 2, baseY + 2);
+        }
+        ctx.drawImage(
+          spriteImg,
+          col * meta.cell + 34,
+          row * meta.cell + 12,
+          188,
+          156,
+          0,
+          0,
+          portraitSize - 4,
+          portraitSize - 4,
+        );
+        ctx.restore();
+      }
     }
 
     traceChamferRect(ctx, portraitX, baseY, portraitSize, portraitSize, 8);

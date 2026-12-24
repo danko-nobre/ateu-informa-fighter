@@ -120,6 +120,25 @@ export function drawProjectiles(
       ctx.fillRect(-13, -5, 22, 6);
       ctx.restore();
       drawProjectileLabel(ctx, pr.text, -36, "#fef08a", 11);
+    } else if (pr.kind === "backstab_knife") {
+      ctx.save();
+      ctx.rotate(Math.atan2(pr.vy, pr.vx));
+      ctx.fillStyle = "#e2e8f0";
+      ctx.strokeStyle = "#090b10";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(22, 0);
+      ctx.lineTo(-4, -6);
+      ctx.lineTo(-4, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#dc2626";
+      ctx.fillRect(-8, -7, 4, 14);
+      ctx.fillStyle = "#27272a";
+      ctx.fillRect(-20, -3.5, 12, 7);
+      ctx.strokeRect(-20, -3.5, 12, 7);
+      ctx.restore();
     } else if (pr.kind === "pipe_smoke") {
       const pulse = 1 + Math.sin(tick * 0.32) * 0.08;
       ctx.save();

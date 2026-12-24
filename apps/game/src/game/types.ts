@@ -40,7 +40,8 @@ export type FighterArchetype =
   | "bait_punish"
   | "pixie"
   | "trapper"
-  | "big_body";
+  | "big_body"
+  | "frouxo";
 
 export type GamePhase =
   | "menu"
@@ -104,6 +105,7 @@ export type ProjectileKind =
   | "rgb_keyboard"
   | "ratio_spam"
   | "templar_tome"
+  | "backstab_knife"
   | SpecialType;
 
 export type SfxId =
@@ -312,7 +314,7 @@ export interface FloatingText {
 }
 
 export interface SpeechBubble {
-  target: FighterSide | "cameo";
+  target: FighterSide | "cameo" | "cockatoo";
   text: string;
   color: string;
   bg: string;

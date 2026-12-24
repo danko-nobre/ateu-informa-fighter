@@ -128,7 +128,7 @@ export function getOpponentFighter(state: GameState, side: FighterSide): Fighter
 
 export function addSpeech(
   state: GameState,
-  target: FighterSide | "cameo",
+  target: FighterSide | "cameo" | "cockatoo",
   text: string,
   color = "#fff",
   bg = "#111",
