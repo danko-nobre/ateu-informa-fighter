@@ -175,7 +175,14 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     specialName: "MÍSSEIS F-50!",
     specialType: "f50_missiles",
     projText: "MÍSSIL F-50",
-    taunts: ["BASED!", "MBL TAVA CERTO!", "RADAR TRAVADO!", "MOGGADO DO AR!", "VRRRUUUUM!"],
+    taunts: [
+      "CRL TU É MUITO CÍNICO!!",
+      "BASED!",
+      "MBL TAVA CERTO!",
+      "RADAR TRAVADO!",
+      "MOGGADO DO AR!",
+      "VRRRUUUUM!",
+    ],
     winQuote:
       "Superioridade aérea no Twitter! Mais um nome da esquerda fritado a mísseis de antipetismo!",
     pedroWinQuote:
@@ -670,6 +677,7 @@ export const TROLL_CHAT_LINES: readonly string[] = [
   "youtuber é só quem você não gosta, sai do YouTube então!!",
   "repostado pela vanguarda do KPop pela Revolução 🇰🇷☭",
   "com repasse bem menor do fundo eleitoral hein, chora!!",
+  "crl tu é muito cínico",
 ];
 
 export function getOpponentByIndex(index: number): OpponentDefinition {
