@@ -19,6 +19,7 @@ import {
 } from "./entities";
 import {
   drawAnnouncer,
+  drawFighterChargeBars,
   drawFloatingTexts,
   drawHUD,
   drawSpeechBubbles,
@@ -95,6 +96,7 @@ export function renderGame(
     drawHistoryRewrite(ctx, state.historyRewrite);
   }
 
+  drawFighterChargeBars(ctx, state);
   drawFloatingTexts(ctx, state.floatingTexts);
 
   const t3 = timings ? performance.now() : 0;

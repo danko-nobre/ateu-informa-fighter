@@ -65,6 +65,7 @@ export function drawHudText(
   color: string,
   align: CanvasTextAlign = "left",
   italic = false,
+  maxWidth?: number,
 ): void {
   ctx.save();
   ctx.font = `${italic ? "italic " : ""}900 ${size}px ${HUD_FONT}`;
@@ -73,9 +74,15 @@ export function drawHudText(
   ctx.lineJoin = "round";
   ctx.lineWidth = Math.max(3, Math.round(size * 0.2));
   ctx.strokeStyle = "#07090f";
-  ctx.strokeText(text, x, y);
-  ctx.fillStyle = color;
-  ctx.fillText(text, x, y);
+  if (maxWidth !== undefined) {
+    ctx.strokeText(text, x, y, maxWidth);
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y, maxWidth);
+  } else {
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+  }
   ctx.restore();
 }
 
@@ -87,10 +94,11 @@ export function drawNameplate(
   align: "left" | "right",
   accentColor: string,
   size = 15,
+  maxWidth = 304,
 ): void {
   ctx.save();
   ctx.font = `italic 900 ${size}px ${HUD_FONT}`;
-  const textW = ctx.measureText(label).width;
+  const textW = Math.min(ctx.measureText(label).width, maxWidth);
   const padX = 12;
   const boxW = textW + padX * 2 + 6;
   const boxH = size + 7;
@@ -120,7 +128,7 @@ export function drawNameplate(
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#f8fafc";
   const textX = align === "left" ? bx + padX + 4 + skew * 0.5 : bx + boxW - padX - 4 + skew * 0.5;
-  ctx.fillText(label, textX, y + 0.5);
+  ctx.fillText(label, textX, y + 0.5, maxWidth);
   ctx.restore();
 }
 

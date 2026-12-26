@@ -77,27 +77,6 @@ export function drawFighterSprite(
     ctx.restore();
   }
 
-  if (
-    fighter.state === "taunt" &&
-    fighter.stateDur > 0 &&
-    (fighter.tauntMeterPending > 0 || fighter.tauntFuryPending > 0)
-  ) {
-    const prog = Math.max(0, Math.min(1, fighter.stateTimer / fighter.stateDur));
-    const barW = 74;
-    const barH = 7;
-    const bx = -barW / 2;
-    const by = -fighter.h - 28;
-    ctx.save();
-    ctx.fillStyle = "rgba(9, 11, 16, 0.88)";
-    ctx.fillRect(bx - 1, by - 1, barW + 2, barH + 2);
-    ctx.fillStyle = fighter.tauntFuryPending > 0 ? "#ef4444" : "#facc15";
-    ctx.fillRect(bx, by, Math.round(barW * prog), barH);
-    ctx.strokeStyle = "#f8fafc";
-    ctx.lineWidth = 1;
-    ctx.strokeRect(bx - 1, by - 1, barW + 2, barH + 2);
-    ctx.restore();
-  }
-
   if (fighter.invuln > 0 && tick % 4 < 2) {
     ctx.globalAlpha = 0.68;
   }
