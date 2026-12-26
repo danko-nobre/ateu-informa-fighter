@@ -926,13 +926,13 @@ export function createGameController(): GameController {
 
   function pushAmbientChat(): void {
     if (state.phase !== "fight" && state.phase !== "brawler") return;
-    const isTroll = rng() < 0.45;
+    const isTroll = rng() < 0.55;
     const nicks = isTroll ? TROLL_CHAT_NICKS : ALLY_CHAT_NICKS;
     const lines = isTroll ? TROLL_CHAT_LINES : ALLY_CHAT_LINES;
     const available = lines.filter((line) => !recentAmbientLines.includes(line));
     const text = pickRandom(available.length > 0 ? available : lines, rng);
     recentAmbientLines.push(text);
-    if (recentAmbientLines.length > 6) recentAmbientLines.shift();
+    if (recentAmbientLines.length > 14) recentAmbientLines.shift();
     pushSystemChat(text, pickRandom(nicks, rng));
   }
 
