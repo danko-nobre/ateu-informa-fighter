@@ -14,10 +14,10 @@ Todo acesso a áudio passa pela porta única em `apps/game/src/platform/audio/`,
 
 A trilha alterna automaticamente conforme o modo e o oponente ativo, reproduzida via `<audio>` em loop com streaming por `Range` requests, pausada quando o volume é `0%`, em mudo ou quando a aba fica em segundo plano (`visibilitychange`):
 
-| Trilha (`MusicTrack`)  | Arquivo (`public/audio/music/`) | Onde toca                                             |
-| ---------------------- | ------------------------------- | ----------------------------------------------------- |
-| `classic`              | `pixelated_pursuit.mp3`         | Menus, mapa e demais oponentes sem trilha dedicada    |
-| `velho_fascista_morto` | `velho_fascista_morto.mp3`      | Velho Fascista Morto (`velho_fascista`)               |
-| `calma_o_caralho`      | `calma_o_caralho.mp3`           | Nando Moura & Nando Moura Teen (`nando_duo`)          |
-| `nile`                 | `trilha_nilo.mp3`               | Pavanaton (`pavanaton`) e modo Briga de Rua           |
-| `nkvd_teen`            | `nkvd_teen.mp3`                 | Tijolo (`tijolo`), Krupskaia (`krupskaia`), Stalin_07 |
+| Trilha (`MusicTrack`)  | Arquivo (`public/audio/music/`) | Onde toca                                          |
+| ---------------------- | ------------------------------- | -------------------------------------------------- |
+| `classic`              | `pixelated_pursuit.mp3`         | Menus, mapa e demais oponentes sem trilha dedicada |
+| `velho_fascista_morto` | `velho_fascista_morto.mp3`      | Velho Fascista Morto (`velho_fascista`)            |
+| `calma_o_caralho`      | `calma_o_caralho.mp3`           | Nando Moura & Nando Moura Teen (`nando_duo`)       |
+| `nile`                 | `trilha_nilo.mp3`               | Pavanaton (`pavanaton`) e modo Briga de Rua        |
+| `nkvd_teen`            | `nkvd_teen.mp3`                 | Tijolo, Chimarrão, Krupskaia e Stalin_07           |

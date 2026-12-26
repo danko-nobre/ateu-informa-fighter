@@ -39,7 +39,13 @@ const OLAVISMO_IDS: readonly OpponentId[] = [
   "brasao_armas",
 ];
 
-const ESQUERDISMO_IDS: readonly OpponentId[] = ["tijolo", "f50", "krupskaia", "stalin_kawaii"];
+const ESQUERDISMO_IDS: readonly OpponentId[] = [
+  "tijolo",
+  "chimarrao",
+  "f50",
+  "krupskaia",
+  "stalin_kawaii",
+];
 
 const OLAVISMO_AUXILIAR_LINES = [
   "LULA É NEOLIBERAL!!",

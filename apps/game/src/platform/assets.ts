@@ -37,6 +37,7 @@ export function getPortraitBgStyle(key: SheetKey): Record<string, string> {
 export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
   pedro: { url: assetUrl("/sprites/fighters/pedro.png?v=12"), cols: 4, rows: 4, cell: 256 },
   tijolo: { url: assetUrl("/sprites/fighters/tijolo.png?v=11"), cols: 4, rows: 4, cell: 256 },
+  chimarrao: { url: assetUrl("/sprites/fighters/chimarrao.png?v=1"), cols: 4, rows: 4, cell: 256 },
   f50: { url: assetUrl("/sprites/fighters/f50.png?v=11"), cols: 4, rows: 4, cell: 256 },
   krupskaia: { url: assetUrl("/sprites/fighters/krupskaia.png?v=23"), cols: 4, rows: 4, cell: 256 },
   stalin_kawaii: {
@@ -117,6 +118,7 @@ export function createAssetStore(): RenderAssets {
   const sprites: Record<SheetKey, HTMLImageElement> = {
     pedro: loadImage(SPRITE_META.pedro.url),
     tijolo: loadImage(SPRITE_META.tijolo.url),
+    chimarrao: loadImage(SPRITE_META.chimarrao.url),
     f50: loadImage(SPRITE_META.f50.url),
     krupskaia: loadImage(SPRITE_META.krupskaia.url),
     stalin_kawaii: loadImage(SPRITE_META.stalin_kawaii.url),

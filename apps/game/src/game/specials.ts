@@ -194,6 +194,107 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
     return;
   }
 
+  if (opp.specialType === "mate_boil") {
+    const roll = rng();
+    if (roll < 0.42) {
+      const mateLines = [
+        "ERVA-MATE A 80 GRAUS, GURI!!",
+        "MATE AMARGO CONTRA O NEOLIBERALISMO!!",
+        "BAH TCHÊ!! TOMA ESSA ÁGUA FERVENDO!!",
+      ] as const;
+      const line = pickRandom(mateLines, rng);
+      addSpeech(state, fighter.side, line, "#dcfce7", "#14532d", 95);
+      emitSfx(state, "special");
+      state.projectiles.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 50,
+        y: fighter.y - 78,
+        vx: fighter.facing * 8.2,
+        vy: 0,
+        drag: 0.962,
+        drainMeter: 8,
+        drainLabel: "MATE AMARGO! -ULT",
+        drainColor: "#4ade80",
+        w: 76,
+        h: 48,
+        dmg: 10,
+        text: "80°C!",
+        kind: "mate_splash",
+        life: 120,
+      });
+      spawnParticles(
+        state,
+        rng,
+        fighter.x + fighter.facing * 44,
+        fighter.y - 82,
+        "#22c55e",
+        14,
+        5.5,
+      );
+      emitChat(state, `🧉 CHIMARRÃO DA REVOLUÇÃO JOGOU ERVA-MATE FERVENTE: "${line}"`, {
+        name: "chimarrao_da_revolucao",
+        color: "#4ade80",
+      });
+    } else if (roll < 0.72) {
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
+      addSpeech(
+        state,
+        fighter.side,
+        "RODA DE CHIMARRÃO DO DCE!! ISSO É CONCILIAÇÃO, TCHÊ!!",
+        "#dcfce7",
+        "#166534",
+        100,
+      );
+      emitSfx(state, "thunder");
+      state.shockwaves.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 24,
+        y: GROUND_Y,
+        r: 20,
+        maxR: 225,
+        hasHit: false,
+        color: "#22c55e",
+        dmg: 10,
+        drainMeter: 10,
+        drainLabel: "BAH TCHÊ! -ULT",
+        drainColor: "#4ade80",
+      });
+      spawnParticles(state, rng, fighter.x, fighter.y - 80, "#22c55e", 18, 6);
+      spawnParticles(state, rng, fighter.x, fighter.y - 80, "#f8fafc", 12, 5);
+      emitChat(state, '🧉💨 CHIMARRÃO SOLTOU VAPOR DE ERVA-MATE DO DCE!! "BAH TCHÊ!!"', {
+        name: "chimarrao_da_revolucao",
+        color: "#4ade80",
+      });
+    } else {
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
+      addSpeech(
+        state,
+        fighter.side,
+        "VEM TIJOLO!! VAMOS MOGGAR ESSE PELEGO NO TWITTER!!",
+        "#dcfce7",
+        "#15803d",
+        100,
+      );
+      emitSfx(state, "special");
+      scheduleLaneTelegraph(state, 0, 20, fighter.facing < 0, GROUND_Y - 54, "#22c55e", {
+        kind: "spawn_stampede",
+        entry: {
+          owner: fighter.side,
+          sheetKey: "tijolo",
+          x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+          y: GROUND_Y,
+          vx: fighter.facing * 9.8,
+          hasHit: false,
+        },
+      });
+      emitChat(state, "🧱🧉 CHIMARRÃO CHAMOU O TIJOLO DA REVOLUÇÃO PRA TURMINHA DO TWITTER!!", {
+        name: "tijolo_da_revolucao",
+        color: "#ef4444",
+      });
+    }
+    return;
+  }
+
   if (opp.specialType === "f50_missiles") {
     emitSfx(state, "jet");
     if (rng() < 0.58) {
@@ -561,20 +662,30 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
       );
     } else {
       fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
+      const ally = pickRandom(["gaiofato", "pescador_mmt"] as const, rng);
+      const allyName = ally === "gaiofato" ? "PIKACHU DO LÍDER" : "PESCADOR DA MMT";
       addSpeech(
         state,
         fighter.side,
-        "TEMOS DIVERGÊNCIAS COM O TEMPLÁRIO, MAS RECONHECEMOS AS CONVERGÊNCIAS!!",
+        `VEM ${allyName}!! OUROBOROS MAMATÓRIO EM CIMA DO GRANDE LÍDER!!`,
         "#fef3c7",
         "#92400e",
         105,
+      );
+      addSpeech(
+        state,
+        "cameo",
+        "ISSO AÍ, CONTINUEM SE ELOGIANDO EM CÍRCULO EM VOLTA DE MIM!!",
+        "#fff",
+        "#dc2626",
+        95,
       );
       emitSfx(state, "special");
       scheduleLaneTelegraph(state, 0, 20, fighter.facing < 0, GROUND_Y - 54, "#f59e0b", {
         kind: "spawn_stampede",
         entry: {
           owner: fighter.side,
-          sheetKey: "brasao_armas",
+          sheetKey: ally,
           x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
           y: GROUND_Y,
           vx: fighter.facing * 9.4,
@@ -583,7 +694,7 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
       });
       emitChat(
         state,
-        '🤝🥞 O CREPE INVOCOU "COMPANHEIRO EQUIVOCADO" (TEMPLÁRIO) PRA FRENTE ESTRATÉGICA!!',
+        `🔄🥞 O CREPE INVOCOU ${allyName} NO OUROBOROS MAMATÓRIO EM CIMA DO GRANDE LÍDER!!`,
         {
           name: "fred_crepe",
           color: "#f59e0b",
@@ -1091,7 +1202,7 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
         maxTimer: 56,
         hitTick: 0,
       };
-      const frenteAllies = ["brasao_armas", "tijolo"] as const;
+      const frenteAllies = ["crepe", "pescador_mmt"] as const;
       frenteAllies.forEach((ally, idx) => {
         scheduleLaneTelegraph(state, idx * 12, 20, fighter.facing < 0, GROUND_Y - 54, "#ef4444", {
           kind: "spawn_stampede",
@@ -1107,7 +1218,7 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
       });
       emitChat(
         state,
-        "🤝 STALIN-VARGAS INVOCOU A FRENTE AMPLA ANTILIBERAL (TEMPLÁRIO + TIJOLO JUNTOS!!)",
+        "🔄 STALIN-VARGAS INVOCOU O OUROBOROS DO OPORTUNISMO (CREPE + PESCADOR DA MMT JUNTOS!!)",
         {
           name: "projeto_nacional_v47",
           color: "#ef4444",

@@ -134,6 +134,33 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "Moleque de DCE que nunca leu Lênin, surfa no antipetismo e ainda chama a Cacatua pra fingir que é o adulto na sala!",
   },
   {
+    id: "chimarrao",
+    name: "CHIMARRÃO DA REVOLUÇÃO",
+    shortName: "CHIMARRÃO",
+    handle: "@chimarrao_da_revolucao",
+    stage: "esquerdismo",
+    color: "#15803d",
+    hp: 100,
+    speed: 4.2,
+    aggr: 0.68,
+    sizeClass: "small",
+    archetype: "trapper",
+    specialName: "ERVA-MATE FERVENTE!!",
+    specialType: "mate_boil",
+    projText: "BAH TCHÊ!",
+    taunts: [
+      "BAH TCHÊ!! BASED!!",
+      "LULA NEOLIBERAL, GURI!!",
+      "MATE AMARGO CONTRA A CONCILIAÇÃO!!",
+      "CHAMEI O TIJOLO E O F-50!!",
+      "MOGGADO NO DCE DO SUL!!",
+    ],
+    winQuote:
+      "Bah tchê, moggado no chimarrão! O governo é neoliberal e nunca fez nada — agora toma esse mate a 80 graus junto com a turminha do Tijolo e do F-50!",
+    pedroWinQuote:
+      "Mais um personagem meme da turminha do Tijolo e do Caça F-50! Ficam tomando chimarrão no Twitter repetindo antipetismo e achando que estão fazendo revolução!",
+  },
+  {
     id: "f50",
     name: "CAÇA F-50",
     shortName: "CAÇA F-50",
@@ -247,13 +274,13 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "GRANDE LÍDER, SE EU ERREI, DESDE JÁ ME RETRATO!!",
       "O CIRO AVISOU!! CIRO 2030 AGORA VAI!!",
       "PRECISAMOS DE UMA FRENTE AMPLA — SEM O PT!!",
-      "TEMOS DIVERGÊNCIAS COM O TEMPLÁRIO, MAS HÁ CONVERGÊNCIAS!!",
+      "OUROBOROS MAMATÓRIO EM VOLTA DO GRANDE LÍDER!!",
       "VOCÊ ESTÁ FAZENDO UMA LEITURA ANACRÔNICA!!",
     ],
     winQuote:
       "Essa vitória pertence à classe trabalhadora, ao Ciro 2030 e principalmente ao Grande Líder — caso eu tenha cometido algum equívoco ao vencer, desde já faço autocrítica pública!",
     pedroWinQuote:
-      "O Trabalhista de Schrödinger: ajoelha pedindo aprovação do Grande Líder, passa pano pra aliança do Ciro com o PL, chama templário de 'companheiro equivocado' e ainda se diz coerente!",
+      "O Trabalhista de Schrödinger: ajoelha pedindo aprovação do Grande Líder, passa pano pra aliança do Ciro com o PL e vive num ouroboros mamatório com a própria panelinha!",
   },
   {
     id: "gaiofato",
@@ -404,7 +431,7 @@ export const ARCADE_CHAPTERS: readonly ArcadeChapter[] = [
     title: "Esquerdismo",
     subtitle: "Webcomunistas, apoio aéreo F-50 e threads de 64 tweets",
     accent: "#dc2626",
-    opponentIds: ["tijolo", "f50", "krupskaia", "stalin_kawaii"],
+    opponentIds: ["tijolo", "chimarrao", "f50", "krupskaia", "stalin_kawaii"],
   },
   {
     id: "covardismo",

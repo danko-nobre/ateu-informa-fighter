@@ -348,6 +348,19 @@ describe("combat rules", () => {
     expect(
       pescador.telegraphs.length + pescador.projectiles.length + pescador.cockatoos.length,
     ).toBeGreaterThan(0);
+
+    const chimarrao = createFightState(getOpponentIndexById("chimarrao"));
+    triggerAction(chimarrao, chimarrao.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(chimarrao, NEUTRAL_INPUT, () => 0.2);
+    expect(chimarrao.projectiles.some((pr) => pr.kind === "mate_splash")).toBe(true);
+    chimarrao.p2.state = "idle";
+    chimarrao.p2.meter = MAX_METER;
+    triggerAction(chimarrao, chimarrao.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(chimarrao.superCutin?.payload.kind).toBe("chimarrao_super");
+    for (let i = 0; i < 85; i++) stepGame(chimarrao, NEUTRAL_INPUT, FIXED_RNG);
+    expect(
+      chimarrao.telegraphs.length + chimarrao.projectiles.length + chimarrao.stampede.length,
+    ).toBeGreaterThan(0);
   });
 
   it("blocks Pedro special and ultimate immediately while Grande Lider screen crack is active", () => {

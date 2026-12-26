@@ -22,6 +22,7 @@ const OPPONENT_MUSIC_TRACKS: Partial<Record<OpponentId, MusicTrack>> = {
   pavanaton: "nile",
   stalin_kawaii: "nkvd_teen",
   tijolo: "nkvd_teen",
+  chimarrao: "nkvd_teen",
   krupskaia: "nkvd_teen",
 };
 

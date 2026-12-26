@@ -4,6 +4,7 @@ export type OpponentId =
   | "pavanaton"
   | "brasao_armas"
   | "tijolo"
+  | "chimarrao"
   | "f50"
   | "krupskaia"
   | "stalin_kawaii"
@@ -87,6 +88,7 @@ export type ActionType = "punch" | "kick" | "special" | "super" | "taunt";
 
 type SpecialType =
   | "jet"
+  | "mate_boil"
   | "f50_missiles"
   | "walltext"
   | "ratio"
@@ -120,6 +122,7 @@ export type ProjectileKind =
   | "crepe_scroll"
   | "shock_bolt"
   | "fishing_hook"
+  | "mate_splash"
   | "backstab_knife"
   | SpecialType;
 
@@ -375,6 +378,7 @@ export interface CameoLider {
 export type SuperCutinPayload =
   | { kind: "pedro_ban" }
   | { kind: "tijolo_cockatoo" }
+  | { kind: "chimarrao_super" }
   | { kind: "f50_barrage" }
   | { kind: "velho_fascista_super" }
   | { kind: "nando_duo_super" }

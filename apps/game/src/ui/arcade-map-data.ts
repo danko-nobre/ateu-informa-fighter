@@ -175,18 +175,28 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     chapterId: "esquerdismo",
     oppId: "tijolo",
     code: "4a",
-    x: 1368,
-    y: 386,
+    x: 1352,
+    y: 404,
     briefing:
       "Abre o Esquerdismo surfando no antipetismo e chamando a Cacatua pra 'apaziguar' depois de bater sozinho.",
+  },
+  {
+    id: "chimarrao",
+    chapterId: "esquerdismo",
+    oppId: "chimarrao",
+    code: "4b",
+    x: 1432,
+    y: 244,
+    briefing:
+      "Cuia revolucionária da turminha do Tijolo e do Caça F-50: joga erva-mate a 80°C e grita 'bah tchê, based!' no Twitter.",
   },
   {
     id: "f50",
     chapterId: "esquerdismo",
     oppId: "f50",
-    code: "4b",
-    x: 1468,
-    y: 244,
+    code: "4c",
+    x: 1516,
+    y: 410,
     briefing:
       "Bombardeia qualquer figura da esquerda no Twitter repetindo discurso de 2013 como se o MBL estivesse certo.",
   },
@@ -194,9 +204,9 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     id: "krupskaia",
     chapterId: "esquerdismo",
     oppId: "krupskaia",
-    code: "4c",
-    x: 1572,
-    y: 406,
+    code: "4d",
+    x: 1602,
+    y: 244,
     briefing:
       "Molecada barulhenta de DCE/MES pronta pra subir thread de 64 tweets destruindo quem não bajula o caudilho.",
   },
@@ -204,9 +214,9 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     id: "stalin_kawaii",
     chapterId: "esquerdismo",
     oppId: "stalin_kawaii",
-    code: "4d",
-    x: 1668,
-    y: 256,
+    code: "4e",
+    x: 1682,
+    y: 402,
     briefing:
       "Jura que vai pegar em armas no teclado RGB sem nunca ter lido Lênin — a doença infantil do comunismo em pessoa.",
   },
@@ -228,7 +238,7 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
     x: 2042,
     y: 410,
     briefing:
-      "O Trabalhista de Schrödinger: ajoelha pedindo aprovação do Grande Líder, jura que Ciro 2030 vai, passa pano pro PL e chama templário de 'companheiro equivocado'.",
+      "O Trabalhista de Schrödinger: ajoelha pedindo aprovação do Grande Líder, jura que Ciro 2030 vai, passa pano pro PL e gira no ouroboros mamatório da panelinha.",
   },
   {
     id: "gaiofato",

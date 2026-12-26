@@ -113,6 +113,29 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       desc: "Invoca a Cacatua Gigante telegrafada gritando 'Veste a camisade!' e 'Vamos apaziguar!'",
     },
   },
+  chimarrao: {
+    tagline: "Mate a 80°C • Turminha do Tijolo & F-50",
+    satire:
+      "Cuia revolucionária do DCE do Sul: fecha com o Tijolo e o Caça F-50 no Twitter, chama tudo de conciliação e joga água de chimarrão fervendo na arena.",
+    specials: [
+      {
+        name: "Erva-Mate Fervente",
+        desc: "Jato de mate a 80°C que desacelera no ar controlando espaço e drenando ULT (-8).",
+      },
+      {
+        name: "Roda de Chimarrão do DCE",
+        desc: "Onda de vapor verde-amarelo que empurra e drena barra de Ultimate (-10).",
+      },
+      {
+        name: "Turma do Tijolo",
+        desc: "Invoca o Tijolo da Revolução telegrafado em investida baixa pela arena.",
+      },
+    ],
+    ultimate: {
+      name: "Chimarreada Revolucionária",
+      desc: "Onda fervente + chuva telegrafada de 5 jatos de mate + Tijolo + Caça F-50 no céu.",
+    },
+  },
   f50: {
     tagline: "Superioridade Aérea no Twitter",
     satire:
@@ -192,7 +215,7 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
   crepe: {
     tagline: "O Trabalhista de Schrödinger",
     satire:
-      "Ajoelha pedindo aprovação do Grande Líder, defende que a aliança do Ciro com o PL era válida, chama templário de 'companheiro equivocado' e só critica o PT.",
+      "Ajoelha pedindo aprovação do Grande Líder, defende que a aliança do Ciro com o PL era válida, só critica o PT e gira num ouroboros mamatório com o resto da panelinha.",
     passive: {
       name: "Autocrítica Preventiva",
       desc: "Escudo recarregável (7s): bloqueia 1 golpe forte em guarda pedindo perdão ao Grande Líder (+10 ULT).",
@@ -207,13 +230,13 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
         desc: "Onda de contextualização que drena ULT do Pedro (-12) ao acertar sem defesa.",
       },
       {
-        name: "Companheiro Equivocado",
-        desc: "Invoca o Brasão de Armas telegrafado pra dar cabeçada em nome da frente estratégica.",
+        name: "Ouroboros Mamatório",
+        desc: "Invoca Pikachu do Líder ou Pescador da MMT telegrafados pra girar bajulando o Grande Líder.",
       },
     ],
     ultimate: {
       name: "A Grande Convergência",
-      desc: "Invoca Templário + Stalin-Vargas + Grande Líder contra o PT + chuva de crepes do Substack.",
+      desc: "Invoca Pikachu + Pescador + Grande Líder no ouroboros completo + chuva de crepes do Substack.",
     },
   },
   gaiofato: {
@@ -308,7 +331,7 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       },
       {
         name: "Frente Ampla Antiliberal",
-        desc: "Vórtice + Templário e Tijolo juntos numa manada telegrafada em nome do BNDES.",
+        desc: "Vórtice + Crepe e Pescador da MMT juntos no ouroboros do oportunismo em nome do BNDES.",
       },
       {
         name: "Burocratização no DIP",

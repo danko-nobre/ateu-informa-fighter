@@ -152,6 +152,18 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     return;
   }
 
+  if (opp.id === "chimarrao") {
+    startHyperCutin(
+      state,
+      fighter,
+      "CHIMARREADA REVOLUCIONÁRIA!!",
+      "ERVA-MATE A 80°C + TIJOLO + APOIO AÉREO F-50!!",
+      "#15803d",
+      { kind: "chimarrao_super" },
+    );
+    return;
+  }
+
   if (opp.id === "f50") {
     startHyperCutin(
       state,
@@ -394,6 +406,90 @@ function dispatchSuperPayload(
         name: "cacatua_do_tio",
         color: "#facc15",
       });
+      return;
+    }
+
+    case "chimarrao_super": {
+      addSpeech(
+        state,
+        fighter.side,
+        "BAH TCHÊ!! CHIMARREADA REVOLUCIONÁRIA COM O TIJOLO E O F-50!!",
+        "#dcfce7",
+        "#14532d",
+        130,
+      );
+      addSpeech(state, "f50", "APOIO AÉREO PRO CHIMARRÃO!! BASED!!", "#fff", "#0284c7", 110);
+      emitSfx(state, "thunder");
+      emitSfx(state, "jet");
+      state.shake = 18;
+      state.shockwaves.push({
+        owner: fighter.side,
+        x: fighter.x,
+        y: GROUND_Y,
+        r: 24,
+        maxR: 310,
+        hasHit: false,
+        color: "#22c55e",
+        dmg: 12,
+        drainMeter: 14,
+        drainLabel: "CHIMARREADA! -ULT",
+        drainColor: "#4ade80",
+      });
+      spawnParticles(state, rng, fighter.x, fighter.y - 80, "#22c55e", 26, 7.5);
+      spawnParticles(state, rng, fighter.x, fighter.y - 80, "#f8fafc", 18, 6.5);
+      const tags = ["BAH TCHÊ!", "80°C!", "MATE AMARGO!", "BASED!", "MOGGADO!"] as const;
+      for (let i = 0; i < tags.length; i++) {
+        const dropX = 115 + i * 182 + (rng() * 32 - 16);
+        scheduleTelegraphedProjectile(
+          state,
+          i * 8,
+          22,
+          {
+            owner: fighter.side,
+            x: dropX,
+            y: -26,
+            vx: fighter.facing * 1.1,
+            vy: 9.0,
+            w: 58,
+            h: 44,
+            dmg: 10,
+            text: tags[i] ?? "MATE!",
+            kind: "mate_splash",
+            life: 96,
+          },
+          "#4ade80",
+          "whiff",
+        );
+      }
+      scheduleLaneTelegraph(state, 16, 20, fighter.facing < 0, GROUND_Y - 54, "#ef4444", {
+        kind: "spawn_stampede",
+        entry: {
+          owner: fighter.side,
+          sheetKey: "tijolo",
+          x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+          y: GROUND_Y,
+          vx: fighter.facing * 10.2,
+          hasHit: false,
+        },
+      });
+      scheduleLaneTelegraph(state, 24, 22, fighter.facing < 0, 120, "#38bdf8", {
+        kind: "spawn_jet",
+        entry: {
+          owner: fighter.side,
+          x: fighter.facing < 0 ? ARENA_WIDTH + 100 : -100,
+          y: 120,
+          vx: fighter.facing * 12.8,
+          dropped: false,
+        },
+      });
+      emitChat(
+        state,
+        "🧉🧱✈️ CHIMARRÃO ATIVOU CHIMARREADA REVOLUCIONÁRIA!! MATE FERVENTE + TIJOLO + F-50!!",
+        {
+          name: "chimarrao_da_revolucao",
+          color: "#4ade80",
+        },
+      );
       return;
     }
 
@@ -678,13 +774,13 @@ function dispatchSuperPayload(
       state.shake = 18;
       emitChat(
         state,
-        "🥞🙏 O CREPE ATIVOU A GRANDE CONVERGÊNCIA!! TEMPLÁRIO + STALIN-VARGAS + GRANDE LÍDER CONTRA O PT!!",
+        "🔄🥞 O CREPE ATIVOU O OUROBOROS MAMATÓRIO!! PIKACHU + PESCADOR + GRANDE LÍDER EM CÍRCULO!!",
         {
           name: "fred_crepe",
           color: "#f59e0b",
         },
       );
-      const crepeAllies: readonly SheetKey[] = ["brasao_armas", "stalin_vargas", "grande_lider"];
+      const crepeAllies: readonly SheetKey[] = ["gaiofato", "pescador_mmt", "grande_lider"];
       crepeAllies.forEach((sheetKey, idx) => {
         scheduleLaneTelegraph(state, idx * 15, 22, fighter.facing < 0, GROUND_Y - 54, "#f59e0b", {
           kind: "spawn_stampede",
@@ -950,12 +1046,7 @@ function dispatchSuperPayload(
           },
         });
       }
-      const frenteHerd: readonly SheetKey[] = [
-        "brasao_armas",
-        "tijolo",
-        "velho_fascista",
-        "krupskaia",
-      ];
+      const frenteHerd: readonly SheetKey[] = ["crepe", "gaiofato", "pescador_mmt", "grande_lider"];
       frenteHerd.forEach((sheetKey, idx) => {
         scheduleLaneTelegraph(
           state,

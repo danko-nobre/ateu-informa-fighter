@@ -199,6 +199,38 @@ export function drawProjectiles(
       ctx.fill();
       ctx.restore();
       drawProjectileLabel(ctx, pr.text, -32, "#7dd3fc", 11);
+    } else if (pr.kind === "mate_splash") {
+      ctx.save();
+      const pulse = 1 + Math.sin(tick * 0.45) * 0.08;
+      ctx.scale(pulse, pulse);
+      ctx.fillStyle = "rgba(21, 128, 61, 0.42)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 34, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#22c55e";
+      ctx.strokeStyle = "#14532d";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 24, 15, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#86efac";
+      ctx.beginPath();
+      ctx.arc(-8, -4, 5, 0, Math.PI * 2);
+      ctx.arc(7, 3, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(248, 250, 252, 0.78)";
+      ctx.lineWidth = 2;
+      for (let s = -1; s <= 1; s++) {
+        const sx = s * 10;
+        const wave = Math.sin(tick * 0.35 + s) * 3;
+        ctx.beginPath();
+        ctx.moveTo(sx, -12);
+        ctx.quadraticCurveTo(sx + wave, -20, sx - wave, -26);
+        ctx.stroke();
+      }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -36, "#86efac", 11);
     } else if (pr.kind === "backstab_knife") {
       ctx.save();
       ctx.rotate(Math.atan2(pr.vy, pr.vx));
