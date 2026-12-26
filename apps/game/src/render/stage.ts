@@ -69,7 +69,7 @@ export function drawNileFishermanCameo(
   y: number,
   size = 112,
 ): void {
-  const img = assets.sprites.pescador_mmt;
+  const img = assets.nileFisherman;
   if (!isImageReady(img)) return;
 
   ctx.save();
@@ -94,7 +94,7 @@ export function drawNileFishermanCameo(
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y + bob));
   ctx.scale(-1, 1);
-  ctx.drawImage(img, 512, 768, 256, 256, -size / 2, -size + 6, size, size);
+  ctx.drawImage(img, -size / 2, -size + 6, size, size);
   ctx.restore();
 
   const cycle = tick % 420;

@@ -137,6 +137,7 @@ export function createAssetStore(): RenderAssets {
     pedroPortrait: loadImage(PEDRO_PORTRAIT_URL),
     pracaStage: loadImage(assetUrl("/stages/praca_vermelha/background.jpg?v=7")),
     nileStage: loadImage(assetUrl("/stages/vale_do_nilo/background.webp?v=1")),
+    nileFisherman: loadImage(assetUrl("/stages/vale_do_nilo/pescador_cameo.png?v=1")),
     olavismoStage: loadImage(assetUrl("/stages/olavismo/background.jpg?v=1")),
     esquerdismoStage: loadImage(assetUrl("/stages/esquerdismo/background.jpg?v=1")),
     covardismoStage: loadImage(assetUrl("/stages/covardismo/background.jpg?v=1")),
