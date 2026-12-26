@@ -275,6 +275,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "O CIRO AVISOU!! CIRO 2030 AGORA VAI!!",
       "PRECISAMOS DE UMA FRENTE AMPLA — SEM O PT!!",
       "OUROBOROS MAMATÓRIO EM VOLTA DO GRANDE LÍDER!!",
+      "PT CONTRA A ESQUERDA?! VÍDEO NOVO DE 18 MIN!!",
       "VOCÊ ESTÁ FAZENDO UMA LEITURA ANACRÔNICA!!",
     ],
     winQuote:
@@ -538,6 +539,9 @@ export const TROLL_CHAT_NICKS: readonly ChatAuthor[] = [
   { name: "playboy_da_padaria", color: "#fb923c" },
   { name: "conta_de_fa_do_lider", color: "#f472b6" },
   { name: "fiscal_de_quociente", color: "#c084fc" },
+  { name: "kpop_pela_revolucao", color: "#f472b6" },
+  { name: "fiscal_de_fundo_eleitoral", color: "#facc15" },
+  { name: "vanguarda_do_twitter", color: "#ef4444" },
 ];
 
 export const ALLY_CHAT_LINES: readonly string[] = [
@@ -586,6 +590,10 @@ export const ALLY_CHAT_LINES: readonly string[] = [
   "olha o caranguejo com foice e martelo no nick vindo dar palestra 🦀",
   "chegou o fiscal perguntando se o chat já leu Pannekoek KKKKK",
   "os playboys da padaria chamando todo mundo de cirandeiro de novo 😂",
+  "o Congresso derruba o veto do Lula e os caras culpam o Lula KKKKKK",
+  "KPop pela Revolução dando RT na vanguarda do Twitter 😂",
+  "os caras que só existem no YouTube acusando os outros de youtuber KKKKK",
+  "O Crepe já subiu thumb 'PT CONTRA A ESQUERDA?' em 18 minutos 🥞",
 ];
 
 export const TROLL_CHAT_LINES: readonly string[] = [
@@ -656,6 +664,12 @@ export const TROLL_CHAT_LINES: readonly string[] = [
   "clamar feminismo do nada não cola aqui não kkkk",
   "os comunistas dogmáticos estão mais perto do fascismo!!",
   "parece criança comparando presente que ganhou no Natal kkk",
+  "PT CONTRA A ESQUERDA?! vídeo novo de 18 min já no ar!!",
+  "o Congresso derrubou o veto do Lula e a culpa é do Lula!!",
+  "o Grande Líder teve o dobro de votos num colégio eleitoral MUITO MENOR!!",
+  "youtuber é só quem você não gosta, sai do YouTube então!!",
+  "repostado pela vanguarda do KPop pela Revolução 🇰🇷☭",
+  "com repasse bem menor do fundo eleitoral hein, chora!!",
 ];
 
 export function getOpponentByIndex(index: number): OpponentDefinition {
