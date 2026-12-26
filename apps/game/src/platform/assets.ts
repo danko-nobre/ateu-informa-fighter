@@ -10,7 +10,7 @@ import {
 import { assetUrl } from "./asset-url";
 
 export const PEDRO_PORTRAIT_URL = assetUrl("/sprites/pedro_portrait.jpg?v=2");
-const PORTRAITS_URL = assetUrl("/sprites/portraits.png?v=3");
+const PORTRAITS_URL = assetUrl("/sprites/portraits.png?v=4");
 
 export function getPortraitBgStyle(key: SheetKey): Record<string, string> {
   const idx = PORTRAIT_INDEX[key];
@@ -87,7 +87,7 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     cell: 256,
   },
   grande_lider: {
-    url: assetUrl("/sprites/fighters/grande_lider.png?v=12"),
+    url: assetUrl("/sprites/fighters/grande_lider.png?v=13"),
     cols: 4,
     rows: 4,
     cell: 256,
