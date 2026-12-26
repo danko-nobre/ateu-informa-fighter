@@ -533,6 +533,11 @@ export const TROLL_CHAT_NICKS: readonly ChatAuthor[] = [
   { name: "organizado_no_2x", color: "#94a3b8" },
   { name: "bolchevique_de_sofa", color: "#ef4444" },
   { name: "chimarrao_based_rs", color: "#22c55e" },
+  { name: "caranguejo_da_foice", color: "#f87171" },
+  { name: "leu_pannekoek_hoje", color: "#38bdf8" },
+  { name: "playboy_da_padaria", color: "#fb923c" },
+  { name: "conta_de_fa_do_lider", color: "#f472b6" },
+  { name: "fiscal_de_quociente", color: "#c084fc" },
 ];
 
 export const ALLY_CHAT_LINES: readonly string[] = [
@@ -578,6 +583,9 @@ export const ALLY_CHAT_LINES: readonly string[] = [
   "Pescador da MMT foi pescar no 2º turno 🎣",
   "chegou o Chimarrão a 80 graus no chat tchê 🧉",
   "os caras jurando que o chat é brigading do Discord KKKKK",
+  "olha o caranguejo com foice e martelo no nick vindo dar palestra 🦀",
+  "chegou o fiscal perguntando se o chat já leu Pannekoek KKKKK",
+  "os playboys da padaria chamando todo mundo de cirandeiro de novo 😂",
 ];
 
 export const TROLL_CHAT_LINES: readonly string[] = [
@@ -638,6 +646,16 @@ export const TROLL_CHAT_LINES: readonly string[] = [
   "o cara tem nome de ponte hshshs",
   "já abri thread no Reddit denunciando essa seita!!",
   "eu vou de nulo no 2º turno, tudo a mesma coisa 👍",
+  "nunca estudou Prestes, nunca ouviu Brizola, mas quem tá certo é o Bradesco 🦀",
+  "você já leu Pannekoek?? minha via é Bakunin e Malatesta ☝️🤓",
+  "esquerda cirandeira só conversa com a elite!!",
+  "aí você canetou camarada!! falta uma via mais à esquerda",
+  "alguém manda o vídeo na íntegra do professor por favor 🙏",
+  "tem gente que não tem vergonha, tem preço!! sugou o partido!!",
+  "se elegeu pelo quociente e vazou, cadê a coerência??",
+  "clamar feminismo do nada não cola aqui não kkkk",
+  "os comunistas dogmáticos estão mais perto do fascismo!!",
+  "parece criança comparando presente que ganhou no Natal kkk",
 ];
 
 export function getOpponentByIndex(index: number): OpponentDefinition {
