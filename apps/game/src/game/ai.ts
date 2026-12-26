@@ -292,9 +292,7 @@ export function updateAI(
     if (dist < 190) {
       if (nearCorner && ai.y >= GROUND_Y) {
         jumpAi(state, ai, dir * ai.opp.speed * 1.35, rng);
-      } else if (rng() < 0.45 && ai.y >= GROUND_Y) {
-        jumpAi(state, ai, -dir * ai.opp.speed * 1.1, rng);
-      } else if (rng() < 0.45) {
+      } else if (rng() < 0.55) {
         ai.state = "crouch";
         ai.vx = 0;
       } else {
@@ -305,20 +303,16 @@ export function updateAI(
       return;
     }
 
-    if (dist < 360 && !nearCorner) {
+    if (!nearCorner) {
       ai.state = "walk";
       ai.vx = -dir * ai.opp.speed;
       ai.aiTimer = 16;
       return;
     }
 
-    if (ai.tauntCooldown <= 0 && rng() < 0.32) {
-      triggerAction(state, ai, "taunt", playerInput, rng);
-    } else {
-      ai.state = rng() < 0.55 ? "crouch" : "idle";
-      ai.vx = 0;
-    }
-    ai.aiTimer = 20;
+    ai.state = "crouch";
+    ai.vx = 0;
+    ai.aiTimer = 18;
     return;
   }
 
