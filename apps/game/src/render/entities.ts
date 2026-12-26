@@ -83,6 +83,28 @@ function drawExtraProp(
   return true;
 }
 
+function drawPowerSprite(
+  ctx: CanvasRenderingContext2D,
+  assets: RenderAssets,
+  col: number,
+  row: number,
+  size: number,
+): boolean {
+  if (!isImageReady(assets.powersAtlas)) return false;
+  ctx.drawImage(
+    assets.powersAtlas,
+    col * FX_CELL,
+    row * FX_CELL,
+    FX_CELL,
+    FX_CELL,
+    -size / 2,
+    -size / 2,
+    size,
+    size,
+  );
+  return true;
+}
+
 export function drawJets(
   ctx: CanvasRenderingContext2D,
   jets: readonly JetEntity[],
@@ -140,97 +162,45 @@ export function drawProjectiles(
       ctx.restore();
       drawProjectileLabel(ctx, pr.text, -40, "#fde68a", 11);
     } else if (pr.kind === "shock_bolt") {
-      const jitter = Math.sin(tick * 1.4) * 3;
+      const pulse = 1 + Math.sin(tick * 0.65) * 0.09;
       ctx.save();
-      ctx.rotate(Math.atan2(pr.vy, pr.vx));
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(-26, jitter);
-      ctx.lineTo(-10, -10 - jitter);
-      ctx.lineTo(2, 8 + jitter);
-      ctx.lineTo(14, -8 - jitter);
-      ctx.lineTo(28, 0);
-      ctx.strokeStyle = "rgba(250, 204, 21, 0.35)";
-      ctx.lineWidth = 11;
-      ctx.stroke();
-      ctx.strokeStyle = "#fef08a";
-      ctx.lineWidth = 5;
-      ctx.stroke();
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      ctx.restore();
-      drawProjectileLabel(ctx, pr.text, -30, "#fef08a", 11);
-    } else if (pr.kind === "fishing_hook") {
-      ctx.save();
-      ctx.rotate(Math.atan2(pr.vy, pr.vx));
-      ctx.strokeStyle = "rgba(224, 242, 254, 0.72)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(-42, 0);
-      ctx.lineTo(0, 0);
-      ctx.stroke();
-      ctx.fillStyle = "#ef4444";
-      ctx.beginPath();
-      ctx.arc(-8, 0, 10, Math.PI * 0.5, Math.PI * 1.5);
-      ctx.fill();
-      ctx.fillStyle = "#f8fafc";
-      ctx.beginPath();
-      ctx.arc(-8, 0, 10, -Math.PI * 0.5, Math.PI * 0.5);
-      ctx.fill();
-      ctx.strokeStyle = "#0f172a";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(-8, 0, 10, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.strokeStyle = "#e2e8f0";
-      ctx.lineWidth = 3.5;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(2, 0);
-      ctx.lineTo(18, 0);
-      ctx.arc(14, 7, 7, -Math.PI * 0.5, Math.PI * 0.65);
-      ctx.stroke();
-      ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
-      ctx.beginPath();
-      ctx.arc(-22, -7 + Math.sin(tick * 0.6) * 3, 3.5, 0, Math.PI * 2);
-      ctx.arc(-16, 9 + Math.cos(tick * 0.6) * 3, 2.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      drawProjectileLabel(ctx, pr.text, -32, "#7dd3fc", 11);
-    } else if (pr.kind === "mate_splash") {
-      ctx.save();
-      const pulse = 1 + Math.sin(tick * 0.45) * 0.08;
-      ctx.scale(pulse, pulse);
-      ctx.fillStyle = "rgba(21, 128, 61, 0.42)";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 34, 22, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#22c55e";
-      ctx.strokeStyle = "#14532d";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 24, 15, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#86efac";
-      ctx.beginPath();
-      ctx.arc(-8, -4, 5, 0, Math.PI * 2);
-      ctx.arc(7, 3, 4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(248, 250, 252, 0.78)";
-      ctx.lineWidth = 2;
-      for (let s = -1; s <= 1; s++) {
-        const sx = s * 10;
-        const wave = Math.sin(tick * 0.35 + s) * 3;
+      ctx.scale(dir * pulse, pulse);
+      ctx.rotate(Math.sin(tick * 0.9) * 0.08);
+      if (!drawPowerSprite(ctx, assets, 1, 0, 86)) {
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 5;
         ctx.beginPath();
-        ctx.moveTo(sx, -12);
-        ctx.quadraticCurveTo(sx + wave, -20, sx - wave, -26);
+        ctx.moveTo(-24, 0);
+        ctx.lineTo(24, 0);
         ctx.stroke();
       }
       ctx.restore();
-      drawProjectileLabel(ctx, pr.text, -36, "#86efac", 11);
+      drawProjectileLabel(ctx, pr.text, -38, "#fef08a", 11);
+    } else if (pr.kind === "fishing_hook") {
+      const tilt = Math.atan2(pr.vy, Math.max(1, Math.abs(pr.vx))) * 0.35;
+      ctx.save();
+      ctx.scale(dir, 1);
+      ctx.rotate(tilt);
+      if (!drawPowerSprite(ctx, assets, 0, 0, 88)) {
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(0, 0, 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -40, "#7dd3fc", 11);
+    } else if (pr.kind === "mate_splash") {
+      const pulse = 1 + Math.sin(tick * 0.45) * 0.08;
+      ctx.save();
+      ctx.scale(dir * pulse, pulse);
+      if (!drawPowerSprite(ctx, assets, 2, 0, 90)) {
+        ctx.fillStyle = "#22c55e";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 24, 15, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -42, "#86efac", 11);
     } else if (pr.kind === "backstab_knife") {
       ctx.save();
       ctx.rotate(Math.atan2(pr.vy, pr.vx));
@@ -322,18 +292,53 @@ export function drawProjectiles(
       ctx.restore();
       drawProjectileLabel(ctx, pr.text, -36, "#e879f9", 11);
     } else if (pr.kind === "ratio_spam") {
+      const pulse = 1 + Math.sin(tick * 0.4) * 0.07;
       ctx.save();
-      ctx.fillStyle = "#581c87";
-      ctx.strokeStyle = "#22d3ee";
-      ctx.lineWidth = 2.5;
-      ctx.fillRect(-36, -13, 72, 26);
-      ctx.strokeRect(-36, -13, 72, 26);
-      ctx.fillStyle = "#fef08a";
-      ctx.font = "900 12px monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(pr.text, 0, 1);
+      ctx.scale(pulse, pulse);
+      ctx.rotate(Math.sin(tick * 0.28) * 0.08);
+      if (!drawPowerSprite(ctx, assets, 3, 0, 96)) {
+        ctx.fillStyle = "#581c87";
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 2.5;
+        ctx.fillRect(-36, -13, 72, 26);
+        ctx.strokeRect(-36, -13, 72, 26);
+      }
       ctx.restore();
+    } else if (pr.kind === "ban") {
+      const pulse = 1 + Math.sin(tick * 0.45) * 0.08;
+      ctx.save();
+      ctx.scale(dir * pulse, pulse);
+      ctx.rotate(Math.sin(tick * 0.5) * 0.14);
+      if (!drawPowerSprite(ctx, assets, 0, 1, 124)) {
+        ctx.restore();
+        drawEnergyOrb(ctx, assets, pr.x, pr.y, dir, tick, 1, 116, pr.text, "#ffffff", 16);
+        continue;
+      }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -56, "#fef08a", 16);
+    } else if (pr.kind === "ice") {
+      const pulse = 1 + Math.sin(tick * 0.38) * 0.07;
+      ctx.save();
+      ctx.scale(dir * pulse, pulse);
+      ctx.rotate(Math.sin(tick * 0.3) * 0.08);
+      if (!drawPowerSprite(ctx, assets, 1, 1, 96)) {
+        ctx.restore();
+        drawEnergyOrb(ctx, assets, pr.x, pr.y, dir, tick, 0, 92, pr.text, "#ffffff", 13);
+        continue;
+      }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -44, "#a5f3fc", 12);
+    } else if (pr.kind === "sectario") {
+      const pulse = 1 + Math.sin(tick * 0.45) * 0.09;
+      ctx.save();
+      ctx.scale(dir * pulse, pulse);
+      if (!drawPowerSprite(ctx, assets, 2, 1, 118)) {
+        ctx.restore();
+        drawEnergyOrb(ctx, assets, pr.x, pr.y, dir, tick, 1, 116, pr.text, "#ffffff", 16);
+        continue;
+      }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -52, "#fef08a", 15);
     } else if (pr.kind === "golden_coin") {
       ctx.save();
       ctx.rotate(tick * 0.16 * dir);
@@ -344,14 +349,7 @@ export function drawProjectiles(
       }
       ctx.restore();
     } else if (ready) {
-      const fxCol: 0 | 1 | 2 =
-        pr.kind === "rant" || pr.kind === "ice"
-          ? 0
-          : pr.kind === "ban" || pr.kind === "sectario"
-            ? 1
-            : 2;
-      const orbSize = pr.kind === "ban" || pr.kind === "sectario" ? 116 : 92;
-      const fontSize = pr.kind === "ban" || pr.kind === "sectario" ? 16 : 13;
+      const fxCol: 0 | 1 | 2 = pr.kind === "rant" ? 0 : 2;
       ctx.restore();
       drawEnergyOrb(
         ctx,
@@ -361,10 +359,10 @@ export function drawProjectiles(
         dir,
         tick,
         fxCol,
-        orbSize,
+        92,
         pr.text,
         pr.kind === "rant" ? "#fef08a" : "#ffffff",
-        fontSize,
+        13,
       );
       continue;
     }
@@ -443,9 +441,18 @@ export function drawVortex(
   ctx: CanvasRenderingContext2D,
   vortex: Readonly<VortexEntity>,
   tick: number,
+  assets: RenderAssets,
 ): void {
   ctx.save();
-  ctx.translate(vortex.x, vortex.y);
+  ctx.imageSmoothingEnabled = true;
+  ctx.translate(Math.round(vortex.x), Math.round(vortex.y));
+  const pulse = 1 + Math.sin(tick * 0.32) * 0.09;
+  ctx.scale(pulse, pulse);
+  ctx.rotate(tick * 0.14);
+  if (drawPowerSprite(ctx, assets, 3, 1, 192)) {
+    ctx.restore();
+    return;
+  }
   const rad = 45 + Math.sin(tick * 0.4) * 14;
   ctx.strokeStyle = "#ef4444";
   ctx.lineWidth = 8;
@@ -461,10 +468,6 @@ export function drawVortex(
   ctx.beginPath();
   ctx.arc(0, 0, rad + 36, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = "#facc15";
-  ctx.font = "bold 34px sans-serif";
-  ctx.textAlign = "center";
-  ctx.fillText("★", 0, 12);
   ctx.restore();
 }
 

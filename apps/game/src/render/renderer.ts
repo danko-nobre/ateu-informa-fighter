@@ -74,7 +74,7 @@ export function renderGame(
   drawFloatingTexts(ctx, state.floatingTexts);
 
   if (state.vortex) {
-    drawVortex(ctx, state.vortex, state.tick);
+    drawVortex(ctx, state.vortex, state.tick, assets);
   }
 
   if (state.conspiracyWeb) {

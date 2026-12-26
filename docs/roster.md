@@ -39,7 +39,8 @@ Todos os 16 lutadores (Pedro Ivo + 15 oponentes) usam o spritesheet unificado `1
 
 **Regras obrigatórias de arte e qualidade (validadas por `tests/e2e/sprites.spec.ts`):**
 
-- **Partículas, projéteis e props ficam fora do spritesheet:** efeitos extras são desenhados em `render/entities.ts`, `render/fx.ts` e nos atlases compartilhados (`fx_atlas.png`, `fx_specials.png`, `props_extra.png`).
+- **Partículas, projéteis e props ficam fora do spritesheet:** efeitos extras são desenhados em `render/entities.ts`, `render/fx.ts` e nos atlases compartilhados (`sprites/fx/atlas.png`, `sprites/fx/specials.png`, `sprites/fx/props_extra.png`, `sprites/fx/powers_v2.png`).
+- **Portraits unificados (`4×4`):** todos os 16 lutadores possuem portrait quadrado `256×256` em `public/sprites/portraits.png` (`1024×1024`, estilo comic-arcade sombreado).
 - **Fundo 100% transparente e sem sobras:** zero fundo branco/chroma-spill, bordas com anti-alias suave e sem fragmentos invadindo células vizinhas.
 - **Alinhamento padronizado:** poses de chão alinhadas na linha de base (`y ≈ 244px` na célula `256×256`) e poses aéreas (`#4` e `#5`) elevadas (`maxY <= 236`).
 

@@ -25,7 +25,7 @@ Todo lutador em `apps/game/public/sprites/fighters/<id>.png` segue o contrato de
 
 ## Regras de Arte e Pós-Processamento
 
-1. **Partículas, projéteis e props fora do spritesheet:** nunca desenhe moedas, raios, fumaça, textos ou projéteis grudados nas poses do personagem. Objetos extras pertencem a `render/entities.ts`, `render/fx.ts` e aos atlases compartilhados (`fx_atlas.png`, `fx_specials.png`, `props_extra.png`).
+1. **Partículas, projéteis e props fora do spritesheet:** nunca desenhe moedas, raios, fumaça, textos ou projéteis grudados nas poses do personagem. Objetos extras pertencem a `render/entities.ts`, `render/fx.ts` e aos atlases compartilhados (`sprites/fx/atlas.png`, `sprites/fx/specials.png`, `sprites/fx/props_extra.png`, `sprites/fx/powers_v2.png`). Todos os 16 portraits vivem na grade `4×4` `public/sprites/portraits.png` (`1024×1024`, `256×256` por célula).
 2. **Remoção de fundo branco:** use flood-fill conectado às bordas de cada célula (preservando brancos internos como olhos, dentes e placas) + 2 passes suaves de desbaste de halo nas bordas transparentes + poda de componentes desconexos pequenos encostados nas margens (slivers de células vizinhas).
 3. **Validação obrigatória após gerar/editar qualquer sprite:** rode `pnpm build` seguido de `pnpm --filter @ateu-informa-fighter/game exec playwright test tests/e2e/sprites.spec.ts`. O teste valida dimensões, transparência, ausência de chroma-spill, anti-alias, alinhamento de chão e elevação aérea (`#4` e `#5` com `maxY <= 236`).
 

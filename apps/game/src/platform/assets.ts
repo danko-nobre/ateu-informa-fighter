@@ -9,19 +9,11 @@ import {
 } from "../render/assets-types";
 import { assetUrl } from "./asset-url";
 
-export const PEDRO_PORTRAIT_URL = assetUrl("/sprites/pedro_portrait.jpg?v=1");
-const PORTRAITS_URL = assetUrl("/sprites/portraits.png?v=1");
+export const PEDRO_PORTRAIT_URL = assetUrl("/sprites/pedro_portrait.jpg?v=2");
+const PORTRAITS_URL = assetUrl("/sprites/portraits.png?v=2");
 
 export function getPortraitBgStyle(key: SheetKey): Record<string, string> {
   const idx = PORTRAIT_INDEX[key];
-  if (idx === undefined) {
-    return {
-      "background-image": `url('${SPRITE_META[key].url}')`,
-      "background-size": "560% 560%",
-      "background-position": "4% 3%",
-      "background-repeat": "no-repeat",
-    };
-  }
   const col = idx % PORTRAIT_COLS;
   const row = Math.floor(idx / PORTRAIT_COLS);
   const posX = PORTRAIT_COLS > 1 ? (col / (PORTRAIT_COLS - 1)) * 100 : 0;
@@ -77,19 +69,19 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     cell: 256,
   },
   crepe: {
-    url: assetUrl("/sprites/fighters/crepe.png?v=1"),
+    url: assetUrl("/sprites/fighters/crepe.png?v=2"),
     cols: 4,
     rows: 4,
     cell: 256,
   },
   gaiofato: {
-    url: assetUrl("/sprites/fighters/gaiofato.png?v=1"),
+    url: assetUrl("/sprites/fighters/gaiofato.png?v=2"),
     cols: 4,
     rows: 4,
     cell: 256,
   },
   pescador_mmt: {
-    url: assetUrl("/sprites/fighters/pescador_mmt.png?v=1"),
+    url: assetUrl("/sprites/fighters/pescador_mmt.png?v=2"),
     cols: 4,
     rows: 4,
     cell: 256,
@@ -151,6 +143,7 @@ export function createAssetStore(): RenderAssets {
     fxAtlas: loadImage(assetUrl("/sprites/fx/atlas.png?v=7")),
     fxSpecials: loadImage(assetUrl("/sprites/fx/specials.png?v=1")),
     propsAtlas: loadImage(assetUrl("/sprites/fx/props_extra.png?v=1")),
+    powersAtlas: loadImage(assetUrl("/sprites/fx/powers_v2.png?v=1")),
     crackBuffer,
   };
 }

@@ -1,10 +1,10 @@
 import type { SheetKey } from "../game/types";
 
 export const PORTRAIT_COLS = 4;
-export const PORTRAIT_ROWS = 3;
+export const PORTRAIT_ROWS = 4;
 export const PORTRAIT_CELL = 256;
 
-export const PORTRAIT_INDEX: Readonly<Partial<Record<SheetKey, number>>> = {
+export const PORTRAIT_INDEX: Readonly<Record<SheetKey, number>> = {
   pedro: 0,
   velho_fascista: 1,
   nando_duo: 2,
@@ -17,6 +17,10 @@ export const PORTRAIT_INDEX: Readonly<Partial<Record<SheetKey, number>>> = {
   capitao_burnout: 9,
   grande_lider: 10,
   stalin_vargas: 11,
+  crepe: 12,
+  gaiofato: 13,
+  pescador_mmt: 14,
+  chimarrao: 15,
 };
 
 export interface SpriteMeta {
@@ -39,6 +43,7 @@ export interface RenderAssets {
   readonly fxAtlas: HTMLImageElement;
   readonly fxSpecials: HTMLImageElement;
   readonly propsAtlas: HTMLImageElement;
+  readonly powersAtlas: HTMLImageElement;
   readonly crackBuffer: HTMLCanvasElement;
 }
 
