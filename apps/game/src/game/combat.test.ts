@@ -11,6 +11,7 @@ import {
 } from "./constants";
 import { getFighterMeleeSpec, SIZE_CLASS_SPECS } from "./frame-data";
 import { startMatch } from "./match";
+import { startDash } from "./physics";
 import { ARCADE_CHAPTERS, getOpponentIndexById, OPPONENTS } from "./roster";
 import { createGameState } from "./state";
 import { stepGame } from "./step";
@@ -430,7 +431,7 @@ describe("combat rules", () => {
     expect(state.p1.state).toBe("kick");
   });
 
-  it("triggers forward dash and invulnerable backdash micro-hop on double-tap", () => {
+  it("triggers forward and backward dash micro-hops for both player and enemies", () => {
     const state = createFightState(0);
     const holdRight: DirectionalInput = { left: false, right: true, up: false, down: false };
     const holdLeft: DirectionalInput = { left: true, right: false, up: false, down: false };
@@ -440,6 +441,8 @@ describe("combat rules", () => {
     stepGame(state, holdRight, FIXED_RNG);
     expect(state.p1.dashTimer).toBeGreaterThan(0);
     expect(state.p1.vx).toBeGreaterThan(PLAYER_WALK_SPEED * 1.5);
+    expect(state.p1.vy).toBeLessThan(0);
+    expect(state.p1.state).toBe("jump");
 
     const backState = createFightState(0);
     stepGame(backState, holdLeft, FIXED_RNG);
@@ -448,6 +451,13 @@ describe("combat rules", () => {
     expect(backState.p1.dashTimer).toBeGreaterThan(0);
     expect(backState.p1.invuln).toBeGreaterThan(0);
     expect(backState.p1.vx).toBeLessThan(-PLAYER_WALK_SPEED * 1.5);
+    expect(backState.p1.vy).toBeLessThan(0);
+
+    const enemyState = createFightState(0);
+    startDash(enemyState, enemyState.p2, -1, FIXED_RNG, 36);
+    expect(enemyState.p2.dashTimer).toBeGreaterThan(0);
+    expect(enemyState.p2.vy).toBeLessThan(0);
+    expect(enemyState.p2.state).toBe("jump");
   });
 
   it("spawns hit bursts and DEFENDEU text on the defender even for full-screen attacks", () => {

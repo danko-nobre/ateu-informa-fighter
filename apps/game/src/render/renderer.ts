@@ -37,6 +37,11 @@ export function renderGame(
   const timings = options?.timings;
   const ambientFx = options?.ambientFx ?? true;
 
+  if (state.shake > 0) {
+    ctx.fillStyle = "#090b10";
+    ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+  }
+
   ctx.save();
   if (state.shake > 0) {
     ctx.translate((rng() - 0.5) * state.shake, (rng() - 0.5) * state.shake);
@@ -47,7 +52,7 @@ export function renderGame(
 
   if (state.superFlash > 0) {
     ctx.fillStyle = `rgba(10, 5, 25, ${Math.min(0.76, state.superFlash / 26)})`;
-    ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+    ctx.fillRect(-32, -32, ARENA_WIDTH + 64, ARENA_HEIGHT + 64);
   }
 
   const t1 = timings ? performance.now() : 0;
@@ -71,7 +76,6 @@ export function renderGame(
   drawProjectiles(ctx, state.projectiles, state.tick, assets);
   drawParticles(ctx, state.particles);
   drawHitBursts(ctx, state.hitBursts);
-  drawFloatingTexts(ctx, state.floatingTexts);
 
   if (state.vortex) {
     drawVortex(ctx, state.vortex, state.tick, assets);
@@ -81,14 +85,17 @@ export function renderGame(
     drawConspiracyWeb(ctx, state.conspiracyWeb, state.tick, assets);
   }
 
-  if (state.historyRewrite) {
-    drawHistoryRewrite(ctx, state.historyRewrite);
-  }
-
   drawShockwaves(ctx, state.shockwaves);
   drawTanks(ctx, state.tanks, assets);
   drawCockatoos(ctx, state.cockatoos, state.tick, assets);
   drawStampede(ctx, state.stampede, state.tick, assets);
+  ctx.restore();
+
+  if (state.historyRewrite) {
+    drawHistoryRewrite(ctx, state.historyRewrite);
+  }
+
+  drawFloatingTexts(ctx, state.floatingTexts);
 
   const t3 = timings ? performance.now() : 0;
   if (state.phase !== "menu" && state.phase !== "tower") {
@@ -120,6 +127,4 @@ export function renderGame(
     timings.entitiesMs = t3 - t2;
     timings.hudMs = t4 - t3;
   }
-
-  ctx.restore();
 }

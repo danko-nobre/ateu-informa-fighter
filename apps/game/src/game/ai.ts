@@ -11,8 +11,9 @@ import {
 } from "./constants";
 import { emitSfx } from "./events";
 import { SIZE_CLASS_SPECS } from "./frame-data";
+import { startDash } from "./physics";
 import { countActiveSpecialProjectiles } from "./specials";
-import { spawnAfterimage, spawnParticles } from "./state";
+import { spawnParticles } from "./state";
 import type { DirectionalInput, Fighter, FighterArchetype, GameState, Rng } from "./types";
 
 interface ArchetypeProfile {
@@ -220,14 +221,8 @@ function jumpAi(state: GameState, ai: Fighter, vx: number, rng: Rng): void {
   spawnParticles(state, rng, ai.x, GROUND_Y, "#d6d3d1", 6, 2.8);
 }
 
-function dashAiForward(state: GameState, ai: Fighter, dir: number, rng: Rng): void {
-  ai.vx = dir * 10.6;
-  ai.dashTimer = 10;
-  ai.dashCooldown = 36;
-  ai.state = "walk";
-  emitSfx(state, "whiff");
-  spawnAfterimage(state, ai);
-  spawnParticles(state, rng, ai.x - dir * 14, GROUND_Y - 4, "#e2e8f0", 8, 4.2);
+function dashAi(state: GameState, ai: Fighter, dir: number, rng: Rng, cooldown = 36): void {
+  startDash(state, ai, dir >= 0 ? 1 : -1, rng, cooldown);
 }
 
 function canCastSpecial(state: Readonly<GameState>, ai: Readonly<Fighter>): boolean {
@@ -407,7 +402,7 @@ export function updateAI(
       ai.vx = dir * ai.opp.speed;
       triggerAction(state, ai, "kick", playerInput, rng);
     } else if (ai.dashCooldown <= 0 && profile.dashBias >= 0.2) {
-      dashAiForward(state, ai, dir, rng);
+      dashAi(state, ai, dir, rng);
     } else if (canCastSpecial(state, ai)) {
       triggerAction(state, ai, "special", playerInput, rng);
     } else {
@@ -459,8 +454,12 @@ export function updateAI(
     if (nearCorner && ai.y >= GROUND_Y && roll < 0.22) {
       jumpAi(state, ai, dir * ai.opp.speed * 1.25, rng);
     } else if (!nearCorner && roll < profile.retreatBias * 0.65) {
-      ai.state = "walk";
-      ai.vx = -dir * ai.opp.speed;
+      if (ai.y >= GROUND_Y && ai.dashCooldown <= 0 && profile.retreatBias >= 0.3 && rng() < 0.45) {
+        dashAi(state, ai, -dir, rng, 40);
+      } else {
+        ai.state = "walk";
+        ai.vx = -dir * ai.opp.speed;
+      }
     } else if (
       roll <
       profile.retreatBias * 0.65 + profile.closeMeleeBias * ai.opp.aggr * reactRate
@@ -492,7 +491,7 @@ export function updateAI(
       ai.state = "walk";
       ai.vx = -dir * ai.opp.speed;
     } else if (ai.dashCooldown <= 0 && ai.y >= GROUND_Y && roll < profile.dashBias * 0.65) {
-      dashAiForward(state, ai, dir, rng);
+      dashAi(state, ai, dir, rng);
     } else if (
       ai.y >= GROUND_Y &&
       roll < profile.jumpInBias + 0.14 &&
@@ -514,7 +513,7 @@ export function updateAI(
   if (canSpecFar && roll < profile.specialFarBias * reactRate) {
     triggerAction(state, ai, "special", playerInput, rng);
   } else if (ai.dashCooldown <= 0 && ai.y >= GROUND_Y && roll < profile.dashBias * 0.85) {
-    dashAiForward(state, ai, dir, rng);
+    dashAi(state, ai, dir, rng);
   } else if (roll < 0.82) {
     ai.state = "walk";
     ai.vx = dir * ai.opp.speed * 1.06;

@@ -32,6 +32,29 @@ const TURNABLE_STATES: readonly FighterStateName[] = ["idle", "walk", "crouch"];
 const VELOCITY_STOP_EPSILON = 0.05;
 const DOUBLE_TAP_WINDOW_TICKS = 15;
 
+export function startDash(
+  state: GameState,
+  fighter: Fighter,
+  dir: -1 | 1,
+  rng: Rng,
+  cooldownOverride?: number,
+): void {
+  const isForward = dir === fighter.facing;
+  const sizeSpeedFactor =
+    fighter.sizeClass === "small" ? 1.06 : fighter.sizeClass === "large" ? 0.88 : 1;
+  fighter.vx = dir * (isForward ? 11.2 : 10.6) * sizeSpeedFactor;
+  fighter.vy = isForward ? -5.0 : -5.4;
+  fighter.dashTimer = isForward ? 12 : 14;
+  fighter.dashCooldown = cooldownOverride ?? (isForward ? 22 : 24);
+  fighter.state = "jump";
+  if (!isForward) {
+    fighter.invuln = Math.max(fighter.invuln, 8);
+  }
+  emitSfx(state, "jump");
+  spawnAfterimage(state, fighter);
+  spawnParticles(state, rng, fighter.x - dir * 16, GROUND_Y - 4, "#e2e8f0", 10, 4.8);
+}
+
 export function updateFighter(
   state: GameState,
   fighter: Fighter,
@@ -78,22 +101,8 @@ export function updateFighter(
         tapDir === fighter.lastTapDir &&
         state.tick - fighter.lastTapTick <= DOUBLE_TAP_WINDOW_TICKS
       ) {
-        const isForward = tapDir === fighter.facing;
-        fighter.vx = tapDir * (isForward ? 11.5 : 10.6);
-        fighter.vy = isForward ? 0 : -5.4;
-        fighter.dashTimer = isForward ? 11 : 14;
-        fighter.dashCooldown = isForward ? 20 : 24;
         fighter.lastTapDir = 0;
-        if (!isForward) {
-          fighter.invuln = Math.max(fighter.invuln, 8);
-          fighter.state = "jump";
-          emitSfx(state, "jump");
-        } else {
-          fighter.state = "walk";
-          emitSfx(state, "whiff");
-        }
-        spawnAfterimage(state, fighter);
-        spawnParticles(state, rng, fighter.x - tapDir * 16, GROUND_Y - 4, "#e2e8f0", 10, 4.8);
+        startDash(state, fighter, tapDir, rng);
       } else {
         fighter.lastTapDir = tapDir;
         fighter.lastTapTick = state.tick;
@@ -130,6 +139,8 @@ export function updateFighter(
   } else if (state.phase === "round_end" && fighter.y >= GROUND_Y && fighter.state !== "ko") {
     fighter.vx *= 0.6;
     if (Math.abs(fighter.vx) < VELOCITY_STOP_EPSILON) fighter.vx = 0;
+  } else if (!fighter.isPlayer && fighter.dashTimer > 0) {
+    fighter.vx *= 0.94;
   } else if (!fighter.isPlayer && fighter.state === "crouch" && fighter.y >= GROUND_Y) {
     fighter.vx *= 0.65;
     if (Math.abs(fighter.vx) < VELOCITY_STOP_EPSILON) fighter.vx = 0;

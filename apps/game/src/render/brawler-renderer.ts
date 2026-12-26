@@ -395,10 +395,7 @@ function drawProjectiles(
   }
 }
 
-function drawParticlesAndFloaters(
-  ctx: CanvasRenderingContext2D,
-  state: Readonly<BrawlerState>,
-): void {
+function drawParticles(ctx: CanvasRenderingContext2D, state: Readonly<BrawlerState>): void {
   drawParticleList(
     ctx,
     state.particles.map((pt) => ({
@@ -409,6 +406,9 @@ function drawParticlesAndFloaters(
       alpha: pt.lifeTicks / pt.maxLifeTicks,
     })),
   );
+}
+
+function drawFloaters(ctx: CanvasRenderingContext2D, state: Readonly<BrawlerState>): void {
   for (const fl of state.floaters) {
     ctx.globalAlpha = clamp(fl.lifeTicks / 20, 0, 1);
     drawText(ctx, fl.text, fl.x - state.cameraX, fl.y, 18, fl.color, "center");
@@ -720,7 +720,7 @@ export function renderBrawler(
   }
 
   drawProjectiles(ctx, state, assets);
-  drawParticlesAndFloaters(ctx, state);
+  drawParticles(ctx, state);
   ctx.restore();
 
   if (state.flashTicks > 0) {
@@ -728,5 +728,6 @@ export function renderBrawler(
     ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
   }
 
+  drawFloaters(ctx, state);
   drawHud(ctx, state, assets);
 }
