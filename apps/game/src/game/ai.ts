@@ -322,27 +322,56 @@ export function updateAI(
     return;
   }
 
+  const isAlreadyGuarding =
+    ai.state === "crouch" || (ai.state === "walk" && ai.vx * ai.facing < -0.5);
+  const approachingProj = state.projectiles.find((pr) => {
+    if (pr.owner === ai.side || pr.dmg <= 0) return false;
+    const approaching = (ai.x - pr.x) * pr.vx > 0 || Math.abs(pr.vx) < 0.5;
+    if (!approaching) return false;
+    const currDist = Math.abs(pr.x - ai.x);
+    return currDist <= 215 && currDist >= 32;
+  });
+
+  if (approachingProj && ai.y >= GROUND_Y && ai.dashTimer <= 0) {
+    if (isAlreadyGuarding) {
+      if (ai.state === "walk") {
+        ai.vx = -dir * 0.75;
+      }
+      ai.aiTimer = Math.max(ai.aiTimer, 6);
+      return;
+    }
+
+    const currDist = Math.abs(approachingProj.x - ai.x);
+    const prevDist = Math.abs(approachingProj.x - approachingProj.vx - (ai.x - ai.vx));
+    const crossedOuter = currDist <= 195 && prevDist > 195;
+    const crossedInner = currDist <= 135 && prevDist > 135;
+    if (crossedOuter || crossedInner || ai.aiTimer <= 0) {
+      const blockChance = Math.min(0.95, (0.56 + profile.guardBias * 0.42) * reactRate);
+      if (rng() < blockChance) {
+        const canJumpSafely = currDist >= 158 && !approachingProj.isSuper;
+        const jumpChance =
+          ai.sizeClass === "large" ? 0.16 : profile.jumpInBias >= 0.25 ? 0.42 : 0.28;
+        if (canJumpSafely && rng() < jumpChance) {
+          const jumpDir = profile.retreatBias > 0.35 && !nearCorner ? -dir : dir;
+          jumpAi(state, ai, jumpDir * ai.opp.speed * 1.08, rng);
+        } else if (approachingProj.kind === "fake_mustang" || rng() < 0.32) {
+          ai.state = "crouch";
+          ai.vx = 0;
+        } else {
+          ai.state = "walk";
+          ai.vx = -dir * 0.75;
+        }
+        ai.aiTimer = 18;
+        return;
+      }
+    }
+  }
+
   ai.aiTimer--;
   if (ai.aiTimer > 0) {
     if (ai.state === "walk" && ai.dashTimer <= 0) {
       ai.vx = (Math.sign(ai.vx) || dir) * ai.opp.speed * 0.95;
     }
-    return;
-  }
-
-  const incomingProj = state.projectiles.find(
-    (pr) => pr.owner !== ai.side && pr.dmg > 0 && Math.abs(pr.x - ai.x) < 190,
-  );
-  if (incomingProj && ai.y >= GROUND_Y && rng() < (0.34 + profile.guardBias * 0.52) * reactRate) {
-    const jumpChance = ai.sizeClass === "large" ? 0.25 : 0.52;
-    if (rng() < jumpChance) {
-      const jumpDir = profile.retreatBias > 0.35 && !nearCorner ? -dir : dir;
-      jumpAi(state, ai, jumpDir * ai.opp.speed * 1.05, rng);
-    } else {
-      ai.state = "crouch";
-      ai.vx = 0;
-    }
-    ai.aiTimer = 15;
     return;
   }
 

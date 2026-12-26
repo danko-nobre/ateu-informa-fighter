@@ -460,6 +460,28 @@ describe("combat rules", () => {
     expect(enemyState.p2.state).toBe("jump");
   });
 
+  it("reacts to incoming Pedro Ivo rant projectile even while aiTimer is active", () => {
+    const state = createFightState(getOpponentIndexById("tijolo"));
+    state.difficulty = "normal";
+    state.p1.x = 260;
+    state.p2.x = 640;
+    state.p2.aiTimer = 20;
+    state.p2.state = "walk";
+    state.p2.vx = -(state.p2.opp?.speed ?? 4);
+
+    triggerAction(state, state.p1, "special", NEUTRAL_INPUT, () => 0.45);
+    let defendedOrJumped = false;
+    for (let t = 0; t < 45; t++) {
+      stepGame(state, NEUTRAL_INPUT, () => 0.45);
+      const nextState: string = state.p2.state;
+      if (nextState === "block" || nextState === "crouch_block" || nextState === "jump") {
+        defendedOrJumped = true;
+        break;
+      }
+    }
+    expect(defendedOrJumped).toBe(true);
+  });
+
   it("spawns hit bursts and DEFENDEU text on the defender even for full-screen attacks", () => {
     const state = createFightState();
     state.p1.x = 90;
