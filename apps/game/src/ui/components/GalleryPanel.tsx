@@ -48,7 +48,7 @@ interface FighterGalleryItem {
 const GALLERY_TABS: readonly { readonly id: GalleryTab; readonly label: string }[] = [
   { id: "voices", label: "Falas" },
   { id: "music", label: "Músicas" },
-  { id: "art", label: "Artes & Artbook" },
+  { id: "art", label: "Personagens" },
 ];
 
 const VOICE_FILTERS: readonly { readonly id: VoiceCategory; readonly label: string }[] = [

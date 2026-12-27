@@ -16,11 +16,11 @@ import type { MusicTrack } from "../platform/audio/music";
 import type { AudioSettings, ControlPreference } from "../platform/settings";
 import type { KeycastChip } from "./keycast";
 
-export type MenuScreen = "root" | "play" | "gallery" | "settings";
+export type MenuScreen = "root" | "play" | "quick" | "gallery" | "settings";
 type PauseScreen = "root" | "settings";
 export type SettingsTab = "sound" | "music" | "controls" | "other";
 export type GalleryTab = "voices" | "music" | "art";
-export type ArcadePromptMode = "closed" | "choose" | "confirm_reset";
+export type ArcadePromptMode = "closed" | "choose" | "confirm_reset" | "pick_difficulty";
 
 export interface UiStoreState {
   phase: GamePhase;
@@ -35,6 +35,8 @@ export interface UiStoreState {
   activeGalleryVoice: VoiceId | null;
   arcadePromptMode: ArcadePromptMode;
   arcadePromptFocus: number;
+  pendingArcadeDifficulty: Difficulty;
+  quickDifficulty: Difficulty;
   menuFocusIndex: number;
   overlayFocusIndex: number;
   mapInspectedIndex: number;
@@ -119,6 +121,8 @@ export function createUiStore(
     activeGalleryVoice: null,
     arcadePromptMode: "closed",
     arcadePromptFocus: 0,
+    pendingArcadeDifficulty: initialArcade.difficulty,
+    quickDifficulty: initialArcade.difficulty,
     menuFocusIndex: 0,
     overlayFocusIndex: 0,
     mapInspectedIndex: 0,

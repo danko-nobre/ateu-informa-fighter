@@ -1,8 +1,7 @@
 import { For, Match, Switch } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode, type SettingsTab } from "../../app/store";
-import { DIFFICULTY_OPTIONS } from "../../game/constants";
-import type { Difficulty, StagePreference } from "../../game/types";
+import type { StagePreference } from "../../game/types";
 import type { ControlPreference } from "../../platform/settings";
 import { getControlHints } from "../controls-data";
 import { ControlHintPill } from "./Keycap";
@@ -183,12 +182,6 @@ export function SettingsPanel(props: SettingsPanelProps) {
     if (mode === "mobile") return "Touch";
     return "Teclado";
   };
-
-  const difficultyLabel = () =>
-    DIFFICULTY_OPTIONS.find((o) => o.value === ui().difficulty)?.label.replace(
-      "Dificuldade: ",
-      "",
-    ) ?? ui().difficulty;
 
   const stageLabel = () =>
     STAGE_OPTIONS.find((o) => o.value === ui().stagePreference)?.label ?? ui().stagePreference;
@@ -387,21 +380,10 @@ export function SettingsPanel(props: SettingsPanelProps) {
             />
 
             <StepperRow
-              label="Dificuldade"
-              displayValue={difficultyLabel()}
-              focused={ui().menuFocusIndex === 1}
-              onFocus={() => props.controller.setMenuFocusIndex(1)}
-              onStep={(delta) => {
-                const values: readonly Difficulty[] = DIFFICULTY_OPTIONS.map((o) => o.value);
-                props.controller.setDifficulty(cycleValue(values, ui().difficulty, delta));
-              }}
-            />
-
-            <StepperRow
               label="Cenário Padrão (1v1)"
               displayValue={stageLabel()}
-              focused={ui().menuFocusIndex === 2}
-              onFocus={() => props.controller.setMenuFocusIndex(2)}
+              focused={ui().menuFocusIndex === 1}
+              onFocus={() => props.controller.setMenuFocusIndex(1)}
               onStep={(delta) => {
                 const values: readonly StagePreference[] = STAGE_OPTIONS.map((o) => o.value);
                 props.controller.setStagePreference(
@@ -414,8 +396,8 @@ export function SettingsPanel(props: SettingsPanelProps) {
               id="menuFullscreenBtn"
               label="Tela Cheia"
               value={ui().fullscreen}
-              focused={ui().menuFocusIndex === 3}
-              onFocus={() => props.controller.setMenuFocusIndex(3)}
+              focused={ui().menuFocusIndex === 2}
+              onFocus={() => props.controller.setMenuFocusIndex(2)}
               onToggle={() => props.controller.toggleFullscreen()}
             />
           </Match>

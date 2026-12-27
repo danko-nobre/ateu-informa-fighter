@@ -115,9 +115,16 @@ body {
     0 100%,
     0 10px
   );
-  transition: color 90ms ease;
+  transition:
+    color 100ms ease,
+    transform 90ms ease;
   cursor: pointer;
   user-select: none;
+}
+
+.arcade-btn-frame[hidden],
+.arcade-btn-frame.hidden {
+  display: none;
 }
 
 .arcade-btn-frame::before {
@@ -134,13 +141,22 @@ body {
     0 100%,
     0 9.4px
   );
-  transition: background-color 90ms ease;
+  transition: background-color 100ms ease;
 }
 
-.arcade-btn-frame:hover {
-  --btn-border: rgba(250, 204, 21, 0.8);
+.arcade-btn-frame:hover:not(:disabled) {
+  --btn-border: rgba(250, 204, 21, 0.78);
   --btn-bg: #1f293d;
   color: #ffffff;
+}
+
+.arcade-btn-frame:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.arcade-btn-frame:focus-visible {
+  outline: none;
+  --btn-border: #fef08a;
 }
 
 .arcade-btn-frame.is-focused {
@@ -149,36 +165,73 @@ body {
   color: #090b10;
 }
 
-.arcade-btn-frame.is-focused:hover {
+.arcade-btn-frame.is-focused:hover:not(:disabled) {
   --btn-border: #ffffff;
   --btn-bg: #fde047;
   color: #090b10;
 }
 
+.arcade-btn-frame.is-active {
+  --btn-border: #22d3ee;
+  --btn-bg: #0e3a4a;
+  color: #cffafe;
+}
+
+.arcade-btn-frame.is-active:hover:not(:disabled) {
+  --btn-border: #67e8f9;
+  --btn-bg: #155e75;
+  color: #ffffff;
+}
+
+.arcade-btn-frame.is-off {
+  --btn-border: rgba(239, 68, 68, 0.78);
+  --btn-bg: #2a1216;
+  color: #fca5a5;
+}
+
+.arcade-btn-frame.is-off:hover:not(:disabled) {
+  --btn-border: #f87171;
+  --btn-bg: #3f1820;
+  color: #fee2e2;
+}
+
 .arcade-btn-primary {
+  --btn-border: rgba(250, 204, 21, 0.85);
+  --btn-bg: #242116;
+  color: #fde68a;
+}
+
+.arcade-btn-primary:hover:not(:disabled),
+.arcade-btn-primary.is-focused {
   --btn-border: #fef08a;
   --btn-bg: var(--arcade-gold);
   color: #090b10;
 }
 
-.arcade-btn-primary:hover,
-.arcade-btn-primary.is-focused {
-  --btn-border: #ffffff;
-  --btn-bg: #fde047;
-  color: #090b10;
-}
-
 .arcade-btn-secondary {
-  --btn-border: #22d3ee;
-  --btn-bg: #0e7490;
-  color: #ecfeff;
+  --btn-border: rgba(34, 211, 238, 0.75);
+  --btn-bg: #0f2c38;
+  color: #cffafe;
 }
 
-.arcade-btn-secondary:hover,
+.arcade-btn-secondary:hover:not(:disabled),
 .arcade-btn-secondary.is-focused {
   --btn-border: #cffafe;
   --btn-bg: #22d3ee;
   color: #082f49;
+}
+
+.arcade-btn-danger {
+  --btn-border: rgba(239, 68, 68, 0.8);
+  --btn-bg: #2a1216;
+  color: #fca5a5;
+}
+
+.arcade-btn-danger:hover:not(:disabled),
+.arcade-btn-danger.is-focused {
+  --btn-border: #fecaca;
+  --btn-bg: #dc2626;
+  color: #ffffff;
 }
 
 .arcade-tab {

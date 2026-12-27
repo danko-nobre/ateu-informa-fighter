@@ -27,6 +27,7 @@ test("arcade mode: menu -> play -> tower -> fight -> ESC pauses and resumes -> m
   await page.goto("/");
   await page.click("#menuPlayBtn");
   await page.click("#startArcadeBtn");
+  await page.click("#confirmStartArcadeBtn");
   await expect(page.locator("#towerOverlay")).toBeVisible();
   await page.click("#towerFightBtn");
   await expect
@@ -64,7 +65,7 @@ test.describe("on a phone in landscape", () => {
   test("shows the touch controls during a fight", async ({ page }) => {
     await page.goto("/");
     await page.tap("#menuPlayBtn");
-    await page.tap("#startArcadeBtn");
+    await page.tap("#startQuickModeBtn");
     await page.tap("#startQuickBtn");
     await expect
       .poll(() => page.evaluate(() => window.__game?.state.phase), { timeout: 10000 })

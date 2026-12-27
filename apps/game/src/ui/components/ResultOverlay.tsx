@@ -89,19 +89,18 @@ export function ResultOverlay(props: ResultOverlayProps) {
         </div>
 
         <div class="flex flex-wrap gap-2 justify-center pt-1">
-          <button
-            id="nextFightBtn"
-            type="button"
-            onMouseEnter={() => props.controller.setOverlayFocusIndex(0)}
-            onClick={() => props.controller.advanceTower()}
-            class="arcade-btn-frame arcade-btn-primary px-5 py-2 text-xs sm:text-sm"
-            classList={{
-              hidden: !canAdvance(),
-              "is-focused": canAdvance() && ui().overlayFocusIndex === 0,
-            }}
-          >
-            {canAdvance() && ui().overlayFocusIndex === 0 ? "▶ " : ""}PRÓXIMA BATALHA
-          </button>
+          <Show when={canAdvance()}>
+            <button
+              id="nextFightBtn"
+              type="button"
+              onMouseEnter={() => props.controller.setOverlayFocusIndex(0)}
+              onClick={() => props.controller.advanceTower()}
+              class="arcade-btn-frame arcade-btn-primary px-5 py-2 text-xs sm:text-sm"
+              classList={{ "is-focused": ui().overlayFocusIndex === 0 }}
+            >
+              {ui().overlayFocusIndex === 0 ? "▶ " : ""}PRÓXIMA BATALHA
+            </button>
+          </Show>
           <button
             id="rematchBtn"
             type="button"

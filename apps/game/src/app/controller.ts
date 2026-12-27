@@ -109,7 +109,10 @@ export interface GameController {
   setGalleryTab(tab: GalleryTab): void;
   setArcadePromptMode(mode: ArcadePromptMode): void;
   setArcadePromptFocus(index: number): void;
+  setPendingArcadeDifficulty(difficulty: Difficulty): void;
+  setQuickDifficulty(difficulty: Difficulty): void;
   triggerArcadeMode(): void;
+  startNewArcadeWithDifficulty(difficulty?: Difficulty): void;
   previewVoice(id: VoiceId): void;
   stopVoicePreview(): void;
   previewMusicTrack(track: MusicTrack): void;
@@ -432,12 +435,32 @@ export function createGameController(): GameController {
     uiStore.setUi("arcadePromptFocus", Math.max(0, index));
   }
 
+  function setPendingArcadeDifficulty(difficulty: Difficulty): void {
+    uiStore.setUi("pendingArcadeDifficulty", difficulty);
+  }
+
+  function setQuickDifficulty(difficulty: Difficulty): void {
+    uiStore.setUi("quickDifficulty", difficulty);
+  }
+
   function triggerArcadeMode(): void {
     if (hasActiveArcadeSave()) {
       setArcadePromptMode("choose");
       audio.playSfx("towerStep");
       return;
     }
+    uiStore.setUi("pendingArcadeDifficulty", uiStore.ui.difficulty);
+    setArcadePromptMode("pick_difficulty");
+    audio.playSfx("towerStep");
+  }
+
+  function startNewArcadeWithDifficulty(difficulty?: Difficulty): void {
+    const chosen = difficulty ?? uiStore.ui.pendingArcadeDifficulty;
+    state.difficulty = chosen;
+    uiStore.setUi("difficulty", chosen);
+    const cleared = clearArcadeRun({ ...arcadeSave, difficulty: chosen });
+    applyArcadeSave(cleared);
+    setArcadePromptMode("closed");
     openArcadeTower(0, 0);
   }
 
@@ -528,7 +551,7 @@ export function createGameController(): GameController {
     if (tab === "sound") return 7;
     if (tab === "music") return 1;
     if (tab === "controls") return 1;
-    return 4;
+    return 3;
   }
 
   function adjustSettingsItem(delta: -1 | 1): void {
@@ -565,9 +588,8 @@ export function createGameController(): GameController {
     }
 
     if (idx === 0) setKeycastEnabled(!uiStore.ui.keycastEnabled);
-    else if (idx === 1) setDifficulty(stepList(DIFFICULTIES, uiStore.ui.difficulty, delta));
-    else if (idx === 2) setStagePreference(stepList(STAGES, uiStore.ui.stagePreference, delta));
-    else if (idx === 3) toggleFullscreen();
+    else if (idx === 1) setStagePreference(stepList(STAGES, uiStore.ui.stagePreference, delta));
+    else if (idx === 2) toggleFullscreen();
   }
 
   function navigateMenu(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void {
@@ -597,10 +619,28 @@ export function createGameController(): GameController {
         }
         return;
       }
+      if (prompt === "pick_difficulty") {
+        if (dx !== 0) {
+          setPendingArcadeDifficulty(
+            stepList(DIFFICULTIES, uiStore.ui.pendingArcadeDifficulty, dx),
+          );
+        } else if (dy !== 0) {
+          uiStore.setUi("arcadePromptFocus", (uiStore.ui.arcadePromptFocus + dy + 2) % 2);
+        }
+        return;
+      }
       const step = dx !== 0 ? dx : dy;
       if (step !== 0) {
-        const next = (uiStore.ui.menuFocusIndex + step + 2) % 2;
+        const next = (uiStore.ui.menuFocusIndex + step + 3) % 3;
         uiStore.setUi("menuFocusIndex", next);
+      }
+      return;
+    }
+
+    if (screen === "quick") {
+      const step = dx !== 0 ? dx : dy * 3;
+      if (step !== 0) {
+        selectOpponent(uiStore.ui.selectedOppIndex + step);
       }
       return;
     }
@@ -635,9 +675,17 @@ export function createGameController(): GameController {
       setGalleryTab(stepList(GALLERY_TABS, uiStore.ui.galleryTab, delta));
       return;
     }
-    const canCycleDifficulty = !uiStore.ui.paused && state.phase === "tower";
-    if (canCycleDifficulty) {
-      setDifficulty(stepList(DIFFICULTIES, uiStore.ui.difficulty, delta));
+    if (!uiStore.ui.paused && state.phase === "menu" && uiStore.ui.menuScreen === "quick") {
+      setQuickDifficulty(stepList(DIFFICULTIES, uiStore.ui.quickDifficulty, delta));
+      return;
+    }
+    if (
+      !uiStore.ui.paused &&
+      state.phase === "menu" &&
+      uiStore.ui.menuScreen === "play" &&
+      uiStore.ui.arcadePromptMode === "pick_difficulty"
+    ) {
+      setPendingArcadeDifficulty(stepList(DIFFICULTIES, uiStore.ui.pendingArcadeDifficulty, delta));
     }
   }
 
@@ -668,15 +716,29 @@ export function createGameController(): GameController {
       }
       if (prompt === "confirm_reset") {
         if (pIdx === 1) {
-          setArcadePromptMode("closed");
-          resetArcadeSave();
+          uiStore.setUi("pendingArcadeDifficulty", uiStore.ui.difficulty);
+          setArcadePromptMode("pick_difficulty");
         } else {
           setArcadePromptMode("choose");
         }
         return;
       }
+      if (prompt === "pick_difficulty") {
+        if (pIdx === 1) {
+          setArcadePromptMode("closed");
+        } else {
+          startNewArcadeWithDifficulty();
+        }
+        return;
+      }
       if (idx === 0) triggerArcadeMode();
+      else if (idx === 1) setMenuScreen("quick");
       else openBrawlerMode();
+      return;
+    }
+
+    if (screen === "quick") {
+      startMatchMode("quick", uiStore.ui.selectedOppIndex);
       return;
     }
 
@@ -694,12 +756,19 @@ export function createGameController(): GameController {
       return;
     }
     const screen = uiStore.ui.menuScreen;
+    if (screen === "quick") {
+      setMenuScreen("play");
+      return;
+    }
     if (screen === "play") {
       if (uiStore.ui.arcadePromptMode === "confirm_reset") {
         setArcadePromptMode("choose");
         return;
       }
-      if (uiStore.ui.arcadePromptMode === "choose") {
+      if (
+        uiStore.ui.arcadePromptMode === "choose" ||
+        uiStore.ui.arcadePromptMode === "pick_difficulty"
+      ) {
         setArcadePromptMode("closed");
         return;
       }
@@ -1020,13 +1089,18 @@ export function createGameController(): GameController {
     uiStore.setUi("paused", false);
     uiStore.setUi("pauseScreen", "root");
     clearDirectionalInputs();
-    if (mode === "arcade" && oppIdx > 0) {
-      applyArcadeSave({
-        ...arcadeSave,
-        currentOppIndex: oppIdx,
-        difficulty: state.difficulty,
-        hasActiveRun: true,
-      });
+    if (mode === "quick") {
+      state.difficulty = uiStore.ui.quickDifficulty;
+    } else if (mode === "arcade") {
+      state.difficulty = uiStore.ui.difficulty;
+      if (oppIdx > 0) {
+        applyArcadeSave({
+          ...arcadeSave,
+          currentOppIndex: oppIdx,
+          difficulty: state.difficulty,
+          hasActiveRun: true,
+        });
+      }
     }
     startMatch(state, mode, oppIdx);
     flushEvents();
@@ -1312,7 +1386,10 @@ export function createGameController(): GameController {
     setGalleryTab,
     setArcadePromptMode,
     setArcadePromptFocus,
+    setPendingArcadeDifficulty,
+    setQuickDifficulty,
     triggerArcadeMode,
+    startNewArcadeWithDifficulty,
     previewVoice,
     stopVoicePreview,
     previewMusicTrack,

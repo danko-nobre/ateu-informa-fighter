@@ -1,7 +1,6 @@
 import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
-import { DIFFICULTY_OPTIONS } from "../../game/constants";
 import { ARCHETYPE_LABELS, SIZE_CLASS_SPECS } from "../../game/frame-data";
 import {
   ARCADE_CHAPTERS,
@@ -132,12 +131,10 @@ export function TowerOverlay(props: TowerOverlayProps) {
     },
   ]);
 
-  const prevKey = () =>
-    effectiveMode() === "gamepad" ? "L1" : effectiveMode() === "mobile" ? "‹" : "Q";
-  const nextKey = () =>
-    effectiveMode() === "gamepad" ? "R1" : effectiveMode() === "mobile" ? "›" : "E";
   const confirmKey = () => (effectiveMode() === "gamepad" ? "A" : "ENTER");
   const backKey = () => (effectiveMode() === "gamepad" ? "B" : "ESC");
+  const diffLabel = () =>
+    ui().difficulty === "hard" ? "HARDCORE" : ui().difficulty === "easy" ? "FÁCIL" : "NORMAL";
 
   function handleInspectMapNode(mapIdx: number): void {
     setInspectedMapIdx(mapIdx);
@@ -207,18 +204,6 @@ export function TowerOverlay(props: TowerOverlayProps) {
                   codeLabel={`CAP.${inspectedChapter()?.number ?? 1} ${inspectedLayout()?.code.toUpperCase() ?? ""}`}
                   active={ui().phase === "tower"}
                   showKeyHints={effectiveMode() === "desktop"}
-                  footerSlot={
-                    <button
-                      id="startQuickBtn"
-                      type="button"
-                      onClick={() =>
-                        props.controller.startQuickMatch(getOpponentIndexById(opp().id))
-                      }
-                      class="arcade-btn-frame arcade-btn-secondary w-full py-1.5 px-3 text-[11px] justify-center gap-1.5"
-                    >
-                      <span>⚡ LUTA RÁPIDA CONTRA {opp().shortName}</span>
-                    </button>
-                  }
                 />
               )}
             </Show>
@@ -282,28 +267,22 @@ export function TowerOverlay(props: TowerOverlayProps) {
               </For>
             </div>
 
-            <Show when={unlockNotice() && !ui().evilPedroUnlocked}>
-              <div class="text-[9.5px] font-mono font-bold text-amber-300 bg-amber-400/10 border border-amber-400/40 px-2 py-1 text-center">
-                🔒 Zere o Arcade na dificuldade Hardcore para desbloquear Pedro Evil Dourado!
-              </div>
-            </Show>
-
-            <div class="flex items-center justify-between gap-2 bg-[#090b10]/80 border border-slate-800 px-2 py-1">
-              <div class="flex items-center gap-2 min-w-0">
+            <div class="flex items-center justify-between gap-2 bg-[#090b10]/80 border border-slate-800 px-2 py-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
                 <span class="text-[10px] font-mono text-amber-300">
                   Vitórias: {ui().currentOppIndex}/{OPPONENTS.length}
                 </span>
-                <Show when={ui().currentOppIndex > 0}>
-                  <button
-                    id="towerResetSaveBtn"
-                    type="button"
-                    title="Reiniciar campanha do capítulo 1 (mantém desbloqueios)"
-                    onClick={() => props.controller.resetArcadeSave()}
-                    class="px-1.5 py-0.5 text-[8.5px] font-mono font-black uppercase bg-[#171d2b] hover:bg-red-500/80 hover:text-white border border-slate-600 text-slate-300 cursor-pointer"
-                  >
-                    ↺ REINICIAR
-                  </button>
-                </Show>
+                <span
+                  class="px-1.5 py-0.5 text-[8.5px] font-mono font-black uppercase border"
+                  classList={{
+                    "bg-red-600/20 border-red-500/70 text-red-300": ui().difficulty === "hard",
+                    "bg-cyan-500/15 border-cyan-400/60 text-cyan-300": ui().difficulty === "normal",
+                    "bg-emerald-500/15 border-emerald-400/60 text-emerald-300":
+                      ui().difficulty === "easy",
+                  }}
+                >
+                  {diffLabel()}
+                </span>
               </div>
               <div class="text-right min-w-0">
                 <span class="text-[8.5px] font-mono uppercase text-slate-400 mr-1">ALVO:</span>
@@ -313,47 +292,22 @@ export function TowerOverlay(props: TowerOverlayProps) {
               </div>
             </div>
 
-            <div class="flex items-center justify-between gap-1 bg-[#090b10] border border-slate-700/80 px-1.5 py-1">
-              <button
-                type="button"
-                aria-label="Dificuldade anterior"
-                onClick={() => props.controller.cycleSettingsTab(-1)}
-                class="px-1.5 py-0.5 text-[9px] font-mono font-black bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
-              >
-                {prevKey()}
-              </button>
-              <div class="inline-flex items-center gap-0.5 flex-1 justify-center">
-                <For each={DIFFICULTY_OPTIONS}>
-                  {(opt) => {
-                    const shortLabel = opt.label.replace("Dificuldade: ", "");
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => props.controller.setDifficulty(opt.value)}
-                        class="arcade-tab px-2 py-0.5 text-[9.5px]"
-                        classList={{ "is-active": ui().difficulty === opt.value }}
-                      >
-                        {shortLabel}
-                      </button>
-                    );
-                  }}
-                </For>
-              </div>
-              <button
-                type="button"
-                aria-label="Próxima dificuldade"
-                onClick={() => props.controller.cycleSettingsTab(1)}
-                class="px-1.5 py-0.5 text-[9px] font-mono font-black bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
-              >
-                {nextKey()}
-              </button>
+            <div
+              class="text-[9px] font-mono text-center truncate h-3.5 leading-3.5"
+              classList={{
+                "text-amber-300 font-bold": unlockNotice() && !ui().evilPedroUnlocked,
+                "text-red-400":
+                  !(unlockNotice() && !ui().evilPedroUnlocked) && ui().difficulty === "hard",
+                "text-slate-400":
+                  !(unlockNotice() && !ui().evilPedroUnlocked) && ui().difficulty !== "hard",
+              }}
+            >
+              {unlockNotice() && !ui().evilPedroUnlocked
+                ? "🔒 Zere o Arcade no Hardcore para liberar Pedro Evil"
+                : ui().difficulty === "hard"
+                  ? "⚠ Interferências do Grande Líder ativas nesta campanha"
+                  : "Dificuldade travada durante a campanha Arcade"}
             </div>
-
-            <Show when={ui().difficulty === "hard"}>
-              <div class="text-[9px] font-mono font-bold text-red-400 uppercase tracking-wide text-center">
-                ⚠ HARDCORE: interferências do Grande Líder ativas
-              </div>
-            </Show>
 
             <div class="flex items-center gap-1.5">
               <button
