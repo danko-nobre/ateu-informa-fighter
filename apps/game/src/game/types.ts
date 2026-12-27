@@ -200,8 +200,7 @@ export type VoiceId =
   | "pedro_evil_meu_pai"
   | "pedro_evil_movimento_peru"
   | "pedro_evil_rabo_peludo"
-  | "pedro_evil_risada"
-  | "pedro_evil_voce_e_gay";
+  | "pedro_evil_risada";
 
 export type Rng = () => number;
 

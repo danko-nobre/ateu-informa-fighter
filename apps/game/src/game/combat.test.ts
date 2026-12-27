@@ -746,7 +746,7 @@ describe("combat rules", () => {
     triggerAction(state, state.p1, "special", NEUTRAL_INPUT, () => 0.99);
     expect(state.projectiles.some((pr) => pr.kind === "clarity_bolt")).toBe(true);
     expect(
-      state.events.some((ev) => ev.type === "voice" && ev.id === "pedro_evil_voce_e_gay"),
+      state.events.some((ev) => ev.type === "voice" && ev.id === "pedro_evil_impulsos_geneticos"),
     ).toBe(true);
 
     state.projectiles.length = 0;

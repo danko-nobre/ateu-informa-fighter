@@ -60,7 +60,6 @@ export const VOICE_SRCS: Record<VoiceId, string> = {
   pedro_evil_movimento_peru: assetUrl("/audio/pedro_evil/movimento_peru.mp3?v=1"),
   pedro_evil_rabo_peludo: assetUrl("/audio/pedro_evil/rabo_peludo.mp3?v=1"),
   pedro_evil_risada: assetUrl("/audio/pedro_evil/risada_coringa.mp3?v=1"),
-  pedro_evil_voce_e_gay: assetUrl("/audio/pedro_evil/voce_e_gay.mp3?v=1"),
 };
 
 const VOICE_CHANNEL: Record<VoiceId, VoiceChannel> = {
@@ -114,7 +113,6 @@ const VOICE_CHANNEL: Record<VoiceId, VoiceChannel> = {
   pedro_evil_movimento_peru: "pedro",
   pedro_evil_rabo_peludo: "pedro",
   pedro_evil_risada: "pedro",
-  pedro_evil_voce_e_gay: "pedro",
 };
 
 export interface VoicePlayer {

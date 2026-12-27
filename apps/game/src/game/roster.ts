@@ -649,11 +649,6 @@ export const PEDRO_EVIL_RANTS: readonly PedroRant[] = [
     voice: "pedro_evil_impulsos_geneticos",
     orb: "HIPÓTESE GENÉTICA!",
   },
-  {
-    text: "VOCÊ É GAY, PORRA?! TU É GAY, VELHO!!",
-    voice: "pedro_evil_voce_e_gay",
-    orb: "TU É GAY, VELHO?!",
-  },
 ];
 
 export const ALLY_CHAT_NICKS: readonly ChatAuthor[] = [
