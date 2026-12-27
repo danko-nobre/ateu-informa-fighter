@@ -2,7 +2,13 @@ import { getFighterDrawSize, getFighterFrameIndex, getFighterSheetKey } from "..
 import { hasPassiveShield } from "../game/combat";
 import { ARENA_WIDTH, GROUND_Y, MAX_METER } from "../game/constants";
 import { getFighterMeleeSpec } from "../game/frame-data";
-import type { Afterimage, CameoLider, Fighter } from "../game/types";
+import type {
+  Afterimage,
+  CameoLider,
+  Fighter,
+  GoldenFrogEntity,
+  RagingFrogEntity,
+} from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
 
 export function drawAfterimages(
@@ -199,54 +205,111 @@ export function drawFighterSprite(
   ctx.restore();
 }
 
-export function drawGoldenFrogCompanion(
+export function drawGoldenFrogEntity(
   ctx: CanvasRenderingContext2D,
-  fighter: Readonly<Fighter>,
+  frog: Readonly<GoldenFrogEntity>,
   tick: number,
   assets: RenderAssets,
 ): void {
   if (!isImageReady(assets.goldenFrogAtlas)) return;
-  const rawX = fighter.x - fighter.facing * 68;
-  const x = Math.max(46, Math.min(ARENA_WIDTH - 46, rawX));
-  const isMoving = fighter.state === "walk" || fighter.dashTimer > 0;
-  const isCroaking =
-    fighter.state === "taunt" ||
-    fighter.state === "win" ||
-    fighter.state === "special" ||
-    fighter.state === "super";
-  const hop = isMoving
-    ? Math.abs(Math.sin(tick * 0.34)) * 20
-    : isCroaking
-      ? Math.abs(Math.sin(tick * 0.25)) * 7
-      : 0;
-  const breath = Math.sin(tick * 0.14) * 0.03;
-
-  const srcCol = isMoving ? 1 : 0;
-  const srcRow = isCroaking ? 1 : 0;
+  const x = Math.max(40, Math.min(ARENA_WIDTH - 40, frog.x));
+  const y = frog.y;
+  const hopHeight = Math.max(0, GROUND_Y - y);
   const cell = 256;
-  const drawSize = 96;
-  const y = GROUND_Y - hop;
+  const drawSize = 100;
+
+  let srcCol = 0;
+  let srcRow = 0;
+  let scaleX = 1;
+  let scaleY = 1;
+  if (frog.state === "hop") {
+    srcCol = 1;
+    srcRow = 0;
+  } else if (frog.state === "hop_windup" || frog.state === "land") {
+    scaleX = 1.14;
+    scaleY = 0.84;
+  } else if (
+    frog.state === "tongue_windup" ||
+    frog.state === "tongue_strike" ||
+    frog.state === "croak"
+  ) {
+    srcCol = 0;
+    srcRow = 1;
+    if (frog.state === "tongue_windup") {
+      const pulse = Math.sin(tick * 0.7) * 0.06;
+      scaleX = 1.08 + pulse;
+      scaleY = 0.94 - pulse;
+    }
+  } else {
+    const breath = Math.sin(tick * 0.12) * 0.028;
+    scaleX = 1 - breath * 0.5;
+    scaleY = 1 + breath;
+  }
 
   ctx.save();
-  ctx.translate(Math.round(x), Math.round(GROUND_Y));
-  const shadowScale = Math.max(0.5, 1 - hop / 90);
-  ctx.fillStyle = "rgba(0,0,0,0.32)";
+  const shadowScale = Math.max(0.45, 1 - hopHeight / 140);
+  ctx.fillStyle = "rgba(0,0,0,0.34)";
   ctx.beginPath();
-  ctx.ellipse(0, 2, 34 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
+  ctx.ellipse(Math.round(x), GROUND_Y + 2, 36 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (isCroaking || fighter.meter >= MAX_METER) {
-    ctx.fillStyle = "rgba(250, 204, 21, 0.18)";
+  if (frog.meter >= MAX_METER || frog.state === "tongue_windup") {
+    const auraAlpha = frog.meter >= MAX_METER ? 0.22 + Math.sin(tick * 0.25) * 0.08 : 0.28;
+    ctx.fillStyle = `rgba(250, 204, 21, ${auraAlpha})`;
     ctx.beginPath();
-    ctx.ellipse(0, -34 - hop, 46, 36, 0, 0, Math.PI * 2);
+    ctx.ellipse(Math.round(x), Math.round(y - 38), 50, 38, 0, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
 
+  if (frog.state === "tongue_strike" && frog.tongueLength > 4) {
+    const mouthX = Math.round(x + frog.facing * 26);
+    const mouthY = Math.round(y - 44);
+    const tipX = Math.round(x + frog.facing * (26 + frog.tongueLength));
+    const tipY = Math.round(frog.tongueTargetY);
+
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "#581c36";
+    ctx.lineWidth = 13;
+    ctx.beginPath();
+    ctx.moveTo(mouthX, mouthY);
+    ctx.lineTo(tipX, tipY);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#f472b6";
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(mouthX, mouthY);
+    ctx.lineTo(tipX, tipY);
+    ctx.stroke();
+
+    ctx.strokeStyle = "#fbcfe8";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(mouthX, mouthY - 2);
+    ctx.lineTo(tipX, tipY - 2);
+    ctx.stroke();
+
+    ctx.fillStyle = "#581c36";
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, 10, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f472b6";
+    ctx.beginPath();
+    ctx.arc(tipX, tipY, 7.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath();
+    ctx.arc(tipX + frog.facing * 2, tipY - 2, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   ctx.save();
   ctx.imageSmoothingEnabled = true;
   ctx.translate(Math.round(x), Math.round(y));
-  ctx.scale(fighter.facing * (1 - breath * 0.5), 1 + breath);
+  ctx.scale(frog.facing * scaleX, scaleY);
   ctx.drawImage(
     assets.goldenFrogAtlas,
     srcCol * cell,
@@ -259,6 +322,39 @@ export function drawGoldenFrogCompanion(
     drawSize,
   );
   ctx.restore();
+}
+
+export function drawRagingFrogDash(
+  ctx: CanvasRenderingContext2D,
+  rf: Readonly<RagingFrogEntity>,
+  tick: number,
+  assets: RenderAssets,
+): void {
+  const pedroImg = assets.sprites.pedro_evil;
+  const frogImg = assets.goldenFrogAtlas;
+  if (!isImageReady(pedroImg) || !isImageReady(frogImg)) return;
+
+  for (let trail = 3; trail >= 0; trail--) {
+    const offset = trail * 34 * rf.facing;
+    const drawX = Math.round(rf.x - offset);
+    const hop = trail === 0 ? Math.abs(Math.sin(tick * 0.42)) * 12 : 6;
+    ctx.save();
+    ctx.globalAlpha = trail === 0 ? 1 : 0.24 - trail * 0.05;
+    ctx.imageSmoothingEnabled = true;
+    ctx.translate(drawX, Math.round(rf.y - hop));
+    ctx.scale(rf.facing, 1);
+
+    if (trail === 0) {
+      ctx.fillStyle = "rgba(250, 204, 21, 0.28)";
+      ctx.beginPath();
+      ctx.ellipse(0, -88, 92, 92, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.drawImage(pedroImg, 0, 768, 256, 256, -86, -242, 172, 172);
+    ctx.drawImage(frogImg, 256, 0, 256, 256, -92, -162, 184, 184);
+    ctx.restore();
+  }
 }
 
 export function drawCameoLider(

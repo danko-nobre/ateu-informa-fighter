@@ -10,6 +10,7 @@ import {
 } from "./constants";
 import { updateEntities, updateScheduledTasks } from "./entities";
 import { emitChat, emitSfx } from "./events";
+import { updateGoldenFrog, updateRagingFrog } from "./golden-frog";
 import { finishMatch, startRound, triggerBurnoutWO } from "./match";
 import { separateFighters, updateFighter } from "./physics";
 import {
@@ -152,6 +153,13 @@ export function stepGame(
     if (state.superCutin.timer <= 0) {
       resolveSuperCutin(state, rng);
     }
+    return;
+  }
+
+  if (state.ragingFrog) {
+    if (state.shake > 0) state.shake = Math.max(0, state.shake - 1.1);
+    if (state.superFlash > 0) state.superFlash--;
+    updateRagingFrog(state, rng);
     return;
   }
 
@@ -319,5 +327,6 @@ export function stepGame(
     }
   }
 
+  updateGoldenFrog(state, playerInput, rng);
   updateEntities(state, playerInput, rng);
 }

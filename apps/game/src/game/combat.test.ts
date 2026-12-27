@@ -771,4 +771,43 @@ describe("combat rules", () => {
     finishMatch(hardClear, true);
     expect(hardClear.lastResult?.unlockedEvilPedro).toBe(true);
   });
+
+  it("runs Golden Frog autonomous tongue attack and triggers full-screen Shun Goku Sapo KO at 100% frog meter", () => {
+    const state = createGameState();
+    state.playerId = "pedro_evil";
+    startMatch(state, "quick", 0);
+    state.phase = "fight";
+    state.p1.state = "idle";
+    state.p2.state = "idle";
+    expect(state.goldenFrog).not.toBeNull();
+    if (!state.goldenFrog) return;
+
+    const initialFrogX = state.goldenFrog.x;
+    state.p1.x = initialFrogX + 90;
+    state.goldenFrog.tongueCooldown = 200;
+    for (let i = 0; i < 15; i++) stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.goldenFrog.state).toBe("idle");
+
+    state.p2.x = state.goldenFrog.x + 150;
+    state.goldenFrog.tongueCooldown = 0;
+    const p2HpBefore = state.p2.hp;
+    const frogMeterBefore = state.goldenFrog.meter;
+    for (let i = 0; i < 45; i++) stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p2.hp).toBeLessThan(p2HpBefore);
+    expect(state.goldenFrog.meter).toBeGreaterThan(frogMeterBefore + 20);
+
+    state.p1.state = "idle";
+    state.p1.meter = MAX_METER;
+    state.goldenFrog.meter = MAX_METER;
+    triggerAction(state, state.p1, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.superCutin?.payload.kind).toBe("pedro_evil_raging_frog");
+    expect(state.goldenFrog.meter).toBe(0);
+
+    for (let i = 0; i < 250; i++) {
+      stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    }
+    expect(state.p2.hp).toBe(0);
+    expect(state.p1Wins).toBe(1);
+    expect(state.phase).toBe("round_end");
+  });
 });

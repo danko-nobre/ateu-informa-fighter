@@ -4,6 +4,7 @@ import type {
   Fighter,
   FloatingText,
   GameState,
+  RagingFrogEntity,
   SheetKey,
   SpeechBubble,
   SuperCutin,
@@ -189,6 +190,40 @@ export function drawHUD(
     ctx.fillStyle = isGold ? "#090b10" : "#fef08a";
     ctx.fillText("ESPAÇO", kx + kw / 2, ky + (kh - 1.5) / 2 + 0.5);
     ctx.restore();
+  }
+
+  if (state.goldenFrog) {
+    const frog = state.goldenFrog;
+    drawArcadeMeterBar(ctx, {
+      x: 114,
+      y: 80,
+      w: 156,
+      h: 9,
+      ratio: frog.meter / MAX_METER,
+      fillFrom: "left",
+      skew: -5,
+      tick: state.tick,
+      color: "#eab308",
+      maxColor: "#fef08a",
+      tag: "SAPO",
+    });
+
+    if (frog.meter >= MAX_METER) {
+      const pulse = state.tick % 14 < 7;
+      ctx.save();
+      traceSlantedRect(ctx, 276, 77, 108, 15, 4);
+      ctx.fillStyle = pulse ? "#facc15" : "#422006";
+      ctx.fill();
+      ctx.strokeStyle = "#fef08a";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.font = `900 9.5px ${HUD_FONT}`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = pulse ? "#090b10" : "#fef08a";
+      ctx.fillText("明晰 SHUN GOKU!", 330, 84.5);
+      ctx.restore();
+    }
   }
 
   drawArcadeMeterBar(ctx, {
@@ -738,6 +773,147 @@ export function drawSuperCutin(
       true,
       pillW - 24,
     );
+  }
+  ctx.restore();
+}
+
+export function drawRagingFrogOverlay(
+  ctx: CanvasRenderingContext2D,
+  rf: Readonly<RagingFrogEntity>,
+  tick: number,
+  assets: RenderAssets,
+): void {
+  ctx.save();
+  ctx.fillStyle = "#030308";
+  ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+
+  if (rf.phase === "blackout") {
+    for (const fl of rf.hitFlashes) {
+      if (fl.age > 24) continue;
+      const alpha = Math.max(0, 1 - fl.age / 24);
+      const radius = 24 + fl.age * 5;
+
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = fl.age < 5 ? "#ffffff" : "#facc15";
+      ctx.lineWidth = Math.max(2, 10 - fl.age * 0.35);
+      ctx.beginPath();
+      ctx.moveTo(fl.x - radius, fl.y - radius * 0.45);
+      ctx.lineTo(fl.x + radius, fl.y + radius * 0.45);
+      ctx.moveTo(fl.x + radius * 0.65, fl.y - radius * 0.7);
+      ctx.lineTo(fl.x - radius * 0.65, fl.y + radius * 0.7);
+      ctx.stroke();
+
+      ctx.font = "900 84px serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 7;
+      ctx.strokeStyle = "#7f1d1d";
+      ctx.strokeText(fl.kanji, fl.x, fl.y);
+      ctx.fillStyle = fl.age < 6 ? "#ffffff" : "#facc15";
+      ctx.fillText(fl.kanji, fl.x, fl.y);
+      ctx.restore();
+    }
+
+    const blink = tick % 10 < 5;
+    drawHudText(
+      ctx,
+      "明 晰 • 神 蛙 天 翔",
+      ARENA_WIDTH / 2,
+      ARENA_HEIGHT - 48,
+      26,
+      blink ? "#facc15" : "#ef4444",
+      "center",
+      true,
+    );
+    ctx.restore();
+    return;
+  }
+
+  const prog = 1 - rf.timer / rf.maxTimer;
+  const cx = ARENA_WIDTH / 2;
+  const cy = ARENA_HEIGHT / 2 + 12;
+
+  ctx.save();
+  ctx.translate(cx, cy);
+  for (let i = 0; i < 16; i++) {
+    const angle = (i * Math.PI) / 8 + tick * 0.012;
+    ctx.fillStyle = i % 2 === 0 ? "rgba(250, 204, 21, 0.14)" : "rgba(220, 38, 38, 0.11)";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, 620, angle, angle + 0.16);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "900 175px serif";
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = "#7f1d1d";
+  ctx.strokeText("明晰", cx, cy - 36);
+  ctx.fillStyle = "rgba(220, 38, 38, 0.82)";
+  ctx.fillText("明晰", cx, cy - 36);
+
+  ctx.font = "900 96px serif";
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = "#422006";
+  ctx.strokeText("神", 150, 150);
+  ctx.fillStyle = "#facc15";
+  ctx.fillText("神", 150, 150);
+  ctx.strokeText("蛙", ARENA_WIDTH - 150, 150);
+  ctx.fillText("蛙", ARENA_WIDTH - 150, 150);
+  ctx.restore();
+
+  const pedroImg = assets.sprites.pedro_evil;
+  const frogImg = assets.goldenFrogAtlas;
+  if (isImageReady(pedroImg) && isImageReady(frogImg)) {
+    const zoom = 1 + Math.min(0.08, prog * 0.12);
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.translate(cx, cy + 168);
+    ctx.scale(zoom, zoom);
+
+    ctx.fillStyle = "rgba(250, 204, 21, 0.22)";
+    ctx.beginPath();
+    ctx.ellipse(0, -135, 165, 145, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.drawImage(pedroImg, 768, 768, 256, 256, -118, -328, 236, 236);
+    ctx.drawImage(frogImg, 0, 0, 256, 256, -142, -226, 284, 284);
+    ctx.restore();
+  }
+
+  ctx.fillStyle = "rgba(9, 11, 16, 0.9)";
+  ctx.fillRect(0, ARENA_HEIGHT - 84, ARENA_WIDTH, 84);
+  ctx.fillStyle = "#facc15";
+  ctx.fillRect(0, ARENA_HEIGHT - 84, ARENA_WIDTH, 3);
+  drawHudText(
+    ctx,
+    "明晰 • SHUN GOKU SAPO!!",
+    ARENA_WIDTH / 2,
+    ARENA_HEIGHT - 54,
+    34,
+    "#facc15",
+    "center",
+    true,
+  );
+  drawHudText(
+    ctx,
+    "TEM QUE TER CLAREZA!!",
+    ARENA_WIDTH / 2,
+    ARENA_HEIGHT - 22,
+    18,
+    "#fef9c3",
+    "center",
+    false,
+  );
+
+  if (prog < 0.14) {
+    ctx.fillStyle = `rgba(255, 251, 220, ${(1 - prog / 0.14) * 0.85})`;
+    ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
   }
   ctx.restore();
 }

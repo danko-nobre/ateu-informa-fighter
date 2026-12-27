@@ -12,6 +12,7 @@ import {
 } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
 import { getFighterMeleeSpec, SIZE_CLASS_SPECS } from "./frame-data";
+import { addGoldenFrogMeter } from "./golden-frog";
 import { triggerBurnoutWO } from "./match";
 import { PEDRO_EVIL_TAUNTS } from "./roster";
 import {
@@ -240,6 +241,12 @@ export function triggerBasicAction(
       const taunt = pickRandom(PEDRO_EVIL_TAUNTS, rng);
       emitVoice(state, taunt.voice);
       addSpeech(state, fighter.side, taunt.text, "#111", "#facc15", 115);
+      addGoldenFrogMeter(state, 15);
+      if (state.goldenFrog && state.goldenFrog.state === "idle") {
+        state.goldenFrog.state = "croak";
+        state.goldenFrog.stateTimer = 0;
+        state.goldenFrog.stateDur = 36;
+      }
     } else {
       emitVoice(state, "pedro_taunt");
       addSpeech(

@@ -6,6 +6,7 @@ import {
   WO_CUTSCENE_TICKS,
 } from "./constants";
 import { emitChat, emitMatchResult, emitSfx, emitVoice, emitVoiceStop } from "./events";
+import { createGoldenFrog } from "./golden-frog";
 import {
   getChapterForOpponent,
   getOpponentByIndex,
@@ -70,6 +71,8 @@ export function startRound(state: GameState): void {
   state.scheduled = [];
   state.cameoLider = null;
   state.burnoutGag = null;
+  state.goldenFrog = state.playerId === "pedro_evil" ? createGoldenFrog(state.p1.x) : null;
+  state.ragingFrog = null;
   state.telegraphs = [];
   state.burnoutWOTriggered = false;
   state.fightElapsed = 0;

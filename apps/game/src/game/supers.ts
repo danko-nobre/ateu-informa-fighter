@@ -11,6 +11,7 @@ import {
   SUPER_INVULN_TICKS,
 } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
+import { addGoldenFrogMeter, startRagingFrog } from "./golden-frog";
 import {
   addFloatingText,
   addSpeech,
@@ -132,6 +133,19 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
   if (fighter.isPlayer) {
     if (fighter.playerId === "pedro_evil") {
       emitVoice(state, "pedro_dourado_ahhhh");
+      if (state.goldenFrog && state.goldenFrog.meter >= MAX_METER) {
+        state.goldenFrog.meter = 0;
+        state.goldenFrog.notifiedFull = false;
+        startHyperCutin(
+          state,
+          fighter,
+          "明晰 • SHUN GOKU SAPO!!",
+          "O REI DA MONTARIA — FINALIZAÇÃO INSTANTÂNEA!!",
+          "#facc15",
+          { kind: "pedro_evil_raging_frog" },
+        );
+        return;
+      }
       startHyperCutin(
         state,
         fighter,
@@ -457,10 +471,16 @@ function dispatchSuperPayload(
           },
         });
       }
+      addGoldenFrogMeter(state, 20);
       emitChat(state, "🐸👑 O MAGNÂNIMO SAPO DOURADO ATRAVESSOU A ARENA!! TEM QUE TER CLAREZA!!", {
         name: "sapo_dourado_oficial",
         color: "#facc15",
       });
+      return;
+    }
+
+    case "pedro_evil_raging_frog": {
+      startRagingFrog(state);
       return;
     }
 

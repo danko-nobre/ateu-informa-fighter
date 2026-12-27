@@ -22,6 +22,7 @@ import {
   drawFighterChargeBars,
   drawFloatingTexts,
   drawHUD,
+  drawRagingFrogOverlay,
   drawSpeechBubbles,
   drawSuperCutin,
 } from "./hud";
@@ -29,7 +30,8 @@ import {
   drawAfterimages,
   drawCameoLider,
   drawFighterSprite,
-  drawGoldenFrogCompanion,
+  drawGoldenFrogEntity,
+  drawRagingFrogDash,
 } from "./sprites";
 import { drawStage, resolveStage } from "./stage";
 
@@ -64,14 +66,16 @@ export function renderGame(
   const t1 = timings ? performance.now() : 0;
   drawAfterimages(ctx, state.afterimages, assets);
   drawJets(ctx, state.jets, assets);
-  if (
-    state.p1.playerId === "pedro_evil" &&
-    !state.projectiles.some((pr) => pr.kind === "golden_frog")
-  ) {
-    drawGoldenFrogCompanion(ctx, state.p1, state.tick, assets);
+  if (state.ragingFrog?.phase === "dash") {
+    drawFighterSprite(ctx, state.p2, state.tick, assets);
+    drawRagingFrogDash(ctx, state.ragingFrog, state.tick, assets);
+  } else {
+    if (state.goldenFrog && !state.projectiles.some((pr) => pr.kind === "golden_frog")) {
+      drawGoldenFrogEntity(ctx, state.goldenFrog, state.tick, assets);
+    }
+    drawFighterSprite(ctx, state.p2, state.tick, assets);
+    drawFighterSprite(ctx, state.p1, state.tick, assets);
   }
-  drawFighterSprite(ctx, state.p2, state.tick, assets);
-  drawFighterSprite(ctx, state.p1, state.tick, assets);
 
   if (state.cameoLider) {
     drawCameoLider(ctx, state.cameoLider, assets);
@@ -127,6 +131,10 @@ export function renderGame(
       state.p1.meter >= 100 &&
       !(state.screenCrack && (state.screenCrack.timer > 0 || state.screenCrack.invertedTimer > 0));
     drawSuperCutin(ctx, state.superCutin, state.tick, assets, playerCanClash);
+  }
+
+  if (state.ragingFrog && state.ragingFrog.phase !== "dash") {
+    drawRagingFrogOverlay(ctx, state.ragingFrog, state.tick, assets);
   }
 
   if (state.announcerTimer > 0 && state.announcerText) {

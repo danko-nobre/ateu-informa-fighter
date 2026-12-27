@@ -414,6 +414,7 @@ export interface CameoLider {
 export type SuperCutinPayload =
   | { kind: "pedro_ban" }
   | { kind: "pedro_evil_frog" }
+  | { kind: "pedro_evil_raging_frog" }
   | { kind: "tijolo_cockatoo" }
   | { kind: "chimarrao_super" }
   | { kind: "f50_barrage" }
@@ -517,6 +518,53 @@ export interface HistoryRewriteEntity {
   maxTimer: number;
 }
 
+export type GoldenFrogStateName =
+  | "idle"
+  | "hop_windup"
+  | "hop"
+  | "land"
+  | "tongue_windup"
+  | "tongue_strike"
+  | "croak";
+
+export interface GoldenFrogEntity {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  facing: 1 | -1;
+  state: GoldenFrogStateName;
+  stateTimer: number;
+  stateDur: number;
+  meter: number;
+  notifiedFull: boolean;
+  tongueCooldown: number;
+  tongueLength: number;
+  tongueMaxLength: number;
+  tongueTargetY: number;
+  hasHit: boolean;
+}
+
+export type RagingFrogPhase = "dash" | "blackout" | "finish";
+
+export interface RagingFrogHitFlash {
+  readonly x: number;
+  readonly y: number;
+  readonly age: number;
+  readonly kanji: string;
+}
+
+export interface RagingFrogEntity {
+  phase: RagingFrogPhase;
+  timer: number;
+  maxTimer: number;
+  startX: number;
+  x: number;
+  y: number;
+  facing: 1 | -1;
+  hitFlashes: RagingFrogHitFlash[];
+}
+
 export interface TankEntity {
   owner: FighterSide;
   x: number;
@@ -586,6 +634,8 @@ export interface GameState {
   lastWinWasWO: boolean;
   cameoLider: CameoLider | null;
   burnoutGag: BurnoutGagEntity | null;
+  goldenFrog: GoldenFrogEntity | null;
+  ragingFrog: RagingFrogEntity | null;
   telegraphs: TelegraphLine[];
   superCutin: SuperCutin | null;
   cockatoos: CockatooEntity[];

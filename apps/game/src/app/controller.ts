@@ -1172,6 +1172,10 @@ export function createGameController(): GameController {
       brawler.player.ultimateCd = 0;
     } else {
       state.p1.meter = MAX_METER;
+      if (state.goldenFrog) {
+        state.goldenFrog.meter = MAX_METER;
+        state.goldenFrog.notifiedFull = true;
+      }
     }
     audio.playSfx("superFlash");
     syncUiFromState();

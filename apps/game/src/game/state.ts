@@ -108,6 +108,8 @@ export function createGameState(): GameState {
     lastWinWasWO: false,
     cameoLider: null,
     burnoutGag: null,
+    goldenFrog: null,
+    ragingFrog: null,
     telegraphs: [],
     superCutin: null,
     cockatoos: [],
