@@ -38,7 +38,7 @@ export function getPortraitBgStyle(key: SheetKey): Record<string, string> {
 export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
   pedro: { url: assetUrl("/sprites/fighters/pedro.png?v=12"), cols: 4, rows: 4, cell: 256 },
   pedro_evil: {
-    url: assetUrl("/sprites/fighters/pedro_evil.png?v=1"),
+    url: assetUrl("/sprites/fighters/pedro_evil.png?v=2"),
     cols: 4,
     rows: 4,
     cell: 256,

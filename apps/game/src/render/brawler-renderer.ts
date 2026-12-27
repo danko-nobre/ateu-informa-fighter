@@ -286,6 +286,36 @@ function drawActor(
 
   const img = assets.sprites[actor.sheetKey];
   const meta = assets.spriteMeta[actor.sheetKey];
+  if (actor.isPlayer && actor.sheetKey === "pedro_evil" && isImageReady(assets.goldenFrogAtlas)) {
+    const frogX = x - actor.facing * (size * 0.36);
+    const isMoving = actor.anim === "walk";
+    const isCroaking = actor.anim === "special" || actor.anim === "super";
+    const frogHop = isMoving ? Math.abs(Math.sin(tick * 0.34)) * 16 : 0;
+    const fCol = isMoving ? 1 : 0;
+    const fRow = isCroaking ? 1 : 0;
+    const frogSize = size * 0.42;
+    ctx.save();
+    ctx.globalAlpha = fade;
+    ctx.fillStyle = "rgba(59,32,24,0.36)";
+    ctx.beginPath();
+    ctx.ellipse(frogX, y + 2, frogSize * 0.32, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.imageSmoothingEnabled = true;
+    ctx.translate(Math.round(frogX), Math.round(y - frogHop));
+    ctx.scale(actor.facing, 1);
+    ctx.drawImage(
+      assets.goldenFrogAtlas,
+      fCol * 256,
+      fRow * 256,
+      256,
+      256,
+      -frogSize / 2,
+      -frogSize + 8,
+      frogSize,
+      frogSize,
+    );
+    ctx.restore();
+  }
   if (isImageReady(img)) {
     const frame = getBrawlerFrame(actor.anim, tick);
     const col = frame % meta.cols;

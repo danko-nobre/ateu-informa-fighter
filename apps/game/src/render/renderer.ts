@@ -25,7 +25,12 @@ import {
   drawSpeechBubbles,
   drawSuperCutin,
 } from "./hud";
-import { drawAfterimages, drawCameoLider, drawFighterSprite } from "./sprites";
+import {
+  drawAfterimages,
+  drawCameoLider,
+  drawFighterSprite,
+  drawGoldenFrogCompanion,
+} from "./sprites";
 import { drawStage, resolveStage } from "./stage";
 
 export function renderGame(
@@ -59,6 +64,12 @@ export function renderGame(
   const t1 = timings ? performance.now() : 0;
   drawAfterimages(ctx, state.afterimages, assets);
   drawJets(ctx, state.jets, assets);
+  if (
+    state.p1.playerId === "pedro_evil" &&
+    !state.projectiles.some((pr) => pr.kind === "golden_frog")
+  ) {
+    drawGoldenFrogCompanion(ctx, state.p1, state.tick, assets);
+  }
   drawFighterSprite(ctx, state.p2, state.tick, assets);
   drawFighterSprite(ctx, state.p1, state.tick, assets);
 

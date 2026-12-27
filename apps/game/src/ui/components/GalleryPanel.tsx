@@ -13,7 +13,10 @@ import { getEffectiveInputMode, type GalleryTab } from "../../app/store";
 import { ARCHETYPE_LABELS } from "../../game/frame-data";
 import { OPPONENTS, PLAYER_ROSTER } from "../../game/roster";
 import type { SheetKey } from "../../game/types";
+import { assetUrl } from "../../platform/asset-url";
 import { getPortraitBgStyle, SPRITE_META } from "../../platform/assets";
+
+const GOLDEN_FROG_URL = assetUrl("/sprites/fx/golden_frog.png?v=1");
 import {
   GALLERY_PROPS_ART,
   GALLERY_STAGES_ART,
@@ -526,6 +529,27 @@ export function GalleryPanel(props: GalleryPanelProps) {
                           }
                         >
                           <div class="relative h-full max-h-[210px] aspect-square flex items-center justify-center">
+                            <Show when={selectedFighterId() === "pedro_evil"}>
+                              <div
+                                class="absolute bottom-2 w-[42%] aspect-square pointer-events-none"
+                                style={{
+                                  left: facingLeft() ? "auto" : "-14%",
+                                  right: facingLeft() ? "-14%" : "auto",
+                                  "background-image": `url('${GOLDEN_FROG_URL}')`,
+                                  "background-size": "200% 200%",
+                                  "background-position":
+                                    selectedMotionId() === "walk"
+                                      ? "100% 0%"
+                                      : selectedMotionId() === "taunt" ||
+                                          selectedMotionId() === "special" ||
+                                          selectedMotionId() === "super"
+                                        ? "0% 100%"
+                                        : "0% 0%",
+                                  "background-repeat": "no-repeat",
+                                  transform: facingLeft() ? "scaleX(-1)" : undefined,
+                                }}
+                              />
+                            </Show>
                             <div
                               class="w-full h-full transition-transform duration-100"
                               style={{

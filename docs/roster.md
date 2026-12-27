@@ -6,6 +6,7 @@
   - 12 xingamentos sorteados no especial (`L`), cada um sincronizado com seu clipe de voz e orbe de energia, além de despedidas de vitória com voz própria e frase de vitória específica contra cada oponente.
   - Ultimate **BANIDO DA LIVE** com cut-in estilo arcade e sequência de 3 projéteis de banimento.
 - **Pedro Evil Dourado** (`pedro_evil.png` + `pedro_evil_portrait.jpg` + atlas `fx/golden_frog.png`, desbloqueável permanentemente ao zerar a Campanha Arcade na dificuldade **Hardcore**).
+  - **Companheiro ao vivo — Magnânimo Sapo Dourado:** acompanha o Pedro Evil Dourado nas lutas 1v1, na Briga de Rua e no Artbook (sentado no idle, saltitando quando anda/dá dash, coaxando no taunt/especial/vitória e saltando pela tela inteira durante o Ultimate).
   - Provocação (`T`): sorteia entre 5 provocações com áudio dedicado em `public/audio/pedro_evil/` (`clareza`, `kakakakakaka`, `financiamento`, `bruno`, `pai`).
   - Especial (`L` — **RAIO DA CLAREZA!!**): dispara o raio dourado (`clarity_bolt`) alternando 15 falas com voz própria em `public/audio/pedro_evil/`.
   - Ultimate (`Espaço` — **MAGNÂNIMO SAPO DOURADO!!**): cut-in com berro (`ahhhh.mp3`), invoca o Sapo Dourado gigante (`golden_frog`) cruzando a arena acompanhado de 2 raios da clareza.

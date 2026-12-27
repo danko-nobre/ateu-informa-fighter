@@ -1,6 +1,6 @@
 import { getFighterDrawSize, getFighterFrameIndex, getFighterSheetKey } from "../game/animation";
 import { hasPassiveShield } from "../game/combat";
-import { GROUND_Y, MAX_METER } from "../game/constants";
+import { ARENA_WIDTH, GROUND_Y, MAX_METER } from "../game/constants";
 import { getFighterMeleeSpec } from "../game/frame-data";
 import type { Afterimage, CameoLider, Fighter } from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
@@ -196,6 +196,68 @@ export function drawFighterSprite(
     ctx.stroke();
     ctx.restore();
   }
+  ctx.restore();
+}
+
+export function drawGoldenFrogCompanion(
+  ctx: CanvasRenderingContext2D,
+  fighter: Readonly<Fighter>,
+  tick: number,
+  assets: RenderAssets,
+): void {
+  if (!isImageReady(assets.goldenFrogAtlas)) return;
+  const rawX = fighter.x - fighter.facing * 68;
+  const x = Math.max(46, Math.min(ARENA_WIDTH - 46, rawX));
+  const isMoving = fighter.state === "walk" || fighter.dashTimer > 0;
+  const isCroaking =
+    fighter.state === "taunt" ||
+    fighter.state === "win" ||
+    fighter.state === "special" ||
+    fighter.state === "super";
+  const hop = isMoving
+    ? Math.abs(Math.sin(tick * 0.34)) * 20
+    : isCroaking
+      ? Math.abs(Math.sin(tick * 0.25)) * 7
+      : 0;
+  const breath = Math.sin(tick * 0.14) * 0.03;
+
+  const srcCol = isMoving ? 1 : 0;
+  const srcRow = isCroaking ? 1 : 0;
+  const cell = 256;
+  const drawSize = 96;
+  const y = GROUND_Y - hop;
+
+  ctx.save();
+  ctx.translate(Math.round(x), Math.round(GROUND_Y));
+  const shadowScale = Math.max(0.5, 1 - hop / 90);
+  ctx.fillStyle = "rgba(0,0,0,0.32)";
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 34 * shadowScale, 8 * shadowScale, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (isCroaking || fighter.meter >= MAX_METER) {
+    ctx.fillStyle = "rgba(250, 204, 21, 0.18)";
+    ctx.beginPath();
+    ctx.ellipse(0, -34 - hop, 46, 36, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.scale(fighter.facing * (1 - breath * 0.5), 1 + breath);
+  ctx.drawImage(
+    assets.goldenFrogAtlas,
+    srcCol * cell,
+    srcRow * cell,
+    cell,
+    cell,
+    -drawSize / 2,
+    -drawSize + 10,
+    drawSize,
+    drawSize,
+  );
   ctx.restore();
 }
 

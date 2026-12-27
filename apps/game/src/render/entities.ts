@@ -363,12 +363,16 @@ export function drawProjectiles(
       ctx.restore();
       drawProjectileLabel(ctx, pr.text, -38, "#fef08a", 12);
     } else if (pr.kind === "golden_frog") {
-      const hopY = -Math.abs(Math.sin(tick * 0.28)) * 22;
+      const hopY = -Math.abs(Math.sin(tick * 0.28)) * 28;
       const croakPhase = Math.floor(tick / 10) % 2 === 1;
       const srcCol = croakPhase ? 0 : 1;
       const srcRow = croakPhase ? 1 : 0;
       ctx.save();
       ctx.translate(0, hopY);
+      ctx.fillStyle = "rgba(250, 204, 21, 0.24)";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 86, 66, 0, 0, Math.PI * 2);
+      ctx.fill();
       ctx.scale(dir, 1);
       if (isImageReady(assets.goldenFrogAtlas)) {
         ctx.drawImage(
@@ -377,10 +381,10 @@ export function drawProjectiles(
           srcRow * FX_CELL,
           FX_CELL,
           FX_CELL,
-          -78,
-          -78,
-          156,
-          156,
+          -93,
+          -93,
+          186,
+          186,
         );
       } else {
         ctx.restore();
@@ -388,7 +392,7 @@ export function drawProjectiles(
         continue;
       }
       ctx.restore();
-      drawProjectileLabel(ctx, pr.text, hopY - 72, "#fde047", 15);
+      drawProjectileLabel(ctx, pr.text, hopY - 84, "#fde047", 16);
     } else if (pr.kind === "golden_coin") {
       ctx.save();
       ctx.rotate(tick * 0.16 * dir);
