@@ -6,8 +6,8 @@
   - 12 xingamentos sorteados no especial (`L`), cada um sincronizado com seu clipe de voz e orbe de energia, além de despedidas de vitória com voz própria e frase de vitória específica contra cada oponente.
   - Ultimate **BANIDO DA LIVE** com cut-in estilo arcade e sequência de 3 projéteis de banimento.
 - **Pedro Evil Dourado** (`pedro_evil.png` + `pedro_evil_portrait.jpg` + atlas `fx/golden_frog.png`, desbloqueável permanentemente ao zerar a Campanha Arcade na dificuldade **Hardcore**).
-  - Provocação (`T`): sorteia entre 5 provocações com áudio dedicado em `public/audio/pedro_evil/` (`clareza`, `risada_coringa`, `como_todo_mundo`, `financiando_mae`, `mae_bruno`).
-  - Especial (`L` — **RAIO DA CLAREZA!!**): dispara o raio dourado (`clarity_bolt`) alternando 19 falas com voz própria em `public/audio/pedro_evil/`.
+  - Provocação (`T`): sorteia entre 5 provocações com áudio dedicado em `public/audio/pedro_evil/` (`clareza`, `kakakakakaka`, `financiamento`, `bruno`, `pai`).
+  - Especial (`L` — **RAIO DA CLAREZA!!**): dispara o raio dourado (`clarity_bolt`) alternando 15 falas com voz própria em `public/audio/pedro_evil/`.
   - Ultimate (`Espaço` — **MAGNÂNIMO SAPO DOURADO!!**): cut-in com berro (`ahhhh.mp3`), invoca o Sapo Dourado gigante (`golden_frog`) cruzando a arena acompanhado de 2 raios da clareza.
   - Selecionável no card do jogador do Mapa da Campanha e no modo Briga de Rua após desbloqueado; progresso da campanha Arcade (`aif_arcade_save_v1`) e desbloqueios são salvos separadamente em `localStorage`. Ao selecionar **Modo Arcade** no carrossel de modos com save ativo, o menu oferece **Continuar Arcade** ou **Recomeçar do Zero** (com aviso de perda de progresso mantendo desbloqueios). O menu principal também inclui o **Acervo / Artbook** (`Falas`, `Músicas` e `Artes & Artbook` com visualizador animado em loop de todos os movimentos estilo Lab, além de cenários e props). Para playtest, digitar `puta` no chat abre o **Debug Menu** no lugar do chat com opção de liberar/bloquear o personagem, encher ult, curar HP, dar K.O. instantâneo e pular fases.
 

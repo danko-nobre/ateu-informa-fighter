@@ -292,7 +292,7 @@ export function GalleryPanel(props: GalleryPanelProps) {
                     ACERVO SECRETO DO PEDRO EVIL DOURADO
                   </div>
                   <p class="text-xs text-slate-400 max-w-md">
-                    Zere o Modo Arcade na dificuldade <strong>Hardcore</strong> para liberar os 24
+                    Zere o Modo Arcade na dificuldade <strong>Hardcore</strong> para liberar os 20
                     clipes de voz e artes exclusivas do Profeta da Clareza!
                   </p>
                 </div>
