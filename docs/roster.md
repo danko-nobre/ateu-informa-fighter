@@ -1,10 +1,15 @@
 # Roster, Capítulos do Modo Luta e Cenários
 
-## Jogador
+## Personagens Jogáveis
 
 - **Pedro Ivo** (`pedro.png`, spritesheet `4×4` de `256×256` por célula, `115 HP`, porte `Médio`, arquétipo `Shoto`, velocidade `4.9`).
-- 12 xingamentos sorteados no especial (`L`), cada um sincronizado com seu clipe de voz e orbe de energia, além de despedidas de vitória com voz própria e frase de vitória específica contra cada oponente.
-- Ultimate **BANIDO DA LIVE** com cut-in estilo arcade e sequência de 3 projéteis de banimento.
+  - 12 xingamentos sorteados no especial (`L`), cada um sincronizado com seu clipe de voz e orbe de energia, além de despedidas de vitória com voz própria e frase de vitória específica contra cada oponente.
+  - Ultimate **BANIDO DA LIVE** com cut-in estilo arcade e sequência de 3 projéteis de banimento.
+- **Pedro Evil Dourado** (`pedro_evil.png` + `pedro_evil_portrait.jpg` + atlas `fx/golden_frog.png`, desbloqueável permanentemente ao zerar a Campanha Arcade na dificuldade **Hardcore**).
+  - Provocação (`T`): `"TEM QUE TER CLAREZA!!"` com áudio dedicado (`audio/pedro_evil/clareza.mp3`).
+  - Especial (`L` — **RAIO DA CLAREZA!!**): dispara o raio dourado (`clarity_bolt`) alternando 4 falas com voz própria (`clareza`, `racional`, `casa_grande`, `suruba`).
+  - Ultimate (`Espaço` — **MAGNÂNIMO SAPO DOURADO!!**): cut-in com berro (`ahhhh.mp3`), invoca o Sapo Dourado gigante (`golden_frog`) cruzando a arena acompanhado de 2 raios da clareza.
+  - Selecionável no card do jogador do Mapa da Campanha e no modo Briga de Rua após desbloqueado; progresso da campanha Arcade (`aif_arcade_save_v1`) e desbloqueios são salvos separadamente em `localStorage`, com opção **Continuar Arcade** no menu Jogar e **Reiniciar** no mapa sem perder desbloqueios.
 
 ## Modo Luta (1v1) — 6 Capítulos (15 oponentes jogáveis + slots `?` Em Breve)
 
@@ -30,7 +35,7 @@ O Modo Luta unifica a Campanha Arcade e a Luta Rápida no mesmo mapa panorâmico
 
 ## Padrão de Spritesheet (`4×4`, 16 poses)
 
-Todos os 16 lutadores (Pedro Ivo + 15 oponentes) usam o spritesheet unificado `1024×1024` (`4×4` células de `256×256`, PNG com canal alfa transparente, personagem olhando para a direita `→`). Referência visual: [`spritesheet-template-4x4.png`](spritesheet-template-4x4.png).
+Todos os 17 lutadores (Pedro Ivo, Pedro Evil Dourado + 15 oponentes) usam o spritesheet unificado `1024×1024` (`4×4` células de `256×256`, PNG com canal alfa transparente, personagem olhando para a direita `→`). Referência visual: [`spritesheet-template-4x4.png`](spritesheet-template-4x4.png).
 
 - **Linha 1 (Base & Walk Cycle `[1, 2, 3, 2]`):** `#0` `idle` • `#1` passo frente • `#2` passagem • `#3` passo alternado
 - **Linha 2 (Ar & Defesa):** `#4` `jump` (pulo neutro, sem golpe) • `#5` `jump_kick` (voadora) • `#6` `block` • `#7` `crouch` / `crouch_block`
@@ -39,8 +44,8 @@ Todos os 16 lutadores (Pedro Ivo + 15 oponentes) usam o spritesheet unificado `1
 
 **Regras obrigatórias de arte e qualidade (validadas por `tests/e2e/sprites.spec.ts`):**
 
-- **Partículas, projéteis e props ficam fora do spritesheet:** efeitos extras são desenhados em `render/entities.ts`, `render/fx.ts` e nos atlases compartilhados (`sprites/fx/atlas.png`, `sprites/fx/specials.png`, `sprites/fx/props_extra.png`, `sprites/fx/powers_v2.png`).
-- **Portraits unificados (`4×4`):** todos os 16 lutadores possuem portrait quadrado `256×256` em `public/sprites/portraits.png` (`1024×1024`, estilo comic-arcade sombreado).
+- **Partículas, projéteis e props ficam fora do spritesheet:** efeitos extras são desenhados em `render/entities.ts`, `render/fx.ts` e nos atlases compartilhados (`sprites/fx/atlas.png`, `sprites/fx/specials.png`, `sprites/fx/props_extra.png`, `sprites/fx/powers_v2.png`, `sprites/fx/golden_frog.png`).
+- **Portraits unificados (`4×4` + desbloqueáveis):** os 16 lutadores base compartilham `public/sprites/portraits.png` (`1024×1024`, `256×256` por célula); Pedro Evil Dourado usa portrait dedicado `public/sprites/pedro_evil_portrait.jpg` (`256×256`).
 - **Fundo 100% transparente e sem sobras:** zero fundo branco/chroma-spill, bordas com anti-alias suave e sem fragmentos invadindo células vizinhas.
 - **Alinhamento padronizado:** poses de chão alinhadas na linha de base (`y ≈ 244px` na célula `256×256`) e poses aéreas (`#4` e `#5`) elevadas (`maxY <= 236`).
 

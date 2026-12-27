@@ -40,15 +40,20 @@ export function drawHUD(
   const opp = p2.opp;
   const p2Accent = opp?.color ?? "#ef4444";
 
+  const p1IsEvil = p1.playerId === "pedro_evil";
+  const p1Accent = p1IsEvil ? "#facc15" : "#22d3ee";
+
   ctx.save();
   traceChamferRect(ctx, 14, 12, 66, 66, 10);
-  ctx.fillStyle = "#0e7490";
+  ctx.fillStyle = p1IsEvil ? "#a16207" : "#0e7490";
   ctx.fill();
   ctx.save();
   traceChamferRect(ctx, 16, 14, 62, 62, 8);
   ctx.clip();
   ctx.imageSmoothingEnabled = true;
-  if (isImageReady(assets.portraits)) {
+  if (p1IsEvil && isImageReady(assets.pedroEvilPortrait)) {
+    ctx.drawImage(assets.pedroEvilPortrait, 16, 14, 62, 62);
+  } else if (isImageReady(assets.portraits)) {
     ctx.drawImage(assets.portraits, 0, 0, PORTRAIT_CELL, PORTRAIT_CELL, 16, 14, 62, 62);
   } else if (isImageReady(assets.pedroPortrait)) {
     ctx.drawImage(assets.pedroPortrait, 16, 14, 62, 62);
@@ -60,7 +65,7 @@ export function drawHUD(
   ctx.stroke();
 
   traceSlantedRect(ctx, 14, 64, 30, 15, 4);
-  ctx.fillStyle = "#22d3ee";
+  ctx.fillStyle = p1Accent;
   ctx.fill();
   drawBadgeText(ctx, "P1", 31, 72, 11, "#090b10");
 
@@ -113,7 +118,7 @@ export function drawHUD(
   drawBadgeText(ctx, "CPU", ARENA_WIDTH - 34, 72, 11, "#ffffff");
   ctx.restore();
 
-  drawNameplate(ctx, "PEDRO IVO", 88, 21, "left", "#22d3ee", 14);
+  drawNameplate(ctx, p1.name, 88, 21, "left", p1Accent, 14);
   drawNameplate(ctx, p2.name, ARENA_WIDTH - 88, 21, "right", p2Accent, 14);
 
   const barW = 338;
@@ -399,8 +404,8 @@ function resolveSpeechSpeaker(
 ): SpeechSpeakerInfo {
   if (bubble.target === "p1") {
     return {
-      sheetKey: "pedro",
-      name: "PEDRO IVO",
+      sheetKey: state.p1.playerId,
+      name: state.p1.name,
       accent: "#facc15",
       alignRight: false,
     };
@@ -511,6 +516,21 @@ export function drawSpeechBubbles(
         ctx.translate(portraitX + portraitSize - 2, rowY + 2);
         ctx.scale(-1, 1);
         ctx.drawImage(assets.fxAtlas, 20, 20, 216, 216, 0, 0, portraitSize - 4, portraitSize - 4);
+        ctx.restore();
+      }
+    } else if (speaker.sheetKey === "pedro_evil") {
+      if (isImageReady(assets.pedroEvilPortrait)) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        traceChamferRect(ctx, portraitX + 2, rowY + 2, portraitSize - 4, portraitSize - 4, 6);
+        ctx.clip();
+        ctx.drawImage(
+          assets.pedroEvilPortrait,
+          portraitX + 2,
+          rowY + 2,
+          portraitSize - 4,
+          portraitSize - 4,
+        );
         ctx.restore();
       }
     } else if (isImageReady(assets.portraits)) {

@@ -3,7 +3,7 @@ import type { Fighter, SheetKey } from "./types";
 const DEFAULT_DRAW_SIZE = 256;
 
 export function getFighterSheetKey(fighter: Readonly<Fighter>): SheetKey {
-  if (fighter.isPlayer || !fighter.opp) return "pedro";
+  if (fighter.isPlayer || !fighter.opp) return fighter.playerId;
   return fighter.opp.id;
 }
 

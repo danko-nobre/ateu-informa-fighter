@@ -3,7 +3,9 @@ import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
 import { BRAWLER_STAGE_COUNT } from "../../game/brawler/stages";
 import { getBrawlerStage } from "../../game/brawler/step";
+import { PLAYER_ROSTER } from "../../game/roster";
 import { assetUrl } from "../../platform/asset-url";
+import { getPortraitBgStyle } from "../../platform/assets";
 import { buildBrawlerMapNodes, buildBrawlerMapTerritories } from "../brawler-map-data";
 import type { CampaignMapAction } from "../campaign-map-types";
 import { CampaignMapOverlay } from "./CampaignMapOverlay";
@@ -87,6 +89,7 @@ export function BrawlerOverlay(props: BrawlerOverlayProps) {
       <CampaignMapOverlay
         id="brawlerMapOverlay"
         visible={isIntro()}
+        playerKey={ui().selectedPlayer}
         backdropImageUrl={NILE_BACKDROP_URL}
         badgeText="BRIGA DE RUA · VALE DO NILO"
         badgeColor="#ca8a04"
@@ -101,6 +104,37 @@ export function BrawlerOverlay(props: BrawlerOverlayProps) {
         focusedActionIndex={ui().overlayFocusIndex}
         statusLabel={`NV. ${ui().brawlerUnlocks + 1} • XP ${ui().brawlerXp}`}
         navLegend={navLegend()}
+        topRightSlot={
+          <div class="flex items-center gap-1 bg-[#090b10]/92 border border-slate-700/90 p-1">
+            <For each={PLAYER_ROSTER}>
+              {(fighter) => {
+                const locked = () => fighter.id === "pedro_evil" && !ui().evilPedroUnlocked;
+                const active = () => ui().selectedPlayer === fighter.id;
+                return (
+                  <button
+                    type="button"
+                    title={locked() ? (fighter.unlockHint ?? "") : fighter.name}
+                    onClick={() => props.controller.setSelectedPlayer(fighter.id)}
+                    class="inline-flex items-center gap-1.5 px-1.5 py-1 border text-[10px] font-display font-black uppercase tracking-wide cursor-pointer transition-colors"
+                    classList={{
+                      "bg-amber-400/20 border-amber-400 text-amber-200": active(),
+                      "bg-[#121722] border-slate-700 text-slate-300 hover:border-slate-500":
+                        !active() && !locked(),
+                      "bg-[#0b0e16] border-slate-800 text-slate-500 opacity-75": locked(),
+                    }}
+                  >
+                    <span
+                      class="w-5 h-5 border border-slate-600 shrink-0"
+                      classList={{ grayscale: locked() }}
+                      style={getPortraitBgStyle(fighter.id)}
+                    />
+                    <span>{locked() ? "🔒 EVIL" : fighter.shortName}</span>
+                  </button>
+                );
+              }}
+            </For>
+          </div>
+        }
         actions={mapActions()}
         onInspectNode={(idx) => props.controller.setMapInspectedIndex(idx)}
         onFocusAction={(idx) => props.controller.setOverlayFocusIndex(idx)}

@@ -1,7 +1,8 @@
-import { For, Match, Switch } from "solid-js";
+import { For, Match, Show, Switch } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
 import { APP_VERSION } from "../../game/constants";
+import { getChapterForOpponent, getOpponentByIndex, OPPONENTS } from "../../game/roster";
 import { assetUrl } from "../../platform/asset-url";
 import { getControlHints } from "../controls-data";
 import { ControlHintPill } from "./Keycap";
@@ -17,6 +18,18 @@ export function MenuOverlay(props: MenuOverlayProps) {
   const hints = () => getControlHints(effectiveMode());
 
   const backKey = () => (effectiveMode() === "gamepad" ? "B" : "ESC");
+  const hasArcadeSave = () => ui().arcadeHasSave && ui().arcadeSavedOppIndex > 0;
+  const savedOpp = () => getOpponentByIndex(ui().arcadeSavedOppIndex);
+  const savedChapter = () => getChapterForOpponent(savedOpp().id);
+  const savedDiffLabel = () =>
+    ui().arcadeSavedDifficulty === "hard"
+      ? "HARDCORE"
+      : ui().arcadeSavedDifficulty === "easy"
+        ? "FÁCIL"
+        : "NORMAL";
+  const fightIdx = () => (hasArcadeSave() ? 1 : 0);
+  const brawlerIdx = () => (hasArcadeSave() ? 2 : 1);
+  const backIdx = () => (hasArcadeSave() ? 3 : 2);
 
   return (
     <div
@@ -94,19 +107,41 @@ export function MenuOverlay(props: MenuOverlayProps) {
                 <span class="text-[10px] font-mono text-slate-400">1P ARCADE</span>
               </div>
 
+              <Show when={hasArcadeSave()}>
+                <button
+                  id="continueArcadeBtn"
+                  type="button"
+                  onMouseEnter={() => props.controller.setMenuFocusIndex(0)}
+                  onClick={() => props.controller.continueArcadeSave()}
+                  class="arcade-btn-frame arcade-btn-primary w-full py-1.5 sm:py-2.5 px-3 sm:px-4 justify-between text-xs sm:text-base"
+                  classList={{ "is-focused": ui().menuFocusIndex === 0 }}
+                >
+                  <span class="inline-flex items-center gap-1.5 sm:gap-2">
+                    <span class="w-3 text-[10px] sm:text-xs">
+                      {ui().menuFocusIndex === 0 ? "▶" : ""}
+                    </span>
+                    CONTINUAR ARCADE
+                  </span>
+                  <span class="text-[9px] sm:text-[10px] font-mono opacity-90">
+                    CAP.{savedChapter().number} • {ui().arcadeSavedOppIndex}/{OPPONENTS.length} •{" "}
+                    {savedDiffLabel()}
+                  </span>
+                </button>
+              </Show>
+
               <button
                 id="startArcadeBtn"
                 type="button"
-                onMouseEnter={() => props.controller.setMenuFocusIndex(0)}
+                onMouseEnter={() => props.controller.setMenuFocusIndex(fightIdx())}
                 onClick={() => props.controller.openArcadeTower(0, 0)}
                 class="arcade-btn-frame w-full py-1.5 sm:py-2.5 px-3 sm:px-4 justify-between text-xs sm:text-base"
-                classList={{ "is-focused": ui().menuFocusIndex === 0 }}
+                classList={{ "is-focused": ui().menuFocusIndex === fightIdx() }}
               >
                 <span class="inline-flex items-center gap-1.5 sm:gap-2">
                   <span class="w-3 text-[10px] sm:text-xs">
-                    {ui().menuFocusIndex === 0 ? "▶" : ""}
+                    {ui().menuFocusIndex === fightIdx() ? "▶" : ""}
                   </span>
-                  MODO LUTA (1v1)
+                  {hasArcadeSave() ? "NOVO ARCADE / MAPA (1v1)" : "MODO LUTA (1v1)"}
                 </span>
                 <span class="text-[9px] sm:text-[10px] font-mono opacity-80">ARCADE • RÁPIDA</span>
               </button>
@@ -114,14 +149,14 @@ export function MenuOverlay(props: MenuOverlayProps) {
               <button
                 id="startBrawlerBtn"
                 type="button"
-                onMouseEnter={() => props.controller.setMenuFocusIndex(1)}
+                onMouseEnter={() => props.controller.setMenuFocusIndex(brawlerIdx())}
                 onClick={() => props.controller.openBrawlerMode()}
                 class="arcade-btn-frame w-full py-1.5 sm:py-2.5 px-3 sm:px-4 justify-between text-xs sm:text-base"
-                classList={{ "is-focused": ui().menuFocusIndex === 1 }}
+                classList={{ "is-focused": ui().menuFocusIndex === brawlerIdx() }}
               >
                 <span class="inline-flex items-center gap-1.5 sm:gap-2">
                   <span class="w-3 text-[10px] sm:text-xs">
-                    {ui().menuFocusIndex === 1 ? "▶" : ""}
+                    {ui().menuFocusIndex === brawlerIdx() ? "▶" : ""}
                   </span>
                   BRIGA DE RUA — VALE DO NILO
                 </span>
@@ -130,12 +165,12 @@ export function MenuOverlay(props: MenuOverlayProps) {
 
               <button
                 type="button"
-                onMouseEnter={() => props.controller.setMenuFocusIndex(2)}
+                onMouseEnter={() => props.controller.setMenuFocusIndex(backIdx())}
                 onClick={() => props.controller.backMenu()}
                 class="arcade-btn-frame w-full py-1 sm:py-1.5 px-3 sm:px-4 justify-center gap-2 text-[11px] sm:text-xs mt-0.5"
-                classList={{ "is-focused": ui().menuFocusIndex === 2 }}
+                classList={{ "is-focused": ui().menuFocusIndex === backIdx() }}
               >
-                <span>{ui().menuFocusIndex === 2 ? "▶ " : ""}VOLTAR</span>
+                <span>{ui().menuFocusIndex === backIdx() ? "▶ " : ""}VOLTAR</span>
                 <span class="hidden sm:inline px-1 py-0.2 bg-black/50 border border-slate-600 font-mono text-[9px] text-amber-300">
                   {backKey()}
                 </span>

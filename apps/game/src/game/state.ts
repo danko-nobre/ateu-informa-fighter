@@ -9,7 +9,7 @@ import {
   PLAYER_START_X,
 } from "./constants";
 import { SIZE_CLASS_SPECS } from "./frame-data";
-import { getOpponentByIndex } from "./roster";
+import { getOpponentByIndex, getPlayerDefinition } from "./roster";
 import type {
   Difficulty,
   Fighter,
@@ -17,6 +17,7 @@ import type {
   GameState,
   HitBurstKind,
   OpponentDefinition,
+  PlayerId,
   Projectile,
   Rng,
   ScheduledAction,
@@ -29,17 +30,20 @@ export function createFighter(
   isPlayer: boolean,
   difficulty: Difficulty,
   oppData: OpponentDefinition | null = null,
+  playerId: PlayerId = "pedro",
 ): Fighter {
   const hpMult = isPlayer ? 1 : DIFFICULTY_HP_MULT[difficulty];
   const maxHp = isPlayer ? PLAYER_MAX_HP : Math.round((oppData?.hp ?? 100) * hpMult);
   const sizeClass = isPlayer ? "medium" : (oppData?.sizeClass ?? "medium");
   const archetype = isPlayer ? "shoto" : (oppData?.archetype ?? "shoto");
   const sizeSpec = SIZE_CLASS_SPECS[sizeClass];
+  const playerDef = getPlayerDefinition(playerId);
   return {
     side: isPlayer ? "p1" : "p2",
     isPlayer,
+    playerId,
     opp: oppData,
-    name: isPlayer ? "PEDRO IVO" : (oppData?.shortName ?? "OPONENTE"),
+    name: isPlayer ? playerDef.shortName : (oppData?.shortName ?? "OPONENTE"),
     x: isPlayer ? PLAYER_START_X : OPPONENT_START_X,
     y: GROUND_Y,
     vx: 0,
@@ -82,6 +86,7 @@ export function createGameState(): GameState {
   return {
     gameMode: "arcade",
     difficulty: "normal",
+    playerId: "pedro",
     stagePreference: "auto",
     selectedOppIndex: 0,
     currentOppIndex: 0,

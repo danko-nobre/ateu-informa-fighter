@@ -9,7 +9,9 @@ import {
   getOpponentByIndex,
   getOpponentIndexById,
   OPPONENTS,
+  PLAYER_ROSTER,
 } from "../../game/roster";
+import type { PlayerId } from "../../game/types";
 import { getPortraitBgStyle } from "../../platform/assets";
 import {
   ARCADE_WORLD_H,
@@ -35,6 +37,12 @@ export function TowerOverlay(props: TowerOverlayProps) {
   const effectiveMode = () => getEffectiveInputMode(ui());
 
   const [inspectedMapIdx, setInspectedMapIdx] = createSignal(0);
+  const [unlockNotice, setUnlockNotice] = createSignal(false);
+
+  function handleSelectPlayer(id: PlayerId): void {
+    const ok = props.controller.setSelectedPlayer(id);
+    setUnlockNotice(!ok);
+  }
 
   const activeOpp = createMemo(() => getOpponentByIndex(ui().currentOppIndex));
   const previousOpp = createMemo(() => getOpponentByIndex(ui().previousOppIndex));
@@ -143,6 +151,7 @@ export function TowerOverlay(props: TowerOverlayProps) {
     <CampaignMapOverlay
       id="towerOverlay"
       visible={ui().phase === "tower"}
+      playerKey={ui().selectedPlayer}
       worldWidth={ARCADE_WORLD_W}
       worldHeight={ARCADE_WORLD_H}
       defaultChapterZoom={true}
@@ -216,30 +225,91 @@ export function TowerOverlay(props: TowerOverlayProps) {
           </div>
 
           <div class="arcade-panel arcade-panel-accent p-2.5 space-y-2 shrink-0">
-            <div class="flex items-center justify-between gap-2">
+            <div class="grid grid-cols-2 gap-1.5">
+              <For each={PLAYER_ROSTER}>
+                {(fighter) => {
+                  const locked = () => fighter.id === "pedro_evil" && !ui().evilPedroUnlocked;
+                  const selected = () => ui().selectedPlayer === fighter.id;
+                  return (
+                    <button
+                      id={`selectPlayer_${fighter.id}`}
+                      type="button"
+                      title={locked() ? (fighter.unlockHint ?? "") : fighter.title}
+                      onClick={() => handleSelectPlayer(fighter.id)}
+                      class="flex items-center gap-2 p-1.5 border text-left transition-colors cursor-pointer min-w-0"
+                      classList={{
+                        "bg-amber-400/15 border-amber-400":
+                          selected() && fighter.id === "pedro_evil",
+                        "bg-cyan-400/15 border-cyan-400": selected() && fighter.id === "pedro",
+                        "bg-[#090b10] border-slate-700/90 hover:border-slate-500":
+                          !selected() && !locked(),
+                        "bg-[#090b10]/70 border-slate-800 opacity-75 hover:border-amber-500/60":
+                          locked(),
+                      }}
+                    >
+                      <div
+                        role="img"
+                        aria-label={fighter.name}
+                        class="w-8 h-8 border shrink-0 relative"
+                        classList={{
+                          "border-amber-400": selected() && fighter.id === "pedro_evil",
+                          "border-cyan-400": selected() && fighter.id === "pedro",
+                          "border-slate-600": !selected(),
+                          grayscale: locked(),
+                        }}
+                        style={getPortraitBgStyle(fighter.id)}
+                      />
+                      <div class="min-w-0 flex-1">
+                        <div
+                          class="font-display text-[10.5px] font-black uppercase leading-tight truncate"
+                          classList={{
+                            "text-amber-300": selected() && fighter.id === "pedro_evil",
+                            "text-cyan-300": selected() && fighter.id === "pedro",
+                            "text-slate-200": !selected() && !locked(),
+                            "text-slate-400": locked(),
+                          }}
+                        >
+                          {locked() ? "🔒 " : ""}
+                          {fighter.shortName}
+                        </div>
+                        <div class="text-[8.5px] font-mono text-slate-400 truncate">
+                          {locked() ? "Zere no Hardcore" : fighter.title}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                }}
+              </For>
+            </div>
+
+            <Show when={unlockNotice() && !ui().evilPedroUnlocked}>
+              <div class="text-[9.5px] font-mono font-bold text-amber-300 bg-amber-400/10 border border-amber-400/40 px-2 py-1 text-center">
+                🔒 Zere o Arcade na dificuldade Hardcore para desbloquear Pedro Evil Dourado!
+              </div>
+            </Show>
+
+            <div class="flex items-center justify-between gap-2 bg-[#090b10]/80 border border-slate-800 px-2 py-1">
               <div class="flex items-center gap-2 min-w-0">
-                <div
-                  role="img"
-                  aria-label="Pedro Ivo"
-                  class="w-9 h-9 border-2 border-amber-400 shrink-0"
-                  style={getPortraitBgStyle("pedro")}
-                />
-                <div class="min-w-0">
-                  <div class="font-display text-xs font-black uppercase text-white leading-tight">
-                    PEDRO IVO
-                  </div>
-                  <div class="text-[10px] font-mono text-amber-300">
-                    Vitórias: {ui().currentOppIndex}/{OPPONENTS.length}
-                  </div>
-                </div>
+                <span class="text-[10px] font-mono text-amber-300">
+                  Vitórias: {ui().currentOppIndex}/{OPPONENTS.length}
+                </span>
+                <Show when={ui().currentOppIndex > 0}>
+                  <button
+                    id="towerResetSaveBtn"
+                    type="button"
+                    title="Reiniciar campanha do capítulo 1 (mantém desbloqueios)"
+                    onClick={() => props.controller.resetArcadeSave()}
+                    class="px-1.5 py-0.5 text-[8.5px] font-mono font-black uppercase bg-[#171d2b] hover:bg-red-500/80 hover:text-white border border-slate-600 text-slate-300 cursor-pointer"
+                  >
+                    ↺ REINICIAR
+                  </button>
+                </Show>
               </div>
               <div class="text-right min-w-0">
-                <div class="text-[8.5px] font-mono uppercase tracking-wider text-slate-400">
-                  ALVO ATUAL
-                </div>
-                <div class="font-display text-[11px] font-black uppercase text-amber-300 truncate">
+                <span class="text-[8.5px] font-mono uppercase text-slate-400 mr-1">ALVO:</span>
+                <span class="font-display text-[10.5px] font-black uppercase text-amber-300 truncate">
                   {activeOpp().shortName}
-                </div>
+                </span>
               </div>
             </div>
 

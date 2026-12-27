@@ -8,7 +8,7 @@ import {
   SPECIAL_STARTUP_TICKS,
 } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
-import { PEDRO_RANTS } from "./roster";
+import { PEDRO_EVIL_RANTS, PEDRO_RANTS } from "./roster";
 import {
   addFloatingText,
   addSpeech,
@@ -97,6 +97,34 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
   spawnAfterimage(state, fighter);
 
   if (fighter.isPlayer) {
+    if (fighter.playerId === "pedro_evil") {
+      const rant = pickRandom(PEDRO_EVIL_RANTS, rng);
+      addSpeech(state, fighter.side, rant.text, "#111", "#facc15", 120);
+      emitSfx(state, "thunder");
+      emitVoice(state, rant.voice);
+      spawnParticles(state, rng, fighter.x + fighter.facing * 42, fighter.y - 84, "#facc15", 14, 6);
+      state.projectiles.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 56,
+        y: fighter.y - 86,
+        vx: fighter.facing * 11.4,
+        vy: 0,
+        w: 98,
+        h: 36,
+        dmg: 12,
+        text: rant.orb,
+        kind: "clarity_bolt",
+        life: 95,
+      });
+      if (rng() < 0.55) {
+        emitChat(state, "⚡👑 TEM QUE TER CLAREZA!! O PEDRO EVIL LANÇOU O RAIO OLÍMPICO!!", {
+          name: "sapo_dourado_oficial",
+          color: "#facc15",
+        });
+      }
+      return;
+    }
+
     const rant = pickRandom(PEDRO_RANTS, rng);
     addSpeech(state, fighter.side, rant.text, "#111", "#facc15");
     emitSfx(state, "special");

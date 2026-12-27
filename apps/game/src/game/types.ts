@@ -32,7 +32,9 @@ export interface ArcadeChapter {
   readonly opponentIds: readonly OpponentId[];
 }
 
-export type SheetKey = "pedro" | OpponentId;
+export type PlayerId = "pedro" | "pedro_evil";
+
+export type SheetKey = PlayerId | OpponentId;
 
 export type StageId = "olavismo" | "nile" | "esquerdismo" | "covardismo" | "kremlin" | "training";
 export type StagePreference = "auto" | StageId;
@@ -124,6 +126,8 @@ export type ProjectileKind =
   | "fishing_hook"
   | "mate_splash"
   | "backstab_knife"
+  | "clarity_bolt"
+  | "golden_frog"
   | SpecialType;
 
 export type SfxId =
@@ -172,7 +176,12 @@ export type VoiceId =
   | "pedro_beijo_alegre"
   | "pedro_beijo_entediado"
   | "pedro_taunt"
-  | "pedro_banido";
+  | "pedro_banido"
+  | "pedro_dourado_ahhhh"
+  | "pedro_dourado_casa_grande"
+  | "pedro_dourado_clareza"
+  | "pedro_dourado_racional"
+  | "pedro_suruba";
 
 export type Rng = () => number;
 
@@ -214,6 +223,17 @@ export interface OpponentDefinition {
   readonly pedroWinQuote: string;
 }
 
+export interface PlayerDefinition {
+  readonly id: PlayerId;
+  readonly name: string;
+  readonly shortName: string;
+  readonly title: string;
+  readonly color: string;
+  readonly specialName: string;
+  readonly ultimateName: string;
+  readonly unlockHint: string | null;
+}
+
 export interface PedroRant {
   readonly text: string;
   readonly voice: VoiceId;
@@ -223,6 +243,7 @@ export interface PedroRant {
 export interface Fighter {
   readonly side: FighterSide;
   readonly isPlayer: boolean;
+  readonly playerId: PlayerId;
   readonly opp: OpponentDefinition | null;
   readonly name: string;
   x: number;
@@ -377,6 +398,7 @@ export interface CameoLider {
 
 export type SuperCutinPayload =
   | { kind: "pedro_ban" }
+  | { kind: "pedro_evil_frog" }
   | { kind: "tijolo_cockatoo" }
   | { kind: "chimarrao_super" }
   | { kind: "f50_barrage" }
@@ -514,6 +536,7 @@ export interface MatchResultSummary {
   speaker: string;
   quote: string;
   canAdvanceTower: boolean;
+  unlockedEvilPedro?: boolean;
 }
 
 export type GameEvent =
@@ -526,6 +549,7 @@ export type GameEvent =
 export interface GameState {
   gameMode: GameMode;
   difficulty: Difficulty;
+  playerId: PlayerId;
   stagePreference: StagePreference;
   selectedOppIndex: number;
   currentOppIndex: number;

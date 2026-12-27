@@ -1,6 +1,6 @@
 import { ARENA_WIDTH } from "../constants";
-import { PEDRO_RANTS } from "../roster";
-import type { ActionType, DirectionalInput, GameEvent, OpponentId, Rng } from "../types";
+import { PEDRO_EVIL_RANTS, PEDRO_RANTS } from "../roster";
+import type { ActionType, DirectionalInput, GameEvent, OpponentId, PlayerId, Rng } from "../types";
 import {
   BRAWLER_ENEMIES,
   BRAWLER_LANE_BOTTOM,
@@ -47,10 +47,14 @@ function computeStats(perks: readonly BrawlerPerkId[]) {
   return { maxHp, meleeMult, specialMult, cooldownMult };
 }
 
-function createPlayer(x: number, perks: readonly BrawlerPerkId[]): BrawlerPlayer {
+function createPlayer(
+  x: number,
+  perks: readonly BrawlerPerkId[],
+  playerId: PlayerId = "pedro",
+): BrawlerPlayer {
   const s = computeStats(perks);
   return {
-    id: "pedro",
+    id: playerId,
     x,
     y: 445,
     z: 0,
@@ -180,6 +184,7 @@ export function getBrawlerStage(stageIndex: number): BrawlerStageDef {
 export function createBrawlerState(): BrawlerState {
   return {
     phase: "intro",
+    playerId: "pedro",
     stageIndex: 0,
     previousStageIndex: 0,
     unlocks: 0,
@@ -238,7 +243,7 @@ export function startBrawlerCampaign(state: BrawlerState, rng: Rng): void {
   state.particles = [];
   state.afterimages = [];
   state.floaters = [];
-  state.player = createPlayer(145, []);
+  state.player = createPlayer(145, [], state.playerId);
   launchBrawlerWave(state, 0, true, rng);
 }
 
@@ -259,7 +264,7 @@ export function restoreBrawlerCheckpoint(
   state.floaters = [];
   state.enemies = [];
   const base = state.stageIndex * BRAWLER_ZONE_WIDTH;
-  state.player = createPlayer(base + 145, state.perks);
+  state.player = createPlayer(base + 145, state.perks, state.playerId);
   state.cameraX = clamp(base, 0, BRAWLER_WORLD_WIDTH - ARENA_WIDTH);
   state.phase = "intro";
 }
@@ -277,7 +282,7 @@ export function launchBrawlerWave(
   const base = stage.index * BRAWLER_ZONE_WIDTH;
 
   if (resetPlayer) {
-    state.player = createPlayer(base + 145, state.perks);
+    state.player = createPlayer(base + 145, state.perks, state.playerId);
     state.cameraX = clamp(base, 0, BRAWLER_WORLD_WIDTH - ARENA_WIDTH);
   } else {
     state.player.x = clamp(state.player.x, base + 75, base + 275);
@@ -437,12 +442,13 @@ export function triggerBrawlerAction(state: BrawlerState, action: ActionType, rn
     };
     p.anim = "special";
     spawnAfterimage(state);
-    const rant = PEDRO_RANTS[Math.floor(rng() * PEDRO_RANTS.length)] ?? PEDRO_RANTS[0];
+    const pool = p.id === "pedro_evil" ? PEDRO_EVIL_RANTS : PEDRO_RANTS;
+    const rant = pool[Math.floor(rng() * pool.length)] ?? pool[0];
     if (rant) {
-      setBanner(state, `Pedro Ivo: ${rant.text}`, 125);
+      setBanner(state, `${p.id === "pedro_evil" ? "Pedro Evil" : "Pedro Ivo"}: ${rant.text}`, 125);
       pushEvent(state, { type: "voice", id: rant.voice });
     }
-    pushEvent(state, { type: "sfx", id: "special" });
+    pushEvent(state, { type: "sfx", id: p.id === "pedro_evil" ? "thunder" : "special" });
     return true;
   }
 
@@ -473,9 +479,15 @@ export function triggerBrawlerAction(state: BrawlerState, action: ActionType, rn
     };
     p.anim = "super";
     spawnAfterimage(state);
-    setBanner(state, "Pedro Ivo: BAN HAMMER DA LIVE!!", 130);
-    pushEvent(state, { type: "sfx", id: "superFlash" });
-    pushEvent(state, { type: "voice", id: "pedro_banido" });
+    if (p.id === "pedro_evil") {
+      setBanner(state, "Pedro Evil: RAIO DA CLAREZA!!", 130);
+      pushEvent(state, { type: "sfx", id: "thunder" });
+      pushEvent(state, { type: "voice", id: "pedro_dourado_clareza" });
+    } else {
+      setBanner(state, "Pedro Ivo: BAN HAMMER DA LIVE!!", 130);
+      pushEvent(state, { type: "sfx", id: "superFlash" });
+      pushEvent(state, { type: "voice", id: "pedro_banido" });
+    }
     return true;
   }
 
@@ -506,9 +518,15 @@ export function triggerBrawlerAction(state: BrawlerState, action: ActionType, rn
     };
     p.anim = "super";
     spawnAfterimage(state);
-    setBanner(state, "Pedro Ivo: CALMA É O CARALHO!! NINGUÉM VAI PAUTAR ESSE CANAL!!", 190);
-    pushEvent(state, { type: "sfx", id: "hyperCutin" });
-    pushEvent(state, { type: "voice", id: "pedro_calma" });
+    if (p.id === "pedro_evil") {
+      setBanner(state, "Pedro Evil: TEM QUE TER CLAREZA!! O MAGNÂNIMO SAPO DOURADO!!", 190);
+      pushEvent(state, { type: "sfx", id: "hyperCutin" });
+      pushEvent(state, { type: "voice", id: "pedro_dourado_ahhhh" });
+    } else {
+      setBanner(state, "Pedro Ivo: CALMA É O CARALHO!! NINGUÉM VAI PAUTAR ESSE CANAL!!", 190);
+      pushEvent(state, { type: "sfx", id: "hyperCutin" });
+      pushEvent(state, { type: "voice", id: "pedro_calma" });
+    }
     return true;
   }
 

@@ -1,3 +1,4 @@
+import { Show } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
 import { getOpponentByIndex } from "../../game/roster";
@@ -13,7 +14,7 @@ export function ResultOverlay(props: ResultOverlayProps) {
   const result = () => ui().lastResult;
   const canAdvance = () => Boolean(result()?.canAdvanceTower);
   const portraitKey = (): SheetKey =>
-    result()?.playerWon ? "pedro" : getOpponentByIndex(ui().currentOppIndex).id;
+    result()?.playerWon ? ui().selectedPlayer : getOpponentByIndex(ui().currentOppIndex).id;
   const effectiveMode = () => getEffectiveInputMode(ui());
 
   const rematchIdx = () => (canAdvance() ? 1 : 0);
@@ -50,6 +51,18 @@ export function ResultOverlay(props: ResultOverlayProps) {
             {result()?.title ?? ""}
           </h2>
         </div>
+
+        <Show when={result()?.unlockedEvilPedro}>
+          <div class="bg-amber-400/15 border-2 border-amber-400 px-3 py-2 text-center space-y-0.5">
+            <div class="font-display text-xs sm:text-sm font-black uppercase tracking-wider text-amber-300">
+              👑 DESBLOQUEADO: PEDRO EVIL DOURADO!!
+            </div>
+            <div class="text-[11px] text-amber-100/90">
+              Agora você pode jogar como Pedro Evil &amp; o Magnânimo Sapo Dourado no Mapa e na
+              Briga de Rua!
+            </div>
+          </div>
+        </Show>
 
         <div class="flex items-center gap-3 bg-[#090b10] border border-slate-700 border-l-4 border-l-amber-400 p-3 text-left">
           <div

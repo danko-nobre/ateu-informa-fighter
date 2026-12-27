@@ -1,4 +1,4 @@
-import type { GameEvent, OpponentId, SheetKey } from "../types";
+import type { GameEvent, OpponentId, PlayerId, SheetKey } from "../types";
 
 export type BrawlerPhase = "intro" | "fight" | "perk" | "travel" | "won" | "lost";
 
@@ -74,7 +74,7 @@ export interface BrawlerPlayerAction {
 }
 
 export interface BrawlerPlayer {
-  readonly id: SheetKey;
+  id: PlayerId;
   x: number;
   y: number;
   z: number;
@@ -174,6 +174,7 @@ export interface BrawlerAfterimage {
 
 export interface BrawlerState {
   phase: BrawlerPhase;
+  playerId: PlayerId;
   stageIndex: number;
   previousStageIndex: number;
   unlocks: number;

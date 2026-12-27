@@ -235,8 +235,20 @@ export function triggerBasicAction(
 
   if (fighter.isPlayer) {
     fighter.tauntMeterPending = 15;
-    emitVoice(state, "pedro_taunt");
-    addSpeech(state, fighter.side, "SUA MÃE AQUELA VAGABUNDA DO CARALHO!", "#111", "#fde047", 105);
+    if (fighter.playerId === "pedro_evil") {
+      emitVoice(state, "pedro_dourado_clareza");
+      addSpeech(state, fighter.side, "TEM QUE TER CLAREZA!!", "#111", "#facc15", 105);
+    } else {
+      emitVoice(state, "pedro_taunt");
+      addSpeech(
+        state,
+        fighter.side,
+        "SUA MÃE AQUELA VAGABUNDA DO CARALHO!",
+        "#111",
+        "#fde047",
+        105,
+      );
+    }
     return;
   }
 

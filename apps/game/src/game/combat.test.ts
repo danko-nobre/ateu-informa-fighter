@@ -10,7 +10,7 @@ import {
   SUPER_CLASH_REFUND_METER,
 } from "./constants";
 import { getFighterMeleeSpec, SIZE_CLASS_SPECS } from "./frame-data";
-import { startMatch } from "./match";
+import { finishMatch, startMatch } from "./match";
 import { startDash } from "./physics";
 import { ARCADE_CHAPTERS, getOpponentIndexById, OPPONENTS } from "./roster";
 import { createGameState } from "./state";
@@ -724,5 +724,51 @@ describe("combat rules", () => {
     }
     expect(state.tick).toBe(10);
     expect(state.p1.x).toBeGreaterThan(startX);
+  });
+
+  it("executes Pedro Evil Dourado kit (clarity_bolt, golden_frog, voices) and unlocks on Hardcore final clear", () => {
+    const state = createGameState();
+    state.playerId = "pedro_evil";
+    startMatch(state, "quick", 0);
+    state.phase = "fight";
+    state.p1.state = "idle";
+    state.p2.state = "idle";
+    state.p1.tauntCooldown = 0;
+    state.events.length = 0;
+
+    triggerAction(state, state.p1, "taunt", NEUTRAL_INPUT, FIXED_RNG);
+    expect(
+      state.events.some((ev) => ev.type === "voice" && ev.id === "pedro_dourado_clareza"),
+    ).toBe(true);
+
+    state.p1.state = "idle";
+    state.events.length = 0;
+    triggerAction(state, state.p1, "special", NEUTRAL_INPUT, () => 0.9);
+    expect(state.projectiles.some((pr) => pr.kind === "clarity_bolt")).toBe(true);
+    expect(state.events.some((ev) => ev.type === "voice" && ev.id === "pedro_suruba")).toBe(true);
+
+    state.projectiles.length = 0;
+    state.p1.state = "idle";
+    state.p1.meter = MAX_METER;
+    state.events.length = 0;
+    triggerAction(state, state.p1, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.superCutin?.payload.kind).toBe("pedro_evil_frog");
+    expect(state.events.some((ev) => ev.type === "voice" && ev.id === "pedro_dourado_ahhhh")).toBe(
+      true,
+    );
+    for (let i = 0; i < 65; i++) stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.projectiles.some((pr) => pr.kind === "golden_frog")).toBe(true);
+
+    const normalClear = createGameState();
+    normalClear.difficulty = "normal";
+    startMatch(normalClear, "arcade", OPPONENTS.length - 1);
+    finishMatch(normalClear, true);
+    expect(normalClear.lastResult?.unlockedEvilPedro).toBe(false);
+
+    const hardClear = createGameState();
+    hardClear.difficulty = "hard";
+    startMatch(hardClear, "arcade", OPPONENTS.length - 1);
+    finishMatch(hardClear, true);
+    expect(hardClear.lastResult?.unlockedEvilPedro).toBe(true);
   });
 });

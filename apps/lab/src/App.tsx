@@ -69,7 +69,8 @@ export function App() {
 
   const baseFighter = createMemo<Fighter>(() => {
     const entry = charEntry();
-    const fighter = createFighter(entry?.isPlayer ?? true, "normal", entry?.opp ?? null);
+    const playerId = entry?.id === "pedro_evil" ? "pedro_evil" : "pedro";
+    const fighter = createFighter(entry?.isPlayer ?? true, "normal", entry?.opp ?? null, playerId);
     fighter.x = ARENA_WIDTH / 2;
     return fighter;
   });

@@ -505,15 +505,18 @@ function drawHud(
   const boss = state.enemies.find((e) => e.boss && e.hp > 0);
   const aliveCount = state.enemies.filter((e) => e.hp > 0).length;
 
+  const isEvil = p.id === "pedro_evil";
   ctx.save();
   traceChamferRect(ctx, 14, 12, 62, 62, 9);
-  ctx.fillStyle = "#0e7490";
+  ctx.fillStyle = isEvil ? "#a16207" : "#0e7490";
   ctx.fill();
   ctx.save();
   traceChamferRect(ctx, 16, 14, 58, 58, 7);
   ctx.clip();
   ctx.imageSmoothingEnabled = true;
-  if (isImageReady(assets.portraits)) {
+  if (isEvil && isImageReady(assets.pedroEvilPortrait)) {
+    ctx.drawImage(assets.pedroEvilPortrait, 16, 14, 58, 58);
+  } else if (isImageReady(assets.portraits)) {
     ctx.drawImage(assets.portraits, 0, 0, PORTRAIT_CELL, PORTRAIT_CELL, 16, 14, 58, 58);
   } else if (isImageReady(assets.pedroPortrait)) {
     ctx.drawImage(assets.pedroPortrait, 16, 14, 58, 58);
@@ -529,7 +532,15 @@ function drawHud(
   ctx.fill();
   drawBadgeText(ctx, `NV.${state.unlocks + 1}`, 37, 68, 11, "#090b10");
 
-  drawNameplate(ctx, `PEDRO IVO  ${Math.ceil(p.hp)}/${p.maxHp}`, 84, 21, "left", "#22d3ee", 13);
+  drawNameplate(
+    ctx,
+    `${isEvil ? "PEDRO EVIL" : "PEDRO IVO"}  ${Math.ceil(p.hp)}/${p.maxHp}`,
+    84,
+    21,
+    "left",
+    isEvil ? "#facc15" : "#22d3ee",
+    13,
+  );
   drawArcadeLifeBar(ctx, {
     x: 84,
     y: 34,

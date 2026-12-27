@@ -8,6 +8,7 @@ import type {
   GamePhase,
   InputDeviceMode,
   MatchResultSummary,
+  PlayerId,
   StagePreference,
 } from "../game/types";
 import type { AudioSettings, ControlPreference } from "../platform/settings";
@@ -31,6 +32,11 @@ export interface UiStoreState {
   selectedOppIndex: number;
   currentOppIndex: number;
   previousOppIndex: number;
+  selectedPlayer: PlayerId;
+  evilPedroUnlocked: boolean;
+  arcadeHasSave: boolean;
+  arcadeSavedOppIndex: number;
+  arcadeSavedDifficulty: Difficulty;
   difficulty: Difficulty;
   stagePreference: StagePreference;
   muted: boolean;
@@ -80,6 +86,13 @@ export function createUiStore(
   initialAudio: Readonly<AudioSettings>,
   initialControlPreference: ControlPreference,
   initialKeycastEnabled: boolean,
+  initialArcade: {
+    readonly difficulty: Difficulty;
+    readonly selectedPlayer: PlayerId;
+    readonly evilPedroUnlocked: boolean;
+    readonly hasActiveRun: boolean;
+    readonly savedOppIndex: number;
+  },
 ) {
   let nextMessageId = 1;
 
@@ -95,9 +108,14 @@ export function createUiStore(
     overlayFocusIndex: 0,
     mapInspectedIndex: 0,
     selectedOppIndex: 0,
-    currentOppIndex: 0,
-    previousOppIndex: 0,
-    difficulty: "normal",
+    currentOppIndex: initialArcade.hasActiveRun ? initialArcade.savedOppIndex : 0,
+    previousOppIndex: initialArcade.hasActiveRun ? initialArcade.savedOppIndex : 0,
+    selectedPlayer: initialArcade.selectedPlayer,
+    evilPedroUnlocked: initialArcade.evilPedroUnlocked,
+    arcadeHasSave: initialArcade.hasActiveRun,
+    arcadeSavedOppIndex: initialArcade.savedOppIndex,
+    arcadeSavedDifficulty: initialArcade.difficulty,
+    difficulty: initialArcade.difficulty,
     stagePreference: "auto",
     muted: false,
     audio: { ...initialAudio },

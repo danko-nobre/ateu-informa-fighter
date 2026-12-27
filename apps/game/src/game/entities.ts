@@ -21,6 +21,7 @@ import type { DirectionalInput, GameState, ProjectileKind, Rng } from "./types";
 
 const HEAVY_PROJECTILE_KINDS: readonly ProjectileKind[] = [
   "ban",
+  "golden_frog",
   "missile",
   "sectario",
   "ice",
@@ -42,7 +43,15 @@ export function updateScheduledTasks(state: GameState, rng: Rng): void {
     switch (action.kind) {
       case "pedro_intro_reply":
         if (state.phase === "fight" || state.phase === "intro") {
-          addSpeech(state, "p1", "LÁ VEM ESSE MOLEQUE DE NOVO!", "#111", "#facc15");
+          addSpeech(
+            state,
+            "p1",
+            state.p1.playerId === "pedro_evil"
+              ? "SUA MÃE TÁ SABENDO DISSO? TEM QUE TER CLAREZA!!"
+              : "LÁ VEM ESSE MOLEQUE DE NOVO!",
+            "#111",
+            "#facc15",
+          );
         }
         break;
       case "stalin_vargas_shockwave": {

@@ -32,6 +32,7 @@ export interface SequencePreset {
 
 export const LAB_CHARACTERS: readonly LabCharacterEntry[] = [
   { id: "pedro", label: "PEDRO IVO", isPlayer: true, opp: null },
+  { id: "pedro_evil", label: "PEDRO EVIL", isPlayer: true, opp: null },
   ...OPPONENTS.map((opp) => ({
     id: opp.id as SheetKey,
     label: opp.shortName,

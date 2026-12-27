@@ -33,9 +33,16 @@ import type {
   GameMode,
   GameState,
   InputDeviceMode,
+  PlayerId,
   Rng,
   StagePreference,
 } from "../game/types";
+import {
+  clearArcadeRun,
+  loadArcadeSave,
+  saveArcadeSave,
+  type ArcadeSaveData,
+} from "../platform/arcade-save";
 import { createAssetStore } from "../platform/assets";
 import { createAudioSystem, type AudioSystem } from "../platform/audio/index";
 import { musicTrackForOpponent } from "../platform/audio/music";
@@ -112,6 +119,9 @@ export interface GameController {
   backMenu(): void;
   selectOpponent(index: number): void;
   setDifficulty(difficulty: Difficulty): void;
+  setSelectedPlayer(playerId: PlayerId): boolean;
+  continueArcadeSave(): void;
+  resetArcadeSave(): void;
   setStagePreference(stage: StagePreference): void;
   openArcadeTower(stageIdx: number, fromIdx?: number): void;
   openBrawlerMode(): void;
@@ -164,6 +174,11 @@ export function createGameController(): GameController {
   const state = createGameState();
   const brawler = createBrawlerState();
   const persisted = loadPersistedSettings();
+  let arcadeSave: ArcadeSaveData = loadArcadeSave();
+  state.difficulty = arcadeSave.difficulty;
+  state.playerId = arcadeSave.selectedPlayer;
+  brawler.playerId = arcadeSave.selectedPlayer;
+  brawler.player.id = arcadeSave.selectedPlayer;
   const keycastLog = createKeycastLog();
 
   function persistCurrent(): void {
@@ -172,6 +187,20 @@ export function createGameController(): GameController {
       controlPreference: uiStore.ui.controlPreference,
       keycastEnabled: uiStore.ui.keycastEnabled,
     });
+  }
+
+  function applyArcadeSave(next: ArcadeSaveData): void {
+    arcadeSave = next;
+    saveArcadeSave(next);
+    uiStore.setUi("evilPedroUnlocked", next.evilPedroUnlocked);
+    uiStore.setUi("selectedPlayer", next.selectedPlayer);
+    uiStore.setUi("arcadeHasSave", next.hasActiveRun);
+    uiStore.setUi("arcadeSavedOppIndex", next.currentOppIndex);
+    uiStore.setUi("arcadeSavedDifficulty", next.difficulty);
+  }
+
+  function hasActiveArcadeSave(): boolean {
+    return uiStore.ui.arcadeHasSave && uiStore.ui.arcadeSavedOppIndex > 0;
   }
 
   const audio = createAudioSystem(persisted.audio, () => {
@@ -196,6 +225,13 @@ export function createGameController(): GameController {
     audio.getSettings(),
     persisted.controlPreference,
     persisted.keycastEnabled,
+    {
+      difficulty: arcadeSave.difficulty,
+      selectedPlayer: arcadeSave.selectedPlayer,
+      evilPedroUnlocked: arcadeSave.evilPedroUnlocked,
+      hasActiveRun: arcadeSave.hasActiveRun,
+      savedOppIndex: arcadeSave.currentOppIndex,
+    },
   );
 
   const keyboardInput: DirectionalInput = { left: false, right: false, up: false, down: false };
@@ -310,6 +346,35 @@ export function createGameController(): GameController {
           break;
         case "match_result":
           uiStore.setUi("lastResult", ev.result);
+          if (ev.result.playerWon && state.gameMode === "arcade") {
+            const newlyUnlocked = Boolean(
+              ev.result.unlockedEvilPedro && !arcadeSave.evilPedroUnlocked,
+            );
+            const nextUnlocked = arcadeSave.evilPedroUnlocked || newlyUnlocked;
+            if (ev.result.canAdvanceTower) {
+              applyArcadeSave({
+                ...arcadeSave,
+                currentOppIndex: Math.min(OPPONENTS.length - 1, state.currentOppIndex + 1),
+                difficulty: state.difficulty,
+                hasActiveRun: true,
+                evilPedroUnlocked: nextUnlocked,
+              });
+            } else {
+              applyArcadeSave({
+                ...arcadeSave,
+                currentOppIndex: 0,
+                difficulty: state.difficulty,
+                hasActiveRun: false,
+                evilPedroUnlocked: nextUnlocked,
+              });
+            }
+            if (newlyUnlocked) {
+              pushSystemChat(
+                "👑 DESBLOQUEADO: PEDRO EVIL DOURADO!! SELECIONE ELE NO MAPA E MANDE CLAREZA!!",
+                { name: "SISTEMA", color: "#facc15" },
+              );
+            }
+          }
           break;
       }
     }
@@ -452,8 +517,9 @@ export function createGameController(): GameController {
     }
 
     if (screen === "play") {
+      const count = hasActiveArcadeSave() ? 4 : 3;
       if (dy !== 0) {
-        const next = (uiStore.ui.menuFocusIndex + dy + 3) % 3;
+        const next = (uiStore.ui.menuFocusIndex + dy + count) % count;
         uiStore.setUi("menuFocusIndex", next);
       }
       return;
@@ -497,9 +563,16 @@ export function createGameController(): GameController {
     }
 
     if (screen === "play") {
-      if (idx === 0) openArcadeTower(0, 0);
-      else if (idx === 1) openBrawlerMode();
-      else setMenuScreen("root");
+      if (hasActiveArcadeSave()) {
+        if (idx === 0) continueArcadeSave();
+        else if (idx === 1) openArcadeTower(0, 0);
+        else if (idx === 2) openBrawlerMode();
+        else setMenuScreen("root");
+      } else {
+        if (idx === 0) openArcadeTower(0, 0);
+        else if (idx === 1) openBrawlerMode();
+        else setMenuScreen("root");
+      }
       return;
     }
 
@@ -708,6 +781,40 @@ export function createGameController(): GameController {
   function setDifficulty(difficulty: Difficulty): void {
     state.difficulty = difficulty;
     uiStore.setUi("difficulty", difficulty);
+    applyArcadeSave({ ...arcadeSave, difficulty });
+  }
+
+  function setSelectedPlayer(playerId: PlayerId): boolean {
+    if (playerId === "pedro_evil" && !arcadeSave.evilPedroUnlocked) {
+      audio.playSfx("block");
+      return false;
+    }
+    state.playerId = playerId;
+    brawler.playerId = playerId;
+    brawler.player.id = playerId;
+    applyArcadeSave({ ...arcadeSave, selectedPlayer: playerId });
+    if (playerId === "pedro_evil") {
+      audio.playVoice("pedro_dourado_clareza");
+    } else {
+      audio.playSfx("towerStep");
+    }
+    return true;
+  }
+
+  function continueArcadeSave(): void {
+    if (!arcadeSave.hasActiveRun || arcadeSave.currentOppIndex <= 0) {
+      openArcadeTower(0, 0);
+      return;
+    }
+    state.difficulty = arcadeSave.difficulty;
+    uiStore.setUi("difficulty", arcadeSave.difficulty);
+    openArcadeTower(arcadeSave.currentOppIndex, arcadeSave.currentOppIndex);
+  }
+
+  function resetArcadeSave(): void {
+    const cleared = clearArcadeRun(arcadeSave);
+    applyArcadeSave(cleared);
+    openArcadeTower(0, 0);
   }
 
   function setStagePreference(stage: StagePreference): void {
@@ -797,6 +904,14 @@ export function createGameController(): GameController {
     uiStore.setUi("paused", false);
     uiStore.setUi("pauseScreen", "root");
     clearDirectionalInputs();
+    if (mode === "arcade" && oppIdx > 0) {
+      applyArcadeSave({
+        ...arcadeSave,
+        currentOppIndex: oppIdx,
+        difficulty: state.difficulty,
+        hasActiveRun: true,
+      });
+    }
     startMatch(state, mode, oppIdx);
     flushEvents();
   }
@@ -990,6 +1105,9 @@ export function createGameController(): GameController {
     backMenu,
     selectOpponent,
     setDifficulty,
+    setSelectedPlayer,
+    continueArcadeSave,
+    resetArcadeSave,
     setStagePreference,
     openArcadeTower,
     openBrawlerMode,

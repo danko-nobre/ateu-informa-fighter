@@ -1,4 +1,43 @@
-import type { ArcadeChapter, ChatAuthor, OpponentDefinition, OpponentId, PedroRant } from "./types";
+import type {
+  ArcadeChapter,
+  ChatAuthor,
+  OpponentDefinition,
+  OpponentId,
+  PedroRant,
+  PlayerDefinition,
+  PlayerId,
+} from "./types";
+
+export const PLAYER_ROSTER: readonly PlayerDefinition[] = [
+  {
+    id: "pedro",
+    name: "PEDRO IVO",
+    shortName: "PEDRO IVO",
+    title: "Ateu Informa",
+    color: "#22d3ee",
+    specialName: "XINGAR",
+    ultimateName: "BAN HAMMER!!",
+    unlockHint: null,
+  },
+  {
+    id: "pedro_evil",
+    name: "PEDRO EVIL DOURADO",
+    shortName: "PEDRO EVIL",
+    title: "O Profeta da Clareza",
+    color: "#facc15",
+    specialName: "RAIO DA CLAREZA!!",
+    ultimateName: "MAGNÂNIMO SAPO DOURADO!!",
+    unlockHint: "Zere o Arcade no Hardcore para desbloquear",
+  },
+];
+
+export function getPlayerDefinition(id: PlayerId): PlayerDefinition {
+  const found = PLAYER_ROSTER.find((p) => p.id === id) ?? PLAYER_ROSTER[0];
+  if (!found) {
+    throw new RangeError(`Player not found: ${id}`);
+  }
+  return found;
+}
 
 export const OPPONENTS: readonly OpponentDefinition[] = [
   {
@@ -496,6 +535,25 @@ export const PEDRO_RANTS: readonly PedroRant[] = [
   },
   { text: "CÍNICO DO CARALHO!!!", voice: "pedro_cinico", orb: "CÍNICO DO CARALHO!" },
   { text: "CADELA DE YOUTUBER!", voice: "pedro_cadela", orb: "CADELA DE YOUTUBER!" },
+];
+
+export const PEDRO_EVIL_RANTS: readonly PedroRant[] = [
+  { text: "TEM QUE TER CLAREZA!!", voice: "pedro_dourado_clareza", orb: "TEM QUE TER CLAREZA!" },
+  {
+    text: "COMO ISSO PODE SER RACIONAL, PORRA?!",
+    voice: "pedro_dourado_racional",
+    orb: "RACIONAL, PORRA?!",
+  },
+  {
+    text: "E SE EU QUISER TER UMA CASA GRANDE COM UM ESCRITÓRIO PRA EU TRANSAR?!",
+    voice: "pedro_dourado_casa_grande",
+    orb: "CASA GRANDE!",
+  },
+  {
+    text: "AÍ VOCÊ VAI PRA SURUBA E FALA 'AH QUE ABSURDO O CARA TÁ COMENDO MAIS DO QUE EU'... QUE COISA INACREDITÁVEL!!",
+    voice: "pedro_suruba",
+    orb: "INACREDITÁVEL!!",
+  },
 ];
 
 export const ALLY_CHAT_NICKS: readonly ChatAuthor[] = [

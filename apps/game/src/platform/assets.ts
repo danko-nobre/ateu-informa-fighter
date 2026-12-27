@@ -10,9 +10,18 @@ import {
 import { assetUrl } from "./asset-url";
 
 export const PEDRO_PORTRAIT_URL = assetUrl("/sprites/pedro_portrait.jpg?v=2");
+const PEDRO_EVIL_PORTRAIT_URL = assetUrl("/sprites/pedro_evil_portrait.jpg?v=1");
 const PORTRAITS_URL = assetUrl("/sprites/portraits.png?v=6");
 
 export function getPortraitBgStyle(key: SheetKey): Record<string, string> {
+  if (key === "pedro_evil") {
+    return {
+      "background-image": `url('${PEDRO_EVIL_PORTRAIT_URL}')`,
+      "background-size": "cover",
+      "background-position": "center",
+      "background-repeat": "no-repeat",
+    };
+  }
   const idx = PORTRAIT_INDEX[key];
   const col = idx % PORTRAIT_COLS;
   const row = Math.floor(idx / PORTRAIT_COLS);
@@ -28,6 +37,12 @@ export function getPortraitBgStyle(key: SheetKey): Record<string, string> {
 
 export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
   pedro: { url: assetUrl("/sprites/fighters/pedro.png?v=12"), cols: 4, rows: 4, cell: 256 },
+  pedro_evil: {
+    url: assetUrl("/sprites/fighters/pedro_evil.png?v=1"),
+    cols: 4,
+    rows: 4,
+    cell: 256,
+  },
   tijolo: { url: assetUrl("/sprites/fighters/tijolo.png?v=11"), cols: 4, rows: 4, cell: 256 },
   chimarrao: { url: assetUrl("/sprites/fighters/chimarrao.png?v=1"), cols: 4, rows: 4, cell: 256 },
   f50: { url: assetUrl("/sprites/fighters/f50.png?v=11"), cols: 4, rows: 4, cell: 256 },
@@ -109,6 +124,7 @@ function loadImage(src: string): HTMLImageElement {
 export function createAssetStore(): RenderAssets {
   const sprites: Record<SheetKey, HTMLImageElement> = {
     pedro: loadImage(SPRITE_META.pedro.url),
+    pedro_evil: loadImage(SPRITE_META.pedro_evil.url),
     tijolo: loadImage(SPRITE_META.tijolo.url),
     chimarrao: loadImage(SPRITE_META.chimarrao.url),
     f50: loadImage(SPRITE_META.f50.url),
@@ -135,6 +151,7 @@ export function createAssetStore(): RenderAssets {
     sprites,
     portraits: loadImage(PORTRAITS_URL),
     pedroPortrait: loadImage(PEDRO_PORTRAIT_URL),
+    pedroEvilPortrait: loadImage(PEDRO_EVIL_PORTRAIT_URL),
     pracaStage: loadImage(assetUrl("/stages/praca_vermelha/background.jpg?v=7")),
     nileStage: loadImage(assetUrl("/stages/vale_do_nilo/background.webp?v=1")),
     nileFisherman: loadImage(assetUrl("/stages/vale_do_nilo/pescador_cameo.png?v=1")),
@@ -145,6 +162,7 @@ export function createAssetStore(): RenderAssets {
     fxSpecials: loadImage(assetUrl("/sprites/fx/specials.png?v=1")),
     propsAtlas: loadImage(assetUrl("/sprites/fx/props_extra.png?v=1")),
     powersAtlas: loadImage(assetUrl("/sprites/fx/powers_v2.png?v=1")),
+    goldenFrogAtlas: loadImage(assetUrl("/sprites/fx/golden_frog.png?v=1")),
     crackBuffer,
   };
 }

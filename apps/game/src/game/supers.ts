@@ -130,6 +130,19 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
   fighter.tauntFuryPending = 0;
 
   if (fighter.isPlayer) {
+    if (fighter.playerId === "pedro_evil") {
+      emitVoice(state, "pedro_dourado_ahhhh");
+      startHyperCutin(
+        state,
+        fighter,
+        "TEM QUE TER CLAREZA!!",
+        "INVOCAÇÃO DO MAGNÂNIMO SAPO DOURADO!!",
+        "#eab308",
+        { kind: "pedro_evil_frog" },
+      );
+      return;
+    }
+
     emitVoice(state, "pedro_banido");
     startHyperCutin(
       state,
@@ -384,6 +397,70 @@ function dispatchSuperPayload(
           },
         });
       }
+      return;
+    }
+
+    case "pedro_evil_frog": {
+      addSpeech(
+        state,
+        fighter.side,
+        "TEM QUE TER CLAREZA!! VAI, MAGNÂNIMO SAPO DOURADO!!",
+        "#111",
+        "#facc15",
+        125,
+      );
+      emitSfx(state, "thunder");
+      emitSfx(state, "superFlash");
+      state.shake = 22;
+      spawnParticles(
+        state,
+        rng,
+        fighter.x + fighter.facing * 50,
+        fighter.y - 78,
+        "#facc15",
+        28,
+        8.5,
+      );
+      spawnParticles(state, rng, fighter.x + fighter.facing * 50, fighter.y - 78, "#fef08a", 20, 7);
+      state.projectiles.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 72,
+        y: GROUND_Y - 62,
+        vx: fighter.facing * 10.6,
+        vy: 0,
+        w: 118,
+        h: 92,
+        dmg: 20,
+        text: "SAPO DOURADO!!",
+        kind: "golden_frog",
+        isSuper: true,
+        life: 110,
+      });
+      const boltTags = ["TEM QUE TER CLAREZA!", "RACIONAL, PORRA?!"] as const;
+      for (let i = 0; i < boltTags.length; i++) {
+        scheduleAction(state, 10 + i * 10, {
+          kind: "spawn_projectile",
+          sfx: "thunder",
+          projectile: {
+            owner: fighter.side,
+            x: fighter.x + fighter.facing * 52,
+            y: fighter.y - 118 + i * 32,
+            vx: fighter.facing * 12.6,
+            vy: 0,
+            w: 98,
+            h: 36,
+            dmg: 11,
+            text: boltTags[i] ?? "CLAREZA!!",
+            kind: "clarity_bolt",
+            isSuper: true,
+            life: 95,
+          },
+        });
+      }
+      emitChat(state, "🐸👑 O MAGNÂNIMO SAPO DOURADO ATRAVESSOU A ARENA!! TEM QUE TER CLAREZA!!", {
+        name: "sapo_dourado_oficial",
+        color: "#facc15",
+      });
       return;
     }
 

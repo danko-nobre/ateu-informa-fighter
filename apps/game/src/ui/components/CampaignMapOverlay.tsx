@@ -9,6 +9,7 @@ import {
   Show,
 } from "solid-js";
 import { getPortraitBgStyle } from "../../platform/assets";
+import type { PlayerId } from "../../game/types";
 import type {
   CampaignMapAction,
   CampaignMapNode,
@@ -18,6 +19,7 @@ import type {
 interface CampaignMapOverlayProps {
   id: string;
   visible: boolean;
+  playerKey?: PlayerId;
   backdropImageUrl?: string;
   worldWidth?: number;
   worldHeight?: number;
@@ -612,9 +614,9 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
             >
               <div
                 role="img"
-                aria-label="Pedro Ivo"
+                aria-label={props.playerKey === "pedro_evil" ? "Pedro Evil Dourado" : "Pedro Ivo"}
                 class="w-10 h-10 rounded-full border-2 border-amber-300 shadow-[0_0_18px_rgba(251,191,36,0.95)]"
-                style={getPortraitBgStyle("pedro")}
+                style={getPortraitBgStyle(props.playerKey ?? "pedro")}
               />
               <div class="w-0 h-0 border-l-[6px] border-r-[6px] border-t-[8px] border-l-transparent border-r-transparent border-t-amber-300 -mt-0.5" />
             </div>
@@ -730,13 +732,13 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
               <div class="hidden sm:flex items-center gap-2 bg-[#0b0e16]/95 border border-slate-700 px-2.5 py-1.5">
                 <div
                   role="img"
-                  aria-label="Pedro Ivo"
+                  aria-label={props.playerKey === "pedro_evil" ? "Pedro Evil Dourado" : "Pedro Ivo"}
                   class="w-8 h-8 border-2 border-amber-400"
-                  style={getPortraitBgStyle("pedro")}
+                  style={getPortraitBgStyle(props.playerKey ?? "pedro")}
                 />
                 <div class="text-left">
                   <div class="font-display text-xs font-black uppercase text-white leading-tight">
-                    PEDRO IVO
+                    {props.playerKey === "pedro_evil" ? "PEDRO EVIL" : "PEDRO IVO"}
                   </div>
                   <div class="text-[10px] font-mono text-amber-300">{props.statusLabel}</div>
                 </div>

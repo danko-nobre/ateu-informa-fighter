@@ -4,7 +4,7 @@ export const PORTRAIT_COLS = 4;
 export const PORTRAIT_ROWS = 4;
 export const PORTRAIT_CELL = 256;
 
-export const PORTRAIT_INDEX: Readonly<Record<SheetKey, number>> = {
+export const PORTRAIT_INDEX: Readonly<Record<Exclude<SheetKey, "pedro_evil">, number>> = {
   pedro: 0,
   velho_fascista: 1,
   nando_duo: 2,
@@ -35,6 +35,7 @@ export interface RenderAssets {
   readonly sprites: Record<SheetKey, HTMLImageElement>;
   readonly portraits: HTMLImageElement;
   readonly pedroPortrait: HTMLImageElement;
+  readonly pedroEvilPortrait: HTMLImageElement;
   readonly pracaStage: HTMLImageElement;
   readonly nileStage: HTMLImageElement;
   readonly nileFisherman: HTMLImageElement;
@@ -45,6 +46,7 @@ export interface RenderAssets {
   readonly fxSpecials: HTMLImageElement;
   readonly propsAtlas: HTMLImageElement;
   readonly powersAtlas: HTMLImageElement;
+  readonly goldenFrogAtlas: HTMLImageElement;
   readonly crackBuffer: HTMLCanvasElement;
 }
 

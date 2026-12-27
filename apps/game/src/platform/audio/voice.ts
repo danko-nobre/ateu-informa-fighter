@@ -36,6 +36,11 @@ export const VOICE_SRCS: Record<VoiceId, string> = {
   pedro_beijo_entediado: assetUrl("/audio/pedro/beijo_valeu_entediado.mp3?v=1"),
   pedro_taunt: assetUrl("/audio/pedro/taunt.mp3?v=19"),
   pedro_banido: assetUrl("/audio/pedro/banido.mp3?v=19"),
+  pedro_dourado_ahhhh: assetUrl("/audio/pedro_evil/ahhhh.mp3?v=1"),
+  pedro_dourado_casa_grande: assetUrl("/audio/pedro_evil/casa_grande.mp3?v=1"),
+  pedro_dourado_clareza: assetUrl("/audio/pedro_evil/clareza.mp3?v=1"),
+  pedro_dourado_racional: assetUrl("/audio/pedro_evil/racional.mp3?v=1"),
+  pedro_suruba: assetUrl("/audio/pedro_evil/suruba.mp3?v=1"),
 };
 
 const VOICE_CHANNEL: Record<VoiceId, VoiceChannel> = {
@@ -65,6 +70,11 @@ const VOICE_CHANNEL: Record<VoiceId, VoiceChannel> = {
   pedro_beijo_entediado: "pedro",
   pedro_taunt: "pedro",
   pedro_banido: "pedro",
+  pedro_dourado_ahhhh: "pedro",
+  pedro_dourado_casa_grande: "pedro",
+  pedro_dourado_clareza: "pedro",
+  pedro_dourado_racional: "pedro",
+  pedro_suruba: "pedro",
 };
 
 export interface VoicePlayer {

@@ -6,7 +6,12 @@ import {
   WO_CUTSCENE_TICKS,
 } from "./constants";
 import { emitChat, emitMatchResult, emitSfx, emitVoice, emitVoiceStop } from "./events";
-import { getChapterForOpponent, getOpponentByIndex, OPPONENTS } from "./roster";
+import {
+  getChapterForOpponent,
+  getOpponentByIndex,
+  getPlayerDefinition,
+  OPPONENTS,
+} from "./roster";
 import { addSpeech, createFighter, scheduleAction } from "./state";
 import type { GameMode, GameState, MatchResultSummary, OpponentId, VoiceId } from "./types";
 
@@ -40,10 +45,11 @@ export function startMatch(state: GameState, mode: GameMode, oppIdx: number): vo
   state.lastWinWasWO = false;
   state.lastResult = null;
   const opp = getOpponentByIndex(oppIdx);
+  const playerDef = getPlayerDefinition(state.playerId);
   const chapter = getChapterForOpponent(opp.id);
   const prefix =
     mode === "arcade" ? `CAP. ${chapter.number} (${chapter.title.toUpperCase()}) • ` : "";
-  emitChat(state, `🔥 ${prefix}COMEÇOU: PEDRO IVO vs ${opp.name}!`, {
+  emitChat(state, `🔥 ${prefix}COMEÇOU: ${playerDef.name} vs ${opp.name}!`, {
     name: "SISTEMA",
     color: "#facc15",
   });
@@ -52,7 +58,7 @@ export function startMatch(state: GameState, mode: GameMode, oppIdx: number): vo
 
 export function startRound(state: GameState): void {
   const opp = getOpponentByIndex(state.currentOppIndex);
-  state.p1 = createFighter(true, state.difficulty, null);
+  state.p1 = createFighter(true, state.difficulty, null, state.playerId);
   state.p2 = createFighter(false, state.difficulty, opp);
   state.projectiles = [];
   state.particles = [];
@@ -126,13 +132,23 @@ export function triggerBurnoutWO(state: GameState): void {
 export function finishMatch(state: GameState, playerWon: boolean): void {
   state.phase = "match_end";
   const opp = getOpponentByIndex(state.currentOppIndex);
+  const playerDef = getPlayerDefinition(state.playerId);
+  const isEvil = state.playerId === "pedro_evil";
   const isFinalArcade =
     state.gameMode === "arcade" && state.currentOppIndex >= OPPONENTS.length - 1;
+  const unlockedEvilPedro = playerWon && isFinalArcade && state.difficulty === "hard";
 
   let result: MatchResultSummary;
   if (playerWon) {
     emitSfx(state, "win");
-    emitVoice(state, state.lastWinWasWO ? "pedro_beijo_entediado" : "pedro_beijo_alegre");
+    emitVoice(
+      state,
+      isEvil
+        ? "pedro_dourado_clareza"
+        : state.lastWinWasWO
+          ? "pedro_beijo_entediado"
+          : "pedro_beijo_alegre",
+    );
     result = {
       playerWon: true,
       badge: state.lastWinWasWO
@@ -144,10 +160,13 @@ export function finishMatch(state: GameState, playerWon: boolean): void {
         ? "STALIN-VARGAS DERROTADO!"
         : state.lastWinWasWO
           ? "TODO MUNDO PERDEU!!"
-          : "PEDRO IVO VENCEU!",
-      speaker: "PEDRO IVO",
-      quote: `"${opp.pedroWinQuote}"`,
+          : `${playerDef.shortName} VENCEU!`,
+      speaker: playerDef.name,
+      quote: isEvil
+        ? '"Tem que ter clareza!! Como isso pode ser racional, porra?! O Magnânimo Sapo Dourado não perdoa!"'
+        : `"${opp.pedroWinQuote}"`,
       canAdvanceTower: state.gameMode === "arcade" && state.currentOppIndex < OPPONENTS.length - 1,
+      unlockedEvilPedro,
     };
     emitChat(
       state,
