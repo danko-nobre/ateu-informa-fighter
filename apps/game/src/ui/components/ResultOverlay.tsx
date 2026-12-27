@@ -31,7 +31,7 @@ export function ResultOverlay(props: ResultOverlayProps) {
       class="absolute inset-0 z-20 bg-[#07090f]/[0.9] flex flex-col items-center justify-center p-4 text-white text-center"
       classList={{ hidden: ui().phase !== "match_end" }}
     >
-      <div class="arcade-panel arcade-panel-accent w-full max-w-lg p-5 sm:p-6 space-y-4">
+      <div class="modal-pop arcade-panel arcade-panel-accent w-full max-w-lg p-5 sm:p-6 space-y-4">
         <div class="space-y-1">
           <div
             id="resultBadge"

@@ -1,0 +1,287 @@
+import { PEDRO_EVIL_RANTS, PEDRO_EVIL_TAUNTS, PEDRO_RANTS } from "../game/roster";
+import type { VoiceId } from "../game/types";
+import { assetUrl } from "../platform/asset-url";
+import type { MusicTrack } from "../platform/audio/music";
+
+export type VoiceCategory = "pedro" | "pedro_evil" | "announcer";
+
+export interface GalleryVoiceEntry {
+  readonly id: VoiceId;
+  readonly category: VoiceCategory;
+  readonly label: string;
+  readonly quote: string;
+}
+
+export interface GalleryMusicEntry {
+  readonly track: MusicTrack;
+  readonly title: string;
+  readonly subtitle: string;
+  readonly where: string;
+  readonly coverUrl: string;
+  readonly accent: string;
+}
+
+export interface GalleryArtEntry {
+  readonly id: string;
+  readonly kind: "stage" | "props";
+  readonly title: string;
+  readonly subtitle: string;
+  readonly imageUrl: string;
+  readonly lockedByEvil?: boolean;
+}
+
+const UNIQUE_PEDRO_EVIL_VOICES: GalleryVoiceEntry[] = (() => {
+  const seen = new Set<VoiceId>();
+  const out: GalleryVoiceEntry[] = [
+    {
+      id: "pedro_dourado_ahhhh",
+      category: "pedro_evil",
+      label: "ULTIMATE — BERRO",
+      quote: "AHHHHHHHH!! (Invocação do Magnânimo Sapo Dourado)",
+    },
+  ];
+  seen.add("pedro_dourado_ahhhh");
+
+  for (const t of PEDRO_EVIL_TAUNTS) {
+    if (seen.has(t.voice)) continue;
+    seen.add(t.voice);
+    out.push({
+      id: t.voice,
+      category: "pedro_evil",
+      label: `TAUNT • ${t.orb}`,
+      quote: t.text,
+    });
+  }
+  for (const r of PEDRO_EVIL_RANTS) {
+    if (seen.has(r.voice)) continue;
+    seen.add(r.voice);
+    out.push({
+      id: r.voice,
+      category: "pedro_evil",
+      label: `ESPECIAL • ${r.orb}`,
+      quote: r.text,
+    });
+  }
+  return out;
+})();
+
+export const GALLERY_VOICES: readonly GalleryVoiceEntry[] = [
+  ...PEDRO_RANTS.map((r): GalleryVoiceEntry => ({
+    id: r.voice,
+    category: "pedro",
+    label: `ESPECIAL • ${r.orb}`,
+    quote: r.text,
+  })),
+  {
+    id: "pedro_taunt",
+    category: "pedro",
+    label: "PROVOCAÇÃO (TAUNT)",
+    quote: "SUA MÃE AQUELA VAGABUNDA DO CARALHO!",
+  },
+  {
+    id: "pedro_banido",
+    category: "pedro",
+    label: "ULTIMATE — BANIDO",
+    quote: "BANIDO DA LIVE!!!!",
+  },
+  {
+    id: "super_pedro",
+    category: "pedro",
+    label: "SUPER CLÁSSICO",
+    quote: "CALMA É O CARALHO!!",
+  },
+  {
+    id: "pedro_beijo_alegre",
+    category: "pedro",
+    label: "VITÓRIA (ALEGRE)",
+    quote: "Beijo no coração de todos, falou, valeu e até mais!",
+  },
+  {
+    id: "pedro_beijo_entediado",
+    category: "pedro",
+    label: "VITÓRIA W.O. (ENTEDIADO)",
+    quote: "Beijo no coração de todos, falou, valeu e até mais...",
+  },
+  ...UNIQUE_PEDRO_EVIL_VOICES,
+  {
+    id: "round_um",
+    category: "announcer",
+    label: "NARRADOR • ROUND 1",
+    quote: "Round 1 — Lute!",
+  },
+  {
+    id: "ko_pedro",
+    category: "announcer",
+    label: "NARRADOR • K.O. PEDRO",
+    quote: "K.O.! Vitória do Pedro Ivo!",
+  },
+  {
+    id: "ko_derrota",
+    category: "announcer",
+    label: "NARRADOR • DERROTA",
+    quote: "Derrota!",
+  },
+  {
+    id: "intro_tijolo",
+    category: "announcer",
+    label: "INTRO • TIJOLO",
+    quote: "Apresentação do Tijolo da Revolução",
+  },
+  {
+    id: "intro_f50",
+    category: "announcer",
+    label: "INTRO • CAÇA F-50",
+    quote: "Apresentação do Caça F-50",
+  },
+  {
+    id: "intro_capitao_burnout",
+    category: "announcer",
+    label: "INTRO • CAP. BURNOUT",
+    quote: "Apresentação do Capitão Burnout",
+  },
+  {
+    id: "intro_grande_lider",
+    category: "announcer",
+    label: "INTRO • GRANDE LÍDER",
+    quote: "Apresentação do Grande Líder",
+  },
+  {
+    id: "taunt_camisa",
+    category: "announcer",
+    label: "GRANDE LÍDER • SHAPE",
+    quote: "Tirou a camisa no meio do debate!",
+  },
+  {
+    id: "wo_sectario",
+    category: "announcer",
+    label: "GRANDE LÍDER • W.O.",
+    quote: "Entrada triunfal na call do Capitão Burnout!",
+  },
+];
+
+export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
+  {
+    track: "classic",
+    title: "Pixelated Pursuit",
+    subtitle: "Tema Principal • Arcade Edition",
+    where: "Menus, Mapa da Campanha, Praça Vermelha e lutas padrão",
+    coverUrl: assetUrl("/stages/praca_vermelha/background.jpg?v=7"),
+    accent: "#facc15",
+  },
+  {
+    track: "velho_fascista_morto",
+    title: "Velho Fascista Morto",
+    subtitle: "Tema do Capítulo 1a • Olavismo",
+    where: "Batalha contra Velho Fascista Morto",
+    coverUrl: assetUrl("/stages/olavismo/background.jpg?v=1"),
+    accent: "#a8a29e",
+  },
+  {
+    track: "calma_o_caralho",
+    title: "Calma é o Caralho",
+    subtitle: "Tema do Capítulo 1b • Guitarra da Shopee",
+    where: "Batalha contra Nando Moura & Nando Moura Teen",
+    coverUrl: assetUrl("/stages/olavismo/background.jpg?v=1"),
+    accent: "#f59e0b",
+  },
+  {
+    track: "nile",
+    title: "Trilha do Vale do Nilo",
+    subtitle: "Tema do Faraó & Beat 'em Up",
+    where: "Batalha contra Pavanaton e modo Briga de Rua — Vale do Nilo",
+    coverUrl: assetUrl("/stages/vale_do_nilo/background.webp?v=1"),
+    accent: "#eab308",
+  },
+  {
+    track: "nkvd_teen",
+    title: "NKVD Teen",
+    subtitle: "Tema do Capítulo 4 • Esquerdismo",
+    where: "Tijolo, Chimarrão, KrupskaiaBoladona e Stalin_Kawaii_2007",
+    coverUrl: assetUrl("/stages/esquerdismo/background.jpg?v=1"),
+    accent: "#ef4444",
+  },
+];
+
+export const GALLERY_STAGES_ART: readonly GalleryArtEntry[] = [
+  {
+    id: "stage_olavismo",
+    kind: "stage",
+    title: "Porão Olavista",
+    subtitle: "Capítulo 1 & 2 — Olavismo e Oportunismo de Direita",
+    imageUrl: assetUrl("/stages/olavismo/background.jpg?v=1"),
+  },
+  {
+    id: "stage_nile",
+    kind: "stage",
+    title: "Vale do Nilo",
+    subtitle: "Capítulo 3 & Briga de Rua — Domínio do Faraó do Capital",
+    imageUrl: assetUrl("/stages/vale_do_nilo/background.webp?v=1"),
+  },
+  {
+    id: "stage_esquerdismo",
+    kind: "stage",
+    title: "Pátio do DCE",
+    subtitle: "Capítulo 4 — Esquerdismo & NKVD Teen",
+    imageUrl: assetUrl("/stages/esquerdismo/background.jpg?v=1"),
+  },
+  {
+    id: "stage_covardismo",
+    kind: "stage",
+    title: "Estúdio 4h AM",
+    subtitle: "Capítulo 5 — Covardismo & Live de 6 Horas",
+    imageUrl: assetUrl("/stages/covardismo/background.jpg?v=1"),
+  },
+  {
+    id: "stage_kremlin",
+    kind: "stage",
+    title: "Praça Vermelha",
+    subtitle: "Capítulo 6 — Oportunismo de Esquerda & Chefe Final",
+    imageUrl: assetUrl("/stages/praca_vermelha/background.jpg?v=7"),
+  },
+];
+
+export const GALLERY_PROPS_ART: readonly GalleryArtEntry[] = [
+  {
+    id: "art_logo",
+    kind: "props",
+    title: "Logo Oficial — Ateu Informa Fighter II",
+    subtitle: "Identidade Arcade Edition",
+    imageUrl: assetUrl("/logo.png?v=7"),
+  },
+  {
+    id: "art_golden_frog",
+    kind: "props",
+    title: "Magnânimo Sapo Dourado & Raio da Clareza",
+    subtitle: "Atlas 2×2 exclusivo do Pedro Evil Dourado",
+    imageUrl: assetUrl("/sprites/fx/golden_frog.png?v=1"),
+    lockedByEvil: true,
+  },
+  {
+    id: "art_powers",
+    kind: "props",
+    title: "Atlas de Poderes & Efeitos V2",
+    subtitle: "Ban Hammer, Sibéria, Onda Sectária, Erva-Mate e Vórtice",
+    imageUrl: assetUrl("/sprites/fx/powers_v2.png?v=1"),
+  },
+  {
+    id: "art_props",
+    kind: "props",
+    title: "Atlas de Props Extras",
+    subtitle: "Tentáculos, Tomos Templários, Moedas, Crepes e Anzóis",
+    imageUrl: assetUrl("/sprites/fx/props_extra.png?v=1"),
+  },
+  {
+    id: "art_specials",
+    kind: "props",
+    title: "Atlas de Especiais",
+    subtitle: "Mustang da Shopee, Caixas, Notas de Guitarra e Tweets",
+    imageUrl: assetUrl("/sprites/fx/specials.png?v=1"),
+  },
+  {
+    id: "art_fisherman",
+    kind: "props",
+    title: "Cameo do Pescador no Nilo",
+    subtitle: "Abstenção Consciente na margem do rio",
+    imageUrl: assetUrl("/stages/vale_do_nilo/pescador_cameo.png?v=1"),
+  },
+];

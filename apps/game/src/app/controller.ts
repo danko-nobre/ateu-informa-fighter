@@ -36,6 +36,7 @@ import type {
   PlayerId,
   Rng,
   StagePreference,
+  VoiceId,
 } from "../game/types";
 import {
   clearArcadeRun,
@@ -45,7 +46,7 @@ import {
 } from "../platform/arcade-save";
 import { createAssetStore } from "../platform/assets";
 import { createAudioSystem, type AudioSystem } from "../platform/audio/index";
-import { musicTrackForOpponent } from "../platform/audio/music";
+import { musicTrackForOpponent, type MusicTrack } from "../platform/audio/music";
 import {
   clearBrawlerCheckpoint,
   loadBrawlerCheckpoint,
@@ -66,12 +67,15 @@ import { createPerfProfiler, type PerfProfiler } from "./profiler";
 import {
   createUiStore,
   isInMatchPhase,
+  type ArcadePromptMode,
+  type GalleryTab,
   type MenuScreen,
   type SettingsTab,
   type UiStore,
 } from "./store";
 
 const SETTINGS_TABS: readonly SettingsTab[] = ["sound", "music", "controls", "other"];
+const GALLERY_TABS: readonly GalleryTab[] = ["voices", "music", "art"];
 const DIFFICULTIES: readonly Difficulty[] = ["easy", "normal", "hard"];
 const STAGES: readonly StagePreference[] = [
   "auto",
@@ -102,6 +106,13 @@ export interface GameController {
   syncUiFromState(): void;
   setMenuScreen(screen: MenuScreen): void;
   setSettingsTab(tab: SettingsTab): void;
+  setGalleryTab(tab: GalleryTab): void;
+  setArcadePromptMode(mode: ArcadePromptMode): void;
+  setArcadePromptFocus(index: number): void;
+  triggerArcadeMode(): void;
+  previewVoice(id: VoiceId): void;
+  stopVoicePreview(): void;
+  previewMusicTrack(track: MusicTrack): void;
   setMenuFocusIndex(index: number): void;
   setPauseFocusIndex(index: number): void;
   setOverlayFocusIndex(index: number): void;
@@ -388,6 +399,17 @@ export function createGameController(): GameController {
   }
 
   function setMenuScreen(screen: MenuScreen): void {
+    const prev = uiStore.ui.menuScreen;
+    if (prev === "gallery" && screen !== "gallery") {
+      audio.stopVoice();
+      uiStore.setUi("activeGalleryVoice", null);
+      if (uiStore.ui.activeGalleryTrack !== "classic") {
+        audio.music.setTrack("classic");
+        uiStore.setUi("activeGalleryTrack", "classic");
+      }
+    }
+    uiStore.setUi("arcadePromptMode", "closed");
+    uiStore.setUi("arcadePromptFocus", 0);
     uiStore.setUi("menuScreen", screen);
     uiStore.setUi("menuFocusIndex", 0);
   }
@@ -395,6 +417,43 @@ export function createGameController(): GameController {
   function setSettingsTab(tab: SettingsTab): void {
     uiStore.setUi("settingsTab", tab);
     uiStore.setUi("menuFocusIndex", 0);
+  }
+
+  function setGalleryTab(tab: GalleryTab): void {
+    uiStore.setUi("galleryTab", tab);
+  }
+
+  function setArcadePromptMode(mode: ArcadePromptMode): void {
+    uiStore.setUi("arcadePromptMode", mode);
+    uiStore.setUi("arcadePromptFocus", 0);
+  }
+
+  function setArcadePromptFocus(index: number): void {
+    uiStore.setUi("arcadePromptFocus", Math.max(0, index));
+  }
+
+  function triggerArcadeMode(): void {
+    if (hasActiveArcadeSave()) {
+      setArcadePromptMode("choose");
+      audio.playSfx("towerStep");
+      return;
+    }
+    openArcadeTower(0, 0);
+  }
+
+  function previewVoice(id: VoiceId): void {
+    uiStore.setUi("activeGalleryVoice", id);
+    audio.playVoice(id);
+  }
+
+  function stopVoicePreview(): void {
+    audio.stopVoice();
+    uiStore.setUi("activeGalleryVoice", null);
+  }
+
+  function previewMusicTrack(track: MusicTrack): void {
+    audio.music.setTrack(track);
+    uiStore.setUi("activeGalleryTrack", track);
   }
 
   function setMenuFocusIndex(index: number): void {
@@ -516,17 +575,39 @@ export function createGameController(): GameController {
 
     if (screen === "root") {
       if (dy !== 0) {
-        const next = (uiStore.ui.menuFocusIndex + dy + 2) % 2;
+        const next = (uiStore.ui.menuFocusIndex + dy + 3) % 3;
         uiStore.setUi("menuFocusIndex", next);
       }
       return;
     }
 
     if (screen === "play") {
-      const count = hasActiveArcadeSave() ? 4 : 3;
-      if (dy !== 0) {
-        const next = (uiStore.ui.menuFocusIndex + dy + count) % count;
+      const prompt = uiStore.ui.arcadePromptMode;
+      if (prompt === "choose") {
+        const step = dy !== 0 ? dy : dx;
+        if (step !== 0) {
+          uiStore.setUi("arcadePromptFocus", (uiStore.ui.arcadePromptFocus + step + 3) % 3);
+        }
+        return;
+      }
+      if (prompt === "confirm_reset") {
+        const step = dx !== 0 ? dx : dy;
+        if (step !== 0) {
+          uiStore.setUi("arcadePromptFocus", (uiStore.ui.arcadePromptFocus + step + 2) % 2);
+        }
+        return;
+      }
+      const step = dx !== 0 ? dx : dy;
+      if (step !== 0) {
+        const next = (uiStore.ui.menuFocusIndex + step + 2) % 2;
         uiStore.setUi("menuFocusIndex", next);
+      }
+      return;
+    }
+
+    if (screen === "gallery") {
+      if (dx !== 0) {
+        setGalleryTab(stepList(GALLERY_TABS, uiStore.ui.galleryTab, dx));
       }
       return;
     }
@@ -550,9 +631,11 @@ export function createGameController(): GameController {
       setSettingsTab(stepList(SETTINGS_TABS, uiStore.ui.settingsTab, delta));
       return;
     }
-    const canCycleDifficulty =
-      !uiStore.ui.paused &&
-      (state.phase === "tower" || (state.phase === "menu" && uiStore.ui.menuScreen === "play"));
+    if (!uiStore.ui.paused && state.phase === "menu" && uiStore.ui.menuScreen === "gallery") {
+      setGalleryTab(stepList(GALLERY_TABS, uiStore.ui.galleryTab, delta));
+      return;
+    }
+    const canCycleDifficulty = !uiStore.ui.paused && state.phase === "tower";
     if (canCycleDifficulty) {
       setDifficulty(stepList(DIFFICULTIES, uiStore.ui.difficulty, delta));
     }
@@ -564,21 +647,36 @@ export function createGameController(): GameController {
 
     if (screen === "root") {
       if (idx === 0) setMenuScreen("play");
+      else if (idx === 1) setMenuScreen("gallery");
       else setMenuScreen("settings");
       return;
     }
 
     if (screen === "play") {
-      if (hasActiveArcadeSave()) {
-        if (idx === 0) continueArcadeSave();
-        else if (idx === 1) openArcadeTower(0, 0);
-        else if (idx === 2) openBrawlerMode();
-        else setMenuScreen("root");
-      } else {
-        if (idx === 0) openArcadeTower(0, 0);
-        else if (idx === 1) openBrawlerMode();
-        else setMenuScreen("root");
+      const prompt = uiStore.ui.arcadePromptMode;
+      const pIdx = uiStore.ui.arcadePromptFocus;
+      if (prompt === "choose") {
+        if (pIdx === 0) {
+          setArcadePromptMode("closed");
+          continueArcadeSave();
+        } else if (pIdx === 1) {
+          setArcadePromptMode("confirm_reset");
+        } else {
+          setArcadePromptMode("closed");
+        }
+        return;
       }
+      if (prompt === "confirm_reset") {
+        if (pIdx === 1) {
+          setArcadePromptMode("closed");
+          resetArcadeSave();
+        } else {
+          setArcadePromptMode("choose");
+        }
+        return;
+      }
+      if (idx === 0) triggerArcadeMode();
+      else openBrawlerMode();
       return;
     }
 
@@ -596,7 +694,19 @@ export function createGameController(): GameController {
       return;
     }
     const screen = uiStore.ui.menuScreen;
-    if (screen === "play" || screen === "settings") setMenuScreen("root");
+    if (screen === "play") {
+      if (uiStore.ui.arcadePromptMode === "confirm_reset") {
+        setArcadePromptMode("choose");
+        return;
+      }
+      if (uiStore.ui.arcadePromptMode === "choose") {
+        setArcadePromptMode("closed");
+        return;
+      }
+    }
+    if (screen === "play" || screen === "gallery" || screen === "settings") {
+      setMenuScreen("root");
+    }
   }
 
   function navigateActiveOverlay(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void {
@@ -924,6 +1034,9 @@ export function createGameController(): GameController {
 
   function goMenu(): void {
     audio.music.setTrack("classic");
+    uiStore.setUi("activeGalleryTrack", "classic");
+    uiStore.setUi("activeGalleryVoice", null);
+    uiStore.setUi("arcadePromptMode", "closed");
     uiStore.setUi("paused", false);
     uiStore.setUi("pauseScreen", "root");
     clearDirectionalInputs();
@@ -1192,6 +1305,13 @@ export function createGameController(): GameController {
     syncUiFromState,
     setMenuScreen,
     setSettingsTab,
+    setGalleryTab,
+    setArcadePromptMode,
+    setArcadePromptFocus,
+    triggerArcadeMode,
+    previewVoice,
+    stopVoicePreview,
+    previewMusicTrack,
     setMenuFocusIndex,
     setPauseFocusIndex,
     setOverlayFocusIndex,

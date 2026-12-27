@@ -47,7 +47,7 @@ export function PauseOverlay(props: PauseOverlayProps) {
     >
       <Switch>
         <Match when={ui().pauseScreen === "root"}>
-          <div class="arcade-panel arcade-panel-accent w-full max-w-xs p-5 space-y-3 text-center">
+          <div class="modal-pop arcade-panel arcade-panel-accent w-full max-w-xs p-5 space-y-3 text-center">
             <div class="border-b border-slate-700/80 pb-2">
               <div class="font-display text-[11px] font-black uppercase tracking-[0.22em] text-amber-400">
                 JOGO PAUSADO

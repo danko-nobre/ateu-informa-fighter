@@ -10,13 +10,17 @@ import type {
   MatchResultSummary,
   PlayerId,
   StagePreference,
+  VoiceId,
 } from "../game/types";
+import type { MusicTrack } from "../platform/audio/music";
 import type { AudioSettings, ControlPreference } from "../platform/settings";
 import type { KeycastChip } from "./keycast";
 
-export type MenuScreen = "root" | "play" | "settings";
+export type MenuScreen = "root" | "play" | "gallery" | "settings";
 type PauseScreen = "root" | "settings";
 export type SettingsTab = "sound" | "music" | "controls" | "other";
+export type GalleryTab = "voices" | "music" | "art";
+export type ArcadePromptMode = "closed" | "choose" | "confirm_reset";
 
 export interface UiStoreState {
   phase: GamePhase;
@@ -26,6 +30,11 @@ export interface UiStoreState {
   pauseFocusIndex: number;
   menuScreen: MenuScreen;
   settingsTab: SettingsTab;
+  galleryTab: GalleryTab;
+  activeGalleryTrack: MusicTrack;
+  activeGalleryVoice: VoiceId | null;
+  arcadePromptMode: ArcadePromptMode;
+  arcadePromptFocus: number;
   menuFocusIndex: number;
   overlayFocusIndex: number;
   mapInspectedIndex: number;
@@ -105,6 +114,11 @@ export function createUiStore(
     pauseFocusIndex: 0,
     menuScreen: "root",
     settingsTab: "sound",
+    galleryTab: "voices",
+    activeGalleryTrack: "classic",
+    activeGalleryVoice: null,
+    arcadePromptMode: "closed",
+    arcadePromptFocus: 0,
     menuFocusIndex: 0,
     overlayFocusIndex: 0,
     mapInspectedIndex: 0,
