@@ -500,7 +500,9 @@ export function MenuOverlay(props: MenuOverlayProps) {
           </Match>
 
           <Match when={ui().menuScreen === "gallery"}>
-            <GalleryPanel controller={props.controller} />
+            <div class="w-full flex-1 min-h-0 flex flex-col items-center justify-center overflow-hidden">
+              <GalleryPanel controller={props.controller} />
+            </div>
           </Match>
 
           <Match when={ui().menuScreen === "settings"}>
