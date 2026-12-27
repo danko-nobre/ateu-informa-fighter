@@ -56,6 +56,7 @@ export interface UiStoreState {
   brawlerXp: number;
   brawlerKos: number;
   brawlerHasCheckpoint: boolean;
+  debugMenuOpen: boolean;
   chatMessages: ChatMessage[];
   viewerCount: number;
 }
@@ -134,6 +135,7 @@ export function createUiStore(
     brawlerXp: 0,
     brawlerKos: 0,
     brawlerHasCheckpoint: false,
+    debugMenuOpen: false,
     chatMessages: [],
     viewerCount: 4812,
   });

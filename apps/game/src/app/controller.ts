@@ -13,7 +13,7 @@ import {
 } from "../game/brawler/step";
 import { BRAWLER_STAGE_COUNT } from "../game/brawler/stages";
 import type { BrawlerPerkId, BrawlerState } from "../game/brawler/types";
-import { handleScreenCrackQteInput } from "../game/combat";
+import { applyDamage, handleScreenCrackQteInput } from "../game/combat";
 import { MAX_METER } from "../game/constants";
 import { drainEvents } from "../game/events";
 import { openTower, returnToMenu, startMatch } from "../game/match";
@@ -151,6 +151,12 @@ export interface GameController {
   clearKeycast(): void;
   syncKeycast(): void;
   submitChatMessage(text: string): void;
+  closeDebugMenu(): void;
+  debugSetEvilPedroUnlocked(unlocked: boolean): void;
+  debugFillMeter(): void;
+  debugHealPlayer(): void;
+  debugInstantKoOpponent(): void;
+  debugJumpToArcadeStage(oppIdx: number): void;
   pushSystemChat(text: string, author?: ChatAuthor): void;
   performPlayerAction(action: ActionType): void;
   triggerQteOrAction(action: ActionType): void;
@@ -1011,7 +1017,105 @@ export function createGameController(): GameController {
   function submitChatMessage(raw: string): void {
     const trimmed = raw.trim();
     if (!trimmed) return;
+    if (trimmed.toLowerCase() === "puta") {
+      uiStore.setUi("debugMenuOpen", true);
+      audio.playVoice("pedro_puta");
+      return;
+    }
     pushSystemChat(trimmed, { name: "você", color: "#38bdf8" });
+  }
+
+  function closeDebugMenu(): void {
+    uiStore.setUi("debugMenuOpen", false);
+  }
+
+  function debugSetEvilPedroUnlocked(unlocked: boolean): void {
+    const nextPlayer: PlayerId = unlocked ? "pedro_evil" : "pedro";
+    state.playerId = nextPlayer;
+    brawler.playerId = nextPlayer;
+    brawler.player.id = nextPlayer;
+    applyArcadeSave({
+      ...arcadeSave,
+      evilPedroUnlocked: unlocked,
+      selectedPlayer: nextPlayer,
+    });
+    if (unlocked) {
+      audio.playVoice("pedro_dourado_clareza");
+      pushSystemChat("👑 [DEBUG] PETER EVIL DOURADO LIBERADO E SELECIONADO!", {
+        name: "DEBUG",
+        color: "#facc15",
+      });
+    } else {
+      audio.playSfx("block");
+    }
+  }
+
+  function debugFillMeter(): void {
+    if (state.phase === "brawler") {
+      brawler.unlocks = Math.max(brawler.unlocks, 3);
+      brawler.player.energy = 100;
+      brawler.player.specialCd = 0;
+      brawler.player.banCd = 0;
+      brawler.player.ultimateCd = 0;
+    } else {
+      state.p1.meter = MAX_METER;
+    }
+    audio.playSfx("superFlash");
+    syncUiFromState();
+  }
+
+  function debugHealPlayer(): void {
+    if (state.phase === "brawler") {
+      brawler.player.hp = brawler.player.maxHp;
+    } else {
+      state.p1.hp = state.p1.maxHp;
+      state.p1.displayHp = state.p1.maxHp;
+    }
+    audio.playSfx("win");
+    syncUiFromState();
+  }
+
+  function debugInstantKoOpponent(): void {
+    if (state.phase === "brawler") {
+      for (const enemy of brawler.enemies) {
+        if (enemy.hp > 0) {
+          enemy.hp = 0;
+          enemy.mode = "dead";
+          enemy.anim = "ko";
+        }
+      }
+      audio.playSfx("ko");
+      flushEvents();
+      return;
+    }
+    if (state.phase !== "fight") return;
+    state.p2.invuln = 0;
+    state.p2.hp = 1;
+    applyDamage(
+      state,
+      state.p1,
+      state.p2,
+      999,
+      10,
+      -8,
+      true,
+      false,
+      { left: false, right: false, up: false, down: false },
+      rng,
+      undefined,
+      { unblockable: true },
+    );
+    flushEvents();
+  }
+
+  function debugJumpToArcadeStage(oppIdx: number): void {
+    const clamped = Math.max(0, Math.min(OPPONENTS.length - 1, oppIdx));
+    applyArcadeSave({
+      ...arcadeSave,
+      currentOppIndex: clamped,
+      hasActiveRun: clamped > 0,
+    });
+    openArcadeTower(clamped, clamped);
   }
 
   function performPlayerAction(action: ActionType): void {
@@ -1138,6 +1242,12 @@ export function createGameController(): GameController {
     clearKeycast,
     syncKeycast,
     submitChatMessage,
+    closeDebugMenu,
+    debugSetEvilPedroUnlocked,
+    debugFillMeter,
+    debugHealPlayer,
+    debugInstantKoOpponent,
+    debugJumpToArcadeStage,
     pushSystemChat,
     performPlayerAction,
     triggerQteOrAction,
