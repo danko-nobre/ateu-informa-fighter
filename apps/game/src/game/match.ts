@@ -144,7 +144,9 @@ export function finishMatch(state: GameState, playerWon: boolean): void {
     emitVoice(
       state,
       isEvil
-        ? "pedro_dourado_clareza"
+        ? state.tick % 2 === 0
+          ? "pedro_dourado_clareza"
+          : "pedro_evil_risada"
         : state.lastWinWasWO
           ? "pedro_beijo_entediado"
           : "pedro_beijo_alegre",

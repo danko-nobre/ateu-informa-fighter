@@ -13,6 +13,7 @@ import {
 import { emitChat, emitSfx, emitVoice } from "./events";
 import { getFighterMeleeSpec, SIZE_CLASS_SPECS } from "./frame-data";
 import { triggerBurnoutWO } from "./match";
+import { PEDRO_EVIL_TAUNTS } from "./roster";
 import {
   addFloatingText,
   addSpeech,
@@ -236,8 +237,9 @@ export function triggerBasicAction(
   if (fighter.isPlayer) {
     fighter.tauntMeterPending = 15;
     if (fighter.playerId === "pedro_evil") {
-      emitVoice(state, "pedro_dourado_clareza");
-      addSpeech(state, fighter.side, "TEM QUE TER CLAREZA!!", "#111", "#facc15", 105);
+      const taunt = pickRandom(PEDRO_EVIL_TAUNTS, rng);
+      emitVoice(state, taunt.voice);
+      addSpeech(state, fighter.side, taunt.text, "#111", "#facc15", 115);
     } else {
       emitVoice(state, "pedro_taunt");
       addSpeech(

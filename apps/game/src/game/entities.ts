@@ -43,12 +43,14 @@ export function updateScheduledTasks(state: GameState, rng: Rng): void {
     switch (action.kind) {
       case "pedro_intro_reply":
         if (state.phase === "fight" || state.phase === "intro") {
+          const evilLine =
+            state.p2.opp?.id === "chimarrao"
+              ? "CUIDADO COM O CONJUNTO DE GAÚCHOS DOMINANDO O PLANETA!!"
+              : "SUA MÃE TÁ SABENDO DISSO? TEM QUE TER CLAREZA!!";
           addSpeech(
             state,
             "p1",
-            state.p1.playerId === "pedro_evil"
-              ? "SUA MÃE TÁ SABENDO DISSO? TEM QUE TER CLAREZA!!"
-              : "LÁ VEM ESSE MOLEQUE DE NOVO!",
+            state.p1.playerId === "pedro_evil" ? evilLine : "LÁ VEM ESSE MOLEQUE DE NOVO!",
             "#111",
             "#facc15",
           );

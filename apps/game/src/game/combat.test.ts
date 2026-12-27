@@ -736,16 +736,18 @@ describe("combat rules", () => {
     state.p1.tauntCooldown = 0;
     state.events.length = 0;
 
-    triggerAction(state, state.p1, "taunt", NEUTRAL_INPUT, FIXED_RNG);
+    triggerAction(state, state.p1, "taunt", NEUTRAL_INPUT, () => 0);
     expect(
       state.events.some((ev) => ev.type === "voice" && ev.id === "pedro_dourado_clareza"),
     ).toBe(true);
 
     state.p1.state = "idle";
     state.events.length = 0;
-    triggerAction(state, state.p1, "special", NEUTRAL_INPUT, () => 0.9);
+    triggerAction(state, state.p1, "special", NEUTRAL_INPUT, () => 0.99);
     expect(state.projectiles.some((pr) => pr.kind === "clarity_bolt")).toBe(true);
-    expect(state.events.some((ev) => ev.type === "voice" && ev.id === "pedro_suruba")).toBe(true);
+    expect(
+      state.events.some((ev) => ev.type === "voice" && ev.id === "pedro_evil_voce_e_gay"),
+    ).toBe(true);
 
     state.projectiles.length = 0;
     state.p1.state = "idle";

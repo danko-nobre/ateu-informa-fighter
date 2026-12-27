@@ -6,8 +6,8 @@
   - 12 xingamentos sorteados no especial (`L`), cada um sincronizado com seu clipe de voz e orbe de energia, além de despedidas de vitória com voz própria e frase de vitória específica contra cada oponente.
   - Ultimate **BANIDO DA LIVE** com cut-in estilo arcade e sequência de 3 projéteis de banimento.
 - **Pedro Evil Dourado** (`pedro_evil.png` + `pedro_evil_portrait.jpg` + atlas `fx/golden_frog.png`, desbloqueável permanentemente ao zerar a Campanha Arcade na dificuldade **Hardcore**).
-  - Provocação (`T`): `"TEM QUE TER CLAREZA!!"` com áudio dedicado (`audio/pedro_evil/clareza.mp3`).
-  - Especial (`L` — **RAIO DA CLAREZA!!**): dispara o raio dourado (`clarity_bolt`) alternando 4 falas com voz própria (`clareza`, `racional`, `casa_grande`, `suruba`).
+  - Provocação (`T`): sorteia entre 5 provocações com áudio dedicado em `public/audio/pedro_evil/` (`clareza`, `risada_coringa`, `como_todo_mundo`, `financiando_mae`, `mae_bruno`).
+  - Especial (`L` — **RAIO DA CLAREZA!!**): dispara o raio dourado (`clarity_bolt`) alternando 20 falas com voz própria em `public/audio/pedro_evil/`.
   - Ultimate (`Espaço` — **MAGNÂNIMO SAPO DOURADO!!**): cut-in com berro (`ahhhh.mp3`), invoca o Sapo Dourado gigante (`golden_frog`) cruzando a arena acompanhado de 2 raios da clareza.
   - Selecionável no card do jogador do Mapa da Campanha e no modo Briga de Rua após desbloqueado; progresso da campanha Arcade (`aif_arcade_save_v1`) e desbloqueios são salvos separadamente em `localStorage`, com opção **Continuar Arcade** no menu Jogar e **Reiniciar** no mapa sem perder desbloqueios.
 

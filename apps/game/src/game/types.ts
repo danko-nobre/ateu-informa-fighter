@@ -181,7 +181,27 @@ export type VoiceId =
   | "pedro_dourado_casa_grande"
   | "pedro_dourado_clareza"
   | "pedro_dourado_racional"
-  | "pedro_suruba";
+  | "pedro_suruba"
+  | "pedro_evil_bolinha_gostosa"
+  | "pedro_evil_broca_atomica"
+  | "pedro_evil_calma_cacete"
+  | "pedro_evil_campones_digital"
+  | "pedro_evil_casa_grande_escritorio"
+  | "pedro_evil_cinco_minutos"
+  | "pedro_evil_como_todo_mundo"
+  | "pedro_evil_faz_vai_mete"
+  | "pedro_evil_filosofia_bobagem"
+  | "pedro_evil_financiando_mae"
+  | "pedro_evil_gauchos_planeta"
+  | "pedro_evil_impulsos_geneticos"
+  | "pedro_evil_larga_celular"
+  | "pedro_evil_macho_cobra"
+  | "pedro_evil_mae_bruno"
+  | "pedro_evil_meu_pai"
+  | "pedro_evil_movimento_peru"
+  | "pedro_evil_rabo_peludo"
+  | "pedro_evil_risada"
+  | "pedro_evil_voce_e_gay";
 
 export type Rng = () => number;
 

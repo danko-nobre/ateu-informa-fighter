@@ -537,6 +537,26 @@ export const PEDRO_RANTS: readonly PedroRant[] = [
   { text: "CADELA DE YOUTUBER!", voice: "pedro_cadela", orb: "CADELA DE YOUTUBER!" },
 ];
 
+export const PEDRO_EVIL_TAUNTS: readonly PedroRant[] = [
+  { text: "TEM QUE TER CLAREZA!!", voice: "pedro_dourado_clareza", orb: "CLAREZA!!" },
+  { text: "KAKAKAKAKAKAKAKA!!", voice: "pedro_evil_risada", orb: "KAKAKAKA!!" },
+  {
+    text: "COMO TODO MUNDO!! COMO TODO MUNDO!!",
+    voice: "pedro_evil_como_todo_mundo",
+    orb: "TODO MUNDO!",
+  },
+  {
+    text: "QUEM TÁ TE FINANCIANDO É A SUA MÃE AQUELA CACHORRA!! VAI TOMAR NO CU, PORRA!!",
+    voice: "pedro_evil_financiando_mae",
+    orb: "SUA MÃE!!",
+  },
+  {
+    text: "TÔ FALANDO DA SUA MÃE, BRUNO!! PORRA, A SUA MÃE!! QUE NEGÓCIO CHATO DO CARALHO!!",
+    voice: "pedro_evil_mae_bruno",
+    orb: "SUA MÃE, BRUNO!",
+  },
+];
+
 export const PEDRO_EVIL_RANTS: readonly PedroRant[] = [
   { text: "TEM QUE TER CLAREZA!!", voice: "pedro_dourado_clareza", orb: "TEM QUE TER CLAREZA!" },
   {
@@ -550,9 +570,89 @@ export const PEDRO_EVIL_RANTS: readonly PedroRant[] = [
     orb: "CASA GRANDE!",
   },
   {
+    text: "EU QUERO UMA CASA GRANDE PORQUE EU QUERO TER UM ESCRITÓRIO ONDE EU POSSA TRABALHAR!!",
+    voice: "pedro_evil_casa_grande_escritorio",
+    orb: "ESCRITÓRIO!!",
+  },
+  {
     text: "AÍ VOCÊ VAI PRA SURUBA E FALA 'AH QUE ABSURDO O CARA TÁ COMENDO MAIS DO QUE EU'... QUE COISA INACREDITÁVEL!!",
     voice: "pedro_suruba",
     orb: "INACREDITÁVEL!!",
+  },
+  {
+    text: "TODA FILOSOFIA ERIGIDA SOBRE O QUE VOCÊ ESTÁ FALANDO É UMA BOBAGEM INACREDITÁVEL!!",
+    voice: "pedro_evil_filosofia_bobagem",
+    orb: "BOBAGEM!!",
+  },
+  {
+    text: "MALDITO CAMPONÊS DIGITAL DA DESGRAÇA!! ESSE CAMPONISMO DIGITAL É UM INFERNO!!",
+    voice: "pedro_evil_campones_digital",
+    orb: "CAMPONÊS DIGITAL!",
+  },
+  {
+    text: "LARGUE A PORRA DO CELULAR, VAI LER UM LIVRO QUE TEU RACIOCÍNIO É MUITO LENTO, VELHO!!",
+    voice: "pedro_evil_larga_celular",
+    orb: "RACIOCÍNIO LENTO!",
+  },
+  {
+    text: "EU APOSTO MEU RABO PRA UMA BROCA ATÔMICA ESPINHAL PORQUE EU SEI QUE EU TÔ CERTO!!",
+    voice: "pedro_evil_broca_atomica",
+    orb: "BROCA ATÔMICA!!",
+  },
+  {
+    text: "CALMA É UM CACETE!! É PURA FALTA DE CARÁTER EXPLÍCITA!! CALMA É O CARALHO!!",
+    voice: "pedro_evil_calma_cacete",
+    orb: "CALMA É UM CACETE!",
+  },
+  {
+    text: "DEIXA EU FICAR 5 MINUTOS COM A SUA MÃE PRA MOSTRAR QUE EU NÃO DESENVOLVO NÃO!!",
+    voice: "pedro_evil_cinco_minutos",
+    orb: "5 MINUTOS!!",
+  },
+  {
+    text: "TU VAI PEGAR A COBRA COM A MÃO, MORDER A COBRA, ENGOLIR A COBRA, CAGAR A COBRA! VOCÊ É MACHO PRA CARALHO!!",
+    voice: "pedro_evil_macho_cobra",
+    orb: "MACHO PRA CARALHO!",
+  },
+  {
+    text: "O PROBLEMA DO MUNDO É QUE NO FUNDO TEM UM CONJUNTO DE GAÚCHOS DOMINANDO O PLANETA!!",
+    voice: "pedro_evil_gauchos_planeta",
+    orb: "GAÚCHOS!!",
+  },
+  {
+    text: "MOVIMENTO DO PERU COM GONZALO!! É!!",
+    voice: "pedro_evil_movimento_peru",
+    orb: "GONZALO!!",
+  },
+  {
+    text: "MEU PAI FALOU 'VOCÊ É UM INTELECTUAL, PEDRO' — EU TENHO QUE DAR O MEU RABO SE EU QUISER, VÁ SE FUDER TU TAMBÉM!!",
+    voice: "pedro_evil_meu_pai",
+    orb: "INTELECTUAL!!",
+  },
+  {
+    text: "POSSO ATÉ DAR UMA CHUPADINHA NA BOLA... HUM QUE BOLINHA GOSTOSA!! TÁ TUDO CERTO!!",
+    voice: "pedro_evil_bolinha_gostosa",
+    orb: "BOLINHA GOSTOSA!",
+  },
+  {
+    text: "TÁ TOMANDO NAQUELE RABO PELUDO DELE, NÃO É ISSO?!",
+    voice: "pedro_evil_rabo_peludo",
+    orb: "RABO PELUDO!!",
+  },
+  {
+    text: "FAZ, VAI, METE!! METE MAIS!!",
+    voice: "pedro_evil_faz_vai_mete",
+    orb: "METE MAIS!!",
+  },
+  {
+    text: "É POSSÍVEL E É PROVÁVEL NO NÍVEL DA HIPÓTESE QUE EU SINTA ESSES IMPULSOS POR MOTIVOS MERAMENTE GENÉTICOS!!",
+    voice: "pedro_evil_impulsos_geneticos",
+    orb: "HIPÓTESE GENÉTICA!",
+  },
+  {
+    text: "VOCÊ É GAY, PORRA?! TU É GAY, VELHO!!",
+    voice: "pedro_evil_voce_e_gay",
+    orb: "TU É GAY, VELHO?!",
   },
 ];
 
