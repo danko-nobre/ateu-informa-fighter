@@ -8,6 +8,7 @@ import {
   SPECIAL_STARTUP_TICKS,
 } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
+import { getFighterVfxAnchor } from "./vfx-anchors";
 import { PEDRO_EVIL_RANTS, PEDRO_RANTS } from "./roster";
 import {
   addFloatingText,
@@ -97,16 +98,19 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
   spawnAfterimage(state, fighter);
 
   if (fighter.isPlayer) {
+    const specialAnchor = getFighterVfxAnchor(fighter, "special");
+    const spawnX = fighter.x + fighter.facing * specialAnchor.offsetX;
+    const spawnY = fighter.y + specialAnchor.offsetY;
     if (fighter.playerId === "pedro_evil") {
       const rant = pickRandom(PEDRO_EVIL_RANTS, rng);
       addSpeech(state, fighter.side, rant.text, "#111", "#facc15", 120);
       emitSfx(state, "thunder");
       emitVoice(state, rant.voice);
-      spawnParticles(state, rng, fighter.x + fighter.facing * 42, fighter.y - 84, "#facc15", 14, 6);
+      spawnParticles(state, rng, spawnX - fighter.facing * 14, spawnY, "#facc15", 14, 6);
       state.projectiles.push({
         owner: fighter.side,
-        x: fighter.x + fighter.facing * 56,
-        y: fighter.y - 86,
+        x: spawnX,
+        y: spawnY,
         vx: fighter.facing * 11.4,
         vy: 0,
         w: 98,
@@ -131,8 +135,8 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
     emitVoice(state, rant.voice);
     state.projectiles.push({
       owner: fighter.side,
-      x: fighter.x + fighter.facing * 52,
-      y: fighter.y - 84,
+      x: spawnX,
+      y: spawnY,
       vx: fighter.facing * 9.8,
       vy: 0,
       w: 96,

@@ -1,4 +1,5 @@
 import type { Fighter, FighterArchetype, FighterStateName, SizeClass } from "./types";
+import { getFighterVfxAnchor, type VfxAnchor } from "./vfx-anchors";
 
 export type MeleeAttackState = "punch" | "crouch_punch" | "kick" | "crouch_kick" | "jump_kick";
 
@@ -177,14 +178,12 @@ const CROUCHING_STATES: readonly FighterStateName[] = [
   "crouch_kick",
 ];
 
-const MELEE_HITBOX_BANDS: Readonly<
-  Record<MeleeAttackState, { readonly centerY: number; readonly halfH: number }>
-> = {
-  punch: { centerY: -108, halfH: 36 },
-  crouch_punch: { centerY: -64, halfH: 32 },
-  kick: { centerY: -92, halfH: 44 },
-  crouch_kick: { centerY: -32, halfH: 32 },
-  jump_kick: { centerY: -68, halfH: 44 },
+const MELEE_HITBOX_HALF_H: Readonly<Record<MeleeAttackState, number>> = {
+  punch: 36,
+  crouch_punch: 32,
+  kick: 44,
+  crouch_kick: 30,
+  jump_kick: 44,
 };
 
 export function getFighterHurtbox(fighter: Readonly<Fighter>): CombatBox {
@@ -203,6 +202,7 @@ export function getFighterHurtbox(fighter: Readonly<Fighter>): CombatBox {
 export function getMeleeHitbox(
   fighter: Readonly<Fighter>,
   melee: Readonly<MeleeFrameSpec>,
+  anchorOverride?: Partial<VfxAnchor>,
 ): CombatBox {
   const attackState: MeleeAttackState =
     fighter.state === "crouch_punch" ||
@@ -211,14 +211,20 @@ export function getMeleeHitbox(
     fighter.state === "jump_kick"
       ? fighter.state
       : "punch";
-  const band = MELEE_HITBOX_BANDS[attackState];
-  const x1 = fighter.x + fighter.facing * 8;
-  const x2 = fighter.x + fighter.facing * melee.reach;
+  const anchor = getFighterVfxAnchor(fighter, attackState, anchorOverride);
+  const halfH = Math.round(MELEE_HITBOX_HALF_H[attackState] * anchor.scaleY);
+  const startOffset = 8 + anchor.offsetX;
+  const span = Math.max(48, Math.round((melee.reach - 8) * anchor.scaleX));
+  const x1 = fighter.x + fighter.facing * startOffset;
+  const x2 = fighter.x + fighter.facing * (startOffset + span);
+  const rawBottom = fighter.y + anchor.offsetY + halfH;
+  const bottom = Math.min(fighter.y, rawBottom);
+  const top = bottom - halfH * 2;
   return {
     left: Math.min(x1, x2),
     right: Math.max(x1, x2),
-    top: fighter.y + band.centerY - band.halfH,
-    bottom: fighter.y + band.centerY + band.halfH,
+    top,
+    bottom,
   };
 }
 

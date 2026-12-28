@@ -1,7 +1,7 @@
 import { getFighterDrawSize, getFighterFrameIndex, getFighterSheetKey } from "../game/animation";
 import { hasPassiveShield } from "../game/combat";
 import { ARENA_WIDTH, GROUND_Y, MAX_METER } from "../game/constants";
-import { getFighterMeleeSpec, getMeleeHitbox } from "../game/frame-data";
+import { getFighterMeleeSpec, getMeleeHitbox, type MeleeAttackState } from "../game/frame-data";
 import type {
   Afterimage,
   CameoLider,
@@ -9,8 +9,14 @@ import type {
   GoldenFrogEntity,
   RagingFrogEntity,
 } from "../game/types";
+import { getFighterVfxAnchor, type VfxAnchor } from "../game/vfx-anchors";
 import { getSpriteCellSize, isImageReady, type RenderAssets } from "./assets-types";
 import { drawGoldenFrogFrame, drawTintedVfxCell } from "./fx";
+
+export interface FighterSpriteOptions {
+  readonly forceSlash?: boolean;
+  readonly anchorOverride?: Partial<VfxAnchor>;
+}
 
 function getFighterVfxColor(fighter: Readonly<Fighter>): string {
   return fighter.isPlayer ? "#facc15" : "#ef4444";
@@ -49,6 +55,7 @@ export function drawFighterSprite(
   fighter: Readonly<Fighter>,
   tick: number,
   assets: RenderAssets,
+  options?: FighterSpriteOptions,
 ): void {
   const sheetKey = getFighterSheetKey(fighter);
   const img = assets.ensureSprite(sheetKey);
@@ -64,14 +71,15 @@ export function drawFighterSprite(
   ctx.ellipse(0, shadowOffsetY, 52 * shadowScale, 12 * shadowScale, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  if (
+  const hasAura =
     fighter.meter >= MAX_METER ||
     fighter.state === "super" ||
     fighter.furyTimer > 0 ||
-    (fighter.opp?.id === "grande_lider" && fighter.state === "taunt")
-  ) {
-    const auraColor = getFighterVfxColor(fighter);
-    const auraFrame = Math.floor(tick / 6) % 4;
+    (fighter.opp?.id === "grande_lider" && fighter.state === "taunt");
+  const auraColor = getFighterVfxColor(fighter);
+  const auraFrame = Math.floor(tick / 5) % 4;
+
+  if (hasAura) {
     if (
       !drawTintedVfxCell(
         ctx,
@@ -81,12 +89,12 @@ export function drawFighterSprite(
         2,
         4,
         4,
-        -96,
-        -196,
-        192,
-        192,
+        -112,
+        -224,
+        224,
+        232,
         auraColor,
-        fighter.state === "super" ? 0.85 : 0.45,
+        fighter.state === "super" ? 0.88 : 0.62,
         true,
       )
     ) {
@@ -95,6 +103,31 @@ export function drawFighterSprite(
       ctx.ellipse(0, -90, 58 + Math.sin(tick * 0.4) * 7, 88, 0, 0, Math.PI * 2);
       ctx.fill();
     }
+  }
+
+  if (fighter.dashTimer >= 4) {
+    const dashDustFrame = Math.min(3, Math.floor(((14 - fighter.dashTimer) / 10) * 4));
+    const dashDir = Math.sign(fighter.vx) || fighter.facing;
+    ctx.save();
+    ctx.translate(0, shadowOffsetY);
+    ctx.scale(dashDir, 1);
+    drawTintedVfxCell(
+      ctx,
+      assets.vfxTintBuffer,
+      assets.vfxMotion,
+      Math.max(0, dashDustFrame),
+      1,
+      4,
+      4,
+      -96,
+      -52,
+      118,
+      58,
+      "#e2e8f0",
+      0.62,
+      false,
+    );
+    ctx.restore();
   }
 
   if (hasPassiveShield(fighter) && fighter.passiveCooldown <= 0 && fighter.state !== "ko") {
@@ -202,50 +235,45 @@ export function drawFighterSprite(
     }
   }
 
-  if (fighter.dashTimer > 0) {
-    const dashFrame = Math.min(3, Math.floor((1 - fighter.dashTimer / 14) * 4));
-    drawTintedVfxCell(
-      ctx,
-      assets.vfxTintBuffer,
-      assets.vfxMotion,
-      Math.max(0, dashFrame),
-      0,
-      4,
-      4,
-      -124,
-      -154,
-      140,
-      110,
-      getFighterVfxColor(fighter),
-      0.65,
-      true,
-    );
-  }
-
   const inSlashWindow =
     melee !== null &&
-    fighter.stateTimer >= Math.max(1, melee.activeStart - 2) &&
-    fighter.stateTimer <= melee.activeEnd + 3;
+    (options?.forceSlash ||
+      (fighter.stateTimer >= Math.max(1, melee.activeStart - 2) &&
+        fighter.stateTimer <= melee.activeEnd + 3));
 
   if (inSlashWindow && melee) {
+    const attackState: MeleeAttackState =
+      fighter.state === "crouch_punch" ||
+      fighter.state === "kick" ||
+      fighter.state === "crouch_kick" ||
+      fighter.state === "jump_kick"
+        ? fighter.state
+        : "punch";
     const slashRow = getMeleeVfxRow(fighter.state);
-    const hitBox = getMeleeHitbox(fighter, melee);
+    const anchor = getFighterVfxAnchor(fighter, attackState, options?.anchorOverride);
+    const hitBox = getMeleeHitbox(fighter, melee, options?.anchorOverride);
     const activeMid = (melee.activeStart + melee.activeEnd) / 2;
-    const slashCol =
-      fighter.stateTimer < melee.activeStart
+    const slashCol = options?.forceSlash
+      ? Math.floor(tick / 5) % 4
+      : fighter.stateTimer < melee.activeStart
         ? 0
         : fighter.stateTimer <= activeMid
           ? 1
           : fighter.stateTimer <= melee.activeEnd
             ? 2
             : 3;
-    const slashAlpha = slashCol === 0 ? 0.55 : slashCol === 3 ? 0.42 : melee.isHeavy ? 0.96 : 0.88;
+    const slashAlpha = slashCol === 0 ? 0.62 : slashCol === 3 ? 0.48 : melee.isHeavy ? 0.96 : 0.9;
     const slashColor = getFighterVfxColor(fighter);
     const slashW = Math.max(48, hitBox.right - hitBox.left);
     const slashH = Math.max(48, hitBox.bottom - hitBox.top);
     const slashOriginX = fighter.facing === 1 ? hitBox.left - fighter.x : fighter.x - hitBox.right;
     const slashTopY = hitBox.top - fighter.y;
 
+    ctx.save();
+    ctx.translate(slashOriginX + slashW * 0.5, slashTopY + slashH * 0.5);
+    if (anchor.angleDeg !== 0) {
+      ctx.rotate((anchor.angleDeg * Math.PI) / 180);
+    }
     if (
       !drawTintedVfxCell(
         ctx,
@@ -255,8 +283,8 @@ export function drawFighterSprite(
         slashRow,
         4,
         4,
-        slashOriginX,
-        slashTopY,
+        -slashW * 0.5,
+        -slashH * 0.5,
         slashW,
         slashH,
         slashColor,
@@ -264,18 +292,37 @@ export function drawFighterSprite(
         true,
       )
     ) {
-      const swingProgress =
-        (fighter.stateTimer - melee.activeStart) / Math.max(1, melee.activeEnd - melee.activeStart);
-      ctx.save();
-      ctx.globalAlpha = Math.max(0.15, (1 - Math.max(0, swingProgress) * 0.7) * 0.72);
+      ctx.globalAlpha = slashAlpha * 0.72;
       ctx.strokeStyle = slashColor;
       ctx.lineWidth = melee.isHeavy ? 7 : 4.5;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.arc(slashOriginX + slashW * 0.35, slashTopY + slashH * 0.5, slashW * 0.55, -0.9, 0.85);
+      ctx.arc(-slashW * 0.15, 0, slashW * 0.55, -0.9, 0.85);
       ctx.stroke();
-      ctx.restore();
     }
+    ctx.restore();
+  }
+
+  if (hasAura) {
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    drawTintedVfxCell(
+      ctx,
+      assets.vfxTintBuffer,
+      assets.vfxAoe,
+      (auraFrame + 2) % 4,
+      2,
+      4,
+      4,
+      -98,
+      -208,
+      196,
+      208,
+      auraColor,
+      fighter.state === "super" ? 0.48 : 0.34,
+      false,
+    );
+    ctx.restore();
   }
   ctx.restore();
 }

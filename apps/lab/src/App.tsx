@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, onCleanup, onMount } from "solid-js";
+import { createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-js";
 import {
   getFighterDrawSize,
   getFighterFrameIndex,
@@ -17,6 +17,12 @@ import type {
   FighterStateName,
   SheetKey,
 } from "@ateu-informa-fighter/game/game/types";
+import {
+  FIGHTER_VFX_ANCHORS,
+  getSheetVfxAnchor,
+  type VfxAnchor,
+  type VfxAnchorKey,
+} from "@ateu-informa-fighter/game/game/vfx-anchors";
 import { createAssetStore, SPRITE_META } from "@ateu-informa-fighter/game/platform/assets";
 import { AtlasInspector } from "./components/AtlasInspector";
 import { StateControlsPanel } from "./components/StateControlsPanel";
@@ -48,9 +54,75 @@ export function App() {
   const [facing, setFacing] = createSignal<1 | -1>(1);
   const [auraOn, setAuraOn] = createSignal(false);
   const [showGuides, setShowGuides] = createSignal(true);
+  const [showVfx, setShowVfx] = createSignal(true);
   const [afterimagesOn, setAfterimagesOn] = createSignal(false);
   const [backdrop, setBackdrop] = createSignal<LabBackdrop>("grid");
   const [zoom, setZoom] = createSignal<number>(1.5);
+  const [anchorOverrides, setAnchorOverrides] = createSignal<
+    Partial<Record<string, Partial<VfxAnchor>>>
+  >({});
+  const [copiedNotice, setCopiedNotice] = createSignal(false);
+
+  const activeAnchorKey = createMemo<VfxAnchorKey | null>(() => {
+    const st = activeState();
+    if (
+      st === "punch" ||
+      st === "crouch_punch" ||
+      st === "kick" ||
+      st === "crouch_kick" ||
+      st === "jump_kick" ||
+      st === "special"
+    ) {
+      return st;
+    }
+    return null;
+  });
+
+  const activeAnchor = createMemo<VfxAnchor | null>(() => {
+    const key = activeAnchorKey();
+    if (!key) return null;
+    const override = anchorOverrides()[`${selectedChar()}:${key}`];
+    return getSheetVfxAnchor(selectedChar(), key, override);
+  });
+
+  function updateActiveAnchor(patch: Partial<VfxAnchor>): void {
+    const key = activeAnchorKey();
+    if (!key) return;
+    const id = `${selectedChar()}:${key}`;
+    setAnchorOverrides((prev) => ({
+      ...prev,
+      [id]: { ...prev[id], ...patch },
+    }));
+  }
+
+  function resetActiveAnchor(): void {
+    const key = activeAnchorKey();
+    if (!key) return;
+    const id = `${selectedChar()}:${key}`;
+    setAnchorOverrides((prev) =>
+      Object.fromEntries(Object.entries(prev).filter(([entryKey]) => entryKey !== id)),
+    );
+  }
+
+  function copyCharAnchorsJson(): void {
+    const sheet = selectedChar();
+    const keys: readonly VfxAnchorKey[] = [
+      "punch",
+      "crouch_punch",
+      "kick",
+      "crouch_kick",
+      "jump_kick",
+      "special",
+    ];
+    const merged: Record<string, VfxAnchor> = {};
+    for (const k of keys) {
+      merged[k] = getSheetVfxAnchor(sheet, k, anchorOverrides()[`${sheet}:${k}`]);
+    }
+    const text = JSON.stringify({ [sheet]: merged }, null, 2);
+    navigator.clipboard?.writeText(text).catch(() => undefined);
+    setCopiedNotice(true);
+    setTimeout(() => setCopiedNotice(false), 1800);
+  }
 
   let canvasRef: HTMLCanvasElement | undefined;
   let afterimages: Afterimage[] = [];
@@ -184,10 +256,14 @@ export function App() {
       }
 
       const snap = syncFighter();
+      const key = activeAnchorKey();
+      const override = key ? anchorOverrides()[`${selectedChar()}:${key}`] : undefined;
       renderLabStage(ctx, snap, tick(), assets, {
         backdrop: backdrop(),
         zoom: zoom(),
         showGuides: showGuides(),
+        showVfx: showVfx(),
+        anchorOverride: override,
         afterimages: afterimagesOn() ? afterimages : [],
       });
 
@@ -329,6 +405,17 @@ export function App() {
               </button>
               <button
                 type="button"
+                onClick={() => setShowVfx((v) => !v)}
+                class="px-2.5 py-1 rounded text-sm font-semibold border cursor-pointer"
+                classList={{
+                  "bg-amber-400/15 border-amber-400 text-amber-300": showVfx(),
+                  "bg-black/30 border-white/10 text-neutral-300": !showVfx(),
+                }}
+              >
+                VFX
+              </button>
+              <button
+                type="button"
                 onClick={() => setShowGuides((v) => !v)}
                 class="px-2.5 py-1 rounded text-sm font-semibold border cursor-pointer"
                 classList={{
@@ -340,6 +427,123 @@ export function App() {
               </button>
             </div>
           </div>
+
+          <Show when={activeAnchor()}>
+            {(anchor) => {
+              const key = () => activeAnchorKey() ?? "punch";
+              const isModified = () => {
+                const base = FIGHTER_VFX_ANCHORS[selectedChar()][key()];
+                const cur = anchor();
+                return (
+                  cur.offsetX !== base.offsetX ||
+                  cur.offsetY !== base.offsetY ||
+                  cur.angleDeg !== base.angleDeg ||
+                  cur.scaleX !== base.scaleX ||
+                  cur.scaleY !== base.scaleY
+                );
+              };
+              return (
+                <div class="bg-[#12151b] border border-white/10 rounded-xl p-3 flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <div class="flex items-center gap-2">
+                      <span class="text-sm font-bold uppercase tracking-wider text-amber-300">
+                        Âncora VFX • {selectedChar()} ({key()})
+                      </span>
+                      <Show when={isModified()}>
+                        <small class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-mono">
+                          editado
+                        </small>
+                      </Show>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={resetActiveAnchor}
+                        class="px-2.5 py-1 rounded text-sm font-semibold border bg-black/30 border-white/10 text-neutral-300 hover:border-white/25 cursor-pointer"
+                      >
+                        Restaurar
+                      </button>
+                      <button
+                        type="button"
+                        onClick={copyCharAnchorsJson}
+                        class="px-2.5 py-1 rounded text-sm font-semibold border bg-amber-400/15 border-amber-400 text-amber-300 hover:bg-amber-400 hover:text-black cursor-pointer"
+                      >
+                        {copiedNotice() ? "Copiado!" : "Copiar JSON"}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-sm font-mono">
+                    <label class="flex flex-col gap-1">
+                      <span class="text-neutral-400">offsetX: {anchor().offsetX}</span>
+                      <input
+                        type="range"
+                        min="-80"
+                        max="120"
+                        step="1"
+                        value={anchor().offsetX}
+                        onInput={(e) =>
+                          updateActiveAnchor({ offsetX: Number(e.currentTarget.value) })
+                        }
+                      />
+                    </label>
+                    <label class="flex flex-col gap-1">
+                      <span class="text-neutral-400">offsetY: {anchor().offsetY}</span>
+                      <input
+                        type="range"
+                        min="-220"
+                        max="0"
+                        step="1"
+                        value={anchor().offsetY}
+                        onInput={(e) =>
+                          updateActiveAnchor({ offsetY: Number(e.currentTarget.value) })
+                        }
+                      />
+                    </label>
+                    <label class="flex flex-col gap-1">
+                      <span class="text-neutral-400">angle: {anchor().angleDeg}°</span>
+                      <input
+                        type="range"
+                        min="-45"
+                        max="45"
+                        step="1"
+                        value={anchor().angleDeg}
+                        onInput={(e) =>
+                          updateActiveAnchor({ angleDeg: Number(e.currentTarget.value) })
+                        }
+                      />
+                    </label>
+                    <label class="flex flex-col gap-1">
+                      <span class="text-neutral-400">scaleX: {anchor().scaleX.toFixed(2)}</span>
+                      <input
+                        type="range"
+                        min="0.5"
+                        max="1.8"
+                        step="0.05"
+                        value={anchor().scaleX}
+                        onInput={(e) =>
+                          updateActiveAnchor({ scaleX: Number(e.currentTarget.value) })
+                        }
+                      />
+                    </label>
+                    <label class="flex flex-col gap-1">
+                      <span class="text-neutral-400">scaleY: {anchor().scaleY.toFixed(2)}</span>
+                      <input
+                        type="range"
+                        min="0.5"
+                        max="1.8"
+                        step="0.05"
+                        value={anchor().scaleY}
+                        onInput={(e) =>
+                          updateActiveAnchor({ scaleY: Number(e.currentTarget.value) })
+                        }
+                      />
+                    </label>
+                  </div>
+                </div>
+              );
+            }}
+          </Show>
         </section>
 
         <AtlasInspector

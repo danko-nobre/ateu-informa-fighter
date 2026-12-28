@@ -401,8 +401,10 @@ export function applyDamage(
     }
     state.hitstop = Math.max(state.hitstop, BLOCK_HITSTOP_TICKS);
     emitSfx(state, "block");
-    spawnHitBurst(state, hitX, hitY, "block", attacker.facing);
-    spawnParticles(state, rng, hitX, hitY, "#38bdf8", 12, 5.5);
+    const blockX = defender.x + defender.facing * 32;
+    const blockY = defender.y - (crouched ? 74 : 112);
+    spawnHitBurst(state, blockX, blockY, "block", attacker.facing);
+    spawnParticles(state, rng, blockX, blockY, "#38bdf8", 12, 5.5);
     const labelX = Math.max(78, Math.min(ARENA_WIDTH - 78, defender.x));
     const labelY = defender.y - (crouched ? Math.round(defender.h * 0.78) : defender.h + 10);
     addFloatingText(state, labelX, labelY, `DEFENDEU! -${chip}`, "#38bdf8", 16);
@@ -428,8 +430,10 @@ export function applyDamage(
     defender.meter = Math.min(MAX_METER, defender.meter + PASSIVE_SHIELD_METER_GAIN);
     state.hitstop = 6;
     emitSfx(state, shieldCfg.sfx);
-    spawnHitBurst(state, hitX, hitY, "block", attacker.facing);
-    spawnParticles(state, rng, hitX, hitY, shieldCfg.particleColor, 18, 6.5);
+    const shieldX = defender.x + defender.facing * 32;
+    const shieldY = defender.y - 112;
+    spawnHitBurst(state, shieldX, shieldY, "block", attacker.facing);
+    spawnParticles(state, rng, shieldX, shieldY, shieldCfg.particleColor, 18, 6.5);
     addSpeech(state, defender.side, shieldCfg.speech, shieldCfg.textColor, shieldCfg.bgColor, 90);
     addFloatingText(
       state,

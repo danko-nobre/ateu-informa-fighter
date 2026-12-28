@@ -418,11 +418,11 @@ export function drawHitBursts(
             : "#ef4444";
     const impactRow = isBlock ? 2 : isHeavy ? 1 : 0;
     const impactCol = Math.min(3, Math.floor(progress * 4));
-    const impactSize = isHeavy ? 148 : isBlock ? 112 : 104;
+    const impactSize = isHeavy ? 148 : isBlock ? 156 : 104;
 
     ctx.save();
     ctx.translate(Math.round(hb.x), Math.round(hb.y));
-    ctx.scale(hb.facing, 1);
+    ctx.scale(isBlock ? -hb.facing : hb.facing, 1);
 
     if (
       drawTintedVfxCell(
