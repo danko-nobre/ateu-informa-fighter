@@ -358,16 +358,22 @@ function drawEsquerdismoAmbient(
   ctx.restore();
 }
 
-function drawCovardismoAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
+function drawCovardismoAmbient(
+  ctx: CanvasRenderingContext2D,
+  tick: number,
+  assets: RenderAssets,
+  drawW: number,
+  drawH: number,
+): void {
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0, 12, 355, 360);
+  ctx.rect(0, drawH * 0.02, drawW * 0.365, drawH * 0.73);
   ctx.clip();
   ctx.strokeStyle = "rgba(186, 230, 253, 0.28)";
   ctx.lineWidth = 1.4;
-  for (let i = 0; i < 34; i++) {
-    const rx = ((i * 31 + tick * 3.6) % 380) - 10;
-    const ry = ((i * 53 + tick * 11.5) % 380) - 20;
+  for (let i = 0; i < 36; i++) {
+    const rx = ((i * 31 + tick * 3.6) % (drawW * 0.39)) - 10;
+    const ry = ((i * 53 + tick * 11.5) % (drawH * 0.76)) - 20;
     ctx.beginPath();
     ctx.moveTo(rx, ry);
     ctx.lineTo(rx - 8, ry + 22);
@@ -377,32 +383,64 @@ function drawCovardismoAmbient(ctx: CanvasRenderingContext2D, tick: number): voi
 
   ctx.save();
   const blink = 0.45 + Math.sin(tick * 0.18) * 0.45;
-  const signGlow = ctx.createRadialGradient(632, 128, 8, 632, 128, 92);
+  const signX = drawW * 0.648;
+  const signY = drawH * 0.258;
+  const signGlow = ctx.createRadialGradient(signX, signY, 8, signX, signY, 96);
   signGlow.addColorStop(0, `rgba(239, 68, 68, ${blink * 0.42})`);
   signGlow.addColorStop(1, "rgba(239, 68, 68, 0)");
   ctx.fillStyle = signGlow;
-  ctx.fillRect(530, 40, 210, 180);
-
-  if (Math.floor(tick / 24) % 2 === 0) {
-    ctx.fillStyle = "rgba(239, 68, 68, 0.35)";
-    ctx.fillRect(640, 234, 42, 24);
-  }
+  ctx.fillRect(signX - 105, signY - 90, 210, 180);
 
   for (let b = 0; b < 7; b++) {
     const h = 4 + Math.abs(Math.sin(tick * 0.22 + b * 0.9)) * 18;
     ctx.fillStyle = b % 2 === 0 ? "rgba(56, 189, 248, 0.65)" : "rgba(168, 85, 247, 0.65)";
-    ctx.fillRect(566 + b * 7, 254 - h / 2, 4, h);
+    ctx.fillRect(drawW * 0.583 + b * 8, drawH * 0.515 - h / 2, 4, h);
   }
 
-  for (let s = 0; s < 3; s++) {
-    const age = (tick * 0.6 + s * 32) % 96;
-    const t = age / 96;
-    const sx = 362 + s * 18 + Math.sin(tick * 0.08 + s) * 5;
-    const sy = 294 - t * 44;
-    ctx.fillStyle = `rgba(226, 232, 240, ${Math.sin(t * Math.PI) * 0.22})`;
-    ctx.beginPath();
-    ctx.arc(sx, sy, 3 + t * 6, 0, Math.PI * 2);
-    ctx.fill();
+  const animImg = assets.covardismoAnim;
+  if (isImageReady(animImg)) {
+    const cellW = animImg.naturalWidth * 0.5;
+    const cellH = animImg.naturalHeight * 0.5;
+    const halfH = cellH * 0.5;
+
+    const batFrame = Math.floor(tick / 24) % 4;
+    const bCol = batFrame % 2;
+    const bRow = Math.floor(batFrame / 2);
+    const batW = drawW * 0.056;
+    const batH = batW * 0.6;
+    const batX = drawW * 0.679 - batW * 0.5;
+    const batY = drawH * 0.516 - batH * 0.5;
+    ctx.drawImage(
+      animImg,
+      bCol * cellW + cellW * 0.14,
+      bRow * cellH + halfH * 0.2,
+      cellW * 0.72,
+      halfH * 0.72,
+      batX,
+      batY,
+      batW,
+      batH,
+    );
+
+    const steamFrame = Math.floor(tick / 12) % 4;
+    const sCol = steamFrame % 2;
+    const sRow = Math.floor(steamFrame / 2);
+    const steamW = 54;
+    const steamH = 68;
+    ctx.save();
+    ctx.globalAlpha = 0.62 + Math.sin(tick * 0.08) * 0.1;
+    ctx.drawImage(
+      animImg,
+      sCol * cellW + cellW * 0.2,
+      sRow * cellH + halfH,
+      cellW * 0.6,
+      halfH,
+      drawW * 0.376 - steamW * 0.5,
+      drawH * 0.605 - steamH,
+      steamW,
+      steamH,
+    );
+    ctx.restore();
   }
   ctx.restore();
 }
@@ -523,11 +561,10 @@ function drawStageImage(
       drawNileAmbient(ctx, tick, assets, bg, drawW, drawH);
     } else if (stage === "esquerdismo") {
       drawEsquerdismoAmbient(ctx, tick, assets, drawW, drawH);
+    } else if (stage === "covardismo") {
+      drawCovardismoAmbient(ctx, tick, assets, drawW, drawH);
     } else if (stage === "kremlin") {
       drawKremlinAmbient(ctx, tick, assets, drawW, drawH);
-    } else {
-      ctx.scale(drawW / ARENA_WIDTH, drawH / ARENA_HEIGHT);
-      if (stage === "covardismo") drawCovardismoAmbient(ctx, tick);
     }
     ctx.restore();
   }

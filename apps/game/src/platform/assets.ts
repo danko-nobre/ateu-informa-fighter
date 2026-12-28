@@ -13,7 +13,7 @@ export const STAGE_URLS = {
   olavismo: stageBackgroundUrl("olavismo", 2),
   nile: stageBackgroundUrl("vale_do_nilo", 2),
   esquerdismo: stageBackgroundUrl("esquerdismo", 2),
-  covardismo: stageBackgroundUrl("covardismo", 1),
+  covardismo: stageBackgroundUrl("covardismo", 2),
   kremlin: stageBackgroundUrl("praca_vermelha", 8),
 } as const;
 
@@ -199,6 +199,7 @@ export function createAssetStore(): RenderAssets {
     esquerdismoStage: loadImage(STAGE_URLS.esquerdismo),
     esquerdismoAnim: loadImage(optimizedSpriteUrl("/stages/esquerdismo/anim.png?v=1")),
     covardismoStage: loadImage(STAGE_URLS.covardismo),
+    covardismoAnim: loadImage(optimizedSpriteUrl("/stages/covardismo/anim.png?v=1")),
     fxAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/atlas.png?v=7")),
     fxSpecials: loadImage(optimizedSpriteUrl("/sprites/fx/specials.png?v=1")),
     propsAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/props_extra.png?v=1")),
