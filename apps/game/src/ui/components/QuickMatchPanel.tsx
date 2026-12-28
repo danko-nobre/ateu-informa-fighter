@@ -1,4 +1,4 @@
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
 import { DIFFICULTY_OPTIONS } from "../../game/constants";
@@ -74,6 +74,13 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
               return (
                 <button
                   type="button"
+                  ref={(el) => {
+                    createEffect(() => {
+                      if (selected()) {
+                        el.scrollIntoView({ block: "nearest" });
+                      }
+                    });
+                  }}
                   onClick={() => props.controller.selectOpponent(idx())}
                   class="p-1.5 border text-left transition-colors cursor-pointer bg-[#0b0e16]"
                   classList={{

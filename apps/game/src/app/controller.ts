@@ -647,9 +647,30 @@ export function createGameController(): GameController {
     }
 
     if (screen === "quick") {
-      const step = dx !== 0 ? dx : dy * 3;
-      if (step !== 0) {
-        selectOpponent(uiStore.ui.selectedOppIndex + step);
+      const count = OPPONENTS.length;
+      const cur = uiStore.ui.selectedOppIndex;
+      if (dx !== 0) {
+        selectOpponent((cur + dx + count) % count);
+      } else if (dy !== 0) {
+        const cols = window.matchMedia("(min-width: 1024px)").matches
+          ? 4
+          : window.matchMedia("(min-width: 640px)").matches
+            ? 3
+            : 2;
+        const col = cur % cols;
+        if (dy > 0) {
+          const next = cur + cols;
+          selectOpponent(next < count ? next : col);
+        } else {
+          const prev = cur - cols;
+          if (prev >= 0) {
+            selectOpponent(prev);
+          } else {
+            const lastRowStart = Math.floor((count - 1) / cols) * cols;
+            const bottomSameCol = lastRowStart + col;
+            selectOpponent(bottomSameCol < count ? bottomSameCol : bottomSameCol - cols);
+          }
+        }
       }
       return;
     }
