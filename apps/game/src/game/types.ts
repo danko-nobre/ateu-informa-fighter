@@ -363,6 +363,7 @@ export interface HitBurst {
   y: number;
   kind: HitBurstKind;
   facing: 1 | -1;
+  owner?: FighterSide;
   life: number;
   maxLife: number;
 }

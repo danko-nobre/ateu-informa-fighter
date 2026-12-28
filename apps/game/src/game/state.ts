@@ -193,9 +193,10 @@ export function spawnHitBurst(
   y: number,
   kind: HitBurstKind,
   facing: 1 | -1,
+  owner?: FighterSide,
 ): void {
   const maxLife = kind === "heavy" ? 15 : 11;
-  state.hitBursts.push({ x, y, kind, facing, life: maxLife, maxLife });
+  state.hitBursts.push({ x, y, kind, facing, owner, life: maxLife, maxLife });
 }
 
 export function addFloatingText(

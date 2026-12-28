@@ -12,13 +12,8 @@ import type {
 import { getSpriteCellSize, isImageReady, type RenderAssets } from "./assets-types";
 import { drawGoldenFrogFrame, drawTintedVfxCell } from "./fx";
 
-function getFighterVfxColor(fighter: Readonly<Fighter>, isHeavy: boolean): string {
-  if (fighter.furyTimer > 0) return "#ef4444";
-  if (fighter.isPlayer) {
-    if (fighter.playerId === "pedro_evil") return "#facc15";
-    return isHeavy ? "#facc15" : "#38bdf8";
-  }
-  return fighter.opp?.color ?? (isHeavy ? "#fb7185" : "#fde047");
+function getFighterVfxColor(fighter: Readonly<Fighter>): string {
+  return fighter.isPlayer ? "#facc15" : "#ef4444";
 }
 
 function getMeleeVfxRow(state: Fighter["state"]): number {
@@ -75,12 +70,7 @@ export function drawFighterSprite(
     fighter.furyTimer > 0 ||
     (fighter.opp?.id === "grande_lider" && fighter.state === "taunt")
   ) {
-    const auraColor =
-      fighter.state === "super" || fighter.furyTimer > 0
-        ? "#ef4444"
-        : fighter.playerId === "pedro_evil"
-          ? "#facc15"
-          : "#facc15";
+    const auraColor = getFighterVfxColor(fighter);
     const auraFrame = Math.floor(tick / 6) % 4;
     if (
       !drawTintedVfxCell(
@@ -226,7 +216,7 @@ export function drawFighterSprite(
       -154,
       140,
       110,
-      getFighterVfxColor(fighter, false),
+      getFighterVfxColor(fighter),
       0.65,
       true,
     );
@@ -250,7 +240,7 @@ export function drawFighterSprite(
             ? 2
             : 3;
     const slashAlpha = slashCol === 0 ? 0.55 : slashCol === 3 ? 0.42 : melee.isHeavy ? 0.96 : 0.88;
-    const slashColor = getFighterVfxColor(fighter, melee.isHeavy);
+    const slashColor = getFighterVfxColor(fighter);
     const slashW = Math.max(48, hitBox.right - hitBox.left);
     const slashH = Math.max(48, hitBox.bottom - hitBox.top);
     const slashOriginX = fighter.facing === 1 ? hitBox.left - fighter.x : fighter.x - hitBox.right;

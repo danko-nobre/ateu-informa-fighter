@@ -475,16 +475,9 @@ export function applyDamage(
   state.hitstop = isHeavy ? 6 : 3;
   state.shake = isHeavy ? 13 : 6;
   emitSfx(state, isHeavy ? "hitHeavy" : "hitLight");
-  spawnHitBurst(state, hitX, hitY, isHeavy ? "heavy" : "light", attacker.facing);
-  spawnParticles(
-    state,
-    rng,
-    hitX,
-    hitY,
-    isHeavy ? "#facc15" : "#fb923c",
-    isHeavy ? 22 : 12,
-    isHeavy ? 8 : 5,
-  );
+  const hitColor = attacker.isPlayer ? "#facc15" : "#ef4444";
+  spawnHitBurst(state, hitX, hitY, isHeavy ? "heavy" : "light", attacker.facing, attacker.side);
+  spawnParticles(state, rng, hitX, hitY, hitColor, isHeavy ? 22 : 12, isHeavy ? 8 : 5);
   if (isHeavy) {
     spawnParticles(state, rng, hitX, hitY, "#ffffff", 8, 6.5);
     spawnParticles(state, rng, defender.x, GROUND_Y - 4, "#a8a29e", 6, 4);

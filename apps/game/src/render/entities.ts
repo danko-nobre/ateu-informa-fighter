@@ -407,7 +407,15 @@ export function drawHitBursts(
     const alpha = Math.max(0, 1 - progress * progress);
     const isHeavy = hb.kind === "heavy";
     const isBlock = hb.kind === "block";
-    const outerColor = isBlock ? "#38bdf8" : isHeavy ? "#facc15" : "#fb923c";
+    const outerColor = isBlock
+      ? "#38bdf8"
+      : hb.owner === "p2"
+        ? "#ef4444"
+        : hb.owner === "p1"
+          ? "#facc15"
+          : isHeavy
+            ? "#facc15"
+            : "#ef4444";
     const impactRow = isBlock ? 2 : isHeavy ? 1 : 0;
     const impactCol = Math.min(3, Math.floor(progress * 4));
     const impactSize = isHeavy ? 148 : isBlock ? 112 : 104;
