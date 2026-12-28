@@ -62,38 +62,35 @@ export function MenuOverlay(props: MenuOverlayProps) {
       }}
       classList={{ hidden: ui().phase !== "menu" }}
     >
-      <small class="w-full flex items-center justify-between font-mono uppercase tracking-widest text-slate-400 select-none shrink-0">
-        <span class="inline-flex items-center gap-1.5">
+      <div class="relative w-full h-9 sm:h-10 flex items-center justify-between select-none shrink-0">
+        <small class="inline-flex items-center gap-1.5 font-mono uppercase tracking-widest text-slate-400">
           <span class="w-2 h-2 bg-red-500 live-dot" />
           ARCADE EDITION
-        </span>
+        </small>
         <Show when={!isRoot()}>
           <img
             src={LOGO_URL}
             alt="Ateu Informa Fighter II"
-            class="h-6 sm:h-8 w-auto object-contain opacity-90"
+            class="absolute left-1/2 -translate-x-1/2 h-7 sm:h-9 w-auto object-contain opacity-90 pointer-events-none"
           />
         </Show>
-        <span class="inline-flex items-center gap-1.5">
-          <span>v{APP_VERSION}</span>
-          <span class="text-slate-600" aria-hidden="true">
-            -
-          </span>
+        <div class="inline-flex items-center gap-2">
+          <small class="font-mono uppercase tracking-widest text-slate-400">v{APP_VERSION}</small>
           <button
             id="menuFullscreenBtn"
             type="button"
             title={ui().fullscreen ? "Sair da tela cheia" : "Tela cheia"}
             aria-label={ui().fullscreen ? "Sair da tela cheia" : "Tela cheia"}
             onClick={() => props.controller.toggleFullscreen()}
-            class="inline-flex items-center justify-center p-1 text-slate-300 hover:text-amber-300 transition-colors cursor-pointer"
-            classList={{ "text-cyan-300": ui().fullscreen }}
+            class="arcade-btn-frame px-2.5 py-1 text-sm gap-1.5"
+            classList={{ "is-active": ui().fullscreen }}
           >
             <Show
               when={ui().fullscreen}
               fallback={
                 <svg
                   viewBox="0 0 16 16"
-                  class="w-3.5 h-3.5 stroke-current fill-none"
+                  class="w-3.5 h-3.5 stroke-current fill-none shrink-0"
                   stroke-width="1.8"
                   stroke-linecap="square"
                   aria-hidden="true"
@@ -104,7 +101,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
             >
               <svg
                 viewBox="0 0 16 16"
-                class="w-3.5 h-3.5 stroke-current fill-none"
+                class="w-3.5 h-3.5 stroke-current fill-none shrink-0"
                 stroke-width="1.8"
                 stroke-linecap="square"
                 aria-hidden="true"
@@ -112,9 +109,10 @@ export function MenuOverlay(props: MenuOverlayProps) {
                 <path d="M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4" />
               </svg>
             </Show>
+            <span>TELA CHEIA</span>
           </button>
-        </span>
-      </small>
+        </div>
+      </div>
 
       <div class="w-full flex-1 flex flex-col items-center justify-center min-h-0 py-1 sm:py-2">
         <Switch>
