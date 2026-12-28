@@ -165,20 +165,15 @@ export function MenuOverlay(props: MenuOverlayProps) {
           </Match>
 
           <Match when={ui().menuScreen === "play"}>
-            <div class="menu-screen-enter w-full max-w-5xl flex flex-col gap-2 sm:gap-3 px-1">
+            <div class="menu-screen-enter w-full max-w-5xl flex flex-col gap-2 sm:gap-3 px-1 sm:px-11">
               <div class="flex items-center justify-between gap-2">
-                <div>
-                  <div class="font-display text-base font-black uppercase tracking-[0.18em] text-amber-400">
-                    SELECIONE O MODO DE JOGO
-                  </div>
-                  <small class="hidden sm:block text-slate-400">
-                    Use ← → para alternar ou clique no modo desejado
-                  </small>
+                <div class="font-display text-base font-black uppercase tracking-[0.18em] text-amber-400">
+                  SELECIONE O MODO DE JOGO
                 </div>
                 <button
                   type="button"
                   onClick={() => props.controller.backMenu()}
-                  class="arcade-btn-frame px-3 py-1 text-base gap-1.5"
+                  class="arcade-btn-frame px-3 py-1 text-base gap-1.5 shrink-0"
                 >
                   <span>VOLTAR</span>
                   <Show when={effectiveMode() !== "mobile"}>
@@ -189,17 +184,17 @@ export function MenuOverlay(props: MenuOverlayProps) {
                 </button>
               </div>
 
-              <div class="relative flex items-center gap-1.5 sm:gap-2">
+              <div class="relative">
                 <button
                   type="button"
                   aria-label="Modo anterior"
                   onClick={() => stepCarousel(-1)}
-                  class="hidden sm:inline-flex w-8 h-16 shrink-0 items-center justify-center bg-[#121722]/90 hover:bg-amber-400 hover:text-black border border-slate-600 text-xl font-black text-amber-300 cursor-pointer transition-colors"
+                  class="hidden sm:inline-flex absolute -left-10 top-1/2 -translate-y-1/2 w-8 h-16 items-center justify-center bg-[#121722]/90 hover:bg-amber-400 hover:text-black border border-slate-600 text-xl font-black text-amber-300 cursor-pointer transition-colors"
                 >
                   ‹
                 </button>
 
-                <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5">
+                <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5">
                   <div
                     onMouseEnter={() => props.controller.setMenuFocusIndex(0)}
                     onClick={() => props.controller.triggerArcadeMode()}
@@ -437,7 +432,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                   type="button"
                   aria-label="Próximo modo"
                   onClick={() => stepCarousel(1)}
-                  class="hidden sm:inline-flex w-8 h-16 shrink-0 items-center justify-center bg-[#121722]/90 hover:bg-amber-400 hover:text-black border border-slate-600 text-xl font-black text-amber-300 cursor-pointer transition-colors"
+                  class="hidden sm:inline-flex absolute -right-10 top-1/2 -translate-y-1/2 w-8 h-16 items-center justify-center bg-[#121722]/90 hover:bg-amber-400 hover:text-black border border-slate-600 text-xl font-black text-amber-300 cursor-pointer transition-colors"
                 >
                   ›
                 </button>
