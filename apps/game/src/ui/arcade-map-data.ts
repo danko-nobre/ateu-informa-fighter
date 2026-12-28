@@ -138,15 +138,14 @@ export const MAP_NODES: readonly MapNodeLayout[] = [
       "O Faraó do Capital chega coberto de ouro com sua pirâmide de argumentos e teorias absurdas sobre o início da vida.",
   },
   {
-    id: "bolsonarismo_soon_1",
+    id: "deputado_reels",
     chapterId: "bolsonarismo",
-    locked: true,
+    oppId: "deputado_reels",
     code: "3b",
-    placeholderName: "EM BREVE",
     x: 992,
     y: 248,
     briefing:
-      "Desafiante secreto do Bolsonarismo em desenvolvimento — pulado automaticamente na campanha atual.",
+      "Influenciador parlamentar movido a corte de 15 segundos, mentira do Pix, laudo de IA e palanquinho de peruca na tribuna.",
   },
   {
     id: "bolsonarismo_soon_2",

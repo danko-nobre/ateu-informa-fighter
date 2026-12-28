@@ -75,7 +75,16 @@ export function drawHUD(
   traceChamferRect(ctx, ARENA_WIDTH - 80, 12, 66, 66, 10);
   ctx.fillStyle = p2Accent;
   ctx.fill();
-  if (opp && isImageReady(assets.portraits)) {
+  if (opp?.id === "deputado_reels" && isImageReady(assets.deputadoReelsPortrait)) {
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    traceChamferRect(ctx, ARENA_WIDTH - 78, 14, 62, 62, 8);
+    ctx.clip();
+    ctx.translate(ARENA_WIDTH - 16, 14);
+    ctx.scale(-1, 1);
+    ctx.drawImage(assets.deputadoReelsPortrait, 0, 0, 62, 62);
+    ctx.restore();
+  } else if (opp && opp.id !== "deputado_reels" && isImageReady(assets.portraits)) {
     const pIdx = PORTRAIT_INDEX[opp.id];
     const pCol = pIdx % PORTRAIT_COLS;
     const pRow = Math.floor(pIdx / PORTRAIT_COLS);
@@ -574,6 +583,21 @@ export function drawSpeechBubbles(
         );
         ctx.restore();
       }
+    } else if (speaker.sheetKey === "deputado_reels") {
+      if (isImageReady(assets.deputadoReelsPortrait)) {
+        ctx.save();
+        ctx.imageSmoothingEnabled = true;
+        traceChamferRect(ctx, portraitX + 2, rowY + 2, portraitSize - 4, portraitSize - 4, 6);
+        ctx.clip();
+        if (speaker.alignRight) {
+          ctx.translate(portraitX + portraitSize - 2, rowY + 2);
+          ctx.scale(-1, 1);
+        } else {
+          ctx.translate(portraitX + 2, rowY + 2);
+        }
+        ctx.drawImage(assets.deputadoReelsPortrait, 0, 0, portraitSize - 4, portraitSize - 4);
+        ctx.restore();
+      }
     } else if (isImageReady(assets.portraits)) {
       const pIdx = PORTRAIT_INDEX[speaker.sheetKey];
       const pCol = pIdx % PORTRAIT_COLS;
@@ -645,6 +669,38 @@ export function drawSpeechBubbles(
       ctx.fillText(lines[1] ?? "", textX, panelY + 45, maxTextW);
     } else {
       ctx.fillText(lines[0] ?? quoted, textX, panelY + 32, maxTextW);
+    }
+
+    if (speaker.sheetKey === "deputado_reels" && isImageReady(assets.deputadoReelsFx)) {
+      const halfW = assets.deputadoReelsFx.naturalWidth / 2;
+      const halfH = assets.deputadoReelsFx.naturalHeight / 2;
+      const splats = state.podiumRant
+        ? [
+            { rx: 0.22, ry: 0.56, size: 54, rot: -0.18 },
+            { rx: 0.52, ry: 0.52, size: 62, rot: 0.14 },
+            { rx: 0.78, ry: 0.58, size: 52, rot: -0.1 },
+          ]
+        : [
+            { rx: 0.28, ry: 0.58, size: 46, rot: -0.15 },
+            { rx: 0.68, ry: 0.55, size: 50, rot: 0.16 },
+          ];
+      for (const sp of splats) {
+        ctx.save();
+        ctx.translate(panelX + panelW * sp.rx, panelY + panelH * sp.ry);
+        ctx.rotate(sp.rot);
+        ctx.drawImage(
+          assets.deputadoReelsFx,
+          halfW,
+          0,
+          halfW,
+          halfH,
+          -sp.size / 2,
+          -sp.size / 2,
+          sp.size,
+          sp.size,
+        );
+        ctx.restore();
+      }
     }
 
     ctx.restore();

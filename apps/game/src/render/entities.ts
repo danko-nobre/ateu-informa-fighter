@@ -7,6 +7,7 @@ import type {
   HitBurst,
   JetEntity,
   Particle,
+  PodiumRantEntity,
   Projectile,
   ScreenCrack,
   ShockwaveEntity,
@@ -195,6 +196,24 @@ export function drawProjectiles(
         ctx.fillRect(-20, -4, 40, 8);
       }
       ctx.restore();
+    } else if (pr.kind === "poop") {
+      const wobble = Math.sin(tick * 0.45) * 0.12;
+      const tilt = pr.vx === 0 && pr.vy > 0 ? Math.PI * 0.42 : wobble;
+      ctx.save();
+      ctx.scale(dir, 1);
+      ctx.rotate(tilt);
+      if (isImageReady(assets.deputadoReelsFx)) {
+        const halfW = assets.deputadoReelsFx.naturalWidth / 2;
+        const halfH = assets.deputadoReelsFx.naturalHeight / 2;
+        ctx.drawImage(assets.deputadoReelsFx, 0, 0, halfW, halfH, -44, -44, 88, 88);
+      } else {
+        ctx.fillStyle = "#78350f";
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -44, "#fde68a", 11);
     } else if (pr.kind === "pipe_smoke") {
       const pulse = 1 + Math.sin(tick * 0.32) * 0.08;
       ctx.save();
@@ -1071,6 +1090,96 @@ export function drawScreenCrack(
       true,
     );
   }
+  ctx.restore();
+}
+
+export function drawPodiumRantBack(
+  ctx: CanvasRenderingContext2D,
+  rant: Readonly<PodiumRantEntity>,
+  tick: number,
+  assets: RenderAssets,
+): void {
+  const fade = Math.min(1, rant.timer / 16, (rant.maxTimer - rant.timer + 1) / 10);
+  ctx.save();
+  ctx.globalAlpha = fade;
+
+  const frameW = 216;
+  const frameH = 340;
+  const frameX = Math.max(18, Math.min(ARENA_WIDTH - frameW - 18, rant.x - frameW / 2));
+  const frameY = Math.max(76, rant.y - frameH + 14);
+
+  ctx.fillStyle = "rgba(37, 99, 235, 0.14)";
+  ctx.strokeStyle = "rgba(244, 63, 94, 0.85)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(frameX, frameY, frameW, frameH, 16);
+  ctx.fill();
+  ctx.stroke();
+
+  if (isImageReady(assets.deputadoReelsFx)) {
+    const halfW = assets.deputadoReelsFx.naturalWidth / 2;
+    const halfH = assets.deputadoReelsFx.naturalHeight / 2;
+    const ringX = rant.x - rant.facing * 68;
+    const pulse = 1 + Math.sin(tick * 0.25) * 0.04;
+    ctx.save();
+    ctx.translate(ringX, rant.y - 115);
+    ctx.scale(pulse, pulse);
+    ctx.drawImage(assets.deputadoReelsFx, halfW, halfH, halfW, halfH, -88, -110, 176, 220);
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+export function drawPodiumRantFront(
+  ctx: CanvasRenderingContext2D,
+  rant: Readonly<PodiumRantEntity>,
+  tick: number,
+  assets: RenderAssets,
+): void {
+  const fade = Math.min(1, rant.timer / 16, (rant.maxTimer - rant.timer + 1) / 10);
+  ctx.save();
+  ctx.globalAlpha = fade;
+
+  if (isImageReady(assets.deputadoReelsFx)) {
+    const halfW = assets.deputadoReelsFx.naturalWidth / 2;
+    const halfH = assets.deputadoReelsFx.naturalHeight / 2;
+    ctx.save();
+    ctx.translate(Math.round(rant.x + rant.facing * 8), Math.round(rant.y + 8));
+    ctx.scale(rant.facing, 1);
+    ctx.drawImage(assets.deputadoReelsFx, 0, halfH, halfW, halfH, -78, -148, 156, 156);
+    ctx.restore();
+  }
+
+  const frameW = 216;
+  const frameH = 340;
+  const frameX = Math.max(18, Math.min(ARENA_WIDTH - frameW - 18, rant.x - frameW / 2));
+  const frameY = Math.max(76, rant.y - frameH + 14);
+  const blink = tick % 18 < 10;
+
+  ctx.fillStyle = "rgba(9, 11, 16, 0.85)";
+  ctx.beginPath();
+  ctx.roundRect(frameX + 10, frameY + 10, 108, 22, 6);
+  ctx.fill();
+  ctx.fillStyle = blink ? "#ef4444" : "#991b1b";
+  ctx.beginPath();
+  ctx.arc(frameX + 22, frameY + 21, 5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.font = "900 11px monospace";
+  ctx.fillStyle = "#ffffff";
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  ctx.fillText("REELS 9:16", frameX + 33, frameY + 21);
+
+  const views = (180 + Math.floor((rant.maxTimer - rant.timer) * 1.4)).toString();
+  ctx.fillStyle = "rgba(9, 11, 16, 0.85)";
+  ctx.beginPath();
+  ctx.roundRect(frameX + frameW - 76, frameY + 10, 66, 22, 6);
+  ctx.fill();
+  ctx.fillStyle = "#f43f5e";
+  ctx.textAlign = "right";
+  ctx.fillText(`${views}M ♥`, frameX + frameW - 16, frameY + 21);
+
   ctx.restore();
 }
 

@@ -434,6 +434,13 @@ export const GALLERY_PROPS_ART: readonly GalleryArtEntry[] = [
     imageUrl: optimizedSpriteUrl("/sprites/fx/cacatua.png?v=1"),
   },
   {
+    id: "art_deputado_reels_fx",
+    kind: "props",
+    title: "Props do Deputado Reels",
+    subtitle: "Projétil de bosta, splat de balão, palanquinho da Câmara e ring light",
+    imageUrl: optimizedSpriteUrl("/sprites/fx/deputado_reels_fx.png?v=1"),
+  },
+  {
     id: "art_powers",
     kind: "props",
     title: "Atlas de Poderes & Projéteis",

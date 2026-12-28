@@ -19,12 +19,21 @@ export const STAGE_URLS = {
 
 export const PEDRO_PORTRAIT_URL = assetUrl("/sprites/pedro_portrait.jpg?v=2");
 const PEDRO_EVIL_PORTRAIT_URL = assetUrl("/sprites/pedro_evil_portrait.jpg?v=1");
+const DEPUTADO_REELS_PORTRAIT_URL = assetUrl("/sprites/deputado_reels_portrait.jpg?v=1");
 const PORTRAITS_URL = optimizedSpriteUrl("/sprites/portraits.png?v=6");
 
 export function getPortraitBgStyle(key: SheetKey): Record<string, string> {
   if (key === "pedro_evil") {
     return {
       "background-image": `url('${PEDRO_EVIL_PORTRAIT_URL}')`,
+      "background-size": "cover",
+      "background-position": "center",
+      "background-repeat": "no-repeat",
+    };
+  }
+  if (key === "deputado_reels") {
+    return {
+      "background-image": `url('${DEPUTADO_REELS_PORTRAIT_URL}')`,
       "background-size": "cover",
       "background-position": "center",
       "background-repeat": "no-repeat",
@@ -76,6 +85,11 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
   },
   pavanaton: {
     url: optimizedSpriteUrl("/sprites/fighters/pavanaton.png?v=4"),
+    cols: 4,
+    rows: 4,
+  },
+  deputado_reels: {
+    url: optimizedSpriteUrl("/sprites/fighters/deputado_reels.png?v=1"),
     cols: 4,
     rows: 4,
   },
@@ -153,6 +167,7 @@ export function createAssetStore(): RenderAssets {
     velho_fascista: createEmptyImage(),
     nando_duo: createEmptyImage(),
     pavanaton: createEmptyImage(),
+    deputado_reels: createEmptyImage(),
     brasao_armas: createEmptyImage(),
     crepe: createEmptyImage(),
     gaiofato: createEmptyImage(),
@@ -194,6 +209,7 @@ export function createAssetStore(): RenderAssets {
     portraits: loadImage(PORTRAITS_URL),
     pedroPortrait: loadImage(PEDRO_PORTRAIT_URL),
     pedroEvilPortrait: loadImage(PEDRO_EVIL_PORTRAIT_URL),
+    deputadoReelsPortrait: loadImage(DEPUTADO_REELS_PORTRAIT_URL),
     pracaStage: loadImage(STAGE_URLS.kremlin),
     pracaAnim: loadImage(optimizedSpriteUrl("/stages/praca_vermelha/anim.png?v=1")),
     nileStage: loadImage(STAGE_URLS.nile),
@@ -206,6 +222,7 @@ export function createAssetStore(): RenderAssets {
     covardismoAnim: loadImage(optimizedSpriteUrl("/stages/covardismo/anim.png?v=1")),
     cacatuaAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/cacatua.png?v=1")),
     goldenFrogAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/golden_frog.png?v=2")),
+    deputadoReelsFx: loadImage(optimizedSpriteUrl("/sprites/fx/deputado_reels_fx.png?v=1")),
     fxPowers: loadImage(optimizedSpriteUrl("/sprites/fx/fx_powers.png?v=1")),
     fxProps: loadImage(optimizedSpriteUrl("/sprites/fx/fx_props.png?v=1")),
     vfxMelee: loadImage(optimizedSpriteUrl("/sprites/fx/vfx_melee.png?v=1")),

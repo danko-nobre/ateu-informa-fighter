@@ -120,6 +120,7 @@ export function createGameState(): GameState {
     screenCrack: null,
     conspiracyWeb: null,
     historyRewrite: null,
+    podiumRant: null,
     vortex: null,
     shockwaves: [],
     tanks: [],

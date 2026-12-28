@@ -4,7 +4,9 @@ export const PORTRAIT_COLS = 4;
 export const PORTRAIT_ROWS = 4;
 export const PORTRAIT_CELL = 256;
 
-export const PORTRAIT_INDEX: Readonly<Record<Exclude<SheetKey, "pedro_evil">, number>> = {
+export const PORTRAIT_INDEX: Readonly<
+  Record<Exclude<SheetKey, "pedro_evil" | "deputado_reels">, number>
+> = {
   pedro: 0,
   velho_fascista: 1,
   nando_duo: 2,
@@ -53,6 +55,7 @@ export interface RenderAssets {
   readonly portraits: HTMLImageElement;
   readonly pedroPortrait: HTMLImageElement;
   readonly pedroEvilPortrait: HTMLImageElement;
+  readonly deputadoReelsPortrait: HTMLImageElement;
   readonly pracaStage: HTMLImageElement;
   readonly pracaAnim: HTMLImageElement;
   readonly nileStage: HTMLImageElement;
@@ -65,6 +68,7 @@ export interface RenderAssets {
   readonly covardismoAnim: HTMLImageElement;
   readonly cacatuaAtlas: HTMLImageElement;
   readonly goldenFrogAtlas: HTMLImageElement;
+  readonly deputadoReelsFx: HTMLImageElement;
   readonly fxPowers: HTMLImageElement;
   readonly fxProps: HTMLImageElement;
   readonly vfxMelee: HTMLImageElement;

@@ -50,6 +50,7 @@ export const FIGHTER_VFX_ANCHORS: Readonly<Record<SheetKey, FighterVfxAnchorMap>
   capitao_burnout: makeAnchors(-156, -134, -29, -113, 66, -152),
   chimarrao: makeAnchors(-103, -110, -42, -94, 68, -101),
   crepe: makeAnchors(-141, -144, -24, -98, 64, -132),
+  deputado_reels: makeAnchors(-134, -158, -26, -112, 68, -144),
   f50: makeAnchors(-101, -116, -42, -124, 82, -98),
   gaiofato: makeAnchors(-119, -132, -24, -111, 70, -125),
   grande_lider: makeAnchors(-157, -172, -24, -112, 70, -160),

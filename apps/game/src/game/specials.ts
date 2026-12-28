@@ -64,6 +64,14 @@ const PAVANATON_COIN_LINES = [
   "MOEDA DO FARAÓ!",
 ] as const;
 
+const DEPUTADO_REELS_POOP_LINES = [
+  "PIX TAXADO!!",
+  "LAUDO DE IA!!",
+  "90 BILHÕES!!",
+  "BANHEIRO UNISSEX!!",
+  "CENSURA!!",
+] as const;
+
 const PLAYER_SPECIAL_COOLDOWN_TICKS = 62;
 const NEUTRAL_DIR = { left: false, right: false, up: false, down: false } as const;
 
@@ -554,6 +562,114 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
       name: "farao_do_capital",
       color: "#facc15",
     });
+    return;
+  }
+
+  if (opp.specialType === "reels_poop") {
+    const roll = rng();
+    if (roll < 0.5) {
+      const label = pickRandom(DEPUTADO_REELS_POOP_LINES, rng);
+      addSpeech(state, fighter.side, `FALA GALERA!! ${label}`, "#fff", "#2563eb", 100);
+      emitSfx(state, "special");
+      state.projectiles.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 56,
+        y: fighter.y - 96,
+        vx: fighter.facing * 9.4,
+        vy: 0,
+        w: 64,
+        h: 52,
+        dmg: 11,
+        text: label,
+        kind: "poop",
+        life: 105,
+      });
+      spawnParticles(state, rng, fighter.x + fighter.facing * 48, fighter.y - 96, "#78350f", 12, 5);
+      emitChat(state, `💩📱 DEPUTADO REELS POSTOU UM REELS FALANDO BOSTA: "${label}"`, {
+        name: "deputado_reels",
+        color: "#60a5fa",
+      });
+    } else if (roll < 0.8) {
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
+      addSpeech(
+        state,
+        fighter.side,
+        "COMPARTILHA ESSE REELS!! ENGAJAMENTO ORGÂNICO!!",
+        "#fff",
+        "#1d4ed8",
+        105,
+      );
+      emitSfx(state, "bleep");
+      const heal = Math.min(4, fighter.maxHp - fighter.hp);
+      if (heal > 0) {
+        fighter.hp += heal;
+        addFloatingText(
+          state,
+          fighter.x,
+          fighter.y - 178,
+          `ENGAJAMENTO +${heal} HP`,
+          "#f43f5e",
+          15,
+        );
+      }
+      spawnParticles(state, rng, fighter.x, fighter.y - 110, "#f43f5e", 14, 5.5);
+      const labels = ["PIX TAXADO!", "LAUDO DE IA!"] as const;
+      for (let i = 0; i < labels.length; i++) {
+        scheduleAction(state, i * 10, {
+          kind: "spawn_projectile",
+          sfx: "whiff",
+          projectile: {
+            owner: fighter.side,
+            x: fighter.x + fighter.facing * 48,
+            y: fighter.y - 102,
+            vx: fighter.facing * (7.2 + i * 1.8),
+            vy: -5.4 - i * 1.1,
+            gravity: 0.25,
+            w: 58,
+            h: 48,
+            dmg: 9,
+            text: labels[i] ?? "FAKE NEWS!",
+            kind: "poop",
+            life: 105,
+          },
+        });
+      }
+      emitChat(state, "📱💩 DEPUTADO REELS ABRIU ENQUETE NO STORY E CHOVEU BOSTA NO CHAT!!", {
+        name: "deputado_reels",
+        color: "#60a5fa",
+      });
+    } else {
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
+      fighter.vx = fighter.facing * 9.6;
+      spawnAfterimage(state, fighter);
+      addSpeech(
+        state,
+        fighter.side,
+        "CORTE DE 15 SEGUNDOS!! SEM CONTEXTO!!",
+        "#fff",
+        "#1e40af",
+        95,
+      );
+      emitSfx(state, "thunder");
+      state.shockwaves.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 32,
+        y: GROUND_Y,
+        r: 20,
+        maxR: 220,
+        hasHit: false,
+        color: "#92400e",
+        dmg: 10,
+        drainMeter: 10,
+        drainLabel: "CORTE DE 15s! -ULT",
+        drainColor: "#f59e0b",
+      });
+      spawnParticles(state, rng, fighter.x, GROUND_Y - 24, "#78350f", 18, 6);
+      emitChat(state, "✂️📱 DEPUTADO REELS METEU CORTE DE 15 SEGUNDOS FORA DE CONTEXTO!!", {
+        name: "deputado_reels",
+        color: "#60a5fa",
+      });
+    }
     return;
   }
 

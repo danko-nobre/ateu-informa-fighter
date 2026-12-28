@@ -9,6 +9,8 @@ import {
   drawHitBursts,
   drawJets,
   drawParticles,
+  drawPodiumRantBack,
+  drawPodiumRantFront,
   drawProjectiles,
   drawScreenCrack,
   drawShockwaves,
@@ -74,7 +76,13 @@ export function renderGame(
     if (state.goldenFrog && !state.projectiles.some((pr) => pr.kind === "golden_frog")) {
       drawGoldenFrogEntity(ctx, state.goldenFrog, state.tick, assets);
     }
+    if (state.podiumRant) {
+      drawPodiumRantBack(ctx, state.podiumRant, state.tick, assets);
+    }
     drawFighterSprite(ctx, state.p2, state.tick, assets);
+    if (state.podiumRant) {
+      drawPodiumRantFront(ctx, state.podiumRant, state.tick, assets);
+    }
     drawFighterSprite(ctx, state.p1, state.tick, assets);
   }
 

@@ -2,6 +2,7 @@ export type OpponentId =
   | "velho_fascista"
   | "nando_duo"
   | "pavanaton"
+  | "deputado_reels"
   | "brasao_armas"
   | "tijolo"
   | "chimarrao"
@@ -98,6 +99,7 @@ type SpecialType =
   | "pipe_smoke"
   | "fake_mustang"
   | "golden_coin"
+  | "reels_poop"
   | "templar_lore"
   | "crepe_tactic"
   | "pikachu_shock"
@@ -128,6 +130,7 @@ export type ProjectileKind =
   | "backstab_knife"
   | "clarity_bolt"
   | "golden_frog"
+  | "poop"
   | SpecialType;
 
 export type SfxId =
@@ -445,6 +448,7 @@ export type SuperCutinPayload =
   | { kind: "velho_fascista_super" }
   | { kind: "nando_duo_super" }
   | { kind: "pavanaton_super" }
+  | { kind: "deputado_reels_super" }
   | { kind: "brasao_history" }
   | { kind: "crepe_super" }
   | { kind: "gaiofato_super" }
@@ -540,6 +544,15 @@ export interface ConspiracyWebEntity {
 
 export interface HistoryRewriteEntity {
   owner: FighterSide;
+  timer: number;
+  maxTimer: number;
+}
+
+export interface PodiumRantEntity {
+  owner: FighterSide;
+  x: number;
+  y: number;
+  facing: 1 | -1;
   timer: number;
   maxTimer: number;
 }
@@ -672,6 +685,7 @@ export interface GameState {
   screenCrack: ScreenCrack | null;
   conspiracyWeb: ConspiracyWebEntity | null;
   historyRewrite: HistoryRewriteEntity | null;
+  podiumRant: PodiumRantEntity | null;
   vortex: VortexEntity | null;
   shockwaves: ShockwaveEntity[];
   tanks: TankEntity[];

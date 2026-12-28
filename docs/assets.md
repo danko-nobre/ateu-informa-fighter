@@ -42,7 +42,7 @@ Especificação exata dos arquivos estáticos em `apps/game/public/` (versionado
 ### Portraits
 
 - `apps/game/public/sprites/portraits.png`: grade `4×4` (`2048×2048` ou `1024×1024`), índices `0..15` mapeados em `PORTRAIT_INDEX` (`apps/game/src/render/assets-types.ts`).
-- `apps/game/public/sprites/pedro_evil_portrait.jpg`: portrait avulso `1:1` para personagem desbloqueável.
+- `apps/game/public/sprites/pedro_evil_portrait.jpg` e `apps/game/public/sprites/deputado_reels_portrait.jpg`: portraits avulsos `1:1`.
 
 ## Cenários (`apps/game/public/stages/<arena>/`)
 
@@ -60,18 +60,19 @@ Especificação exata dos arquivos estáticos em `apps/game/public/` (versionado
 
 ## Props, Companheiros e Efeitos VFX (`apps/game/public/sprites/fx/`)
 
-Todos os 8 arquivos em `apps/game/public/sprites/fx/` são `2048×2048` PNG RGBA transparente:
+Todos os 9 arquivos em `apps/game/public/sprites/fx/` são PNG RGBA transparente (`2048×2048` nos 8 atlases compartilhados e `1024×1024` em `deputado_reels_fx.png`):
 
-| Arquivo           | Grade | Conteúdo                                                                                                                             | Uso no motor                                                          |
-| ----------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
-| `cacatua.png`     | `4×2` | Ciclo de voo em 8 frames da Cacatua (voltada para `→`)                                                                               | `drawCacatuaFrame` (`fx.ts`), `drawCockatoos`, portrait no balão      |
-| `golden_frog.png` | `4×2` | 7 poses do Sapo Dourado (`#0`–`#6`: idle, salto, aterrissagem, língua) + `#7` Raio da Clareza                                        | `drawGoldenFrogFrame` (`fx.ts`), `sprites.ts`, `hud.ts`, `brawler`    |
-| `fx_powers.png`   | `4×4` | 16 poderes e projéteis coloridos (F-50, míssil, esferas de energia, anzol, raio, mate, Ban Hammer, gelo, vórtice, som, fumaça, nota) | `drawProjectiles`, `drawJets`, `drawVortex` (`entities.ts`, `fx.ts`)  |
-| `fx_props.png`    | `4×4` | 16 props satíricos (livros, tentáculo, faca, moedas, alerta, crepe, Mustang, caixa Shopee, tanque, megafone, teclado RGB)            | `drawProjectiles`, `drawConspiracyWeb`, `drawTanks`, `drawBurnoutGag` |
-| `vfx_melee.png`   | `4×4` | 4 linhas × 4 frames monocromáticos brancos: L0 soco, L1 chute, L2 rasteira, L3 voadora                                               | `drawFighterSprite` (`sprites.ts`) alinhado 1:1 a `getMeleeHitbox`    |
-| `vfx_impacts.png` | `4×4` | 4 linhas × 4 frames monocromáticos brancos: L0 hit leve, L1 hit pesado, L2 escudo de defesa, L3 choque                               | `drawHitBursts` (`entities.ts`)                                       |
-| `vfx_aoe.png`     | `4×4` | 4 linhas × 4 frames monocromáticos brancos: L0 telegrafia de área, L1 explosão, L2 aura de ki, L3 pulso de debuff                    | `drawShockwaves` (`entities.ts`) e aura frente/trás (`sprites.ts`)    |
-| `vfx_motion.png`  | `4×4` | 4 linhas × 4 frames monocromáticos brancos: L0 arrancada, L1 poeira de chão, L2 flash, L3 invocação                                  | Poeira de dash no `GROUND_Y` (`sprites.ts`)                           |
+| Arquivo                 | Grade | Conteúdo                                                                                                                             | Uso no motor                                                          |
+| ----------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| `cacatua.png`           | `4×2` | Ciclo de voo em 8 frames da Cacatua (voltada para `→`)                                                                               | `drawCacatuaFrame` (`fx.ts`), `drawCockatoos`, portrait no balão      |
+| `golden_frog.png`       | `4×2` | 7 poses do Sapo Dourado (`#0`–`#6`: idle, salto, aterrissagem, língua) + `#7` Raio da Clareza                                        | `drawGoldenFrogFrame` (`fx.ts`), `sprites.ts`, `hud.ts`, `brawler`    |
+| `deputado_reels_fx.png` | `2×2` | Projétil de bosta, splat de bosta para balão de fala, palanquinho da Câmara e ring light                                             | `drawProjectiles`, `drawPodiumRantBack/Front`, `drawSpeechBubbles`    |
+| `fx_powers.png`         | `4×4` | 16 poderes e projéteis coloridos (F-50, míssil, esferas de energia, anzol, raio, mate, Ban Hammer, gelo, vórtice, som, fumaça, nota) | `drawProjectiles`, `drawJets`, `drawVortex` (`entities.ts`, `fx.ts`)  |
+| `fx_props.png`          | `4×4` | 16 props satíricos (livros, tentáculo, faca, moedas, alerta, crepe, Mustang, caixa Shopee, tanque, megafone, teclado RGB)            | `drawProjectiles`, `drawConspiracyWeb`, `drawTanks`, `drawBurnoutGag` |
+| `vfx_melee.png`         | `4×4` | 4 linhas × 4 frames monocromáticos brancos: L0 soco, L1 chute, L2 rasteira, L3 voadora                                               | `drawFighterSprite` (`sprites.ts`) alinhado 1:1 a `getMeleeHitbox`    |
+| `vfx_impacts.png`       | `4×4` | 4 linhas × 4 frames monocromáticos brancos: L0 hit leve, L1 hit pesado, L2 escudo de defesa, L3 choque                               | `drawHitBursts` (`entities.ts`)                                       |
+| `vfx_aoe.png`           | `4×4` | 4 linhas × 4 frames monocromáticos brancos: L0 telegrafia de área, L1 explosão, L2 aura de ki, L3 pulso de debuff                    | `drawShockwaves` (`entities.ts`) e aura frente/trás (`sprites.ts`)    |
+| `vfx_motion.png`        | `4×4` | 4 linhas × 4 frames monocromáticos brancos: L0 arrancada, L1 poeira de chão, L2 flash, L3 invocação                                  | Poeira de dash no `GROUND_Y` (`sprites.ts`)                           |
 
 ### Regras de tingimento e âncoras de VFX
 

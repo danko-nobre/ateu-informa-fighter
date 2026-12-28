@@ -296,6 +296,18 @@ describe("combat rules", () => {
     for (let i = 0; i < 65; i++) stepGame(pav, NEUTRAL_INPUT, FIXED_RNG);
     expect(pav.shockwaves.length).toBeGreaterThan(0);
 
+    const reels = createFightState(getOpponentIndexById("deputado_reels"));
+    triggerAction(reels, reels.p2, "special", NEUTRAL_INPUT, () => 0.2);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(reels, NEUTRAL_INPUT, () => 0.2);
+    expect(reels.projectiles.some((pr) => pr.kind === "poop")).toBe(true);
+    reels.p2.state = "idle";
+    reels.p2.meter = MAX_METER;
+    triggerAction(reels, reels.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(reels.superCutin?.payload.kind).toBe("deputado_reels_super");
+    for (let i = 0; i < 65; i++) stepGame(reels, NEUTRAL_INPUT, FIXED_RNG);
+    expect(reels.podiumRant).not.toBeNull();
+    expect(reels.shockwaves.length).toBeGreaterThan(0);
+
     const brasao = createFightState(getOpponentIndexById("brasao_armas"));
     const hpBefore = brasao.p2.hp;
     applyDamage(brasao, brasao.p1, brasao.p2, 12, 6, 0, true, false, NEUTRAL_INPUT, FIXED_RNG);

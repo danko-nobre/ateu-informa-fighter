@@ -239,6 +239,18 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
     return;
   }
 
+  if (opp.id === "deputado_reels") {
+    startHyperCutin(
+      state,
+      fighter,
+      "PALANQUINHO DA PERUCA!!",
+      "DEPUTADA NIKOLE AO VIVO • CHUVA DE BOSTA EM 9:16!!",
+      "#2563eb",
+      { kind: "deputado_reels_super" },
+    );
+    return;
+  }
+
   if (opp.id === "brasao_armas") {
     startHyperCutin(
       state,
@@ -786,6 +798,86 @@ function dispatchSuperPayload(
             life: 110,
           },
           "#facc15",
+          "special",
+        );
+      }
+      return;
+    }
+
+    case "deputado_reels_super": {
+      const rantDur = 165;
+      fighter.state = "super";
+      fighter.stateTimer = 0;
+      fighter.stateDur = rantDur;
+      fighter.invuln = Math.max(fighter.invuln, 95);
+      state.podiumRant = {
+        owner: fighter.side,
+        x: fighter.x,
+        y: GROUND_Y,
+        facing: fighter.facing,
+        timer: rantDur,
+        maxTimer: rantDur,
+      };
+      addSpeech(
+        state,
+        fighter.side,
+        "HOJE EU ME SINTO A DEPUTADA NIKOLE!! COMPARTILHA ESSE REELS!!",
+        "#fff",
+        "#1d4ed8",
+        160,
+      );
+      emitSfx(state, "thunder");
+      state.shake = 20;
+      state.shockwaves.push({
+        owner: fighter.side,
+        x: fighter.x,
+        y: GROUND_Y,
+        r: 24,
+        maxR: 260,
+        hasHit: false,
+        color: "#92400e",
+        dmg: 11,
+        drainMeter: 14,
+        drainLabel: "FALA BOSTA! -ULT",
+        drainColor: "#f59e0b",
+      });
+      emitChat(
+        state,
+        "👱‍♀️🏛️💩 DEPUTADO REELS SUBIU NO PALANQUINHO DE PERUCA!! CHUVA DE BOSTA EM REELS 9:16!!",
+        {
+          name: "deputado_reels",
+          color: "#60a5fa",
+        },
+      );
+      const poopTags = [
+        "PIX TAXADO!",
+        "LAUDO DE IA!",
+        "90 BILHÕES!",
+        "BANHEIRO UNISSEX!",
+        "COMUNISMO!!",
+        "COMPARTILHA!!",
+      ] as const;
+      for (let i = 0; i < poopTags.length; i++) {
+        const dropX = 95 + i * 158 + (rng() * 32 - 16);
+        scheduleTelegraphedProjectile(
+          state,
+          12 + i * 14,
+          22,
+          {
+            owner: fighter.side,
+            x: dropX,
+            y: -28,
+            vx: fighter.facing * 1.1,
+            vy: 6.6,
+            gravity: 0.22,
+            w: 64,
+            h: 52,
+            dmg: 10,
+            text: poopTags[i] ?? "FAKE NEWS!",
+            kind: "poop",
+            life: 110,
+          },
+          "#b45309",
           "special",
         );
       }

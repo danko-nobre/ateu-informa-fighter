@@ -36,6 +36,7 @@ const OLAVISMO_IDS: readonly OpponentId[] = [
   "velho_fascista",
   "nando_duo",
   "pavanaton",
+  "deputado_reels",
   "brasao_armas",
 ];
 

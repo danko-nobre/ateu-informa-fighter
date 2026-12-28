@@ -132,6 +132,21 @@ export function updateEntities(
     }
   }
 
+  if (state.podiumRant) {
+    const rant = state.podiumRant;
+    rant.timer--;
+    const owner = getFighterBySide(state, rant.owner);
+    rant.x = owner.x;
+    rant.facing = owner.facing;
+    if (rant.timer % 12 === 0) {
+      spawnParticles(state, rng, rant.x, rant.y - 120, "#f43f5e", 4, 4.5);
+      spawnParticles(state, rng, rant.x, rant.y - 105, "#78350f", 5, 5);
+    }
+    if (rant.timer <= 0 || owner.state === "hurt" || owner.state === "ko") {
+      state.podiumRant = null;
+    }
+  }
+
   for (let i = state.jets.length - 1; i >= 0; i--) {
     const jet = state.jets[i];
     if (!jet) continue;
@@ -576,10 +591,18 @@ export function updateEntities(
         spawnParticles(state, rng, pr.x, GROUND_Y, "#facc15", 8, 4.5);
         continue;
       }
-      const groundColor = pr.kind === "shopee_box" ? "#fb923c" : "#f97316";
+      const groundColor =
+        pr.kind === "poop" ? "#78350f" : pr.kind === "shopee_box" ? "#fb923c" : "#f97316";
       spawnParticles(state, rng, pr.x, GROUND_Y, groundColor, 14, 6);
-      if (pr.kind === "shopee_box") {
-        addFloatingText(state, pr.x, GROUND_Y - 46, pr.text, "#fb923c", 14);
+      if (pr.kind === "shopee_box" || pr.kind === "poop") {
+        addFloatingText(
+          state,
+          pr.x,
+          GROUND_Y - 46,
+          pr.text,
+          pr.kind === "poop" ? "#d97706" : "#fb923c",
+          14,
+        );
       }
       state.projectiles.splice(i, 1);
       continue;

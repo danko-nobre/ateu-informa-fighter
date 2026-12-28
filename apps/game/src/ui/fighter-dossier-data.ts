@@ -71,6 +71,33 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       desc: "Onda de choque dourada seguida de chuva telegrafada de moedas quicantes do Nilo.",
     },
   },
+  deputado_reels: {
+    tagline: "Influenciador Parlamentar de 15 Segundos",
+    satire:
+      "Mandato inteiro dedicado a lacrada de Instagram, mentira sobre taxação do Pix, laudo falso de IA e performance de peruca na tribuna — toda fala dele sai literalmente coberta de bosta.",
+    passive: {
+      name: "Falando Bosta",
+      desc: "Todo balão de fala durante a luta é automaticamente soterrado por respingos de cocô.",
+    },
+    specials: [
+      {
+        name: "Jato de Bosta",
+        desc: "Arremessa projéteis de cocô fumegante etiquetados com fake news ('PIX TAXADO!', 'LAUDO DE IA!').",
+      },
+      {
+        name: "Enquete no Reels",
+        desc: "Grava story para recuperar +4 HP com engajamento enquanto lança dois arcos de bosta.",
+      },
+      {
+        name: "Corte de 15 Segundos",
+        desc: "Avança fora de contexto com onda de choque marrom que drena a barra de ultimate.",
+      },
+    ],
+    ultimate: {
+      name: "Palanquinho da Peruca",
+      desc: "Sobe no palanquinho da Câmara usando peruca loira e ring light em 9:16, detonando chuva telegrafada de bosta pela arena.",
+    },
+  },
   brasao_armas: {
     tagline: "Revisionista de Elmo Templário",
     satire:
