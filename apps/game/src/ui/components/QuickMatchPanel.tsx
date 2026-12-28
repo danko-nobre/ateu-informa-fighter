@@ -65,8 +65,8 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
         </button>
       </div>
 
-      <div class="flex-1 min-h-0 grid grid-cols-12 gap-2.5 overflow-hidden">
-        <div class="col-span-6 sm:col-span-7 subtle-scroll overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-1.5 pr-1 content-start min-h-0">
+      <div class="flex-1 min-h-0 flex flex-col sm:grid sm:grid-cols-12 gap-2 sm:gap-2.5 overflow-hidden">
+        <div class="flex-1 sm:col-span-7 subtle-scroll overflow-y-auto grid grid-cols-3 lg:grid-cols-4 gap-1.5 pr-1 content-start min-h-0">
           <For each={OPPONENTS}>
             {(opp, idx) => {
               const selected = () => ui().selectedOppIndex === idx();
@@ -112,8 +112,8 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
           </For>
         </div>
 
-        <div class="col-span-6 sm:col-span-5 flex flex-col gap-2 min-h-0">
-          <div class="flex-1 min-h-0">
+        <div class="shrink-0 sm:col-span-5 flex flex-col gap-1.5 sm:gap-2 min-h-0">
+          <div class="hidden sm:block flex-1 min-h-0">
             <FighterDossierCard
               opponent={selectedOpp()}
               codeLabel={`CAP.${selectedChapter().number} • ${selectedChapter().title.toUpperCase()}`}

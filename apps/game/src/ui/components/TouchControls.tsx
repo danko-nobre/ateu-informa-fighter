@@ -77,10 +77,10 @@ export function TouchControls(props: TouchControlsProps) {
   return (
     <div
       id="touchControls"
-      class="absolute inset-0 z-10 pointer-events-none select-none"
+      class="touch-controls fixed inset-0 z-20 pointer-events-none select-none"
       classList={{ hidden: !isVisible() }}
     >
-      <div class="pointer-events-auto absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
+      <div class="touch-top-bar pointer-events-auto absolute bottom-2 left-1/2 -translate-x-1/2 flex items-center gap-1.5">
         <button
           id="mobileFullscreenBtn"
           type="button"
@@ -106,7 +106,7 @@ export function TouchControls(props: TouchControlsProps) {
         onPointerMove={onStickMove}
         onPointerUp={onStickEnd}
         onPointerCancel={onStickEnd}
-        class="pointer-events-auto absolute bottom-[15%] left-3 sm:left-5 w-20 h-20 sm:w-28 sm:h-28 rounded-full bg-white/15 border-2 border-white/40 backdrop-blur-[1px] flex items-center justify-center touch-none"
+        class="touch-stick pointer-events-auto absolute bottom-[15%] left-3 sm:left-5 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/15 border-2 border-white/40 backdrop-blur-[1px] flex items-center justify-center touch-none"
       >
         <div class="absolute top-1.5 w-0 h-0 border-l-[4px] border-r-[4px] border-b-[6px] border-l-transparent border-r-transparent border-b-amber-300/70" />
         <div class="absolute bottom-1.5 w-0 h-0 border-l-[4px] border-r-[4px] border-t-[6px] border-l-transparent border-r-transparent border-t-amber-300/70" />
@@ -119,7 +119,7 @@ export function TouchControls(props: TouchControlsProps) {
         />
       </div>
 
-      <div class="pointer-events-auto absolute bottom-[15%] right-3 sm:right-5 w-28 h-28 sm:w-36 sm:h-36 touch-none">
+      <div class="touch-actions pointer-events-auto absolute bottom-[15%] right-3 sm:right-5 w-28 h-28 sm:w-36 sm:h-36 touch-none">
         <button
           type="button"
           data-maction="taunt"

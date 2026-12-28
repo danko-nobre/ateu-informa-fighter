@@ -71,7 +71,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
           <img
             src={LOGO_URL}
             alt="Ateu Informa Fighter II"
-            class="absolute left-1/2 -translate-x-1/2 h-7 sm:h-9 w-auto object-contain opacity-90 pointer-events-none"
+            class="hidden sm:block absolute left-1/2 -translate-x-1/2 h-7 sm:h-9 w-auto object-contain opacity-90 pointer-events-none"
           />
         </Show>
         <div class="inline-flex items-center gap-2">
@@ -163,7 +163,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
           </Match>
 
           <Match when={ui().menuScreen === "play"}>
-            <div class="menu-screen-enter w-full max-w-5xl flex flex-col gap-2 sm:gap-3 px-1 sm:px-11">
+            <div class="menu-screen-enter w-full max-w-5xl max-h-full overflow-y-auto subtle-scroll flex flex-col gap-2 sm:gap-3 px-1 sm:px-11">
               <div class="flex items-center justify-between gap-2">
                 <div class="font-display text-base font-black uppercase tracking-[0.18em] text-amber-400">
                   SELECIONE O MODO DE JOGO

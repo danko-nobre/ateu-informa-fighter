@@ -192,13 +192,13 @@ export function GalleryPanel(props: GalleryPanelProps) {
       id="galleryPanel"
       class="menu-screen-enter arcade-panel arcade-panel-accent w-full max-w-5xl flex-1 min-h-0 p-2 sm:p-3 flex flex-col gap-2"
     >
-      <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-1.5 shrink-0 flex-wrap">
-        <div class="flex items-center gap-1 flex-wrap">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-1.5 shrink-0">
+        <div class="flex items-center gap-1 overflow-x-auto subtle-scroll min-w-0">
           <button
             type="button"
             aria-label="Aba anterior"
             onClick={() => props.controller.cycleSettingsTab(-1)}
-            class="px-2 py-0.5 text-sm font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
+            class="hidden sm:inline-flex px-2 py-0.5 text-sm font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer shrink-0"
           >
             {prevTabKey()}
           </button>
@@ -208,7 +208,7 @@ export function GalleryPanel(props: GalleryPanelProps) {
                 id={`galleryTab_${tab.id}`}
                 type="button"
                 onClick={() => props.controller.setGalleryTab(tab.id)}
-                class="arcade-tab px-3 py-1 text-base"
+                class="arcade-tab px-2.5 sm:px-3 py-1 text-sm sm:text-base whitespace-nowrap shrink-0"
                 classList={{ "is-active": ui().galleryTab === tab.id }}
               >
                 {tab.label}
@@ -219,13 +219,13 @@ export function GalleryPanel(props: GalleryPanelProps) {
             type="button"
             aria-label="Próxima aba"
             onClick={() => props.controller.cycleSettingsTab(1)}
-            class="px-2 py-0.5 text-sm font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
+            class="hidden sm:inline-flex px-2 py-0.5 text-sm font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer shrink-0"
           >
             {nextTabKey()}
           </button>
         </div>
 
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 shrink-0">
           <Show when={ui().galleryTab === "voices" && ui().activeGalleryVoice !== null}>
             <button
               type="button"

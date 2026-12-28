@@ -39,7 +39,7 @@ export function App(props: AppProps) {
       id="appShell"
       class="w-full max-w-[1920px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px] gap-3 items-stretch lg:h-[calc(100dvh-1.5rem)]"
     >
-      <div class="flex flex-col gap-2 min-w-0 lg:h-full">
+      <div id="playerColumn" class="flex flex-col gap-2 min-w-0 lg:h-full">
         <div
           ref={playerWrapRef}
           id="playerWrap"
@@ -53,7 +53,6 @@ export function App(props: AppProps) {
               height={ARENA_HEIGHT}
               class="w-full h-full block"
             />
-            <TouchControls controller={props.controller} />
             <KeycastOverlay controller={props.controller} />
             <MenuOverlay controller={props.controller} />
             <TowerOverlay controller={props.controller} />
@@ -69,6 +68,7 @@ export function App(props: AppProps) {
       </div>
 
       <LiveChat controller={props.controller} />
+      <TouchControls controller={props.controller} />
     </div>
   );
 }
