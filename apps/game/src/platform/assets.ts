@@ -14,7 +14,7 @@ export const STAGE_URLS = {
   nile: stageBackgroundUrl("vale_do_nilo", 2),
   esquerdismo: stageBackgroundUrl("esquerdismo", 1),
   covardismo: stageBackgroundUrl("covardismo", 1),
-  kremlin: stageBackgroundUrl("praca_vermelha", 7),
+  kremlin: stageBackgroundUrl("praca_vermelha", 8),
 } as const;
 
 export const PEDRO_PORTRAIT_URL = assetUrl("/sprites/pedro_portrait.jpg?v=2");
@@ -191,6 +191,7 @@ export function createAssetStore(): RenderAssets {
     pedroPortrait: loadImage(PEDRO_PORTRAIT_URL),
     pedroEvilPortrait: loadImage(PEDRO_EVIL_PORTRAIT_URL),
     pracaStage: loadImage(STAGE_URLS.kremlin),
+    pracaAnim: loadImage(optimizedSpriteUrl("/stages/praca_vermelha/anim.png?v=1")),
     nileStage: loadImage(STAGE_URLS.nile),
     nileFisherman: loadImage(optimizedSpriteUrl("/stages/vale_do_nilo/pescador_cameo.png?v=1")),
     olavismoStage: loadImage(STAGE_URLS.olavismo),

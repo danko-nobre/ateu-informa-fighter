@@ -54,6 +54,7 @@ export interface RenderAssets {
   readonly pedroPortrait: HTMLImageElement;
   readonly pedroEvilPortrait: HTMLImageElement;
   readonly pracaStage: HTMLImageElement;
+  readonly pracaAnim: HTMLImageElement;
   readonly nileStage: HTMLImageElement;
   readonly nileFisherman: HTMLImageElement;
   readonly olavismoStage: HTMLImageElement;

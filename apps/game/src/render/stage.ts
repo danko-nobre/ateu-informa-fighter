@@ -364,16 +364,63 @@ function drawCovardismoAmbient(ctx: CanvasRenderingContext2D, tick: number): voi
   ctx.restore();
 }
 
-function drawKremlinAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
+function drawKremlinAmbient(
+  ctx: CanvasRenderingContext2D,
+  tick: number,
+  assets: RenderAssets,
+  drawW: number,
+  drawH: number,
+): void {
   ctx.save();
+  const animImg = assets.pracaAnim;
+  if (isImageReady(animImg)) {
+    const cellW = animImg.naturalWidth * 0.5;
+    const cellH = animImg.naturalHeight * 0.5;
+    const halfH = cellH * 0.5;
+
+    const brFrame = Math.floor(tick / 10) % 4;
+    const brCol = brFrame % 2;
+    const brRow = Math.floor(brFrame / 2);
+    const brW = drawW * 0.255;
+    const brH = brW / 1.64;
+    ctx.drawImage(
+      animImg,
+      brCol * cellW + cellW * 0.186,
+      brRow * cellH + halfH * 0.195,
+      cellW * 0.602,
+      halfH * 0.735,
+      drawW * 0.103,
+      drawH * 0.068,
+      brW,
+      brH,
+    );
+
+    const sovFrame = Math.floor((tick + 15) / 10) % 4;
+    const sovCol = sovFrame % 2;
+    const sovRow = Math.floor(sovFrame / 2);
+    const sovW = drawW * 0.255;
+    const sovH = sovW / 1.61;
+    ctx.drawImage(
+      animImg,
+      sovCol * cellW + cellW * 0.222,
+      sovRow * cellH + halfH + halfH * 0.095,
+      cellW * 0.592,
+      halfH * 0.735,
+      drawW * 0.896 - sovW,
+      drawH * 0.068,
+      sovW,
+      sovH,
+    );
+  }
+
   const sweepA = Math.sin(tick * 0.022) * 0.32;
   const sweepB = Math.cos(tick * 0.019) * 0.28;
   for (const beam of [
-    { x: 220, angle: sweepA, color: "rgba(239, 68, 68, 0.08)" },
-    { x: 740, angle: sweepB, color: "rgba(250, 204, 21, 0.07)" },
+    { x: drawW * 0.28, angle: sweepA, color: "rgba(239, 68, 68, 0.07)" },
+    { x: drawW * 0.72, angle: sweepB, color: "rgba(250, 204, 21, 0.06)" },
   ]) {
     ctx.save();
-    ctx.translate(beam.x, 385);
+    ctx.translate(beam.x, drawH * 0.72);
     ctx.rotate(beam.angle);
     ctx.fillStyle = beam.color;
     ctx.beginPath();
@@ -387,8 +434,8 @@ function drawKremlinAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
   }
 
   for (let i = 0; i < 28; i++) {
-    const x = ((i * 73 + tick * (0.7 + (i % 3) * 0.35)) % (ARENA_WIDTH + 20)) - 10;
-    const y = ((i * 41 + tick * (1.1 + (i % 4) * 0.25)) % 390) - 10;
+    const x = ((i * 73 + tick * (0.7 + (i % 3) * 0.35)) % (drawW + 20)) - 10;
+    const y = ((i * 41 + tick * (1.1 + (i % 4) * 0.25)) % (drawH * 0.72)) - 10;
     ctx.fillStyle = i % 5 === 0 ? "rgba(250, 204, 21, 0.36)" : "rgba(255, 255, 255, 0.38)";
     ctx.beginPath();
     ctx.arc(x, y, i % 4 === 0 ? 2.2 : 1.4, 0, Math.PI * 2);
@@ -431,11 +478,12 @@ function drawStageImage(
       drawOlavismoAmbient(ctx, tick, assets, drawW, drawH);
     } else if (stage === "nile") {
       drawNileAmbient(ctx, tick, assets, bg, drawW, drawH);
+    } else if (stage === "kremlin") {
+      drawKremlinAmbient(ctx, tick, assets, drawW, drawH);
     } else {
       ctx.scale(drawW / ARENA_WIDTH, drawH / ARENA_HEIGHT);
       if (stage === "esquerdismo") drawEsquerdismoAmbient(ctx, tick);
       else if (stage === "covardismo") drawCovardismoAmbient(ctx, tick);
-      else if (stage === "kremlin") drawKremlinAmbient(ctx, tick);
     }
     ctx.restore();
   }

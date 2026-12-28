@@ -61,5 +61,5 @@ Todos os cenários ilustrados ficam em `public/stages/<arena>/background.{png,jp
 - **Vale do Nilo (`nile`):** panorama `public/stages/vale_do_nilo/background.*` (`21:9`) com água do rio animada via ondas horizontais em tempo real + reflexos solares, areia ao vento e **cameo animado do Pescador da MMT** sentado na margem do rio pescando (presente no 1v1 e com parallax no modo Briga de Rua).
 - **Esquerdismo (`esquerdismo`):** cenário `public/stages/esquerdismo/background.*` com brilho RGB pulsante, caça F-50 cruzando o céu e panfletos voando.
 - **Covardismo (`covardismo`):** estúdio de live `public/stages/covardismo/background.*` com chuva na janela, letreiro piscante, equalizador de áudio e fumaça de café.
-- **Praça Vermelha (`kremlin`):** cenário `public/stages/praca_vermelha/background.*` com holofotes cruzados e partículas caindo.
+- **Praça Vermelha (`kremlin`):** panorama `public/stages/praca_vermelha/background.*` (`21:9`) com camada animada `anim.png` (bandeiras do Brasil e soviética tremulando nos mastros), holofotes cruzados e partículas caindo.
 - **Sala Branca (`training`):** grade arquitetônica minimalista desenhada diretamente no Canvas 2D.
