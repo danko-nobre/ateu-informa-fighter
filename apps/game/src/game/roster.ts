@@ -302,8 +302,8 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
   },
   {
     id: "crepe",
-    name: "O CREPE",
-    shortName: "O CREPE",
+    name: "CREPE",
+    shortName: "CREPE",
     handle: "@fred_crepe",
     stage: "kremlin",
     color: "#d97706",

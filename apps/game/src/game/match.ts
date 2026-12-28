@@ -16,11 +16,27 @@ import {
 import { addSpeech, createFighter, scheduleAction } from "./state";
 import type { GameMode, GameState, MatchResultSummary, OpponentId, VoiceId } from "./types";
 
-const INTRO_VOICE_BY_OPPONENT: Partial<Record<OpponentId, VoiceId>> = {
-  grande_lider: "intro_grande_lider",
-  tijolo: "intro_tijolo",
-  f50: "intro_f50",
-  capitao_burnout: "intro_capitao_burnout",
+const INTRO_VOICES_BY_OPPONENT: Partial<Record<OpponentId, readonly VoiceId[]>> = {
+  velho_fascista: ["intro_velho_fascista_1", "intro_velho_fascista_2"],
+  nando_duo: ["intro_nando_duo_1", "intro_nando_duo_2"],
+  pavanaton: ["intro_pavanaton_1"],
+  tijolo: ["intro_tijolo_1"],
+  chimarrao: ["intro_chimarrao_1", "intro_chimarrao_2"],
+  f50: ["intro_f50_1"],
+  krupskaia: ["intro_krupskaia_1", "intro_krupskaia_2"],
+  stalin_kawaii: ["intro_stalin_kawaii_1", "intro_stalin_kawaii_2"],
+  capitao_burnout: ["intro_capitao_burnout_1"],
+  crepe: ["intro_crepe_1"],
+  gaiofato: ["intro_gaiofato_1", "intro_gaiofato_2"],
+  pescador_mmt: [
+    "intro_pescador_mmt_1",
+    "intro_pescador_mmt_2",
+    "intro_pescador_mmt_3",
+    "intro_pescador_mmt_4",
+    "intro_pescador_mmt_5",
+  ],
+  grande_lider: ["intro_grande_lider_1"],
+  stalin_vargas: ["intro_stalin_vargas_1", "intro_stalin_vargas_2", "intro_stalin_vargas_3"],
 };
 
 const PEDRO_INTRO_REPLY_DELAY_TICKS = 39;
@@ -98,7 +114,10 @@ export function startRound(state: GameState): void {
   emitSfx(state, "roundStart");
 
   if (state.roundNum === 1) {
-    const introVoice = INTRO_VOICE_BY_OPPONENT[opp.id] ?? "round_um";
+    const introVoices = INTRO_VOICES_BY_OPPONENT[opp.id];
+    const introVoice = introVoices?.length
+      ? (introVoices[state.tick % introVoices.length] ?? "round_um")
+      : "round_um";
     emitVoice(state, introVoice);
     addSpeech(state, "p2", opp.taunts[0] ?? opp.specialName, "#fff", opp.color);
     scheduleAction(state, PEDRO_INTRO_REPLY_DELAY_TICKS, { kind: "pedro_intro_reply" }, false);
