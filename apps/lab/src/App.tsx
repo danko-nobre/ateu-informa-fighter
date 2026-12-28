@@ -63,6 +63,21 @@ export function App() {
   >({});
   const [copiedNotice, setCopiedNotice] = createSignal(false);
 
+  let canvasRef: HTMLCanvasElement | undefined;
+  let afterimages: Afterimage[] = [];
+
+  const charEntry = createMemo(
+    () => LAB_CHARACTERS.find((c) => c.id === selectedChar()) ?? LAB_CHARACTERS[0],
+  );
+
+  const resolvedSequence = createMemo(() =>
+    sequenceEnabled() ? resolveSequenceStep(sequenceSteps(), tick()) : null,
+  );
+
+  const activeState = createMemo<FighterStateName>(
+    () => resolvedSequence()?.step.state ?? manualState(),
+  );
+
   const activeAnchorKey = createMemo<VfxAnchorKey | null>(() => {
     const st = activeState();
     if (
@@ -123,21 +138,6 @@ export function App() {
     setCopiedNotice(true);
     setTimeout(() => setCopiedNotice(false), 1800);
   }
-
-  let canvasRef: HTMLCanvasElement | undefined;
-  let afterimages: Afterimage[] = [];
-
-  const charEntry = createMemo(
-    () => LAB_CHARACTERS.find((c) => c.id === selectedChar()) ?? LAB_CHARACTERS[0],
-  );
-
-  const resolvedSequence = createMemo(() =>
-    sequenceEnabled() ? resolveSequenceStep(sequenceSteps(), tick()) : null,
-  );
-
-  const activeState = createMemo<FighterStateName>(
-    () => resolvedSequence()?.step.state ?? manualState(),
-  );
 
   const baseFighter = createMemo<Fighter>(() => {
     const entry = charEntry();
