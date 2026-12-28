@@ -1,7 +1,7 @@
 import { getFighterDrawSize, getFighterFrameIndex, getFighterSheetKey } from "../game/animation";
 import { hasPassiveShield } from "../game/combat";
 import { ARENA_WIDTH, GROUND_Y, MAX_METER } from "../game/constants";
-import { getFighterMeleeSpec } from "../game/frame-data";
+import { getFighterMeleeSpec, getMeleeHitbox } from "../game/frame-data";
 import type {
   Afterimage,
   CameoLider,
@@ -26,14 +26,6 @@ function getMeleeVfxRow(state: Fighter["state"]): number {
   if (state === "crouch_kick") return 2;
   if (state === "jump_kick") return 3;
   return 0;
-}
-
-function getMeleeVfxCenterY(state: Fighter["state"]): number {
-  if (state === "crouch_punch") return -64;
-  if (state === "kick") return -92;
-  if (state === "crouch_kick") return -36;
-  if (state === "jump_kick") return -68;
-  return -108;
 }
 
 export function drawAfterimages(
@@ -247,7 +239,7 @@ export function drawFighterSprite(
 
   if (inSlashWindow && melee) {
     const slashRow = getMeleeVfxRow(fighter.state);
-    const slashCenterY = getMeleeVfxCenterY(fighter.state);
+    const hitBox = getMeleeHitbox(fighter, melee);
     const activeMid = (melee.activeStart + melee.activeEnd) / 2;
     const slashCol =
       fighter.stateTimer < melee.activeStart
@@ -259,16 +251,10 @@ export function drawFighterSprite(
             : 3;
     const slashAlpha = slashCol === 0 ? 0.55 : slashCol === 3 ? 0.42 : melee.isHeavy ? 0.96 : 0.88;
     const slashColor = getFighterVfxColor(fighter, melee.isHeavy);
-    const slashOriginX = 8;
-    const slashW = Math.max(56, melee.reach - slashOriginX + 4);
-    const slashH =
-      fighter.state === "crouch_kick"
-        ? 54
-        : melee.isHeavy
-          ? 102
-          : fighter.state === "jump_kick"
-            ? 92
-            : 78;
+    const slashW = Math.max(48, hitBox.right - hitBox.left);
+    const slashH = Math.max(48, hitBox.bottom - hitBox.top);
+    const slashOriginX = fighter.facing === 1 ? hitBox.left - fighter.x : fighter.x - hitBox.right;
+    const slashTopY = hitBox.top - fighter.y;
 
     if (
       !drawTintedVfxCell(
@@ -280,7 +266,7 @@ export function drawFighterSprite(
         4,
         4,
         slashOriginX,
-        slashCenterY - slashH / 2,
+        slashTopY,
         slashW,
         slashH,
         slashColor,
@@ -296,7 +282,7 @@ export function drawFighterSprite(
       ctx.lineWidth = melee.isHeavy ? 7 : 4.5;
       ctx.lineCap = "round";
       ctx.beginPath();
-      ctx.arc(slashOriginX + slashW * 0.35, slashCenterY, slashW * 0.55, -0.9, 0.85);
+      ctx.arc(slashOriginX + slashW * 0.35, slashTopY + slashH * 0.5, slashW * 0.55, -0.9, 0.85);
       ctx.stroke();
       ctx.restore();
     }

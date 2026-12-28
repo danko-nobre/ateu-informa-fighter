@@ -10,7 +10,7 @@ import {
   PUSH_VERTICAL_THRESHOLD,
 } from "./constants";
 import { emitSfx } from "./events";
-import { getFighterMeleeSpec } from "./frame-data";
+import { boxesOverlap, getFighterHurtbox, getFighterMeleeSpec, getMeleeHitbox } from "./frame-data";
 import { spawnAfterimage, spawnParticles } from "./state";
 import type { DirectionalInput, Fighter, FighterStateName, GameState, Rng } from "./types";
 
@@ -166,11 +166,9 @@ export function updateFighter(
     const melee = getFighterMeleeSpec(fighter, fighter.state);
     if (melee && !fighter.hasHit) {
       if (fighter.stateTimer >= melee.activeStart && fighter.stateTimer <= melee.activeEnd) {
-        const dx = (other.x - fighter.x) * fighter.facing;
-        const dy = Math.abs(other.y - fighter.y);
-        const effectiveReach = melee.reach + Math.round(other.w * 0.45);
-        const verticalTol = Math.max(melee.verticalTolerance, Math.round(other.h * 0.76));
-        if (other.invuln <= 0 && dx > -16 && dx < effectiveReach && dy < verticalTol) {
+        const hitBox = getMeleeHitbox(fighter, melee);
+        const hurtBox = getFighterHurtbox(other);
+        if (other.invuln <= 0 && boxesOverlap(hitBox, hurtBox)) {
           fighter.hasHit = true;
           const dmg =
             fighter.furyTimer > 0

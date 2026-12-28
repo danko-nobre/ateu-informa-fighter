@@ -18,8 +18,8 @@ export interface SizeClassSpec {
 export const SIZE_CLASS_SPECS: Readonly<Record<SizeClass, SizeClassSpec>> = {
   small: {
     label: "PEQUENO",
-    width: 58,
-    height: 132,
+    width: 78,
+    height: 178,
     durationMult: 0.82,
     startupOffset: -1,
     reachMult: 0.9,
@@ -30,8 +30,8 @@ export const SIZE_CLASS_SPECS: Readonly<Record<SizeClass, SizeClassSpec>> = {
   },
   medium: {
     label: "MÉDIO",
-    width: 68,
-    height: 150,
+    width: 92,
+    height: 192,
     durationMult: 1,
     startupOffset: 0,
     reachMult: 1,
@@ -42,8 +42,8 @@ export const SIZE_CLASS_SPECS: Readonly<Record<SizeClass, SizeClassSpec>> = {
   },
   large: {
     label: "GRANDE",
-    width: 84,
-    height: 174,
+    width: 110,
+    height: 206,
     durationMult: 1.24,
     startupOffset: 3,
     reachMult: 1.18,
@@ -161,6 +161,69 @@ export function getMeleeFrameSpec(state: FighterStateName): MeleeFrameSpec | nul
     return MELEE_FRAME_DATA[state];
   }
   return null;
+}
+
+export interface CombatBox {
+  readonly left: number;
+  readonly right: number;
+  readonly top: number;
+  readonly bottom: number;
+}
+
+const CROUCHING_STATES: readonly FighterStateName[] = [
+  "crouch",
+  "crouch_block",
+  "crouch_punch",
+  "crouch_kick",
+];
+
+const MELEE_HITBOX_BANDS: Readonly<
+  Record<MeleeAttackState, { readonly centerY: number; readonly halfH: number }>
+> = {
+  punch: { centerY: -108, halfH: 36 },
+  crouch_punch: { centerY: -64, halfH: 32 },
+  kick: { centerY: -92, halfH: 44 },
+  crouch_kick: { centerY: -32, halfH: 32 },
+  jump_kick: { centerY: -68, halfH: 44 },
+};
+
+export function getFighterHurtbox(fighter: Readonly<Fighter>): CombatBox {
+  const heightRatio =
+    fighter.state === "ko" ? 0.35 : CROUCHING_STATES.includes(fighter.state) ? 0.74 : 1;
+  const h = Math.round(fighter.h * heightRatio);
+  const halfW = fighter.w * 0.5;
+  return {
+    left: fighter.x - halfW,
+    right: fighter.x + halfW,
+    top: fighter.y - h,
+    bottom: fighter.y,
+  };
+}
+
+export function getMeleeHitbox(
+  fighter: Readonly<Fighter>,
+  melee: Readonly<MeleeFrameSpec>,
+): CombatBox {
+  const attackState: MeleeAttackState =
+    fighter.state === "crouch_punch" ||
+    fighter.state === "kick" ||
+    fighter.state === "crouch_kick" ||
+    fighter.state === "jump_kick"
+      ? fighter.state
+      : "punch";
+  const band = MELEE_HITBOX_BANDS[attackState];
+  const x1 = fighter.x + fighter.facing * 8;
+  const x2 = fighter.x + fighter.facing * melee.reach;
+  return {
+    left: Math.min(x1, x2),
+    right: Math.max(x1, x2),
+    top: fighter.y + band.centerY - band.halfH,
+    bottom: fighter.y + band.centerY + band.halfH,
+  };
+}
+
+export function boxesOverlap(a: Readonly<CombatBox>, b: Readonly<CombatBox>): boolean {
+  return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
 export function getFighterMeleeSpec(

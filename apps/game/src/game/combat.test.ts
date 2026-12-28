@@ -9,7 +9,13 @@ import {
   SPECIAL_STARTUP_TICKS,
   SUPER_CLASH_REFUND_METER,
 } from "./constants";
-import { getFighterMeleeSpec, SIZE_CLASS_SPECS } from "./frame-data";
+import {
+  boxesOverlap,
+  getFighterHurtbox,
+  getFighterMeleeSpec,
+  getMeleeHitbox,
+  SIZE_CLASS_SPECS,
+} from "./frame-data";
 import { finishMatch, startMatch } from "./match";
 import { startDash } from "./physics";
 import { ARCADE_CHAPTERS, getOpponentIndexById, OPPONENTS } from "./roster";
@@ -843,5 +849,38 @@ describe("combat rules", () => {
     }
     expect(state.p1.hp).toBeLessThan(hpBefore);
     expect(state.p1.meter).toBeLessThan(meterBefore);
+  });
+
+  it("matches Tijolo and Chimarrao medium hurtboxes, shrinks hurtbox on crouch, and clears sweeps when jumping", () => {
+    const tijolo = createFightState(getOpponentIndexById("tijolo"));
+    expect(tijolo.p2.sizeClass).toBe("medium");
+    expect(tijolo.p2.w).toBe(SIZE_CLASS_SPECS.medium.width);
+    expect(tijolo.p2.h).toBe(SIZE_CLASS_SPECS.medium.height);
+
+    const chimarrao = createFightState(getOpponentIndexById("chimarrao"));
+    expect(chimarrao.p2.sizeClass).toBe("medium");
+
+    const standingBox = getFighterHurtbox(tijolo.p1);
+    tijolo.p1.state = "crouch";
+    const crouchBox = getFighterHurtbox(tijolo.p1);
+    expect(crouchBox.top).toBeGreaterThan(standingBox.top);
+
+    tijolo.p1.state = "crouch_kick";
+    tijolo.p1.x = 400;
+    tijolo.p1.facing = 1;
+    const sweepSpec = getFighterMeleeSpec(tijolo.p1, "crouch_kick");
+    expect(sweepSpec).not.toBeNull();
+    if (!sweepSpec) return;
+
+    tijolo.p2.x = 480;
+    tijolo.p2.y = tijolo.p1.y;
+    expect(boxesOverlap(getMeleeHitbox(tijolo.p1, sweepSpec), getFighterHurtbox(tijolo.p2))).toBe(
+      true,
+    );
+
+    tijolo.p2.y = tijolo.p1.y - 80;
+    expect(boxesOverlap(getMeleeHitbox(tijolo.p1, sweepSpec), getFighterHurtbox(tijolo.p2))).toBe(
+      false,
+    );
   });
 });

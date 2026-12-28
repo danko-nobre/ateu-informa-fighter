@@ -7,6 +7,7 @@ import {
   QTE_INVERTED_TICKS,
 } from "./constants";
 import { emitChat, emitSfx } from "./events";
+import { boxesOverlap, getFighterHurtbox } from "./frame-data";
 import { executePendingSpecial } from "./specials";
 import {
   addFloatingText,
@@ -170,12 +171,17 @@ export function updateEntities(
     if (state.tick % 3 === 0) spawnParticles(state, rng, ck.x, ck.y, "#fef08a", 2, 3.5);
     const owner = getFighterBySide(state, ck.owner);
     const target = getOpponentFighter(state, ck.owner);
+    const cockatooBox = {
+      left: ck.x - 62,
+      right: ck.x + 62,
+      top: ck.y - 44,
+      bottom: ck.y + 44,
+    };
     if (
       !ck.hasHit &&
       state.phase === "fight" &&
       target.invuln <= 0 &&
-      Math.abs(ck.x - target.x) < 92 &&
-      Math.abs(ck.y - (target.y - 80)) < 105
+      boxesOverlap(cockatooBox, getFighterHurtbox(target))
     ) {
       ck.hasHit = true;
       const dmg = ck.dmg ?? 22;
@@ -206,12 +212,17 @@ export function updateEntities(
     st.x += st.vx;
     const owner = getFighterBySide(state, st.owner);
     const target = getOpponentFighter(state, st.owner);
+    const stampedeBox = {
+      left: st.x - 38,
+      right: st.x + 38,
+      top: GROUND_Y - 72,
+      bottom: GROUND_Y,
+    };
     if (
       !st.hasHit &&
       state.phase === "fight" &&
       target.invuln <= 0 &&
-      Math.abs(st.x - target.x) < 48 &&
-      target.y > GROUND_Y - 68
+      boxesOverlap(stampedeBox, getFighterHurtbox(target))
     ) {
       st.hasHit = true;
       applyDamage(state, owner, target, 7, 5.5, -4, false, true, playerInput, rng, undefined, {
@@ -264,12 +275,14 @@ export function updateEntities(
     sw.r += 18;
     const owner = getFighterBySide(state, sw.owner);
     const target = getOpponentFighter(state, sw.owner);
+    const hurtBox = getFighterHurtbox(target);
     if (
       !sw.hasHit &&
       state.phase === "fight" &&
       target.invuln <= 0 &&
-      Math.abs(target.x - sw.x) < sw.r &&
-      target.y >= GROUND_Y - 40
+      hurtBox.right > sw.x - sw.r &&
+      hurtBox.left < sw.x + sw.r &&
+      hurtBox.bottom >= GROUND_Y - 40
     ) {
       sw.hasHit = true;
       applyDamage(
@@ -310,12 +323,17 @@ export function updateEntities(
     }
     const owner = getFighterBySide(state, tk.owner);
     const target = getOpponentFighter(state, tk.owner);
+    const tankBox = {
+      left: tk.x - 54,
+      right: tk.x + 54,
+      top: GROUND_Y - 68,
+      bottom: GROUND_Y,
+    };
     if (
       !tk.hasHit &&
       state.phase === "fight" &&
       target.invuln <= 0 &&
-      Math.abs(tk.x - target.x) < 62 &&
-      target.y > GROUND_Y - 64
+      boxesOverlap(tankBox, getFighterHurtbox(target))
     ) {
       tk.hasHit = true;
       applyDamage(state, owner, target, 12, 8, -6.5, true, true, playerInput, rng, undefined, {
@@ -479,13 +497,17 @@ export function updateEntities(
 
     const owner = getFighterBySide(state, pr.owner);
     const target = getOpponentFighter(state, pr.owner);
+    const projBox = {
+      left: pr.x - pr.w * 0.5,
+      right: pr.x + pr.w * 0.5,
+      top: pr.y - pr.h * 0.5,
+      bottom: pr.y + pr.h * 0.5,
+    };
     if (
       state.phase === "fight" &&
       pr.dmg > 0 &&
       target.invuln <= 0 &&
-      Math.abs(pr.x - target.x) < pr.w / 2 + target.w * 0.45 &&
-      pr.y > target.y - target.h &&
-      pr.y < target.y + 10
+      boxesOverlap(projBox, getFighterHurtbox(target))
     ) {
       applyDamage(
         state,
