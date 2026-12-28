@@ -306,7 +306,7 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
   {
     track: "classic",
     title: "AtEU Robô",
-    subtitle: "Tema Principal • Ateu Recorta",
+    subtitle: "Tema Principal • Arcade Edition",
     where: "Menus, Mapa da Campanha e lutas padrão",
     coverUrl: STAGE_URLS.kremlin,
     accent: "#facc15",
@@ -315,7 +315,7 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
   {
     track: "velho_fascista_morto",
     title: "Escutem o Professor Aivo! (Olavo é um Fascista Morto)",
-    subtitle: "Tema do Olavismo • Ateu Recorta",
+    subtitle: "Tema do Capítulo 1a • Olavismo",
     where: "Batalha contra Velho Fascista Morto",
     coverUrl: STAGE_URLS.olavismo,
     accent: "#a8a29e",
@@ -324,7 +324,7 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
   {
     track: "calma_rock",
     title: "Calma é o Caralho",
-    subtitle: "Tema do Nando Moura • Ateu Recorta",
+    subtitle: "Tema do Capítulo 1b • Guitarra da Shopee",
     where: "Batalha contra Nando & Teen",
     coverUrl: STAGE_URLS.olavismo,
     accent: "#f59e0b",
@@ -333,7 +333,7 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
   {
     track: "nile",
     title: "Pavanatom, o Faraó do Capital",
-    subtitle: "Tema do Vale do Nilo • Ateu Recorta",
+    subtitle: "Tema do Vale do Nilo • Beat 'em Up",
     where: "Batalha contra Pavanaton e modo Briga de Rua — Vale do Nilo",
     coverUrl: STAGE_URLS.nile,
     accent: "#eab308",
@@ -342,7 +342,7 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
   {
     track: "nkvd_teen",
     title: "Somos a N-K-V-D-Teen!!",
-    subtitle: "Tema do Esquerdismo • Ateu Recorta",
+    subtitle: "Tema do Capítulo 4 • Esquerdismo",
     where: "Tijolo, Chimarrão, Caça F-50, Krupskaia e Stalin Kawaii",
     coverUrl: STAGE_URLS.esquerdismo,
     accent: "#ef4444",
@@ -351,7 +351,7 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
   {
     track: "farol_brazino",
     title: "Farol Brazino (Golpe da Galera)",
-    subtitle: "Tema do Grande Líder • Ed Cipriano",
+    subtitle: "Tema do Grande Líder • Praça Vermelha",
     where: "Batalha contra o Grande Líder",
     coverUrl: STAGE_URLS.kremlin,
     accent: "#dc2626",
