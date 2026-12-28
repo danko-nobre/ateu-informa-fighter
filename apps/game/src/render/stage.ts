@@ -8,11 +8,19 @@ const STAGE_STANDARD_MAX_X = 22;
 const STAGE_PANORAMA_MAX_X = 115;
 const STAGE_VERTICAL_HEADROOM = 20;
 const STAGE_VERTICAL_MAX_Y = 16;
-const STAGE_FLOOR_HORIZON_RATIO = 0.74;
-const STAGE_FLOOR_PARALLAX_DEPTH = 1.12;
+const STAGE_FLOOR_PARALLAX_DEPTH = 1.06;
 const STAGE_PARALLAX_EASE_X = 0.08;
 const STAGE_PARALLAX_EASE_Y = 0.11;
 const STAGE_JUMP_RANGE = 180;
+
+const STAGE_FLOOR_HORIZON_RATIO: Record<StageId, number> = {
+  olavismo: 0.764,
+  nile: 0.762,
+  esquerdismo: 0.775,
+  covardismo: 0.692,
+  kremlin: 0.845,
+  training: 0.72,
+};
 
 export interface StageParallax {
   readonly x: number;
@@ -428,8 +436,10 @@ function drawStageImageWithParallax(
     bg.naturalWidth > 0 && bg.naturalHeight > 0
       ? bg.naturalWidth / bg.naturalHeight
       : ARENA_WIDTH / ARENA_HEIGHT;
-  const horizonY = Math.round(ARENA_HEIGHT * STAGE_FLOOR_HORIZON_RATIO);
+  const horizonRatio = STAGE_FLOOR_HORIZON_RATIO[stage];
   const drawH = ARENA_HEIGHT + STAGE_VERTICAL_HEADROOM;
+  const baseTop = -STAGE_VERTICAL_HEADROOM;
+  const horizonY = Math.round(baseTop + drawH * horizonRatio);
   const isPanorama = aspect > STAGE_PANORAMA_THRESHOLD;
   const drawW = isPanorama
     ? Math.round(drawH * aspect)
@@ -439,7 +449,6 @@ function drawStageImageWithParallax(
     ? Math.min(STAGE_PANORAMA_MAX_X, availX * 0.85)
     : Math.min(STAGE_STANDARD_MAX_X, availX * 0.85);
   const baseLeft = (ARENA_WIDTH - drawW) * 0.5;
-  const baseTop = -STAGE_VERTICAL_HEADROOM;
 
   const upperShiftX = -parallax.x * maxShiftX;
   const upperShiftY = parallax.y * STAGE_VERTICAL_MAX_Y;
@@ -447,7 +456,7 @@ function drawStageImageWithParallax(
 
   ctx.save();
   ctx.beginPath();
-  ctx.rect(0, 0, ARENA_WIDTH, horizonY + 2);
+  ctx.rect(0, 0, ARENA_WIDTH, horizonY);
   ctx.clip();
   ctx.drawImage(bg, baseLeft + upperShiftX, baseTop + upperShiftY, drawW, drawH);
 
@@ -468,7 +477,8 @@ function drawStageImageWithParallax(
   }
   ctx.restore();
 
-  const srcFloorY = Math.round(bg.naturalHeight * STAGE_FLOOR_HORIZON_RATIO);
+  const exactRatio = (horizonY - baseTop) / drawH;
+  const srcFloorY = bg.naturalHeight * exactRatio;
   const srcFloorH = bg.naturalHeight - srcFloorY;
   const dstFloorH = ARENA_HEIGHT - horizonY;
   ctx.save();
