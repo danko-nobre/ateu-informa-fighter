@@ -8,6 +8,11 @@ const STAGE_STANDARD_MAX_X = 22;
 const STAGE_PANORAMA_MAX_X = 115;
 const STAGE_CAMERA_EASE_X = 0.08;
 
+const STAGE_GROUND_LIFT: Readonly<Partial<Record<StageId, number>>> = {
+  esquerdismo: 38,
+  kremlin: 26,
+};
+
 let smoothCameraX = 0;
 
 export function updateStageCameraX(state: Readonly<GameState>): number {
@@ -549,12 +554,30 @@ function drawStageImage(
     : Math.min(STAGE_STANDARD_MAX_X, availX * 0.85);
   const baseLeft = (ARENA_WIDTH - drawW) * 0.5;
   const shiftX = -cameraX * maxShiftX;
+  const liftY = STAGE_GROUND_LIFT[stage] ?? 0;
+  const drawY = -liftY;
 
-  ctx.drawImage(bg, baseLeft + shiftX, 0, drawW, drawH);
+  ctx.drawImage(bg, baseLeft + shiftX, drawY, drawW, drawH);
+
+  if (liftY > 0 && bg.naturalHeight > 0) {
+    const stripSrcY = Math.floor(bg.naturalHeight * 0.92);
+    const stripSrcH = bg.naturalHeight - stripSrcY;
+    ctx.drawImage(
+      bg,
+      0,
+      stripSrcY,
+      bg.naturalWidth,
+      stripSrcH,
+      baseLeft + shiftX,
+      drawY + drawH - 2,
+      drawW,
+      liftY + 4,
+    );
+  }
 
   if (ambientFx) {
     ctx.save();
-    ctx.translate(baseLeft + shiftX, 0);
+    ctx.translate(baseLeft + shiftX, drawY);
     if (stage === "olavismo") {
       drawOlavismoAmbient(ctx, tick, assets, drawW, drawH);
     } else if (stage === "nile") {
