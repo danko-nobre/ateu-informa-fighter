@@ -60,7 +60,14 @@ jobs:
             apps/game/public/sprites/fighters/nando_duo.png \
             apps/game/public/sprites/fighters/grande_lider.png \
             apps/game/public/sprites/fighters/stalin_vargas.png \
-            apps/game/public/sprites/fx/atlas.png \
+            apps/game/public/sprites/fx/cacatua.png \
+            apps/game/public/sprites/fx/golden_frog.png \
+            apps/game/public/sprites/fx/fx_powers.png \
+            apps/game/public/sprites/fx/fx_props.png \
+            apps/game/public/sprites/fx/vfx_melee.png \
+            apps/game/public/sprites/fx/vfx_impacts.png \
+            apps/game/public/sprites/fx/vfx_aoe.png \
+            apps/game/public/sprites/fx/vfx_motion.png \
             apps/game/public/logo.png; do
             test -s "$f" || (echo "Missing asset: $f" && exit 1)
           done

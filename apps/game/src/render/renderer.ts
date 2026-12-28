@@ -92,7 +92,7 @@ export function renderGame(
 
   drawProjectiles(ctx, state.projectiles, state.tick, assets);
   drawParticles(ctx, state.particles);
-  drawHitBursts(ctx, state.hitBursts);
+  drawHitBursts(ctx, state.hitBursts, assets);
 
   if (state.vortex) {
     drawVortex(ctx, state.vortex, state.tick, assets);
@@ -102,7 +102,7 @@ export function renderGame(
     drawConspiracyWeb(ctx, state.conspiracyWeb, state.tick, assets);
   }
 
-  drawShockwaves(ctx, state.shockwaves);
+  drawShockwaves(ctx, state.shockwaves, state.tick, assets);
   drawTanks(ctx, state.tanks, assets);
   drawCockatoos(ctx, state.cockatoos, state.tick, assets);
   drawStampede(ctx, state.stampede, state.tick, assets);

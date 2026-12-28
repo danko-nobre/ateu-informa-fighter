@@ -1,6 +1,89 @@
-import { isImageReady, type RenderAssets } from "./assets-types";
+import { getSpriteCellSize, isImageReady, type RenderAssets } from "./assets-types";
 
-const FX_CELL = 256;
+export function drawTintedVfxCell(
+  ctx: CanvasRenderingContext2D,
+  buffer: HTMLCanvasElement,
+  img: HTMLImageElement | undefined,
+  col: number,
+  row: number,
+  cols: number,
+  rows: number,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number,
+  color: string,
+  alpha = 1,
+  addWhiteCore = true,
+): boolean {
+  if (!isImageReady(img)) return false;
+  const bufferCtx = buffer.getContext("2d");
+  if (!bufferCtx) return false;
+  const bufW = buffer.width;
+  const bufH = buffer.height;
+  const cell = getSpriteCellSize(img, cols, rows);
+  bufferCtx.globalCompositeOperation = "source-over";
+  bufferCtx.clearRect(0, 0, bufW, bufH);
+  bufferCtx.imageSmoothingEnabled = true;
+  bufferCtx.drawImage(img, col * cell.w, row * cell.h, cell.w, cell.h, 0, 0, bufW, bufH);
+  bufferCtx.globalCompositeOperation = "source-atop";
+  bufferCtx.fillStyle = color;
+  bufferCtx.fillRect(0, 0, bufW, bufH);
+  bufferCtx.globalCompositeOperation = "source-over";
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+  ctx.drawImage(buffer, 0, 0, bufW, bufH, dx, dy, dw, dh);
+  if (addWhiteCore) {
+    bufferCtx.globalCompositeOperation = "source-atop";
+    bufferCtx.fillStyle = "#ffffff";
+    bufferCtx.fillRect(0, 0, bufW, bufH);
+    bufferCtx.globalCompositeOperation = "source-over";
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.42));
+    ctx.drawImage(buffer, 0, 0, bufW, bufH, dx, dy, dw, dh);
+  }
+  ctx.restore();
+  return true;
+}
+
+export function drawCacatuaFrame(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement | undefined,
+  frameIdx: number,
+  size: number,
+): boolean {
+  if (!isImageReady(img)) return false;
+  const clamped = ((frameIdx % 8) + 8) % 8;
+  const col = clamped % 4;
+  const row = Math.floor(clamped / 4);
+  const cellW = img.naturalWidth / 4;
+  const sy = row === 0 ? img.naturalHeight * 0.1855 : img.naturalHeight * 0.0244;
+  const sh = row === 0 ? img.naturalHeight * 0.2954 : img.naturalHeight * 0.3052;
+  ctx.drawImage(img, col * cellW, sy, cellW, sh, -size / 2, -size / 2, size, size);
+  return true;
+}
+
+export function drawGoldenFrogFrame(
+  ctx: CanvasRenderingContext2D,
+  img: HTMLImageElement | undefined,
+  frameIdx: number,
+  dx: number,
+  dy: number,
+  dw: number,
+  dh: number,
+): boolean {
+  if (!isImageReady(img)) return false;
+  const clamped = ((frameIdx % 8) + 8) % 8;
+  const col = clamped % 4;
+  const row = Math.floor(clamped / 4);
+  const cellW = img.naturalWidth / 4;
+  const sy = row === 0 ? img.naturalHeight * 0.2637 : img.naturalHeight * 0.0439;
+  const sh = img.naturalHeight * 0.2197;
+  ctx.drawImage(img, col * cellW, sy, cellW, sh, dx, dy, dw, dh);
+  return true;
+}
 
 export interface ParticleLike {
   readonly x: number;
@@ -21,15 +104,16 @@ export function drawGoldenCoin(
   const spinRatio = Math.max(0.28, Math.abs(Math.cos(tick * 0.22)));
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));
-  if (isImageReady(assets.fxSpecials)) {
+  if (isImageReady(assets.fxProps)) {
+    const cell = getSpriteCellSize(assets.fxProps, 4, 4);
     const size = radius * 2.45;
     ctx.scale(spinRatio, 1);
     ctx.drawImage(
-      assets.fxSpecials,
-      0,
-      FX_CELL,
-      FX_CELL,
-      FX_CELL,
+      assets.fxProps,
+      2 * cell.w,
+      2 * cell.h,
+      cell.w,
+      cell.h,
       -size / 2,
       -size / 2,
       size,
@@ -72,17 +156,20 @@ export function drawEnergyOrb(
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y));
 
-  if (isImageReady(assets.fxAtlas)) {
+  if (isImageReady(assets.fxPowers)) {
+    const cell = getSpriteCellSize(assets.fxPowers, 4, 4);
+    const srcCol = fxCol === 0 ? 2 : fxCol === 1 ? 3 : 0;
+    const srcRow = fxCol === 2 ? 1 : 0;
     ctx.save();
     ctx.scale(dir || 1, 1);
     const pulse = 1 + Math.sin(tick * 0.5) * 0.05;
     ctx.scale(pulse, pulse);
     ctx.drawImage(
-      assets.fxAtlas,
-      fxCol * FX_CELL,
-      FX_CELL,
-      FX_CELL,
-      FX_CELL,
+      assets.fxPowers,
+      srcCol * cell.w,
+      srcRow * cell.h,
+      cell.w,
+      cell.h,
       -orbSize / 2,
       -orbSize / 2,
       orbSize,

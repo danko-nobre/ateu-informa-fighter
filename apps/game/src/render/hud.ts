@@ -17,6 +17,7 @@ import {
   PORTRAIT_INDEX,
   type RenderAssets,
 } from "./assets-types";
+import { drawGoldenFrogFrame } from "./fx";
 import {
   drawArcadeLifeBar,
   drawArcadeMeterBar,
@@ -542,7 +543,11 @@ export function drawSpeechBubbles(
     ctx.fill();
 
     if (speaker.sheetKey === "cockatoo") {
-      if (isImageReady(assets.fxAtlas)) {
+      if (isImageReady(assets.cacatuaAtlas)) {
+        const img = assets.cacatuaAtlas;
+        const cellW = img.naturalWidth / 4;
+        const sy = img.naturalHeight * 0.1855;
+        const sh = img.naturalHeight * 0.2954;
         ctx.save();
         ctx.imageSmoothingEnabled = true;
         traceChamferRect(ctx, portraitX + 2, rowY + 2, portraitSize - 4, portraitSize - 4, 6);
@@ -551,7 +556,7 @@ export function drawSpeechBubbles(
         ctx.fillRect(portraitX + 2, rowY + 2, portraitSize - 4, portraitSize - 4);
         ctx.translate(portraitX + portraitSize - 2, rowY + 2);
         ctx.scale(-1, 1);
-        ctx.drawImage(assets.fxAtlas, 20, 20, 216, 216, 0, 0, portraitSize - 4, portraitSize - 4);
+        ctx.drawImage(img, 0, sy, cellW, sh, 0, 0, portraitSize - 4, portraitSize - 4);
         ctx.restore();
       }
     } else if (speaker.sheetKey === "pedro_evil") {
@@ -864,7 +869,6 @@ export function drawRagingFrogOverlay(
   if (isImageReady(pedroImg) && isImageReady(frogImg)) {
     const pedroMeta = assets.spriteMeta.pedro_evil;
     const pedroCell = getSpriteCellSize(pedroImg, pedroMeta.cols, pedroMeta.rows);
-    const frogCell = getSpriteCellSize(frogImg, 2, 2);
     const zoom = 1 + Math.min(0.08, prog * 0.12);
     ctx.save();
     ctx.imageSmoothingEnabled = true;
@@ -887,7 +891,7 @@ export function drawRagingFrogOverlay(
       236,
       236,
     );
-    ctx.drawImage(frogImg, 0, 0, frogCell.w, frogCell.h, -142, -226, 284, 284);
+    drawGoldenFrogFrame(ctx, frogImg, 5, -142, -214, 284, 250);
     ctx.restore();
   }
 

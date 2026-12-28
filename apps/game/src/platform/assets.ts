@@ -178,6 +178,10 @@ export function createAssetStore(): RenderAssets {
 
   ensureSprite("pedro");
 
+  const vfxTintBuffer = document.createElement("canvas");
+  vfxTintBuffer.width = 256;
+  vfxTintBuffer.height = 256;
+
   const crackBuffer = document.createElement("canvas");
   crackBuffer.width = ARENA_WIDTH;
   crackBuffer.height = ARENA_HEIGHT;
@@ -200,11 +204,15 @@ export function createAssetStore(): RenderAssets {
     esquerdismoAnim: loadImage(optimizedSpriteUrl("/stages/esquerdismo/anim.png?v=1")),
     covardismoStage: loadImage(STAGE_URLS.covardismo),
     covardismoAnim: loadImage(optimizedSpriteUrl("/stages/covardismo/anim.png?v=1")),
-    fxAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/atlas.png?v=7")),
-    fxSpecials: loadImage(optimizedSpriteUrl("/sprites/fx/specials.png?v=1")),
-    propsAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/props_extra.png?v=1")),
-    powersAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/powers_v2.png?v=1")),
-    goldenFrogAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/golden_frog.png?v=1")),
+    cacatuaAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/cacatua.png?v=1")),
+    goldenFrogAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/golden_frog.png?v=2")),
+    fxPowers: loadImage(optimizedSpriteUrl("/sprites/fx/fx_powers.png?v=1")),
+    fxProps: loadImage(optimizedSpriteUrl("/sprites/fx/fx_props.png?v=1")),
+    vfxMelee: loadImage(optimizedSpriteUrl("/sprites/fx/vfx_melee.png?v=1")),
+    vfxImpacts: loadImage(optimizedSpriteUrl("/sprites/fx/vfx_impacts.png?v=1")),
+    vfxAoe: loadImage(optimizedSpriteUrl("/sprites/fx/vfx_aoe.png?v=1")),
+    vfxMotion: loadImage(optimizedSpriteUrl("/sprites/fx/vfx_motion.png?v=1")),
+    vfxTintBuffer,
     crackBuffer,
   };
 }

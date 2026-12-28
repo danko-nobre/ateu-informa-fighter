@@ -810,4 +810,38 @@ describe("combat rules", () => {
     expect(state.p1Wins).toBe(1);
     expect(state.phase).toBe("round_end");
   });
+
+  it("telegraphs circular AoE debuff shockwaves before detonating and applying damage or drain", () => {
+    const state = createFightState(getOpponentIndexById("velho_fascista"));
+    state.p1.x = 500;
+    state.p2.x = 560;
+    state.p1.meter = 60;
+    const hpBefore = state.p1.hp;
+    const meterBefore = state.p1.meter;
+
+    state.shockwaves.push({
+      owner: "p2",
+      x: 560,
+      y: state.p2.y,
+      r: 0,
+      maxR: 220,
+      hasHit: false,
+      color: "#a855f7",
+      dmg: 14,
+      drainMeter: 20,
+    });
+
+    for (let i = 0; i < 20; i++) {
+      stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    }
+    expect(state.p1.hp).toBe(hpBefore);
+    expect(state.p1.meter).toBe(meterBefore);
+    expect((state.shockwaves[0]?.telegraph ?? 0) > 0).toBe(true);
+
+    for (let i = 0; i < 20; i++) {
+      stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    }
+    expect(state.p1.hp).toBeLessThan(hpBefore);
+    expect(state.p1.meter).toBeLessThan(meterBefore);
+  });
 });

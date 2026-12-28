@@ -16,7 +16,7 @@ import type { SheetKey } from "../../game/types";
 import { optimizedSpriteUrl } from "../../platform/asset-url";
 import { getPortraitBgStyle, SPRITE_META } from "../../platform/assets";
 
-const GOLDEN_FROG_URL = optimizedSpriteUrl("/sprites/fx/golden_frog.png?v=1");
+const GOLDEN_FROG_URL = optimizedSpriteUrl("/sprites/fx/golden_frog.png?v=2");
 import {
   GALLERY_PROPS_ART,
   GALLERY_STAGES_ART,
@@ -503,14 +503,14 @@ export function GalleryPanel(props: GalleryPanelProps) {
                             left: facingLeft() ? "auto" : "-14%",
                             right: facingLeft() ? "-14%" : "auto",
                             "background-image": `url('${GOLDEN_FROG_URL}')`,
-                            "background-size": "200% 200%",
+                            "background-size": "400% 200%",
                             "background-position":
                               selectedMotionId() === "walk"
                                 ? "100% 0%"
                                 : selectedMotionId() === "taunt" ||
                                     selectedMotionId() === "special" ||
                                     selectedMotionId() === "super"
-                                  ? "0% 100%"
+                                  ? "33.33% 100%"
                                   : "0% 0%",
                             "background-repeat": "no-repeat",
                             transform: facingLeft() ? "scaleX(-1)" : undefined,

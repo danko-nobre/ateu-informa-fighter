@@ -488,6 +488,8 @@ export interface ShockwaveEntity {
   r: number;
   maxR: number;
   hasHit: boolean;
+  telegraph?: number;
+  maxTelegraph?: number;
   color?: string;
   dmg?: number;
   drainMeter?: number;

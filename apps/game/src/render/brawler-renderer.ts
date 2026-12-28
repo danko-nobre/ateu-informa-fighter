@@ -8,7 +8,7 @@ import type { BrawlerActorAnim, BrawlerEnemy, BrawlerState } from "../game/brawl
 import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
 import type { Rng, SheetKey } from "../game/types";
 import { getSpriteCellSize, isImageReady, PORTRAIT_CELL, type RenderAssets } from "./assets-types";
-import { drawEnergyOrb, drawGoldenCoin, drawParticleList } from "./fx";
+import { drawEnergyOrb, drawGoldenCoin, drawGoldenFrogFrame, drawParticleList } from "./fx";
 import { drawNileFishermanCameo } from "./stage";
 import {
   drawArcadeLifeBar,
@@ -288,14 +288,13 @@ function drawActor(
   const img = assets.ensureSprite(actor.sheetKey);
   const meta = assets.spriteMeta[actor.sheetKey];
   if (actor.isPlayer && actor.sheetKey === "pedro_evil" && isImageReady(assets.goldenFrogAtlas)) {
-    const frogCell = getSpriteCellSize(assets.goldenFrogAtlas, 2, 2);
     const frogX = x - actor.facing * (size * 0.36);
     const isMoving = actor.anim === "walk";
     const isCroaking = actor.anim === "special" || actor.anim === "super";
     const frogHop = isMoving ? Math.abs(Math.sin(tick * 0.34)) * 16 : 0;
-    const fCol = isMoving ? 1 : 0;
-    const fRow = isCroaking ? 1 : 0;
+    const frogFrame = isCroaking ? 5 : isMoving ? 3 : Math.floor(tick / 20) % 2;
     const frogSize = size * 0.42;
+    const frogHeight = frogSize * 0.88;
     ctx.save();
     ctx.globalAlpha = fade;
     ctx.fillStyle = "rgba(59,32,24,0.36)";
@@ -305,16 +304,14 @@ function drawActor(
     ctx.imageSmoothingEnabled = true;
     ctx.translate(Math.round(frogX), Math.round(y - frogHop));
     ctx.scale(actor.facing, 1);
-    ctx.drawImage(
+    drawGoldenFrogFrame(
+      ctx,
       assets.goldenFrogAtlas,
-      fCol * frogCell.w,
-      fRow * frogCell.h,
-      frogCell.w,
-      frogCell.h,
+      frogFrame,
       -frogSize / 2,
-      -frogSize + 8,
+      -frogHeight + 6,
       frogSize,
-      frogSize,
+      frogHeight,
     );
     ctx.restore();
   }

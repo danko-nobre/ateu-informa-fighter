@@ -16,10 +16,15 @@ import type {
   VortexEntity,
 } from "../game/types";
 import { getSpriteCellSize, isImageReady, type RenderAssets } from "./assets-types";
-import { drawEnergyOrb, drawGoldenCoin, drawParticleList } from "./fx";
+import {
+  drawCacatuaFrame,
+  drawEnergyOrb,
+  drawGoldenCoin,
+  drawGoldenFrogFrame,
+  drawParticleList,
+  drawTintedVfxCell,
+} from "./fx";
 import { drawHudText, HUD_FONT, traceChamferRect, traceSlantedRect } from "./hud-primitives";
-
-const FX_CELL = 256;
 
 function drawProjectileLabel(
   ctx: CanvasRenderingContext2D,
@@ -39,20 +44,21 @@ function drawProjectileLabel(
   ctx.fillText(text, 0, y);
 }
 
-function drawSpecialSprite(
+function drawPowerCell(
   ctx: CanvasRenderingContext2D,
   assets: RenderAssets,
   col: number,
   row: number,
   size: number,
 ): boolean {
-  if (!isImageReady(assets.fxSpecials)) return false;
+  if (!isImageReady(assets.fxPowers)) return false;
+  const cell = getSpriteCellSize(assets.fxPowers, 4, 4);
   ctx.drawImage(
-    assets.fxSpecials,
-    col * FX_CELL,
-    row * FX_CELL,
-    FX_CELL,
-    FX_CELL,
+    assets.fxPowers,
+    col * cell.w,
+    row * cell.h,
+    cell.w,
+    cell.h,
     -size / 2,
     -size / 2,
     size,
@@ -61,42 +67,21 @@ function drawSpecialSprite(
   return true;
 }
 
-function drawExtraProp(
+function drawPropCell(
   ctx: CanvasRenderingContext2D,
   assets: RenderAssets,
   col: number,
   row: number,
   size: number,
 ): boolean {
-  if (!isImageReady(assets.propsAtlas)) return false;
+  if (!isImageReady(assets.fxProps)) return false;
+  const cell = getSpriteCellSize(assets.fxProps, 4, 4);
   ctx.drawImage(
-    assets.propsAtlas,
-    col * FX_CELL,
-    row * FX_CELL,
-    FX_CELL,
-    FX_CELL,
-    -size / 2,
-    -size / 2,
-    size,
-    size,
-  );
-  return true;
-}
-
-function drawPowerSprite(
-  ctx: CanvasRenderingContext2D,
-  assets: RenderAssets,
-  col: number,
-  row: number,
-  size: number,
-): boolean {
-  if (!isImageReady(assets.powersAtlas)) return false;
-  ctx.drawImage(
-    assets.powersAtlas,
-    col * FX_CELL,
-    row * FX_CELL,
-    FX_CELL,
-    FX_CELL,
+    assets.fxProps,
+    col * cell.w,
+    row * cell.h,
+    cell.w,
+    cell.h,
     -size / 2,
     -size / 2,
     size,
@@ -110,13 +95,14 @@ export function drawJets(
   jets: readonly JetEntity[],
   assets: RenderAssets,
 ): void {
-  if (!isImageReady(assets.fxAtlas)) return;
+  if (!isImageReady(assets.fxPowers)) return;
+  const cell = getSpriteCellSize(assets.fxPowers, 4, 4);
   for (const jet of jets) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.translate(Math.round(jet.x), Math.round(jet.y));
     ctx.scale(Math.sign(jet.vx) || 1, 1);
-    ctx.drawImage(assets.fxAtlas, 2 * FX_CELL, 0, FX_CELL, FX_CELL, -86, -86, 172, 172);
+    ctx.drawImage(assets.fxPowers, 0, 0, cell.w, cell.h, -86, -86, 172, 172);
     ctx.restore();
   }
 }
@@ -127,26 +113,26 @@ export function drawProjectiles(
   tick: number,
   assets: RenderAssets,
 ): void {
-  const ready = isImageReady(assets.fxAtlas);
+  const powersReady = isImageReady(assets.fxPowers);
   for (const pr of projectiles) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.translate(Math.round(pr.x), Math.round(pr.y));
     const dir = Math.sign(pr.vx) || 1;
 
-    if (pr.kind === "missile" && ready) {
+    if (pr.kind === "missile") {
       ctx.rotate(Math.PI / 2);
-      ctx.drawImage(assets.fxAtlas, 3 * FX_CELL, 0, FX_CELL, FX_CELL, -42, -42, 84, 84);
-    } else if (pr.kind === "hmissile" && ready) {
+      drawPowerCell(ctx, assets, 1, 0, 84);
+    } else if (pr.kind === "hmissile") {
       ctx.scale(dir, 1);
-      ctx.drawImage(assets.fxAtlas, 3 * FX_CELL, 0, FX_CELL, FX_CELL, -44, -44, 88, 88);
-    } else if (pr.kind === "book" && ready) {
+      drawPowerCell(ctx, assets, 1, 0, 88);
+    } else if (pr.kind === "book") {
       ctx.rotate(tick * 0.22 * dir);
-      ctx.drawImage(assets.fxAtlas, 3 * FX_CELL, FX_CELL, FX_CELL, FX_CELL, -38, -38, 76, 76);
+      drawPropCell(ctx, assets, 0, 0, 76);
     } else if (pr.kind === "templar_tome") {
       ctx.save();
       ctx.rotate(tick * 0.2 * dir);
-      if (!drawExtraProp(ctx, assets, 1, 0, 74)) {
+      if (!drawPropCell(ctx, assets, 1, 0, 74)) {
         ctx.fillStyle = "#7f1d1d";
         ctx.fillRect(-24, -27, 42, 54);
       }
@@ -155,7 +141,7 @@ export function drawProjectiles(
     } else if (pr.kind === "crepe_scroll") {
       ctx.save();
       ctx.rotate(tick * 0.24 * dir);
-      if (!drawExtraProp(ctx, assets, 3, 1, 78)) {
+      if (!drawPropCell(ctx, assets, 3, 1, 78)) {
         ctx.fillStyle = "#d97706";
         ctx.fillRect(-24, -24, 48, 48);
       }
@@ -166,7 +152,7 @@ export function drawProjectiles(
       ctx.save();
       ctx.scale(dir * pulse, pulse);
       ctx.rotate(Math.sin(tick * 0.9) * 0.08);
-      if (!drawPowerSprite(ctx, assets, 1, 0, 86)) {
+      if (!drawPowerCell(ctx, assets, 2, 1, 86)) {
         ctx.strokeStyle = "#fef08a";
         ctx.lineWidth = 5;
         ctx.beginPath();
@@ -181,7 +167,7 @@ export function drawProjectiles(
       ctx.save();
       ctx.scale(dir, 1);
       ctx.rotate(tilt);
-      if (!drawPowerSprite(ctx, assets, 0, 0, 88)) {
+      if (!drawPowerCell(ctx, assets, 1, 1, 88)) {
         ctx.fillStyle = "#ef4444";
         ctx.beginPath();
         ctx.arc(0, 0, 12, 0, Math.PI * 2);
@@ -193,7 +179,7 @@ export function drawProjectiles(
       const pulse = 1 + Math.sin(tick * 0.45) * 0.08;
       ctx.save();
       ctx.scale(dir * pulse, pulse);
-      if (!drawPowerSprite(ctx, assets, 2, 0, 90)) {
+      if (!drawPowerCell(ctx, assets, 3, 1, 90)) {
         ctx.fillStyle = "#22c55e";
         ctx.beginPath();
         ctx.ellipse(0, 0, 24, 15, 0, 0, Math.PI * 2);
@@ -204,7 +190,7 @@ export function drawProjectiles(
     } else if (pr.kind === "backstab_knife") {
       ctx.save();
       ctx.rotate(Math.atan2(pr.vy, pr.vx));
-      if (!drawExtraProp(ctx, assets, 2, 0, 62)) {
+      if (!drawPropCell(ctx, assets, 3, 0, 62)) {
         ctx.fillStyle = "#e2e8f0";
         ctx.fillRect(-20, -4, 40, 8);
       }
@@ -213,7 +199,7 @@ export function drawProjectiles(
       const pulse = 1 + Math.sin(tick * 0.32) * 0.08;
       ctx.save();
       ctx.scale(dir * pulse, pulse);
-      if (!drawSpecialSprite(ctx, assets, 2, 0, 96)) {
+      if (!drawPowerCell(ctx, assets, 2, 3, 96)) {
         ctx.fillStyle = "rgba(120, 113, 108, 0.52)";
         ctx.beginPath();
         ctx.arc(-28, 4, 22, 0, Math.PI * 2);
@@ -228,7 +214,7 @@ export function drawProjectiles(
       ctx.save();
       ctx.translate(0, bounce);
       ctx.scale(dir, 1);
-      if (!drawSpecialSprite(ctx, assets, 0, 0, 144)) {
+      if (!drawPropCell(ctx, assets, 0, 2, 144)) {
         ctx.fillStyle = "#64748b";
         ctx.fillRect(-52, -16, 104, 28);
       }
@@ -239,14 +225,14 @@ export function drawProjectiles(
       ctx.save();
       ctx.scale(pulse, pulse);
       ctx.rotate(Math.sin(tick * 0.3) * 0.14);
-      if (!drawSpecialSprite(ctx, assets, 3, 0, 72)) {
+      if (!drawPowerCell(ctx, assets, 3, 3, 72)) {
         drawProjectileLabel(ctx, pr.text, 4, "#facc15", 26);
       }
       ctx.restore();
     } else if (pr.kind === "shopee_box") {
       ctx.save();
       ctx.rotate(Math.sin(tick * 0.25) * 0.14);
-      if (!drawSpecialSprite(ctx, assets, 1, 0, 82)) {
+      if (!drawPropCell(ctx, assets, 1, 2, 82)) {
         ctx.fillStyle = "#c27838";
         ctx.fillRect(-26, -24, 52, 48);
       }
@@ -255,7 +241,7 @@ export function drawProjectiles(
     } else if (pr.kind === "mustang_part") {
       ctx.save();
       ctx.rotate(tick * 0.35 * dir);
-      if (!drawExtraProp(ctx, assets, 3, 0, 66)) {
+      if (!drawPropCell(ctx, assets, 0, 1, 66)) {
         ctx.fillStyle = "#64748b";
         ctx.fillRect(-20, -10, 40, 20);
       }
@@ -264,7 +250,7 @@ export function drawProjectiles(
       const pulse = 1 + Math.sin(tick * 0.4) * 0.08;
       ctx.save();
       ctx.scale(dir * pulse, pulse);
-      if (!drawExtraProp(ctx, assets, 2, 1, 96)) {
+      if (!drawPowerCell(ctx, assets, 1, 3, 96)) {
         ctx.strokeStyle = "#fde047";
         ctx.lineWidth = 4;
         ctx.beginPath();
@@ -276,7 +262,7 @@ export function drawProjectiles(
     } else if (pr.kind === "cancel_tweet") {
       ctx.save();
       ctx.rotate(Math.sin(tick * 0.22) * 0.08);
-      if (!drawExtraProp(ctx, assets, 1, 1, 96)) {
+      if (!drawPropCell(ctx, assets, 2, 1, 96)) {
         ctx.fillStyle = "#0f172a";
         ctx.fillRect(-44, -22, 88, 44);
       }
@@ -285,7 +271,7 @@ export function drawProjectiles(
     } else if (pr.kind === "rgb_keyboard") {
       ctx.save();
       ctx.rotate(tick * 0.26 * dir);
-      if (!drawSpecialSprite(ctx, assets, 3, 1, 96)) {
+      if (!drawPropCell(ctx, assets, 1, 3, 96)) {
         ctx.fillStyle = "#18181b";
         ctx.fillRect(-36, -13, 72, 26);
       }
@@ -296,7 +282,7 @@ export function drawProjectiles(
       ctx.save();
       ctx.scale(pulse, pulse);
       ctx.rotate(Math.sin(tick * 0.28) * 0.08);
-      if (!drawPowerSprite(ctx, assets, 3, 0, 96)) {
+      if (!drawPowerCell(ctx, assets, 0, 2, 96)) {
         ctx.fillStyle = "#581c87";
         ctx.strokeStyle = "#22d3ee";
         ctx.lineWidth = 2.5;
@@ -309,7 +295,7 @@ export function drawProjectiles(
       ctx.save();
       ctx.scale(dir * pulse, pulse);
       ctx.rotate(Math.sin(tick * 0.5) * 0.14);
-      if (!drawPowerSprite(ctx, assets, 0, 1, 124)) {
+      if (!drawPowerCell(ctx, assets, 1, 2, 124)) {
         ctx.restore();
         drawEnergyOrb(ctx, assets, pr.x, pr.y, dir, tick, 1, 116, pr.text, "#ffffff", 16);
         continue;
@@ -321,7 +307,7 @@ export function drawProjectiles(
       ctx.save();
       ctx.scale(dir * pulse, pulse);
       ctx.rotate(Math.sin(tick * 0.3) * 0.08);
-      if (!drawPowerSprite(ctx, assets, 1, 1, 96)) {
+      if (!drawPowerCell(ctx, assets, 2, 2, 96)) {
         ctx.restore();
         drawEnergyOrb(ctx, assets, pr.x, pr.y, dir, tick, 0, 92, pr.text, "#ffffff", 13);
         continue;
@@ -332,7 +318,7 @@ export function drawProjectiles(
       const pulse = 1 + Math.sin(tick * 0.45) * 0.09;
       ctx.save();
       ctx.scale(dir * pulse, pulse);
-      if (!drawPowerSprite(ctx, assets, 2, 1, 118)) {
+      if (!drawPowerCell(ctx, assets, 3, 2, 118)) {
         ctx.restore();
         drawEnergyOrb(ctx, assets, pr.x, pr.y, dir, tick, 1, 116, pr.text, "#ffffff", 16);
         continue;
@@ -343,19 +329,7 @@ export function drawProjectiles(
       const pulse = 1 + Math.sin(tick * 0.48) * 0.08;
       ctx.save();
       ctx.scale(dir * pulse, pulse);
-      if (isImageReady(assets.goldenFrogAtlas)) {
-        ctx.drawImage(
-          assets.goldenFrogAtlas,
-          FX_CELL,
-          FX_CELL,
-          FX_CELL,
-          FX_CELL,
-          -62,
-          -62,
-          124,
-          124,
-        );
-      } else {
+      if (!drawGoldenFrogFrame(ctx, assets.goldenFrogAtlas, 7, -64, -56, 128, 112)) {
         ctx.restore();
         drawEnergyOrb(ctx, assets, pr.x, pr.y, dir, tick, 0, 94, pr.text, "#fef08a", 13);
         continue;
@@ -364,9 +338,7 @@ export function drawProjectiles(
       drawProjectileLabel(ctx, pr.text, -38, "#fef08a", 12);
     } else if (pr.kind === "golden_frog") {
       const hopY = -Math.abs(Math.sin(tick * 0.28)) * 28;
-      const croakPhase = Math.floor(tick / 10) % 2 === 1;
-      const srcCol = croakPhase ? 0 : 1;
-      const srcRow = croakPhase ? 1 : 0;
+      const frogFrame = Math.floor(tick / 10) % 2 === 1 ? 5 : 3;
       ctx.save();
       ctx.translate(0, hopY);
       ctx.fillStyle = "rgba(250, 204, 21, 0.24)";
@@ -374,19 +346,7 @@ export function drawProjectiles(
       ctx.ellipse(0, 0, 86, 66, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.scale(dir, 1);
-      if (isImageReady(assets.goldenFrogAtlas)) {
-        ctx.drawImage(
-          assets.goldenFrogAtlas,
-          srcCol * FX_CELL,
-          srcRow * FX_CELL,
-          FX_CELL,
-          FX_CELL,
-          -93,
-          -93,
-          186,
-          186,
-        );
-      } else {
+      if (!drawGoldenFrogFrame(ctx, assets.goldenFrogAtlas, frogFrame, -93, -82, 186, 164)) {
         ctx.restore();
         drawEnergyOrb(ctx, assets, pr.x, pr.y, dir, tick, 1, 126, pr.text, "#fef08a", 16);
         continue;
@@ -396,13 +356,13 @@ export function drawProjectiles(
     } else if (pr.kind === "golden_coin") {
       ctx.save();
       ctx.rotate(tick * 0.16 * dir);
-      if (!drawExtraProp(ctx, assets, 0, 1, 60)) {
+      if (!drawPropCell(ctx, assets, 1, 1, 60)) {
         ctx.restore();
         drawGoldenCoin(ctx, assets, pr.x, pr.y, tick, 24);
         continue;
       }
       ctx.restore();
-    } else if (ready) {
+    } else if (powersReady) {
       const fxCol: 0 | 1 | 2 = pr.kind === "rant" ? 0 : 2;
       ctx.restore();
       drawEnergyOrb(
@@ -437,22 +397,53 @@ export function drawParticles(ctx: CanvasRenderingContext2D, particles: readonly
   );
 }
 
-export function drawHitBursts(ctx: CanvasRenderingContext2D, bursts: readonly HitBurst[]): void {
+export function drawHitBursts(
+  ctx: CanvasRenderingContext2D,
+  bursts: readonly HitBurst[],
+  assets: RenderAssets,
+): void {
   for (const hb of bursts) {
-    const progress = 1 - hb.life / hb.maxLife;
+    const progress = 1 - hb.life / Math.max(1, hb.maxLife);
     const alpha = Math.max(0, 1 - progress * progress);
     const isHeavy = hb.kind === "heavy";
     const isBlock = hb.kind === "block";
+    const outerColor = isBlock ? "#38bdf8" : isHeavy ? "#facc15" : "#fb923c";
+    const impactRow = isBlock ? 2 : isHeavy ? 1 : 0;
+    const impactCol = Math.min(3, Math.floor(progress * 4));
+    const impactSize = isHeavy ? 148 : isBlock ? 112 : 104;
+
+    ctx.save();
+    ctx.translate(Math.round(hb.x), Math.round(hb.y));
+    ctx.scale(hb.facing, 1);
+
+    if (
+      drawTintedVfxCell(
+        ctx,
+        assets.vfxTintBuffer,
+        assets.vfxImpacts,
+        impactCol,
+        impactRow,
+        4,
+        4,
+        -impactSize / 2,
+        -impactSize / 2,
+        impactSize,
+        impactSize,
+        outerColor,
+        alpha,
+        true,
+      )
+    ) {
+      ctx.restore();
+      continue;
+    }
+
     const maxR = isHeavy ? 68 : isBlock ? 46 : 42;
     const r = 12 + progress * maxR;
     const rays = isHeavy ? 10 : 6;
-    const outerColor = isBlock ? "#38bdf8" : isHeavy ? "#facc15" : "#fb923c";
     const coreColor = isBlock ? "#e0f2fe" : "#ffffff";
 
-    ctx.save();
     ctx.globalAlpha = alpha;
-    ctx.translate(Math.round(hb.x), Math.round(hb.y));
-
     if (progress < 0.35) {
       ctx.fillStyle = coreColor;
       ctx.beginPath();
@@ -465,14 +456,6 @@ export function drawHitBursts(ctx: CanvasRenderingContext2D, bursts: readonly Hi
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.stroke();
-
-    if (isHeavy) {
-      ctx.strokeStyle = "#ef4444";
-      ctx.lineWidth = Math.max(1, (1 - progress) * 4);
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.65, 0, Math.PI * 2);
-      ctx.stroke();
-    }
 
     ctx.strokeStyle = coreColor;
     ctx.lineWidth = Math.max(1.2, (1 - progress) * (isHeavy ? 4.5 : 3));
@@ -503,7 +486,7 @@ export function drawVortex(
   const pulse = 1 + Math.sin(tick * 0.32) * 0.09;
   ctx.scale(pulse, pulse);
   ctx.rotate(tick * 0.14);
-  if (drawPowerSprite(ctx, assets, 3, 1, 192)) {
+  if (drawPowerCell(ctx, assets, 0, 3, 192)) {
     ctx.restore();
     return;
   }
@@ -528,21 +511,133 @@ export function drawVortex(
 export function drawShockwaves(
   ctx: CanvasRenderingContext2D,
   shockwaves: readonly ShockwaveEntity[],
+  tick: number,
+  assets: RenderAssets,
 ): void {
   for (const sw of shockwaves) {
     const outerColor = sw.color ?? "#ef4444";
-    const innerColor = sw.color ? "#f5d0fe" : "#fef08a";
+    const innerColor = sw.drainColor ?? (sw.color ? "#f5d0fe" : "#fef08a");
+    const telegraph = sw.telegraph ?? 0;
+    const maxTelegraph = Math.max(1, sw.maxTelegraph ?? 24);
+
+    if (telegraph > 0) {
+      const charge = 1 - telegraph / maxTelegraph;
+      const pulse = 0.55 + 0.45 * Math.sin(tick * 0.65);
+      const rx = sw.maxR;
+      const ry = sw.maxR * 0.28;
+      const vfxFrame = Math.min(3, Math.floor(charge * 4));
+
+      ctx.save();
+      ctx.translate(Math.round(sw.x), Math.round(sw.y - 4));
+
+      ctx.fillStyle = outerColor;
+      ctx.globalAlpha = 0.1 + charge * 0.16;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx * charge, ry * charge, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawTintedVfxCell(
+        ctx,
+        assets.vfxTintBuffer,
+        assets.vfxAoe,
+        vfxFrame,
+        0,
+        4,
+        4,
+        -rx,
+        -ry * 1.5,
+        rx * 2,
+        ry * 3,
+        outerColor,
+        0.55 + pulse * 0.35,
+        true,
+      );
+
+      ctx.globalAlpha = 0.65 + pulse * 0.35;
+      ctx.strokeStyle = charge > 0.72 ? "#facc15" : outerColor;
+      ctx.lineWidth = 2.5 + charge * 2;
+      ctx.setLineDash([12, 8]);
+      ctx.lineDashOffset = -tick * 2.4;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = innerColor;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, Math.max(8, rx * charge), Math.max(3, ry * charge), 0, 0, Math.PI * 2);
+      ctx.stroke();
+
+      drawHudText(
+        ctx,
+        sw.drainMeter ? "⚠ DEBUFF EM ÁREA!" : "⚠ ÁREA!",
+        0,
+        -ry - 20,
+        12,
+        charge > 0.7 ? "#fef08a" : innerColor,
+        "center",
+        true,
+      );
+      ctx.restore();
+      continue;
+    }
+
+    const blastProgress = Math.max(0, Math.min(1, sw.r / Math.max(1, sw.maxR)));
+    const alpha = Math.max(0, 1 - blastProgress);
+    const vfxFrame = Math.min(3, Math.floor(blastProgress * 4));
+    const blastW = sw.maxR * 2;
+    const blastH = sw.maxR * 1.1;
+
     ctx.save();
-    ctx.globalAlpha = Math.max(0, 1 - sw.r / sw.maxR);
+    ctx.translate(Math.round(sw.x), Math.round(sw.y - 6));
+
+    drawTintedVfxCell(
+      ctx,
+      assets.vfxTintBuffer,
+      assets.vfxAoe,
+      vfxFrame,
+      1,
+      4,
+      4,
+      -blastW / 2,
+      -blastH * 0.78,
+      blastW,
+      blastH,
+      outerColor,
+      alpha * 0.92,
+      true,
+    );
+
+    if (sw.drainMeter) {
+      drawTintedVfxCell(
+        ctx,
+        assets.vfxTintBuffer,
+        assets.vfxAoe,
+        vfxFrame,
+        3,
+        4,
+        4,
+        -blastW * 0.42,
+        -blastH * 0.9,
+        blastW * 0.84,
+        blastH * 0.95,
+        innerColor,
+        alpha * 0.85,
+        false,
+      );
+    }
+
+    ctx.globalAlpha = alpha;
     ctx.strokeStyle = outerColor;
-    ctx.lineWidth = 10;
+    ctx.lineWidth = 9;
     ctx.beginPath();
-    ctx.ellipse(sw.x, sw.y - 6, sw.r, sw.r * 0.28, 0, Math.PI, 0);
+    ctx.ellipse(0, 0, sw.r, sw.r * 0.28, 0, Math.PI, 0);
     ctx.stroke();
     ctx.strokeStyle = innerColor;
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3.5;
     ctx.beginPath();
-    ctx.ellipse(sw.x, sw.y - 6, sw.r * 0.85, sw.r * 0.22, 0, Math.PI, 0);
+    ctx.ellipse(0, 0, sw.r * 0.85, sw.r * 0.22, 0, Math.PI, 0);
     ctx.stroke();
     ctx.restore();
   }
@@ -618,16 +713,17 @@ export function drawConspiracyWeb(
     } else if (td.active > 0) {
       const ratio = Math.min(1, td.active / 12);
       const height = 210 * ratio;
-      if (isImageReady(assets.propsAtlas)) {
+      if (isImageReady(assets.fxProps)) {
+        const cell = getSpriteCellSize(assets.fxProps, 4, 4);
         const w = 156;
         ctx.save();
         ctx.imageSmoothingEnabled = true;
         ctx.drawImage(
-          assets.propsAtlas,
+          assets.fxProps,
+          2 * cell.w,
           0,
-          0,
-          FX_CELL,
-          FX_CELL,
+          cell.w,
+          cell.h,
           td.x - w / 2,
           GROUND_Y - height + 14,
           w,
@@ -689,14 +785,15 @@ export function drawTanks(
   tanks: readonly TankEntity[],
   assets: RenderAssets,
 ): void {
-  const ready = isImageReady(assets.fxSpecials);
+  const ready = isImageReady(assets.fxProps);
+  const cell = ready ? getSpriteCellSize(assets.fxProps, 4, 4) : null;
   for (const tk of tanks) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.translate(Math.round(tk.x), Math.round(tk.y));
     ctx.scale(Math.sign(tk.vx) || 1, 1);
-    if (ready) {
-      ctx.drawImage(assets.fxSpecials, FX_CELL, FX_CELL, FX_CELL, FX_CELL, -84, -124, 168, 168);
+    if (ready && cell) {
+      ctx.drawImage(assets.fxProps, 3 * cell.w, 2 * cell.h, cell.w, cell.h, -84, -124, 168, 168);
       ctx.restore();
       continue;
     }
@@ -718,14 +815,14 @@ export function drawCockatoos(
   tick: number,
   assets: RenderAssets,
 ): void {
-  if (!isImageReady(assets.fxAtlas)) return;
+  if (!isImageReady(assets.cacatuaAtlas)) return;
   for (const ck of cockatoos) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.translate(Math.round(ck.x), Math.round(ck.y));
     ctx.scale(Math.sign(ck.vx) || 1, 1);
-    const wingFrame = Math.floor(tick / 6) % 2;
-    ctx.drawImage(assets.fxAtlas, wingFrame * FX_CELL, 0, FX_CELL, FX_CELL, -108, -108, 216, 216);
+    const wingFrame = Math.floor(tick / 4) % 8;
+    drawCacatuaFrame(ctx, assets.cacatuaAtlas, wingFrame, 216);
     ctx.restore();
   }
 }
@@ -993,11 +1090,12 @@ export function drawBurnoutGag(
   ctx.fill();
   ctx.scale(gag.facing, 1);
   ctx.drawImage(img, col * cell.w, row * cell.h, cell.w, cell.h, -size / 2, -size + 6, size, size);
-  if (gag.stabbed && isImageReady(assets.propsAtlas)) {
+  if (gag.stabbed && isImageReady(assets.fxProps)) {
+    const propCell = getSpriteCellSize(assets.fxProps, 4, 4);
     ctx.save();
     ctx.translate(-14, -64);
     ctx.rotate(0.45);
-    ctx.drawImage(assets.propsAtlas, 2 * FX_CELL, 0, FX_CELL, FX_CELL, -24, -24, 48, 48);
+    ctx.drawImage(assets.fxProps, 3 * propCell.w, 0, propCell.w, propCell.h, -24, -24, 48, 48);
     ctx.restore();
   }
   ctx.restore();

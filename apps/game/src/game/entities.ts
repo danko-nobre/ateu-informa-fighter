@@ -249,7 +249,19 @@ export function updateEntities(
   for (let i = state.shockwaves.length - 1; i >= 0; i--) {
     const sw = state.shockwaves[i];
     if (!sw) continue;
-    sw.r += 14;
+    if (sw.telegraph === undefined) {
+      sw.telegraph = sw.isSuper ? 30 : 24;
+      sw.maxTelegraph = sw.telegraph;
+    }
+    if (sw.telegraph > 0) {
+      sw.telegraph--;
+      if (sw.telegraph === 0) {
+        emitSfx(state, "crack");
+        state.shake = Math.max(state.shake, sw.isSuper ? 12 : 8);
+      }
+      continue;
+    }
+    sw.r += 18;
     const owner = getFighterBySide(state, sw.owner);
     const target = getOpponentFighter(state, sw.owner);
     if (

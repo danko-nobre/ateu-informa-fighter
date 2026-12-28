@@ -10,6 +10,31 @@ import type {
   RagingFrogEntity,
 } from "../game/types";
 import { getSpriteCellSize, isImageReady, type RenderAssets } from "./assets-types";
+import { drawGoldenFrogFrame, drawTintedVfxCell } from "./fx";
+
+function getFighterVfxColor(fighter: Readonly<Fighter>, isHeavy: boolean): string {
+  if (fighter.furyTimer > 0) return "#ef4444";
+  if (fighter.isPlayer) {
+    if (fighter.playerId === "pedro_evil") return "#facc15";
+    return isHeavy ? "#facc15" : "#38bdf8";
+  }
+  return fighter.opp?.color ?? (isHeavy ? "#fb7185" : "#fde047");
+}
+
+function getMeleeVfxRow(state: Fighter["state"]): number {
+  if (state === "kick") return 1;
+  if (state === "crouch_kick") return 2;
+  if (state === "jump_kick") return 3;
+  return 0;
+}
+
+function getMeleeVfxCenterY(state: Fighter["state"]): number {
+  if (state === "crouch_punch") return -64;
+  if (state === "kick") return -92;
+  if (state === "crouch_kick") return -36;
+  if (state === "jump_kick") return -68;
+  return -108;
+}
 
 export function drawAfterimages(
   ctx: CanvasRenderingContext2D,
@@ -55,12 +80,39 @@ export function drawFighterSprite(
   if (
     fighter.meter >= MAX_METER ||
     fighter.state === "super" ||
+    fighter.furyTimer > 0 ||
     (fighter.opp?.id === "grande_lider" && fighter.state === "taunt")
   ) {
-    ctx.fillStyle = fighter.state === "super" ? "rgba(239,68,68,0.38)" : "rgba(250,204,21,0.20)";
-    ctx.beginPath();
-    ctx.ellipse(0, -90, 58 + Math.sin(tick * 0.4) * 7, 88, 0, 0, Math.PI * 2);
-    ctx.fill();
+    const auraColor =
+      fighter.state === "super" || fighter.furyTimer > 0
+        ? "#ef4444"
+        : fighter.playerId === "pedro_evil"
+          ? "#facc15"
+          : "#facc15";
+    const auraFrame = Math.floor(tick / 6) % 4;
+    if (
+      !drawTintedVfxCell(
+        ctx,
+        assets.vfxTintBuffer,
+        assets.vfxAoe,
+        auraFrame,
+        2,
+        4,
+        4,
+        -96,
+        -196,
+        192,
+        192,
+        auraColor,
+        fighter.state === "super" ? 0.85 : 0.45,
+        true,
+      )
+    ) {
+      ctx.fillStyle = fighter.state === "super" ? "rgba(239,68,68,0.38)" : "rgba(250,204,21,0.20)";
+      ctx.beginPath();
+      ctx.ellipse(0, -90, 58 + Math.sin(tick * 0.4) * 7, 88, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   if (hasPassiveShield(fighter) && fighter.passiveCooldown <= 0 && fighter.state !== "ko") {
@@ -168,31 +220,86 @@ export function drawFighterSprite(
     }
   }
 
-  if (inActiveSwing && melee) {
-    const swingProgress =
-      (fighter.stateTimer - melee.activeStart) / Math.max(1, melee.activeEnd - melee.activeStart);
-    const arcY = melee.isLow ? -42 : fighter.state === "jump_kick" ? -74 : -96;
-    const arcRadius = melee.isHeavy ? 56 : 42;
-    ctx.save();
-    ctx.globalAlpha = Math.max(0.15, (1 - swingProgress * 0.7) * 0.72);
-    ctx.strokeStyle = fighter.isPlayer
-      ? melee.isHeavy
-        ? "#facc15"
-        : "#38bdf8"
-      : melee.isHeavy
-        ? "#fb7185"
-        : "#fde047";
-    ctx.lineWidth = melee.isHeavy ? 7 : 4.5;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.arc(28, arcY, arcRadius, -Math.PI * 0.38, Math.PI * 0.34);
-    ctx.stroke();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = melee.isHeavy ? 2.5 : 1.6;
-    ctx.beginPath();
-    ctx.arc(32, arcY, arcRadius * 0.88, -Math.PI * 0.3, Math.PI * 0.24);
-    ctx.stroke();
-    ctx.restore();
+  if (fighter.dashTimer > 0) {
+    const dashFrame = Math.min(3, Math.floor((1 - fighter.dashTimer / 14) * 4));
+    drawTintedVfxCell(
+      ctx,
+      assets.vfxTintBuffer,
+      assets.vfxMotion,
+      Math.max(0, dashFrame),
+      0,
+      4,
+      4,
+      -124,
+      -154,
+      140,
+      110,
+      getFighterVfxColor(fighter, false),
+      0.65,
+      true,
+    );
+  }
+
+  const inSlashWindow =
+    melee !== null &&
+    fighter.stateTimer >= Math.max(1, melee.activeStart - 2) &&
+    fighter.stateTimer <= melee.activeEnd + 3;
+
+  if (inSlashWindow && melee) {
+    const slashRow = getMeleeVfxRow(fighter.state);
+    const slashCenterY = getMeleeVfxCenterY(fighter.state);
+    const activeMid = (melee.activeStart + melee.activeEnd) / 2;
+    const slashCol =
+      fighter.stateTimer < melee.activeStart
+        ? 0
+        : fighter.stateTimer <= activeMid
+          ? 1
+          : fighter.stateTimer <= melee.activeEnd
+            ? 2
+            : 3;
+    const slashAlpha = slashCol === 0 ? 0.55 : slashCol === 3 ? 0.42 : melee.isHeavy ? 0.96 : 0.88;
+    const slashColor = getFighterVfxColor(fighter, melee.isHeavy);
+    const slashOriginX = 8;
+    const slashW = Math.max(56, melee.reach - slashOriginX + 4);
+    const slashH =
+      fighter.state === "crouch_kick"
+        ? 54
+        : melee.isHeavy
+          ? 102
+          : fighter.state === "jump_kick"
+            ? 92
+            : 78;
+
+    if (
+      !drawTintedVfxCell(
+        ctx,
+        assets.vfxTintBuffer,
+        assets.vfxMelee,
+        slashCol,
+        slashRow,
+        4,
+        4,
+        slashOriginX,
+        slashCenterY - slashH / 2,
+        slashW,
+        slashH,
+        slashColor,
+        slashAlpha,
+        true,
+      )
+    ) {
+      const swingProgress =
+        (fighter.stateTimer - melee.activeStart) / Math.max(1, melee.activeEnd - melee.activeStart);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.15, (1 - Math.max(0, swingProgress) * 0.7) * 0.72);
+      ctx.strokeStyle = slashColor;
+      ctx.lineWidth = melee.isHeavy ? 7 : 4.5;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(slashOriginX + slashW * 0.35, slashCenterY, slashW * 0.55, -0.9, 0.85);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
   ctx.restore();
 }
@@ -207,33 +314,33 @@ export function drawGoldenFrogEntity(
   const x = Math.max(40, Math.min(ARENA_WIDTH - 40, frog.x));
   const y = frog.y;
   const hopHeight = Math.max(0, GROUND_Y - y);
-  const frogCell = getSpriteCellSize(assets.goldenFrogAtlas, 2, 2);
-  const drawSize = 100;
+  const drawW = 104;
+  const drawH = 92;
 
-  let srcCol = 0;
-  let srcRow = 0;
+  let frameIdx = Math.floor(tick / 18) % 2;
   let scaleX = 1;
   let scaleY = 1;
-  if (frog.state === "hop") {
-    srcCol = 1;
-    srcRow = 0;
-  } else if (frog.state === "hop_windup" || frog.state === "land") {
-    scaleX = 1.14;
-    scaleY = 0.84;
-  } else if (
-    frog.state === "tongue_windup" ||
-    frog.state === "tongue_strike" ||
-    frog.state === "croak"
-  ) {
-    srcCol = 0;
-    srcRow = 1;
+  if (frog.state === "hop_windup") {
+    frameIdx = 2;
+    scaleX = 1.08;
+    scaleY = 0.92;
+  } else if (frog.state === "hop") {
+    frameIdx = 3;
+  } else if (frog.state === "land") {
+    frameIdx = 4;
+    scaleX = 1.1;
+    scaleY = 0.88;
+  } else if (frog.state === "tongue_windup" || frog.state === "croak") {
+    frameIdx = 5;
     if (frog.state === "tongue_windup") {
       const pulse = Math.sin(tick * 0.7) * 0.06;
-      scaleX = 1.08 + pulse;
-      scaleY = 0.94 - pulse;
+      scaleX = 1.06 + pulse;
+      scaleY = 0.95 - pulse;
     }
+  } else if (frog.state === "tongue_strike") {
+    frameIdx = 6;
   } else {
-    const breath = Math.sin(tick * 0.12) * 0.028;
+    const breath = Math.sin(tick * 0.12) * 0.024;
     scaleX = 1 - breath * 0.5;
     scaleY = 1 + breath;
   }
@@ -302,17 +409,7 @@ export function drawGoldenFrogEntity(
   ctx.imageSmoothingEnabled = true;
   ctx.translate(Math.round(x), Math.round(y));
   ctx.scale(frog.facing * scaleX, scaleY);
-  ctx.drawImage(
-    assets.goldenFrogAtlas,
-    srcCol * frogCell.w,
-    srcRow * frogCell.h,
-    frogCell.w,
-    frogCell.h,
-    -drawSize / 2,
-    -drawSize + 10,
-    drawSize,
-    drawSize,
-  );
+  drawGoldenFrogFrame(ctx, assets.goldenFrogAtlas, frameIdx, -drawW / 2, -drawH + 8, drawW, drawH);
   ctx.restore();
 }
 
@@ -327,7 +424,6 @@ export function drawRagingFrogDash(
   if (!isImageReady(pedroImg) || !isImageReady(frogImg)) return;
   const pedroMeta = assets.spriteMeta.pedro_evil;
   const pedroCell = getSpriteCellSize(pedroImg, pedroMeta.cols, pedroMeta.rows);
-  const frogCell = getSpriteCellSize(frogImg, 2, 2);
 
   for (let trail = 3; trail >= 0; trail--) {
     const offset = trail * 34 * rf.facing;
@@ -347,7 +443,7 @@ export function drawRagingFrogDash(
     }
 
     ctx.drawImage(pedroImg, 0, 3 * pedroCell.h, pedroCell.w, pedroCell.h, -86, -242, 172, 172);
-    ctx.drawImage(frogImg, frogCell.w, 0, frogCell.w, frogCell.h, -92, -162, 184, 184);
+    drawGoldenFrogFrame(ctx, frogImg, 3, -92, -154, 184, 162);
     ctx.restore();
   }
 }

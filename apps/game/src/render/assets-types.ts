@@ -63,11 +63,15 @@ export interface RenderAssets {
   readonly esquerdismoAnim: HTMLImageElement;
   readonly covardismoStage: HTMLImageElement;
   readonly covardismoAnim: HTMLImageElement;
-  readonly fxAtlas: HTMLImageElement;
-  readonly fxSpecials: HTMLImageElement;
-  readonly propsAtlas: HTMLImageElement;
-  readonly powersAtlas: HTMLImageElement;
+  readonly cacatuaAtlas: HTMLImageElement;
   readonly goldenFrogAtlas: HTMLImageElement;
+  readonly fxPowers: HTMLImageElement;
+  readonly fxProps: HTMLImageElement;
+  readonly vfxMelee: HTMLImageElement;
+  readonly vfxImpacts: HTMLImageElement;
+  readonly vfxAoe: HTMLImageElement;
+  readonly vfxMotion: HTMLImageElement;
+  readonly vfxTintBuffer: HTMLCanvasElement;
   readonly crackBuffer: HTMLCanvasElement;
 }
 
