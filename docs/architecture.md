@@ -34,6 +34,15 @@ Input (Teclado / Gamepad / Touch) ──► apps/game/src/app/loop.ts (60 Hz fix
 - **`apps/game/src/app/`** conecta todas as camadas, mantém o acumulador fixo de 60 Hz (`STEP_MS = 1000 / 60`, limite `MAX_STEPS_PER_FRAME = 5`), o profiler de performance (`src/app/profiler.ts`) e sincroniza apenas o estado observado pela UI.
 - **`apps/lab/`** consome `@ateu-informa-fighter/game` em modo somente-leitura e aponta `publicDir` para `../game/public` para inspecionar personagens, frames da spritesheet e transições de estados de forma controlada.
 
+## Pipeline de Assets (Fonte Original + Otimização na Build)
+
+- **`apps/game/public/` (Git LFS) é a fonte original intocada:** spritesheets (`1024×1024`, `2048×2048` ou superior), atlases de FX, portraits, cenários e áudios ficam no repositório em resolução máxima e formato original, **sem edição destrutiva ou redução prévia em `public/`**.
+- **Renderização agnóstica à resolução (`getSpriteCellSize`):** nenhum módulo de `src/render/` ou `apps/lab/` assume células fixas de `256px`; cada recorte calcula `img.naturalWidth / cols` e `img.naturalHeight / rows` em tempo real, permitindo atualizar qualquer lutador para 2K/4K simplesmente trocando o arquivo em `public/`.
+- **Carregamento sob demanda de lutadores (`assets.ensureSprite`):** `createAssetStore()` carrega inicialmente apenas o lutador padrão (`pedro`) e dispara o download dos demais lutadores sob demanda conforme entram em cena, reduzindo drasticamente o consumo de RAM/VRAM em dispositivos móveis mesmo com spritesheets 2K.
+- **Otimização não-destrutiva apenas no deploy (`apps/game/vite-optimize-assets.ts`):**
+  - Em **`pnpm dev`**, o Vite serve diretamente os `.png`/`.jpg` originais de `apps/game/public/` via `optimizedSpriteUrl()` (sem nenhuma etapa intermediária).
+  - Em **`pnpm build`** (`apply: "build"`, usado tanto em `apps/game` quanto em `apps/lab`), o plugin converte via `sharp` os PNGs pesados de `dist/sprites/fighters/`, `dist/sprites/fx/`, `dist/sprites/portraits.png` e `dist/stages/vale_do_nilo/pescador_cameo.png` para **WebP RGBA em resolução nativa** (`quality: 90, alphaQuality: 96`) e otimiza JPEGs de `dist/stages/` com `mozjpeg`, removendo a cópia PNG redundante **somente dentro de `dist/`** e mantendo `apps/game/public/` 100% intacto.
+
 ## Performance de Canvas 2D e Profiler de FPS
 
 - **Resolução e DPR adaptativos (`src/app/loop.ts`):** o redimensionamento do canvas usa `ResizeObserver` (sem `getBoundingClientRect()` dentro do `requestAnimationFrame`). No mobile, o padrão é `1x` (`960×540`); no desktop, `min(devicePixelRatio, 2)`.

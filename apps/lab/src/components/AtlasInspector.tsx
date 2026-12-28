@@ -23,7 +23,7 @@ export function AtlasInspector(props: AtlasInspectorProps) {
           Spritesheet Atlas
         </h2>
         <span class="text-[10px] font-mono text-amber-300">
-          {meta().cols}×{meta().rows} ({meta().cell}px)
+          {meta().cols}×{meta().rows}
         </span>
       </div>
 

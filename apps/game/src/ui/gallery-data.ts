@@ -1,6 +1,6 @@
 import { PEDRO_EVIL_RANTS, PEDRO_EVIL_TAUNTS, PEDRO_RANTS } from "../game/roster";
 import type { VoiceId } from "../game/types";
-import { assetUrl } from "../platform/asset-url";
+import { assetUrl, optimizedSpriteUrl } from "../platform/asset-url";
 import type { MusicTrack } from "../platform/audio/music";
 
 export type VoiceCategory = "pedro" | "pedro_evil" | "announcer";
@@ -253,7 +253,7 @@ export const GALLERY_PROPS_ART: readonly GalleryArtEntry[] = [
     kind: "props",
     title: "Magnânimo Sapo Dourado & Raio da Clareza",
     subtitle: "Atlas 2×2 exclusivo do Pedro Evil Dourado",
-    imageUrl: assetUrl("/sprites/fx/golden_frog.png?v=1"),
+    imageUrl: optimizedSpriteUrl("/sprites/fx/golden_frog.png?v=1"),
     lockedByEvil: true,
   },
   {
@@ -261,27 +261,27 @@ export const GALLERY_PROPS_ART: readonly GalleryArtEntry[] = [
     kind: "props",
     title: "Atlas de Poderes & Efeitos V2",
     subtitle: "Ban Hammer, Sibéria, Onda Sectária, Erva-Mate e Vórtice",
-    imageUrl: assetUrl("/sprites/fx/powers_v2.png?v=1"),
+    imageUrl: optimizedSpriteUrl("/sprites/fx/powers_v2.png?v=1"),
   },
   {
     id: "art_props",
     kind: "props",
     title: "Atlas de Props Extras",
     subtitle: "Tentáculos, Tomos Templários, Moedas, Crepes e Anzóis",
-    imageUrl: assetUrl("/sprites/fx/props_extra.png?v=1"),
+    imageUrl: optimizedSpriteUrl("/sprites/fx/props_extra.png?v=1"),
   },
   {
     id: "art_specials",
     kind: "props",
     title: "Atlas de Especiais",
     subtitle: "Mustang da Shopee, Caixas, Notas de Guitarra e Tweets",
-    imageUrl: assetUrl("/sprites/fx/specials.png?v=1"),
+    imageUrl: optimizedSpriteUrl("/sprites/fx/specials.png?v=1"),
   },
   {
     id: "art_fisherman",
     kind: "props",
     title: "Cameo do Pescador no Nilo",
     subtitle: "Abstenção Consciente na margem do rio",
-    imageUrl: assetUrl("/stages/vale_do_nilo/pescador_cameo.png?v=1"),
+    imageUrl: optimizedSpriteUrl("/stages/vale_do_nilo/pescador_cameo.png?v=1"),
   },
 ];

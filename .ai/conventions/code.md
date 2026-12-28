@@ -27,6 +27,8 @@ O padrão do repositório é **nenhum comentário no código**.
 
 ## Regras de Performance (Canvas 2D e Mobile)
 
+- **Nunca manipule nem comprima destrutivamente arquivos em `apps/game/public/`:** `public/` (Git LFS) é a fonte original em resolução máxima. Toda otimização de entrega (conversão para WebP RGBA e compressão JPEG) acontece exclusivamente em tempo de build dentro de `dist/` via `apps/game/vite-optimize-assets.ts` (`sharp`), usando `optimizedSpriteUrl()` no código.
+- **Renderização agnóstica à resolução e lazy-load de sprites:** nunca assuma `256px` fixos por célula — use sempre `getSpriteCellSize(img, cols, rows)` e `assets.ensureSprite(key)` para carregar lutadores sob demanda.
 - **Nunca use `ctx.filter` nem `ctx.shadowBlur` no Canvas 2D:** para flashes de dano/bloqueio use `globalCompositeOperation = "lighter"`; para brilho em raios/linhas use traço duplo sem blur.
 - **Não sobrescreva `ctx.imageSmoothingQuality` dentro de `src/render/`:** a qualidade é definida uma única vez por frame em `src/app/loop.ts` (`"low"` no mobile, `"medium"` no desktop).
 - **Nunca chame `getBoundingClientRect()` dentro de `requestAnimationFrame`:** use `ResizeObserver` para medir o canvas apenas quando o layout mudar.

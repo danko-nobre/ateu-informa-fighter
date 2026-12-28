@@ -7,7 +7,7 @@
     },
     "apps/game": {
       "entry": ["src/main.tsx"],
-      "project": ["src/**/*.{ts,tsx}", "tests/**/*.{ts,mjs}"]
+      "project": ["src/**/*.{ts,tsx}", "tests/**/*.{ts,mjs}", "vite-optimize-assets.ts"]
     },
     "apps/lab": {
       "entry": ["src/main.tsx"],

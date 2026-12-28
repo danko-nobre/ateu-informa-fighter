@@ -10,6 +10,7 @@ interface GameDebugBridge {
   readonly sfxMuted: boolean;
   readonly musicPlaying: boolean;
   readonly musicLooping: boolean;
+  loadAllSprites(): Promise<void>;
   playVoice(id: VoiceId): void;
   stopVoice(): void;
   startFight(oppIdx?: number): void;
@@ -53,6 +54,9 @@ export function attachDebugBridge(controller: GameController): void {
     },
     get musicLooping() {
       return controller.audio.music.looping;
+    },
+    loadAllSprites() {
+      return controller.assets.loadAllSprites();
     },
     playVoice(id: VoiceId) {
       controller.audio.playVoice(id);

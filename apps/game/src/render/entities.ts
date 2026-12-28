@@ -15,7 +15,7 @@ import type {
   TelegraphLine,
   VortexEntity,
 } from "../game/types";
-import { isImageReady, type RenderAssets } from "./assets-types";
+import { getSpriteCellSize, isImageReady, type RenderAssets } from "./assets-types";
 import { drawEnergyOrb, drawGoldenCoin, drawParticleList } from "./fx";
 import { drawHudText, HUD_FONT, traceChamferRect, traceSlantedRect } from "./hud-primitives";
 
@@ -737,9 +737,10 @@ export function drawStampede(
   assets: RenderAssets,
 ): void {
   for (const st of stampede) {
-    const img = assets.sprites[st.sheetKey];
+    const img = assets.ensureSprite(st.sheetKey);
     const meta = assets.spriteMeta[st.sheetKey];
     if (!isImageReady(img)) continue;
+    const cell = getSpriteCellSize(img, meta.cols, meta.rows);
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.translate(
@@ -748,7 +749,7 @@ export function drawStampede(
     );
     ctx.scale(Math.sign(st.vx) || 1, 1);
     const frame = Math.floor(tick / 5) % 2;
-    ctx.drawImage(img, frame * meta.cell, 0, meta.cell, meta.cell, -54, -104, 108, 108);
+    ctx.drawImage(img, frame * cell.w, 0, cell.w, cell.h, -54, -104, 108, 108);
     ctx.restore();
   }
 }
@@ -973,9 +974,10 @@ export function drawBurnoutGag(
   gag: Readonly<BurnoutGagEntity>,
   assets: RenderAssets,
 ): void {
-  const img = assets.sprites.capitao_burnout;
+  const img = assets.ensureSprite("capitao_burnout");
   const meta = assets.spriteMeta.capitao_burnout;
   if (!isImageReady(img)) return;
+  const cell = getSpriteCellSize(img, meta.cols, meta.rows);
   const alpha = Math.min(1, gag.timer / 16);
   const frameIdx = !gag.stabbed ? 7 : gag.timer > 36 ? 13 : 14;
   const col = frameIdx % meta.cols;
@@ -990,17 +992,7 @@ export function drawBurnoutGag(
   ctx.ellipse(0, 0, 34, 9, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.scale(gag.facing, 1);
-  ctx.drawImage(
-    img,
-    col * meta.cell,
-    row * meta.cell,
-    meta.cell,
-    meta.cell,
-    -size / 2,
-    -size + 6,
-    size,
-    size,
-  );
+  ctx.drawImage(img, col * cell.w, row * cell.h, cell.w, cell.h, -size / 2, -size + 6, size, size);
   if (gag.stabbed && isImageReady(assets.propsAtlas)) {
     ctx.save();
     ctx.translate(-14, -64);

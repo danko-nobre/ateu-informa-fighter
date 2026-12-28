@@ -9,7 +9,7 @@ import type {
   GoldenFrogEntity,
   RagingFrogEntity,
 } from "../game/types";
-import { isImageReady, type RenderAssets } from "./assets-types";
+import { getSpriteCellSize, isImageReady, type RenderAssets } from "./assets-types";
 
 export function drawAfterimages(
   ctx: CanvasRenderingContext2D,
@@ -17,26 +17,17 @@ export function drawAfterimages(
   assets: RenderAssets,
 ): void {
   for (const ai of afterimages) {
-    const img = assets.sprites[ai.sheetKey];
+    const img = assets.ensureSprite(ai.sheetKey);
     const meta = assets.spriteMeta[ai.sheetKey];
     if (!isImageReady(img)) continue;
+    const cell = getSpriteCellSize(img, meta.cols, meta.rows);
     ctx.save();
     ctx.globalAlpha = (ai.life / ai.maxLife) * 0.32;
     ctx.translate(Math.round(ai.x), Math.round(ai.y));
     ctx.scale(ai.facing, 1);
     const col = ai.frameIdx % meta.cols;
     const row = Math.floor(ai.frameIdx / meta.cols);
-    ctx.drawImage(
-      img,
-      col * meta.cell,
-      row * meta.cell,
-      meta.cell,
-      meta.cell,
-      -128,
-      -248,
-      256,
-      256,
-    );
+    ctx.drawImage(img, col * cell.w, row * cell.h, cell.w, cell.h, -128, -248, 256, 256);
     ctx.restore();
   }
 }
@@ -48,7 +39,7 @@ export function drawFighterSprite(
   assets: RenderAssets,
 ): void {
   const sheetKey = getFighterSheetKey(fighter);
-  const img = assets.sprites[sheetKey];
+  const img = assets.ensureSprite(sheetKey);
   const meta = assets.spriteMeta[sheetKey];
 
   ctx.save();
@@ -146,12 +137,13 @@ export function drawFighterSprite(
   ctx.scale(scaleX, scaleY);
 
   if (isImageReady(img)) {
+    const cell = getSpriteCellSize(img, meta.cols, meta.rows);
     ctx.drawImage(
       img,
-      col * meta.cell,
-      row * meta.cell,
-      meta.cell,
-      meta.cell,
+      col * cell.w,
+      row * cell.h,
+      cell.w,
+      cell.h,
       -drawSize / 2,
       -drawSize + 8,
       drawSize,
@@ -163,10 +155,10 @@ export function drawFighterSprite(
       ctx.globalAlpha = flashAlpha;
       ctx.drawImage(
         img,
-        col * meta.cell,
-        row * meta.cell,
-        meta.cell,
-        meta.cell,
+        col * cell.w,
+        row * cell.h,
+        cell.w,
+        cell.h,
         -drawSize / 2,
         -drawSize + 8,
         drawSize,
@@ -215,7 +207,7 @@ export function drawGoldenFrogEntity(
   const x = Math.max(40, Math.min(ARENA_WIDTH - 40, frog.x));
   const y = frog.y;
   const hopHeight = Math.max(0, GROUND_Y - y);
-  const cell = 256;
+  const frogCell = getSpriteCellSize(assets.goldenFrogAtlas, 2, 2);
   const drawSize = 100;
 
   let srcCol = 0;
@@ -312,10 +304,10 @@ export function drawGoldenFrogEntity(
   ctx.scale(frog.facing * scaleX, scaleY);
   ctx.drawImage(
     assets.goldenFrogAtlas,
-    srcCol * cell,
-    srcRow * cell,
-    cell,
-    cell,
+    srcCol * frogCell.w,
+    srcRow * frogCell.h,
+    frogCell.w,
+    frogCell.h,
     -drawSize / 2,
     -drawSize + 10,
     drawSize,
@@ -330,9 +322,12 @@ export function drawRagingFrogDash(
   tick: number,
   assets: RenderAssets,
 ): void {
-  const pedroImg = assets.sprites.pedro_evil;
+  const pedroImg = assets.ensureSprite("pedro_evil");
   const frogImg = assets.goldenFrogAtlas;
   if (!isImageReady(pedroImg) || !isImageReady(frogImg)) return;
+  const pedroMeta = assets.spriteMeta.pedro_evil;
+  const pedroCell = getSpriteCellSize(pedroImg, pedroMeta.cols, pedroMeta.rows);
+  const frogCell = getSpriteCellSize(frogImg, 2, 2);
 
   for (let trail = 3; trail >= 0; trail--) {
     const offset = trail * 34 * rf.facing;
@@ -351,8 +346,8 @@ export function drawRagingFrogDash(
       ctx.fill();
     }
 
-    ctx.drawImage(pedroImg, 0, 768, 256, 256, -86, -242, 172, 172);
-    ctx.drawImage(frogImg, 256, 0, 256, 256, -92, -162, 184, 184);
+    ctx.drawImage(pedroImg, 0, 3 * pedroCell.h, pedroCell.w, pedroCell.h, -86, -242, 172, 172);
+    ctx.drawImage(frogImg, frogCell.w, 0, frogCell.w, frogCell.h, -92, -162, 184, 184);
     ctx.restore();
   }
 }
@@ -362,8 +357,10 @@ export function drawCameoLider(
   cameo: Readonly<CameoLider>,
   assets: RenderAssets,
 ): void {
-  const img = assets.sprites.grande_lider;
+  const img = assets.ensureSprite("grande_lider");
   if (!isImageReady(img)) return;
+  const meta = assets.spriteMeta.grande_lider;
+  const cell = getSpriteCellSize(img, meta.cols, meta.rows);
   ctx.save();
   ctx.translate(Math.round(cameo.x), Math.round(cameo.y));
   ctx.fillStyle = "rgba(220,38,38,0.35)";
@@ -371,6 +368,6 @@ export function drawCameoLider(
   ctx.ellipse(0, -96, 68, 96, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.scale(cameo.facing, 1);
-  ctx.drawImage(img, 768, 512, 256, 256, -128, -248, 256, 256);
+  ctx.drawImage(img, 3 * cell.w, 2 * cell.h, cell.w, cell.h, -128, -248, 256, 256);
   ctx.restore();
 }

@@ -7,7 +7,7 @@ import {
 import type { BrawlerActorAnim, BrawlerEnemy, BrawlerState } from "../game/brawler/types";
 import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
 import type { Rng, SheetKey } from "../game/types";
-import { isImageReady, PORTRAIT_CELL, type RenderAssets } from "./assets-types";
+import { getSpriteCellSize, isImageReady, PORTRAIT_CELL, type RenderAssets } from "./assets-types";
 import { drawEnergyOrb, drawGoldenCoin, drawParticleList } from "./fx";
 import { drawNileFishermanCameo } from "./stage";
 import {
@@ -230,9 +230,10 @@ function drawAfterimages(
   assets: RenderAssets,
 ): void {
   for (const ai of state.afterimages) {
-    const img = assets.sprites[ai.sheetKey];
+    const img = assets.ensureSprite(ai.sheetKey);
     const meta = assets.spriteMeta[ai.sheetKey];
     if (!isImageReady(img)) continue;
+    const cell = getSpriteCellSize(img, meta.cols, meta.rows);
     const x = ai.x - state.cameraX;
     const depthRatio = (ai.y - BRAWLER_LANE_TOP) / (BRAWLER_LANE_BOTTOM - BRAWLER_LANE_TOP);
     const size = ai.drawSize * (0.88 + depthRatio * 0.16);
@@ -246,10 +247,10 @@ function drawAfterimages(
     ctx.scale(ai.facing, 1);
     ctx.drawImage(
       img,
-      col * meta.cell,
-      row * meta.cell,
-      meta.cell,
-      meta.cell,
+      col * cell.w,
+      row * cell.h,
+      cell.w,
+      cell.h,
       -size / 2,
       -size + 8,
       size,
@@ -284,9 +285,10 @@ function drawActor(
   ctx.fill();
   ctx.restore();
 
-  const img = assets.sprites[actor.sheetKey];
+  const img = assets.ensureSprite(actor.sheetKey);
   const meta = assets.spriteMeta[actor.sheetKey];
   if (actor.isPlayer && actor.sheetKey === "pedro_evil" && isImageReady(assets.goldenFrogAtlas)) {
+    const frogCell = getSpriteCellSize(assets.goldenFrogAtlas, 2, 2);
     const frogX = x - actor.facing * (size * 0.36);
     const isMoving = actor.anim === "walk";
     const isCroaking = actor.anim === "special" || actor.anim === "super";
@@ -305,10 +307,10 @@ function drawActor(
     ctx.scale(actor.facing, 1);
     ctx.drawImage(
       assets.goldenFrogAtlas,
-      fCol * 256,
-      fRow * 256,
-      256,
-      256,
+      fCol * frogCell.w,
+      fRow * frogCell.h,
+      frogCell.w,
+      frogCell.h,
       -frogSize / 2,
       -frogSize + 8,
       frogSize,
@@ -317,6 +319,7 @@ function drawActor(
     ctx.restore();
   }
   if (isImageReady(img)) {
+    const cell = getSpriteCellSize(img, meta.cols, meta.rows);
     const frame = getBrawlerFrame(actor.anim, tick);
     const col = frame % meta.cols;
     const row = Math.floor(frame / meta.cols);
@@ -328,10 +331,10 @@ function drawActor(
       actor.isPlayer && actor.invulnTicks > 0 && Math.floor(tick / 3) % 2 === 0 ? 0.5 : fade;
     ctx.drawImage(
       img,
-      col * meta.cell,
-      row * meta.cell,
-      meta.cell,
-      meta.cell,
+      col * cell.w,
+      row * cell.h,
+      cell.w,
+      cell.h,
       -size / 2,
       -size + 8,
       size,
@@ -342,10 +345,10 @@ function drawActor(
       ctx.globalAlpha = 0.5;
       ctx.drawImage(
         img,
-        col * meta.cell,
-        row * meta.cell,
-        meta.cell,
-        meta.cell,
+        col * cell.w,
+        row * cell.h,
+        cell.w,
+        cell.h,
         -size / 2,
         -size + 8,
         size,

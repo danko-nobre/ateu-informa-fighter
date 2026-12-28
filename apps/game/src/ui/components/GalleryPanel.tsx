@@ -13,10 +13,10 @@ import { getEffectiveInputMode, type GalleryTab } from "../../app/store";
 import { ARCHETYPE_LABELS } from "../../game/frame-data";
 import { OPPONENTS, PLAYER_ROSTER } from "../../game/roster";
 import type { SheetKey } from "../../game/types";
-import { assetUrl } from "../../platform/asset-url";
+import { optimizedSpriteUrl } from "../../platform/asset-url";
 import { getPortraitBgStyle, SPRITE_META } from "../../platform/assets";
 
-const GOLDEN_FROG_URL = assetUrl("/sprites/fx/golden_frog.png?v=1");
+const GOLDEN_FROG_URL = optimizedSpriteUrl("/sprites/fx/golden_frog.png?v=1");
 import {
   GALLERY_PROPS_ART,
   GALLERY_STAGES_ART,

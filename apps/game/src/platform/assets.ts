@@ -7,11 +7,11 @@ import {
   type RenderAssets,
   type SpriteMeta,
 } from "../render/assets-types";
-import { assetUrl } from "./asset-url";
+import { assetUrl, optimizedSpriteUrl } from "./asset-url";
 
 export const PEDRO_PORTRAIT_URL = assetUrl("/sprites/pedro_portrait.jpg?v=2");
 const PEDRO_EVIL_PORTRAIT_URL = assetUrl("/sprites/pedro_evil_portrait.jpg?v=1");
-const PORTRAITS_URL = assetUrl("/sprites/portraits.png?v=6");
+const PORTRAITS_URL = optimizedSpriteUrl("/sprites/portraits.png?v=6");
 
 export function getPortraitBgStyle(key: SheetKey): Record<string, string> {
   if (key === "pedro_evil") {
@@ -36,111 +36,139 @@ export function getPortraitBgStyle(key: SheetKey): Record<string, string> {
 }
 
 export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
-  pedro: { url: assetUrl("/sprites/fighters/pedro.png?v=13"), cols: 4, rows: 4, cell: 256 },
+  pedro: { url: optimizedSpriteUrl("/sprites/fighters/pedro.png?v=14"), cols: 4, rows: 4 },
   pedro_evil: {
-    url: assetUrl("/sprites/fighters/pedro_evil.png?v=3"),
+    url: optimizedSpriteUrl("/sprites/fighters/pedro_evil.png?v=4"),
     cols: 4,
     rows: 4,
-    cell: 256,
   },
-  tijolo: { url: assetUrl("/sprites/fighters/tijolo.png?v=12"), cols: 4, rows: 4, cell: 256 },
-  chimarrao: { url: assetUrl("/sprites/fighters/chimarrao.png?v=2"), cols: 4, rows: 4, cell: 256 },
-  f50: { url: assetUrl("/sprites/fighters/f50.png?v=12"), cols: 4, rows: 4, cell: 256 },
-  krupskaia: { url: assetUrl("/sprites/fighters/krupskaia.png?v=24"), cols: 4, rows: 4, cell: 256 },
+  tijolo: { url: optimizedSpriteUrl("/sprites/fighters/tijolo.png?v=12"), cols: 4, rows: 4 },
+  chimarrao: { url: optimizedSpriteUrl("/sprites/fighters/chimarrao.png?v=2"), cols: 4, rows: 4 },
+  f50: { url: optimizedSpriteUrl("/sprites/fighters/f50.png?v=12"), cols: 4, rows: 4 },
+  krupskaia: { url: optimizedSpriteUrl("/sprites/fighters/krupskaia.png?v=24"), cols: 4, rows: 4 },
   stalin_kawaii: {
-    url: assetUrl("/sprites/fighters/stalin_kawaii.png?v=12"),
+    url: optimizedSpriteUrl("/sprites/fighters/stalin_kawaii.png?v=12"),
     cols: 4,
     rows: 4,
-    cell: 256,
   },
   capitao_burnout: {
-    url: assetUrl("/sprites/fighters/capitao_burnout.png?v=12"),
+    url: optimizedSpriteUrl("/sprites/fighters/capitao_burnout.png?v=12"),
     cols: 4,
     rows: 4,
-    cell: 256,
   },
   velho_fascista: {
-    url: assetUrl("/sprites/fighters/velho_fascista.png?v=6"),
+    url: optimizedSpriteUrl("/sprites/fighters/velho_fascista.png?v=7"),
     cols: 4,
     rows: 4,
-    cell: 256,
   },
   nando_duo: {
-    url: assetUrl("/sprites/fighters/nando_duo.png?v=8"),
+    url: optimizedSpriteUrl("/sprites/fighters/nando_duo.png?v=9"),
     cols: 4,
     rows: 4,
-    cell: 256,
   },
   pavanaton: {
-    url: assetUrl("/sprites/fighters/pavanaton.png?v=4"),
+    url: optimizedSpriteUrl("/sprites/fighters/pavanaton.png?v=4"),
     cols: 4,
     rows: 4,
-    cell: 256,
   },
   brasao_armas: {
-    url: assetUrl("/sprites/fighters/brasao_armas.png?v=2"),
+    url: optimizedSpriteUrl("/sprites/fighters/brasao_armas.png?v=3"),
     cols: 4,
     rows: 4,
-    cell: 256,
   },
   crepe: {
-    url: assetUrl("/sprites/fighters/crepe.png?v=4"),
+    url: optimizedSpriteUrl("/sprites/fighters/crepe.png?v=4"),
     cols: 4,
     rows: 4,
-    cell: 256,
   },
   gaiofato: {
-    url: assetUrl("/sprites/fighters/gaiofato.png?v=3"),
+    url: optimizedSpriteUrl("/sprites/fighters/gaiofato.png?v=3"),
     cols: 4,
     rows: 4,
-    cell: 256,
   },
   pescador_mmt: {
-    url: assetUrl("/sprites/fighters/pescador_mmt.png?v=4"),
+    url: optimizedSpriteUrl("/sprites/fighters/pescador_mmt.png?v=4"),
     cols: 4,
     rows: 4,
-    cell: 256,
   },
   grande_lider: {
-    url: assetUrl("/sprites/fighters/grande_lider.png?v=16"),
+    url: optimizedSpriteUrl("/sprites/fighters/grande_lider.png?v=16"),
     cols: 4,
     rows: 4,
-    cell: 256,
   },
   stalin_vargas: {
-    url: assetUrl("/sprites/fighters/stalin_vargas.png?v=18"),
+    url: optimizedSpriteUrl("/sprites/fighters/stalin_vargas.png?v=19"),
     cols: 4,
     rows: 4,
-    cell: 256,
   },
 };
 
+const ALL_SHEET_KEYS = Object.keys(SPRITE_META) as SheetKey[];
+
 function loadImage(src: string): HTMLImageElement {
   const img = new Image();
+  img.decoding = "async";
   img.src = src;
   return img;
 }
 
+function createEmptyImage(): HTMLImageElement {
+  const img = new Image();
+  img.decoding = "async";
+  return img;
+}
+
+function waitForImage(img: HTMLImageElement): Promise<void> {
+  if (img.complete) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      img.removeEventListener("load", done);
+      img.removeEventListener("error", done);
+      resolve();
+    };
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", done, { once: true });
+  });
+}
+
 export function createAssetStore(): RenderAssets {
+  const requested = new Set<SheetKey>();
   const sprites: Record<SheetKey, HTMLImageElement> = {
-    pedro: loadImage(SPRITE_META.pedro.url),
-    pedro_evil: loadImage(SPRITE_META.pedro_evil.url),
-    tijolo: loadImage(SPRITE_META.tijolo.url),
-    chimarrao: loadImage(SPRITE_META.chimarrao.url),
-    f50: loadImage(SPRITE_META.f50.url),
-    krupskaia: loadImage(SPRITE_META.krupskaia.url),
-    stalin_kawaii: loadImage(SPRITE_META.stalin_kawaii.url),
-    capitao_burnout: loadImage(SPRITE_META.capitao_burnout.url),
-    velho_fascista: loadImage(SPRITE_META.velho_fascista.url),
-    nando_duo: loadImage(SPRITE_META.nando_duo.url),
-    pavanaton: loadImage(SPRITE_META.pavanaton.url),
-    brasao_armas: loadImage(SPRITE_META.brasao_armas.url),
-    crepe: loadImage(SPRITE_META.crepe.url),
-    gaiofato: loadImage(SPRITE_META.gaiofato.url),
-    pescador_mmt: loadImage(SPRITE_META.pescador_mmt.url),
-    grande_lider: loadImage(SPRITE_META.grande_lider.url),
-    stalin_vargas: loadImage(SPRITE_META.stalin_vargas.url),
+    pedro: createEmptyImage(),
+    pedro_evil: createEmptyImage(),
+    tijolo: createEmptyImage(),
+    chimarrao: createEmptyImage(),
+    f50: createEmptyImage(),
+    krupskaia: createEmptyImage(),
+    stalin_kawaii: createEmptyImage(),
+    capitao_burnout: createEmptyImage(),
+    velho_fascista: createEmptyImage(),
+    nando_duo: createEmptyImage(),
+    pavanaton: createEmptyImage(),
+    brasao_armas: createEmptyImage(),
+    crepe: createEmptyImage(),
+    gaiofato: createEmptyImage(),
+    pescador_mmt: createEmptyImage(),
+    grande_lider: createEmptyImage(),
+    stalin_vargas: createEmptyImage(),
   };
+
+  function ensureSprite(key: SheetKey): HTMLImageElement {
+    const img = sprites[key];
+    if (!requested.has(key)) {
+      requested.add(key);
+      img.src = SPRITE_META[key].url;
+    }
+    return img;
+  }
+
+  function loadAllSprites(): Promise<void> {
+    return Promise.all(ALL_SHEET_KEYS.map((key) => waitForImage(ensureSprite(key)))).then(
+      () => undefined,
+    );
+  }
+
+  ensureSprite("pedro");
 
   const crackBuffer = document.createElement("canvas");
   crackBuffer.width = ARENA_WIDTH;
@@ -149,20 +177,22 @@ export function createAssetStore(): RenderAssets {
   return {
     spriteMeta: SPRITE_META,
     sprites,
+    ensureSprite,
+    loadAllSprites,
     portraits: loadImage(PORTRAITS_URL),
     pedroPortrait: loadImage(PEDRO_PORTRAIT_URL),
     pedroEvilPortrait: loadImage(PEDRO_EVIL_PORTRAIT_URL),
     pracaStage: loadImage(assetUrl("/stages/praca_vermelha/background.jpg?v=7")),
     nileStage: loadImage(assetUrl("/stages/vale_do_nilo/background.webp?v=1")),
-    nileFisherman: loadImage(assetUrl("/stages/vale_do_nilo/pescador_cameo.png?v=1")),
+    nileFisherman: loadImage(optimizedSpriteUrl("/stages/vale_do_nilo/pescador_cameo.png?v=1")),
     olavismoStage: loadImage(assetUrl("/stages/olavismo/background.jpg?v=1")),
     esquerdismoStage: loadImage(assetUrl("/stages/esquerdismo/background.jpg?v=1")),
     covardismoStage: loadImage(assetUrl("/stages/covardismo/background.jpg?v=1")),
-    fxAtlas: loadImage(assetUrl("/sprites/fx/atlas.png?v=7")),
-    fxSpecials: loadImage(assetUrl("/sprites/fx/specials.png?v=1")),
-    propsAtlas: loadImage(assetUrl("/sprites/fx/props_extra.png?v=1")),
-    powersAtlas: loadImage(assetUrl("/sprites/fx/powers_v2.png?v=1")),
-    goldenFrogAtlas: loadImage(assetUrl("/sprites/fx/golden_frog.png?v=1")),
+    fxAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/atlas.png?v=7")),
+    fxSpecials: loadImage(optimizedSpriteUrl("/sprites/fx/specials.png?v=1")),
+    propsAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/props_extra.png?v=1")),
+    powersAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/powers_v2.png?v=1")),
+    goldenFrogAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/golden_frog.png?v=1")),
     crackBuffer,
   };
 }

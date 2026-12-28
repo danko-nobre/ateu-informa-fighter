@@ -27,12 +27,29 @@ export interface SpriteMeta {
   readonly url: string;
   readonly cols: number;
   readonly rows: number;
-  readonly cell: number;
+}
+
+export interface SpriteCellSize {
+  readonly w: number;
+  readonly h: number;
+}
+
+export function getSpriteCellSize(
+  img: HTMLImageElement,
+  cols: number,
+  rows: number,
+): SpriteCellSize {
+  return {
+    w: img.naturalWidth / cols,
+    h: img.naturalHeight / rows,
+  };
 }
 
 export interface RenderAssets {
   readonly spriteMeta: Record<SheetKey, SpriteMeta>;
   readonly sprites: Record<SheetKey, HTMLImageElement>;
+  ensureSprite(key: SheetKey): HTMLImageElement;
+  loadAllSprites(): Promise<void>;
   readonly portraits: HTMLImageElement;
   readonly pedroPortrait: HTMLImageElement;
   readonly pedroEvilPortrait: HTMLImageElement;

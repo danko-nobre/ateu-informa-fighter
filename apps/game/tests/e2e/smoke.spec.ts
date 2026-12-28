@@ -4,6 +4,7 @@ test("loads with every asset and no errors", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.locator("#gameCanvas")).toBeVisible();
   await expect(page.locator("#menuOverlay")).toBeVisible();
+  await page.evaluate(() => window.__game?.loadAllSprites());
   const broken = await page.evaluate(() => {
     const sprites = window.__game?.sprites ?? {};
     return Object.entries(sprites)

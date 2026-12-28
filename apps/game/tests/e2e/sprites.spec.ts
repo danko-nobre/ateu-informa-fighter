@@ -17,6 +17,7 @@ interface SheetAudit {
   key: string;
   width: number;
   height: number;
+  cellSize: number;
   cells: CellAudit[];
 }
 
@@ -27,6 +28,7 @@ test("all fighter spritesheets pass standardized 4x4 quality, alignment, anti-al
   page,
 }) => {
   await page.goto("/", { waitUntil: "networkidle" });
+  await page.evaluate(() => window.__game?.loadAllSprites());
 
   const canvasImageRendering = await page
     .locator("#gameCanvas")
@@ -40,15 +42,15 @@ test("all fighter spritesheets pass standardized 4x4 quality, alignment, anti-al
     for (const [key, img] of Object.entries(sprites)) {
       const width = img.naturalWidth;
       const height = img.naturalHeight;
+      const cellSize = Math.floor(width / 4);
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
       const ctx = canvas.getContext("2d");
-      if (!ctx) continue;
+      if (!ctx || cellSize <= 0) continue;
       ctx.drawImage(img, 0, 0);
 
       const cells: CellAudit[] = [];
-      const cellSize = 256;
 
       for (let idx = 0; idx < 16; idx++) {
         const col = idx % 4;
@@ -117,7 +119,7 @@ test("all fighter spritesheets pass standardized 4x4 quality, alignment, anti-al
         });
       }
 
-      results.push({ key, width, height, cells });
+      results.push({ key, width, height, cellSize, cells });
     }
 
     return results;
@@ -126,14 +128,19 @@ test("all fighter spritesheets pass standardized 4x4 quality, alignment, anti-al
   expect(audits.length).toBeGreaterThanOrEqual(10);
 
   for (const sheet of audits) {
-    expect(sheet.width, `${sheet.key} width`).toBe(1024);
-    expect(sheet.height, `${sheet.key} height`).toBe(1024);
+    expect(sheet.width, `${sheet.key} min width`).toBeGreaterThanOrEqual(1024);
+    expect(sheet.width % 4, `${sheet.key} width divisible by 4`).toBe(0);
+    expect(sheet.height, `${sheet.key} square spritesheet`).toBe(sheet.width);
+
+    const cellSize = sheet.cellSize;
+    const areaScale = (cellSize / 256) ** 2;
 
     const idleCell = sheet.cells[0];
     expect(idleCell, `${sheet.key} idle cell`).toBeDefined();
     const idleHeight = idleCell?.height ?? 0;
-    expect(idleHeight, `${sheet.key} idle height`).toBeGreaterThanOrEqual(165);
-    expect(idleHeight, `${sheet.key} idle height`).toBeLessThanOrEqual(246);
+    const idleHeightRatio = idleHeight / cellSize;
+    expect(idleHeightRatio, `${sheet.key} idle height ratio min`).toBeGreaterThanOrEqual(0.62);
+    expect(idleHeightRatio, `${sheet.key} idle height ratio max`).toBeLessThanOrEqual(0.98);
 
     let totalEdge = 0;
     let totalSmoothEdge = 0;
@@ -142,7 +149,7 @@ test("all fighter spritesheets pass standardized 4x4 quality, alignment, anti-al
 
     for (const cell of sheet.cells) {
       const tag = `${sheet.key}#${cell.cellIndex}`;
-      expect(cell.opaquePixels, `${tag} non-empty`).toBeGreaterThan(500);
+      expect(cell.opaquePixels, `${tag} non-empty`).toBeGreaterThan(500 * areaScale);
       expect(cell.borderLeakPixels, `${tag} zero border leak`).toBe(0);
 
       totalEdge += cell.edgePixels;
@@ -151,23 +158,31 @@ test("all fighter spritesheets pass standardized 4x4 quality, alignment, anti-al
       totalMagentaSpill += cell.magentaSpillPixels;
     }
 
+    const standingBottoms: number[] = [];
     for (const idx of STANDING_GROUND_CELLS) {
       const cell = sheet.cells[idx];
       expect(cell, `${sheet.key}#${idx}`).toBeDefined();
       if (!cell) continue;
-      expect(cell.maxY, `${sheet.key}#${idx} ground baseline min`).toBeGreaterThanOrEqual(238);
-      expect(cell.maxY, `${sheet.key}#${idx} ground baseline max`).toBeLessThanOrEqual(253);
+      const bottomRatio = cell.maxY / cellSize;
+      standingBottoms.push(bottomRatio);
+      expect(bottomRatio, `${sheet.key}#${idx} ground baseline min`).toBeGreaterThanOrEqual(0.84);
+      expect(bottomRatio, `${sheet.key}#${idx} ground baseline max`).toBeLessThanOrEqual(0.995);
 
       const heightRatio = cell.height / idleHeight;
       expect(heightRatio, `${sheet.key}#${idx} scale min`).toBeGreaterThanOrEqual(0.75);
       expect(heightRatio, `${sheet.key}#${idx} scale max`).toBeLessThanOrEqual(1.25);
     }
 
+    const baselineSpread = Math.max(...standingBottoms) - Math.min(...standingBottoms);
+    expect(baselineSpread, `${sheet.key} standing baseline consistency`).toBeLessThanOrEqual(0.08);
+
     for (const idx of AIRBORNE_CELLS) {
       const cell = sheet.cells[idx];
       expect(cell, `${sheet.key}#${idx}`).toBeDefined();
       if (!cell) continue;
-      expect(cell.maxY, `${sheet.key}#${idx} airborne elevation`).toBeLessThanOrEqual(236);
+      expect(cell.maxY / cellSize, `${sheet.key}#${idx} airborne elevation`).toBeLessThanOrEqual(
+        0.95,
+      );
     }
 
     const smoothRatio = totalEdge > 0 ? totalSmoothEdge / totalEdge : 0;

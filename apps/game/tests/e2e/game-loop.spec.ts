@@ -30,10 +30,10 @@ test.describe("fixed 60 Hz game loop", () => {
 });
 
 test.describe("missing sprite", () => {
-  test.use({ allowedFailures: [/\/sprites\/fighters\/tijolo\.png/] });
+  test.use({ allowedFailures: [/\/sprites\/fighters\/tijolo\.(png|webp)/] });
 
   test("does not stop the game loop", async ({ page }) => {
-    await page.route("**/sprites/fighters/tijolo.png*", (route) =>
+    await page.route(/\/sprites\/fighters\/tijolo\.(png|webp)/, (route) =>
       route.fulfill({ status: 404, body: "" }),
     );
     await page.goto("/");

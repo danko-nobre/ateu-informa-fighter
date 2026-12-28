@@ -38,7 +38,7 @@ O Modo Arcade percorre o mapa panorâmico (`2400×640`) com dificuldade travada 
 
 ## Padrão de Spritesheet (`4×4`, 16 poses)
 
-Todos os 17 lutadores (Pedro Ivo, Pedro Evil Dourado + 15 oponentes) usam o spritesheet unificado `1024×1024` (`4×4` células de `256×256`, PNG com canal alfa transparente, personagem olhando para a direita `→`). Referência visual: [`spritesheet-template-4x4.png`](spritesheet-template-4x4.png).
+Todos os 17 lutadores (Pedro Ivo, Pedro Evil Dourado + 15 oponentes) usam o spritesheet unificado `4×4` quadrado (`1024×1024`, `2048×2048` ou superior — PNG com canal alfa transparente em `apps/game/public/sprites/fighters/`, personagem olhando para a direita `→`). A renderização é agnóstica à resolução (`naturalWidth / 4`), e o build de produção converte os arquivos de `dist/` para WebP RGBA mantendo a resolução nativa sem alterar os originais em `public/`. Referência visual: [`spritesheet-template-4x4.png`](spritesheet-template-4x4.png).
 
 - **Linha 1 (Base & Walk Cycle `[1, 2, 3, 2]`):** `#0` `idle` • `#1` passo frente • `#2` passagem • `#3` passo alternado
 - **Linha 2 (Ar & Defesa):** `#4` `jump` (pulo neutro, sem golpe) • `#5` `jump_kick` (voadora) • `#6` `block` • `#7` `crouch` / `crouch_block`
@@ -47,10 +47,11 @@ Todos os 17 lutadores (Pedro Ivo, Pedro Evil Dourado + 15 oponentes) usam o spri
 
 **Regras obrigatórias de arte e qualidade (validadas por `tests/e2e/sprites.spec.ts`):**
 
+- **Fonte original preservada em Git LFS:** `apps/game/public/` guarda sempre os PNGs/JPGs originais em resolução máxima; otimizações de entrega (WebP/MozJPEG) acontecem exclusivamente em `dist/` no `pnpm build`.
 - **Partículas, projéteis e props ficam fora do spritesheet:** efeitos extras são desenhados em `render/entities.ts`, `render/fx.ts` e nos atlases compartilhados (`sprites/fx/atlas.png`, `sprites/fx/specials.png`, `sprites/fx/props_extra.png`, `sprites/fx/powers_v2.png`, `sprites/fx/golden_frog.png`).
-- **Portraits unificados (`4×4` + desbloqueáveis):** os 16 lutadores base compartilham `public/sprites/portraits.png` (`1024×1024`, `256×256` por célula); Pedro Evil Dourado usa portrait dedicado `public/sprites/pedro_evil_portrait.jpg` (`256×256`).
+- **Portraits unificados (`4×4` + desbloqueáveis):** os 16 lutadores base compartilham `public/sprites/portraits.png` (`4×4` quadrado); Pedro Evil Dourado usa portrait dedicado `public/sprites/pedro_evil_portrait.jpg`.
 - **Fundo 100% transparente e sem sobras:** zero fundo branco/chroma-spill, bordas com anti-alias suave e sem fragmentos invadindo células vizinhas.
-- **Alinhamento padronizado:** poses de chão alinhadas na linha de base (`y ≈ 244px` na célula `256×256`) e poses aéreas (`#4` e `#5`) elevadas (`maxY <= 236`).
+- **Alinhamento proporcional:** poses de chão alinhadas de forma consistente na linha de base (`84%..99.5%` da altura da célula, variação máxima `<= 8%`) e poses aéreas (`#4` e `#5`) elevadas (`<= 95%` da célula).
 
 ## Cenários (6 arenas)
 

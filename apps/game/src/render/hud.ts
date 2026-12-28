@@ -10,6 +10,7 @@ import type {
   SuperCutin,
 } from "../game/types";
 import {
+  getSpriteCellSize,
   isImageReady,
   PORTRAIT_CELL,
   PORTRAIT_COLS,
@@ -696,9 +697,10 @@ export function drawSuperCutin(
   ctx.arc(cx, cy, rad, 0, Math.PI * 2);
   ctx.stroke();
 
-  const img = assets.sprites[sc.sheetKey];
+  const img = assets.ensureSprite(sc.sheetKey);
   const meta = assets.spriteMeta[sc.sheetKey];
   if (isImageReady(img)) {
+    const cell = getSpriteCellSize(img, meta.cols, meta.rows);
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     const slide = Math.min(1, prog * 3.5);
@@ -708,17 +710,7 @@ export function drawSuperCutin(
     const fIdx = 12;
     const col = fIdx % meta.cols;
     const row = Math.floor(fIdx / meta.cols);
-    ctx.drawImage(
-      img,
-      col * meta.cell,
-      row * meta.cell,
-      meta.cell,
-      meta.cell,
-      -210,
-      -390,
-      420,
-      420,
-    );
+    ctx.drawImage(img, col * cell.w, row * cell.h, cell.w, cell.h, -210, -390, 420, 420);
     ctx.restore();
   }
 
@@ -867,9 +859,12 @@ export function drawRagingFrogOverlay(
   ctx.fillText("蛙", ARENA_WIDTH - 150, 150);
   ctx.restore();
 
-  const pedroImg = assets.sprites.pedro_evil;
+  const pedroImg = assets.ensureSprite("pedro_evil");
   const frogImg = assets.goldenFrogAtlas;
   if (isImageReady(pedroImg) && isImageReady(frogImg)) {
+    const pedroMeta = assets.spriteMeta.pedro_evil;
+    const pedroCell = getSpriteCellSize(pedroImg, pedroMeta.cols, pedroMeta.rows);
+    const frogCell = getSpriteCellSize(frogImg, 2, 2);
     const zoom = 1 + Math.min(0.08, prog * 0.12);
     ctx.save();
     ctx.imageSmoothingEnabled = true;
@@ -881,8 +876,18 @@ export function drawRagingFrogOverlay(
     ctx.ellipse(0, -135, 165, 145, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.drawImage(pedroImg, 768, 768, 256, 256, -118, -328, 236, 236);
-    ctx.drawImage(frogImg, 0, 0, 256, 256, -142, -226, 284, 284);
+    ctx.drawImage(
+      pedroImg,
+      3 * pedroCell.w,
+      3 * pedroCell.h,
+      pedroCell.w,
+      pedroCell.h,
+      -118,
+      -328,
+      236,
+      236,
+    );
+    ctx.drawImage(frogImg, 0, 0, frogCell.w, frogCell.h, -142, -226, 284, 284);
     ctx.restore();
   }
 

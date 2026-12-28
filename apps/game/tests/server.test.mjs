@@ -119,6 +119,7 @@ test("files get the right content type", async () => {
     [`/assets/${cssFile}`]: "text/css; charset=utf-8",
     [`/assets/${jsFile}`]: "application/javascript; charset=utf-8",
     "/logo.png": "image/png",
+    "/sprites/fighters/pedro.webp": "image/webp",
     "/stages/praca_vermelha/background.jpg": "image/jpeg",
     "/audio/announcer/round_um.mp3": "audio/mpeg",
   };
