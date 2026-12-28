@@ -546,8 +546,8 @@ export function drawSpeechBubbles(
       if (isImageReady(assets.cacatuaAtlas)) {
         const img = assets.cacatuaAtlas;
         const cellW = img.naturalWidth / 4;
-        const sy = img.naturalHeight * 0.1855;
-        const sh = img.naturalHeight * 0.2954;
+        const sy = img.naturalHeight * 0.188;
+        const sh = img.naturalHeight * 0.25;
         ctx.save();
         ctx.imageSmoothingEnabled = true;
         traceChamferRect(ctx, portraitX + 2, rowY + 2, portraitSize - 4, portraitSize - 4, 6);

@@ -59,9 +59,10 @@ export function drawCacatuaFrame(
   const col = clamped % 4;
   const row = Math.floor(clamped / 4);
   const cellW = img.naturalWidth / 4;
-  const sy = row === 0 ? img.naturalHeight * 0.1855 : img.naturalHeight * 0.0244;
-  const sh = row === 0 ? img.naturalHeight * 0.2954 : img.naturalHeight * 0.3052;
-  ctx.drawImage(img, col * cellW, sy, cellW, sh, -size / 2, -size / 2, size, size);
+  const sy = row === 0 ? img.naturalHeight * 0.188 : img.naturalHeight * 0.528;
+  const sh = img.naturalHeight * 0.3;
+  const drawH = size * 1.2;
+  ctx.drawImage(img, col * cellW, sy, cellW, sh, -size / 2, -drawH / 2, size, drawH);
   return true;
 }
 
@@ -79,8 +80,8 @@ export function drawGoldenFrogFrame(
   const col = clamped % 4;
   const row = Math.floor(clamped / 4);
   const cellW = img.naturalWidth / 4;
-  const sy = row === 0 ? img.naturalHeight * 0.2637 : img.naturalHeight * 0.0439;
-  const sh = img.naturalHeight * 0.2197;
+  const sy = row === 0 ? img.naturalHeight * 0.28 : img.naturalHeight * 0.553;
+  const sh = img.naturalHeight * 0.2;
   ctx.drawImage(img, col * cellW, sy, cellW, sh, dx, dy, dw, dh);
   return true;
 }
