@@ -2,9 +2,14 @@ import { ARENA_HEIGHT, ARENA_WIDTH, GROUND_Y } from "../game/constants";
 import type { GameState, StageId } from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
 
-const STAGE_PARALLAX_SCALE = 1.06;
-const STAGE_PARALLAX_MAX_X = 20;
-const STAGE_PARALLAX_MAX_Y = 13;
+const STAGE_PANORAMA_THRESHOLD = 1.92;
+const STAGE_STANDARD_SCALE = 1.06;
+const STAGE_STANDARD_MAX_X = 22;
+const STAGE_PANORAMA_MAX_X = 115;
+const STAGE_VERTICAL_HEADROOM = 20;
+const STAGE_VERTICAL_MAX_Y = 16;
+const STAGE_FLOOR_HORIZON_RATIO = 0.74;
+const STAGE_FLOOR_PARALLAX_DEPTH = 1.12;
 const STAGE_PARALLAX_EASE_X = 0.08;
 const STAGE_PARALLAX_EASE_Y = 0.11;
 const STAGE_JUMP_RANGE = 180;
@@ -300,6 +305,73 @@ function drawKremlinAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
   ctx.restore();
 }
 
+function drawStageImageWithParallax(
+  ctx: CanvasRenderingContext2D,
+  bg: HTMLImageElement,
+  stage: StageId,
+  tick: number,
+  assets: RenderAssets,
+  ambientFx: boolean,
+  parallax: StageParallax,
+): void {
+  const aspect =
+    bg.naturalWidth > 0 && bg.naturalHeight > 0
+      ? bg.naturalWidth / bg.naturalHeight
+      : ARENA_WIDTH / ARENA_HEIGHT;
+  const horizonY = Math.round(ARENA_HEIGHT * STAGE_FLOOR_HORIZON_RATIO);
+  const drawH = ARENA_HEIGHT + STAGE_VERTICAL_HEADROOM;
+  const isPanorama = aspect > STAGE_PANORAMA_THRESHOLD;
+  const drawW = isPanorama
+    ? Math.round(drawH * aspect)
+    : Math.round(ARENA_WIDTH * STAGE_STANDARD_SCALE);
+  const availX = Math.max(0, (drawW - ARENA_WIDTH) * 0.5);
+  const maxShiftX = isPanorama
+    ? Math.min(STAGE_PANORAMA_MAX_X, availX * 0.85)
+    : Math.min(STAGE_STANDARD_MAX_X, availX * 0.85);
+  const baseLeft = (ARENA_WIDTH - drawW) * 0.5;
+  const baseTop = -STAGE_VERTICAL_HEADROOM;
+
+  const upperShiftX = -parallax.x * maxShiftX;
+  const upperShiftY = parallax.y * STAGE_VERTICAL_MAX_Y;
+  const floorShiftX = Math.max(-availX, Math.min(availX, upperShiftX * STAGE_FLOOR_PARALLAX_DEPTH));
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, ARENA_WIDTH, horizonY + 2);
+  ctx.clip();
+  ctx.drawImage(bg, baseLeft + upperShiftX, baseTop + upperShiftY, drawW, drawH);
+
+  if (ambientFx) {
+    ctx.save();
+    ctx.translate(baseLeft + upperShiftX, baseTop + upperShiftY);
+    ctx.scale(drawW / ARENA_WIDTH, drawH / ARENA_HEIGHT);
+    if (stage === "olavismo") drawOlavismoAmbient(ctx, tick);
+    else if (stage === "nile") drawNileAmbient(ctx, tick, assets);
+    else if (stage === "esquerdismo") drawEsquerdismoAmbient(ctx, tick);
+    else if (stage === "covardismo") drawCovardismoAmbient(ctx, tick);
+    else if (stage === "kremlin") drawKremlinAmbient(ctx, tick);
+    ctx.restore();
+  }
+  ctx.restore();
+
+  const srcFloorY = Math.round(bg.naturalHeight * STAGE_FLOOR_HORIZON_RATIO);
+  const srcFloorH = bg.naturalHeight - srcFloorY;
+  const dstFloorH = ARENA_HEIGHT - horizonY;
+  ctx.save();
+  ctx.drawImage(
+    bg,
+    0,
+    srcFloorY,
+    bg.naturalWidth,
+    srcFloorH,
+    baseLeft + floorShiftX,
+    horizonY,
+    drawW,
+    dstFloorH,
+  );
+  ctx.restore();
+}
+
 export function drawStage(
   ctx: CanvasRenderingContext2D,
   stage: StageId,
@@ -316,61 +388,52 @@ export function drawStage(
     kremlin: assets.pracaStage,
   };
 
-  const offsetX = -parallax.x * STAGE_PARALLAX_MAX_X;
-  const offsetY = parallax.y * STAGE_PARALLAX_MAX_Y;
-
   const bg = stageImageMap[stage];
   if (bg && isImageReady(bg)) {
-    ctx.save();
-    ctx.translate(ARENA_WIDTH * 0.5 + offsetX, ARENA_HEIGHT * 0.5 + offsetY);
-    ctx.scale(STAGE_PARALLAX_SCALE, STAGE_PARALLAX_SCALE);
-    ctx.translate(-ARENA_WIDTH * 0.5, -ARENA_HEIGHT * 0.5);
-
-    ctx.drawImage(bg, 0, 0, ARENA_WIDTH, ARENA_HEIGHT);
-
-    if (ambientFx) {
-      if (stage === "olavismo") drawOlavismoAmbient(ctx, tick);
-      else if (stage === "nile") drawNileAmbient(ctx, tick, assets);
-      else if (stage === "esquerdismo") drawEsquerdismoAmbient(ctx, tick);
-      else if (stage === "covardismo") drawCovardismoAmbient(ctx, tick);
-      else if (stage === "kremlin") drawKremlinAmbient(ctx, tick);
-    }
-
-    ctx.restore();
+    drawStageImageWithParallax(ctx, bg, stage, tick, assets, ambientFx, parallax);
     drawTopHudScrim(ctx, 0.45);
     return;
   }
 
+  const offsetX = -parallax.x * STAGE_STANDARD_MAX_X;
+  const offsetY = parallax.y * STAGE_VERTICAL_MAX_Y;
+
   ctx.save();
+  ctx.beginPath();
+  ctx.rect(0, 0, ARENA_WIDTH, 385);
+  ctx.clip();
   ctx.translate(ARENA_WIDTH * 0.5 + offsetX, ARENA_HEIGHT * 0.5 + offsetY);
-  ctx.scale(STAGE_PARALLAX_SCALE, STAGE_PARALLAX_SCALE);
+  ctx.scale(STAGE_STANDARD_SCALE, STAGE_STANDARD_SCALE);
   ctx.translate(-ARENA_WIDTH * 0.5, -ARENA_HEIGHT * 0.5);
 
   ctx.fillStyle = "#f4f4f5";
-  ctx.fillRect(0, 0, ARENA_WIDTH, 385);
+  ctx.fillRect(0, 0, ARENA_WIDTH, 405);
 
   ctx.strokeStyle = "#e4e4e7";
   ctx.lineWidth = 1;
   for (let x = 0; x <= ARENA_WIDTH; x += 48) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
-    ctx.lineTo(x, 385);
+    ctx.lineTo(x, 405);
     ctx.stroke();
   }
-  for (let y = 0; y <= 385; y += 48) {
+  for (let y = 0; y <= 405; y += 48) {
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(ARENA_WIDTH, y);
     ctx.stroke();
   }
+  ctx.restore();
 
+  ctx.save();
+  ctx.translate(offsetX * STAGE_FLOOR_PARALLAX_DEPTH, 0);
   ctx.fillStyle = "#d4d4d8";
-  ctx.fillRect(0, 383, ARENA_WIDTH, 4);
+  ctx.fillRect(-48, 383, ARENA_WIDTH + 96, 4);
   ctx.fillStyle = "#e4e4e7";
-  ctx.fillRect(0, 387, ARENA_WIDTH, ARENA_HEIGHT - 387);
+  ctx.fillRect(-48, 387, ARENA_WIDTH + 96, ARENA_HEIGHT - 387);
 
   ctx.strokeStyle = "#d4d4d8";
-  for (let x = -240; x <= ARENA_WIDTH + 240; x += 64) {
+  for (let x = -280; x <= ARENA_WIDTH + 280; x += 64) {
     ctx.beginPath();
     ctx.moveTo(ARENA_WIDTH / 2 + (x - ARENA_WIDTH / 2) * 0.55, 387);
     ctx.lineTo(x, ARENA_HEIGHT);
@@ -378,8 +441,8 @@ export function drawStage(
   }
   for (let y = 415; y < ARENA_HEIGHT; y += 34) {
     ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(ARENA_WIDTH, y);
+    ctx.moveTo(-48, y);
+    ctx.lineTo(ARENA_WIDTH + 48, y);
     ctx.stroke();
   }
 
