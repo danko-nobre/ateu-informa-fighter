@@ -76,10 +76,8 @@ export function CharacterDropdown(props: CharacterDropdownProps) {
   return (
     <div ref={rootRef} class="relative space-y-1.5" onKeyDown={handleKeyDown}>
       <div class="flex items-center justify-between">
-        <h2 class="text-[11px] font-black uppercase tracking-widest text-neutral-400">Lutador</h2>
-        <span class="text-[10px] font-mono text-neutral-500">
-          {LAB_CHARACTERS.length} lutadores
-        </span>
+        <h2 class="text-base font-black uppercase tracking-widest text-neutral-400">Lutador</h2>
+        <small class="font-mono text-neutral-500">{LAB_CHARACTERS.length} lutadores</small>
       </div>
 
       <button
@@ -103,12 +101,10 @@ export function CharacterDropdown(props: CharacterDropdownProps) {
             }}
           />
           <div class="min-w-0">
-            <div class="text-xs font-black tracking-wide text-amber-300 truncate">
+            <div class="text-base font-black tracking-wide text-amber-300 truncate">
               {selectedEntry()?.opp?.name ?? selectedEntry()?.label}
             </div>
-            <div class="text-[10px] font-mono text-neutral-400 truncate">
-              {selectedDescription()}
-            </div>
+            <small class="block font-mono text-neutral-400 truncate">{selectedDescription()}</small>
           </div>
         </div>
 
@@ -158,12 +154,12 @@ export function CharacterDropdown(props: CharacterDropdownProps) {
                     }}
                   />
                   <div class="min-w-0 flex-1">
-                    <div class="text-[11px] font-black tracking-wide truncate">
+                    <div class="text-base font-black tracking-wide truncate">
                       {char.opp?.name ?? char.label}
                     </div>
-                    <div class="text-[10px] font-mono text-neutral-500 truncate">
+                    <small class="block font-mono text-neutral-500 truncate">
                       {describeCharacter(char)}
-                    </div>
+                    </small>
                   </div>
                 </button>
               );

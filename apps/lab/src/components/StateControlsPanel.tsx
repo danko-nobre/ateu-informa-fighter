@@ -29,18 +29,18 @@ export function StateControlsPanel(props: StateControlsPanelProps) {
 
       <div class="border-t border-white/10 pt-3 space-y-2.5">
         <div class="flex items-center justify-between">
-          <h2 class="text-[11px] font-black uppercase tracking-widest text-neutral-400">
+          <h2 class="text-base font-black uppercase tracking-widest text-neutral-400">
             Estados do Lutador
           </h2>
-          <span class="text-[10px] font-mono text-neutral-500">17 estados</span>
+          <small class="font-mono text-neutral-500">17 estados</small>
         </div>
 
         <For each={STATE_GROUPS}>
           {(group) => (
             <div class="space-y-1">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+              <small class="block font-bold uppercase tracking-wider text-neutral-500">
                 {group.title}
-              </div>
+              </small>
               <div class="grid grid-cols-2 gap-1">
                 <For each={group.states}>
                   {(stateName) => {
@@ -49,7 +49,7 @@ export function StateControlsPanel(props: StateControlsPanelProps) {
                       <button
                         type="button"
                         onClick={() => props.onSelectManualState(stateName)}
-                        class="flex items-center justify-between px-2 py-1.5 rounded-md border text-[11px] font-mono transition cursor-pointer"
+                        class="flex items-center justify-between px-2 py-1.5 rounded-md border text-sm font-mono transition cursor-pointer"
                         classList={{
                           "bg-amber-400/15 border-amber-400 text-amber-300 font-bold": isActive(),
                           "bg-black/35 border-white/10 text-neutral-300 hover:border-white/25":
@@ -57,9 +57,9 @@ export function StateControlsPanel(props: StateControlsPanelProps) {
                         }}
                       >
                         <span class="truncate">{stateName}</span>
-                        <span class="text-[10px] text-neutral-500 ml-1">
+                        <small class="text-neutral-500 ml-1">
                           #{props.frameForState(stateName)}
-                        </span>
+                        </small>
                       </button>
                     );
                   }}
@@ -72,13 +72,13 @@ export function StateControlsPanel(props: StateControlsPanelProps) {
 
       <div class="border-t border-white/10 pt-3 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <h2 class="text-[11px] font-black uppercase tracking-widest text-neutral-400">
+          <h2 class="text-base font-black uppercase tracking-widest text-neutral-400">
             Sequenciador de Transições
           </h2>
           <button
             type="button"
             onClick={() => props.onToggleSequence()}
-            class="px-2 py-0.5 rounded text-[10px] font-black cursor-pointer"
+            class="px-2 py-0.5 rounded text-sm font-black cursor-pointer"
             classList={{
               "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40":
                 props.sequenceEnabled,
@@ -95,7 +95,7 @@ export function StateControlsPanel(props: StateControlsPanelProps) {
               <button
                 type="button"
                 onClick={() => props.onLoadPreset(preset.id)}
-                class="px-2 py-1 rounded bg-neutral-900 hover:bg-neutral-800 border border-white/10 text-[10px] font-bold text-neutral-300 cursor-pointer"
+                class="px-2.5 py-1 rounded bg-neutral-900 hover:bg-neutral-800 border border-white/10 text-sm font-bold text-neutral-300 cursor-pointer"
               >
                 {preset.label}
               </button>
@@ -109,7 +109,7 @@ export function StateControlsPanel(props: StateControlsPanelProps) {
               const isCurrent = () => props.sequenceEnabled && props.activeStepIndex === idx();
               return (
                 <div
-                  class="flex items-center justify-between gap-1.5 px-2 py-1 rounded border text-[11px] font-mono"
+                  class="flex items-center justify-between gap-1.5 px-2 py-1 rounded border text-sm font-mono"
                   classList={{
                     "bg-sky-500/15 border-sky-400 text-sky-200": isCurrent(),
                     "bg-black/30 border-white/10 text-neutral-300": !isCurrent(),
@@ -129,9 +129,9 @@ export function StateControlsPanel(props: StateControlsPanelProps) {
                         Math.max(4, Number(e.currentTarget.value) || 4),
                       )
                     }
-                    class="w-12 bg-black/50 border border-white/15 rounded px-1 py-0.5 text-[10px] text-right text-amber-300"
+                    class="w-14 bg-black/50 border border-white/15 rounded px-1 py-0.5 text-sm text-right text-amber-300"
                   />
-                  <span class="text-[9px] text-neutral-500">t</span>
+                  <small class="text-neutral-500">t</small>
                   <button
                     type="button"
                     onClick={() => props.onRemoveStep(idx())}
@@ -148,7 +148,7 @@ export function StateControlsPanel(props: StateControlsPanelProps) {
         <button
           type="button"
           onClick={() => props.onAddCurrentState()}
-          class="w-full py-1.5 rounded-md bg-neutral-900 hover:bg-neutral-800 border border-dashed border-white/20 text-[11px] font-bold text-neutral-300 cursor-pointer"
+          class="w-full py-1.5 rounded-md bg-neutral-900 hover:bg-neutral-800 border border-dashed border-white/20 text-base font-bold text-neutral-300 cursor-pointer"
         >
           + Adicionar estado atual ({props.activeState})
         </button>

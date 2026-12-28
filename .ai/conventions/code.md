@@ -27,7 +27,8 @@ O padrão do repositório é **nenhum comentário no código**.
 
 ## Regras de Performance (Canvas 2D e Mobile)
 
-- **Nunca manipule nem comprima destrutivamente arquivos em `apps/game/public/`:** `public/` (Git LFS) é a fonte original em resolução máxima. Toda otimização de entrega (conversão para WebP RGBA e compressão JPEG) acontece exclusivamente em tempo de build dentro de `dist/` via `apps/game/vite-optimize-assets.ts` (`sharp`), usando `optimizedSpriteUrl()` no código.
+- **Nunca manipule nem comprima destrutivamente arquivos em `apps/game/public/`:** `public/` (Git LFS) é a fonte original em resolução máxima. Toda otimização de entrega (conversão para WebP RGBA e padronização de `stages/*/background.{png,jpg,jpeg,webp}` para `background.webp`) acontece exclusivamente em tempo de build dentro de `dist/` via `apps/game/vite-optimize-assets.ts` (`sharp`), usando `optimizedSpriteUrl()` e `STAGE_URLS` no código.
+- **Escala tipográfica mínima da UI:** a base do projeto (`html, body`, botões, abas, textos corridos, chat, formulários e dossiês) é no mínimo **`16px` (`text-base` / `1rem`)**. Use `<small>` (`14px` / `text-sm`) apenas quando realmente necessário para metadados compactos (teclas/atalhos, chips de capítulo, contadores, legendas auxiliares e telemetria do profiler). Nenhum elemento DOM de UI pode usar tamanho menor que `14px`.
 - **Renderização agnóstica à resolução e lazy-load de sprites:** nunca assuma `256px` fixos por célula — use sempre `getSpriteCellSize(img, cols, rows)` e `assets.ensureSprite(key)` para carregar lutadores sob demanda.
 - **Nunca use `ctx.filter` nem `ctx.shadowBlur` no Canvas 2D:** para flashes de dano/bloqueio use `globalCompositeOperation = "lighter"`; para brilho em raios/linhas use traço duplo sem blur.
 - **Não sobrescreva `ctx.imageSmoothingQuality` dentro de `src/render/`:** a qualidade é definida uma única vez por frame em `src/app/loop.ts` (`"low"` no mobile, `"medium"` no desktop).

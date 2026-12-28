@@ -63,7 +63,7 @@ function VolumeRow(props: VolumeRowProps) {
         "ml-3": Boolean(props.indented),
       }}
     >
-      <span class="text-xs font-bold text-slate-100 whitespace-nowrap">{props.label}</span>
+      <span class="text-base font-bold text-slate-100 whitespace-nowrap">{props.label}</span>
       <div class="flex items-center gap-2.5">
         <input
           id={props.id}
@@ -78,9 +78,9 @@ function VolumeRow(props: VolumeRowProps) {
           }}
           class="arcade-range w-24 sm:w-36"
         />
-        <span class="w-10 text-right font-mono text-[11px] font-bold text-amber-300">
+        <small class="w-12 text-right font-mono font-bold text-amber-300">
           {pct() === 0 ? "OFF" : `${pct()}%`}
-        </span>
+        </small>
       </div>
     </div>
   );
@@ -109,17 +109,17 @@ function ToggleRow(props: ToggleRowProps) {
         "pl-5": Boolean(props.indented),
       }}
     >
-      <span class="text-xs font-bold text-slate-100">{props.label}</span>
+      <span class="text-base font-bold text-slate-100">{props.label}</span>
       <span class="inline-flex items-center gap-2">
-        <span
-          class="font-mono text-[10px] font-bold uppercase"
+        <small
+          class="font-mono font-bold uppercase"
           classList={{
             "text-cyan-300": props.value,
             "text-slate-500": !props.value,
           }}
         >
           {props.value ? "ON" : "OFF"}
-        </span>
+        </small>
         <span class="arcade-switch" classList={{ "is-on": props.value }} aria-hidden="true">
           <span class="arcade-switch-thumb" />
         </span>
@@ -143,28 +143,28 @@ function StepperRow(props: StepperRowProps) {
       class="arcade-row flex items-center justify-between gap-3 px-2.5 py-1.5"
       classList={{ "is-focused": props.focused }}
     >
-      <span class="text-xs font-bold text-slate-100">{props.label}</span>
+      <span class="text-base font-bold text-slate-100">{props.label}</span>
       <div class="inline-flex items-center gap-1.5">
         <button
           type="button"
           aria-label={`Anterior ${props.label}`}
           onClick={() => props.onStep(-1)}
-          class="w-6 h-6 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-slate-200 cursor-pointer"
+          class="w-7 h-7 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-slate-200 cursor-pointer"
         >
-          <svg viewBox="0 0 10 10" class="w-2.5 h-2.5 fill-current" aria-hidden="true">
+          <svg viewBox="0 0 10 10" class="w-3 h-3 fill-current" aria-hidden="true">
             <polygon points="8,1 2,5 8,9" />
           </svg>
         </button>
-        <span class="min-w-28 text-center font-display text-xs font-extrabold uppercase tracking-wide text-amber-300">
+        <span class="min-w-36 text-center font-display text-base font-extrabold uppercase tracking-wide text-amber-300">
           {props.displayValue}
         </span>
         <button
           type="button"
           aria-label={`Próximo ${props.label}`}
           onClick={() => props.onStep(1)}
-          class="w-6 h-6 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-slate-200 cursor-pointer"
+          class="w-7 h-7 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-slate-200 cursor-pointer"
         >
-          <svg viewBox="0 0 10 10" class="w-2.5 h-2.5 fill-current" aria-hidden="true">
+          <svg viewBox="0 0 10 10" class="w-3 h-3 fill-current" aria-hidden="true">
             <polygon points="2,1 8,5 2,9" />
           </svg>
         </button>
@@ -196,15 +196,15 @@ export function SettingsPanel(props: SettingsPanelProps) {
   return (
     <div
       id="settingsPanel"
-      class="arcade-panel arcade-panel-accent w-full max-w-xl p-3 sm:p-4 space-y-2.5"
+      class="arcade-panel arcade-panel-accent w-full max-w-2xl p-3 sm:p-4 space-y-2.5"
     >
-      <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-2">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-2 flex-wrap">
         <div class="flex items-center gap-1 flex-wrap">
           <button
             type="button"
             aria-label="Aba anterior"
             onClick={() => props.controller.cycleSettingsTab(-1)}
-            class="px-1.5 py-0.5 text-[10px] font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
+            class="px-2 py-0.5 text-sm font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
           >
             {prevTabKey()}
           </button>
@@ -214,7 +214,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
                 id={`settingsTab_${tab.id}`}
                 type="button"
                 onClick={() => props.controller.setSettingsTab(tab.id)}
-                class="arcade-tab px-3 py-1 text-xs"
+                class="arcade-tab px-3 py-1 text-base"
                 classList={{ "is-active": ui().settingsTab === tab.id }}
               >
                 {tab.label}
@@ -225,7 +225,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
             type="button"
             aria-label="Próxima aba"
             onClick={() => props.controller.cycleSettingsTab(1)}
-            class="px-1.5 py-0.5 text-[10px] font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
+            class="px-2 py-0.5 text-sm font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
           >
             {nextTabKey()}
           </button>
@@ -234,13 +234,13 @@ export function SettingsPanel(props: SettingsPanelProps) {
           id="settingsBackBtn"
           type="button"
           onClick={() => props.controller.backMenu()}
-          class="arcade-btn-frame px-3 py-1 text-[11px]"
+          class="arcade-btn-frame px-3 py-1 text-base"
         >
           VOLTAR
         </button>
       </div>
 
-      <div class="subtle-scroll space-y-1.5 h-[220px] sm:h-[248px] overflow-y-auto pr-0.5">
+      <div class="subtle-scroll space-y-1.5 h-[240px] sm:h-[290px] overflow-y-auto pr-0.5">
         <Switch>
           <Match when={ui().settingsTab === "sound"}>
             <VolumeRow
@@ -327,10 +327,10 @@ export function SettingsPanel(props: SettingsPanelProps) {
               classList={{ "is-focused": ui().menuFocusIndex === 0 }}
             >
               <div class="flex items-center justify-between gap-2">
-                <span class="text-xs font-bold text-slate-100">Modo de Controle</span>
-                <span class="text-[10px] font-mono text-cyan-300 uppercase">
+                <span class="text-base font-bold text-slate-100">Modo de Controle</span>
+                <small class="font-mono text-cyan-300 uppercase">
                   Detectado: {detectedLabel()}
-                </span>
+                </small>
               </div>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
                 <For each={CONTROL_PREF_OPTIONS}>
@@ -338,7 +338,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
                     <button
                       type="button"
                       onClick={() => props.controller.setControlPreference(opt.value)}
-                      class="font-display px-2 py-1.5 border text-xs font-extrabold uppercase tracking-wide transition-colors cursor-pointer"
+                      class="font-display px-2 py-1.5 border text-base font-extrabold uppercase tracking-wide transition-colors cursor-pointer"
                       classList={{
                         "bg-amber-400 text-black border-amber-200":
                           ui().controlPreference === opt.value,
@@ -355,15 +355,15 @@ export function SettingsPanel(props: SettingsPanelProps) {
 
             <div class="p-2.5 bg-[#090b10] border border-slate-700/70 space-y-2">
               <div class="flex items-center gap-3 flex-wrap">
-                <span class="font-display text-[11px] font-extrabold uppercase tracking-wider text-amber-400 w-12">
+                <small class="font-display font-extrabold uppercase tracking-wider text-amber-400 w-16">
                   MOVER
-                </span>
+                </small>
                 <For each={hints().move}>{(item) => <ControlHintPill item={item} compact />}</For>
               </div>
               <div class="flex items-center gap-3 flex-wrap">
-                <span class="font-display text-[11px] font-extrabold uppercase tracking-wider text-amber-400 w-12">
+                <small class="font-display font-extrabold uppercase tracking-wider text-amber-400 w-16">
                   GOLPES
-                </span>
+                </small>
                 <For each={hints().actions}>
                   {(item) => (
                     <ControlHintPill item={item} highlight={Boolean(item.isSuper)} compact />

@@ -17,7 +17,7 @@ export function KeycastOverlay(props: KeycastOverlayProps) {
         <For each={ui().keycastChips}>
           {(chip) => (
             <span
-              class="inline-flex items-center gap-1 px-2 py-1 rounded-md font-mono text-xs font-black border transition-transform"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-mono text-base font-black border transition-transform"
               classList={{
                 "keycap-accent scale-105": chip.held,
                 "keycap opacity-90": !chip.held,
@@ -26,7 +26,7 @@ export function KeycastOverlay(props: KeycastOverlayProps) {
             >
               <span>{chip.label}</span>
               <Show when={chip.count > 1}>
-                <span class="text-[10px] opacity-80">×{chip.count}</span>
+                <small class="opacity-80">×{chip.count}</small>
               </Show>
             </span>
           )}

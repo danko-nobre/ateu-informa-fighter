@@ -61,12 +61,32 @@ jobs:
             apps/game/public/sprites/fighters/grande_lider.png \
             apps/game/public/sprites/fighters/stalin_vargas.png \
             apps/game/public/sprites/fx/atlas.png \
-            apps/game/public/logo.png \
-            apps/game/public/stages/praca_vermelha/background.jpg; do
+            apps/game/public/logo.png; do
             test -s "$f" || (echo "Missing asset: $f" && exit 1)
           done
+          for stage in olavismo vale_do_nilo esquerdismo covardismo praca_vermelha; do
+            found=0
+            for ext in png jpg jpeg webp; do
+              if [ -s "apps/game/public/stages/$stage/background.$ext" ]; then
+                found=1
+                break
+              fi
+            done
+            if [ "$found" -ne 1 ]; then
+              echo "Missing stage background source in apps/game/public/stages/$stage/background.{png,jpg,jpeg,webp}"
+              exit 1
+            fi
+            test -s "apps/game/dist/stages/$stage/background.webp" || { echo "Missing built stage: apps/game/dist/stages/$stage/background.webp"; exit 1; }
+          done
           grep -rhoE "[\"'](/(sprites|audio|stages)/[^\"'?]+)" apps/game/src apps/game/index.html | tr -d "\"'" | sort -u | while read -r u; do
-            test -s "apps/game/public$u" || { echo "Missing asset: apps/game/public$u"; exit 1; }
+            if [ -s "apps/game/public$u" ]; then
+              continue
+            fi
+            if [ -s "apps/game/dist$u" ]; then
+              continue
+            fi
+            echo "Missing asset: apps/game/public$u"
+            exit 1
           done
 
       - name: Server tests

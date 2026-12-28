@@ -15,16 +15,16 @@ export function ChannelBar(props: ChannelBarProps) {
         <img
           id="channelAvatar"
           src={PEDRO_PORTRAIT_URL}
-          class="w-7 h-7 sm:w-8 sm:h-8 border-2 border-amber-400 object-cover shrink-0"
+          class="w-9 h-9 sm:w-10 sm:h-10 border-2 border-amber-400 object-cover shrink-0"
           alt="Ateu Informa"
         />
         <div class="min-w-0">
-          <div class="font-display text-[11px] sm:text-sm font-black tracking-wide uppercase truncate">
+          <div class="font-display text-base sm:text-lg font-black tracking-wide uppercase truncate leading-tight">
             LIVE DAS 3H — PEDRO IVO vs WEBCOMUNISTAS
           </div>
-          <div class="text-[10px] sm:text-[11px] text-[var(--muted-foreground)] truncate">
+          <small class="block text-[var(--muted-foreground)] truncate">
             Ateu Informa • <span class="text-red-500 font-bold">● AO VIVO</span>
-          </div>
+          </small>
         </div>
       </div>
 
@@ -34,7 +34,7 @@ export function ChannelBar(props: ChannelBarProps) {
           type="button"
           title="Profiler de FPS (F3)"
           onClick={() => props.controller.profiler.toggle()}
-          class="arcade-btn-frame px-2.5 py-1 text-[11px]"
+          class="arcade-btn-frame px-3 py-1 text-base"
           classList={{ "is-active": props.controller.profiler.enabled() }}
         >
           FPS

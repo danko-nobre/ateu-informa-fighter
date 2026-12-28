@@ -7,7 +7,15 @@ import {
   type RenderAssets,
   type SpriteMeta,
 } from "../render/assets-types";
-import { assetUrl, optimizedSpriteUrl } from "./asset-url";
+import { assetUrl, optimizedSpriteUrl, stageBackgroundUrl } from "./asset-url";
+
+export const STAGE_URLS = {
+  olavismo: stageBackgroundUrl("olavismo", 2),
+  nile: stageBackgroundUrl("vale_do_nilo", 2),
+  esquerdismo: stageBackgroundUrl("esquerdismo", 1),
+  covardismo: stageBackgroundUrl("covardismo", 1),
+  kremlin: stageBackgroundUrl("praca_vermelha", 7),
+} as const;
 
 export const PEDRO_PORTRAIT_URL = assetUrl("/sprites/pedro_portrait.jpg?v=2");
 const PEDRO_EVIL_PORTRAIT_URL = assetUrl("/sprites/pedro_evil_portrait.jpg?v=1");
@@ -182,13 +190,13 @@ export function createAssetStore(): RenderAssets {
     portraits: loadImage(PORTRAITS_URL),
     pedroPortrait: loadImage(PEDRO_PORTRAIT_URL),
     pedroEvilPortrait: loadImage(PEDRO_EVIL_PORTRAIT_URL),
-    pracaStage: loadImage(assetUrl("/stages/praca_vermelha/background.jpg?v=7")),
-    nileStage: loadImage(assetUrl("/stages/vale_do_nilo/background.jpg?v=2")),
+    pracaStage: loadImage(STAGE_URLS.kremlin),
+    nileStage: loadImage(STAGE_URLS.nile),
     nileFisherman: loadImage(optimizedSpriteUrl("/stages/vale_do_nilo/pescador_cameo.png?v=1")),
-    olavismoStage: loadImage(assetUrl("/stages/olavismo/background.jpg?v=2")),
+    olavismoStage: loadImage(STAGE_URLS.olavismo),
     olavismoAnim: loadImage(optimizedSpriteUrl("/stages/olavismo/anim.png?v=1")),
-    esquerdismoStage: loadImage(assetUrl("/stages/esquerdismo/background.jpg?v=1")),
-    covardismoStage: loadImage(assetUrl("/stages/covardismo/background.jpg?v=1")),
+    esquerdismoStage: loadImage(STAGE_URLS.esquerdismo),
+    covardismoStage: loadImage(STAGE_URLS.covardismo),
     fxAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/atlas.png?v=7")),
     fxSpecials: loadImage(optimizedSpriteUrl("/sprites/fx/specials.png?v=1")),
     propsAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/props_extra.png?v=1")),

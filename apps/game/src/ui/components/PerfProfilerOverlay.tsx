@@ -26,28 +26,28 @@ export function PerfProfilerOverlay(props: PerfProfilerOverlayProps) {
       <div class="absolute top-1.5 right-1.5 z-40 pointer-events-none flex flex-col items-end gap-1 select-none">
         <div
           id="perfProfilerPanel"
-          class="pointer-events-auto w-[228px] bg-[#060911]/92 border border-amber-400/70 rounded p-2 text-[10px] font-mono text-slate-200 shadow-xl space-y-1.5"
+          class="pointer-events-auto w-[304px] bg-[#060911]/92 border border-amber-400/70 rounded p-2.5 text-sm font-mono text-slate-200 shadow-xl space-y-2"
         >
-          <div class="flex items-center justify-between gap-1 border-b border-slate-700/80 pb-1">
-            <div class="flex items-baseline gap-1.5">
-              <span class={`text-sm font-black leading-none ${fpsTone(snap().fps)}`}>
+          <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-1.5">
+            <div class="flex items-baseline gap-2">
+              <span class={`text-lg font-black leading-none ${fpsTone(snap().fps)}`}>
                 {snap().fps} FPS
               </span>
-              <span class="text-[9px] text-slate-400">
+              <small class="text-slate-400">
                 min {snap().minFps} · {snap().frameMs}ms
-              </span>
+              </small>
             </div>
             <button
               type="button"
               onClick={() => profiler().toggle()}
               aria-label="Fechar profiler"
-              class="px-1.5 py-0.2 bg-slate-800 hover:bg-red-500/80 text-slate-200 border border-slate-600 rounded text-[10px] font-black cursor-pointer"
+              class="px-2 py-0.5 bg-slate-800 hover:bg-red-500/80 text-slate-200 border border-slate-600 rounded text-sm font-black cursor-pointer"
             >
               ×
             </button>
           </div>
 
-          <div class="h-7 flex items-end gap-[2px] bg-black/60 border border-slate-800 px-1 py-0.5">
+          <div class="h-8 flex items-end gap-[2px] bg-black/60 border border-slate-800 px-1 py-0.5">
             <For each={snap().history}>
               {(ms) => {
                 const pct = () => Math.min(100, Math.max(8, Math.round((ms / 50) * 100)));
@@ -64,7 +64,7 @@ export function PerfProfilerOverlay(props: PerfProfilerOverlayProps) {
             </For>
           </div>
 
-          <div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[9.5px]">
+          <div class="grid grid-cols-2 gap-x-3 gap-y-0.5 text-sm">
             <div class="flex justify-between">
               <span class="text-slate-400">sim</span>
               <span class="text-white">{snap().simMs.toFixed(2)}ms</span>
@@ -91,7 +91,7 @@ export function PerfProfilerOverlay(props: PerfProfilerOverlayProps) {
             </div>
           </div>
 
-          <div class="border-t border-slate-800 pt-1 text-[9px] text-slate-400 flex flex-wrap justify-between gap-x-2">
+          <small class="border-t border-slate-800 pt-1.5 text-slate-400 flex flex-wrap justify-between gap-x-2">
             <span>
               {snap().canvasW}×{snap().canvasH} ({snap().dpr}x)
             </span>
@@ -102,26 +102,26 @@ export function PerfProfilerOverlay(props: PerfProfilerOverlayProps) {
             <Show when={snap().skippedRender}>
               <span class="text-emerald-400 font-bold">canvas idle (mapa)</span>
             </Show>
-          </div>
+          </small>
 
-          <div class="grid grid-cols-2 gap-1 pt-0.5">
+          <div class="grid grid-cols-2 gap-1.5 pt-0.5">
             <button
               type="button"
               onClick={() => profiler().toggleDprMode()}
-              class="px-1.5 py-1 text-[9px] font-black uppercase bg-[#131926] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 rounded cursor-pointer"
+              class="px-2 py-1 text-sm font-black uppercase bg-[#131926] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 rounded cursor-pointer"
             >
               DPR: {profiler().dprMode().toUpperCase()}
             </button>
             <button
               type="button"
               onClick={() => profiler().toggleAmbientFx()}
-              class="px-1.5 py-1 text-[9px] font-black uppercase bg-[#131926] hover:bg-amber-400 hover:text-black border border-slate-600 rounded cursor-pointer"
+              class="px-2 py-1 text-sm font-black uppercase bg-[#131926] hover:bg-amber-400 hover:text-black border border-slate-600 rounded cursor-pointer"
               classList={{
                 "text-emerald-300": profiler().ambientFx(),
                 "text-slate-400": !profiler().ambientFx(),
               }}
             >
-              FX PALCO: {profiler().ambientFx() ? "ON" : "OFF"}
+              FX: {profiler().ambientFx() ? "ON" : "OFF"}
             </button>
           </div>
         </div>

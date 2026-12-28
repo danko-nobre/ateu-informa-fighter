@@ -36,13 +36,6 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
     setUnlockNotice(!ok);
   }
 
-  const difficultyHint = () =>
-    ui().quickDifficulty === "hard"
-      ? "⚠ Interferências do Grande Líder ativas"
-      : ui().quickDifficulty === "easy"
-        ? "IA relaxada • Ideal para treinar combos"
-        : "Equilibrado • Sem interferências externas";
-
   return (
     <div
       id="quickMatchPanel"
@@ -50,10 +43,10 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
     >
       <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-1.5 shrink-0">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="px-2 py-0.5 bg-cyan-500/20 border border-cyan-400 text-cyan-300 font-display text-[10px] font-black uppercase tracking-widest shrink-0">
+          <small class="px-2 py-0.5 bg-cyan-500/20 border border-cyan-400 text-cyan-300 font-display font-black uppercase tracking-widest shrink-0">
             X1 FRANCO
-          </span>
-          <span class="font-display text-xs sm:text-sm font-black uppercase text-white truncate">
+          </small>
+          <span class="font-display text-base font-black uppercase text-white truncate">
             ESCOLHA SEU ADVERSÁRIO (LUTA RÁPIDA)
           </span>
         </div>
@@ -61,19 +54,19 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
           id="quickBackBtn"
           type="button"
           onClick={() => props.controller.backMenu()}
-          class="arcade-btn-frame px-2.5 py-1 text-[11px] gap-1.5 shrink-0"
+          class="arcade-btn-frame px-3 py-1 text-base gap-1.5 shrink-0"
         >
           <span>VOLTAR</span>
           <Show when={effectiveMode() !== "mobile"}>
-            <span class="px-1 bg-black/50 border border-slate-600 font-mono text-[9px] text-amber-300">
+            <small class="px-1.5 bg-black/50 border border-slate-600 font-mono text-amber-300 leading-tight">
               {backKey()}
-            </span>
+            </small>
           </Show>
         </button>
       </div>
 
       <div class="flex-1 min-h-0 grid grid-cols-12 gap-2.5 overflow-hidden">
-        <div class="col-span-7 sm:col-span-7 subtle-scroll overflow-y-auto grid grid-cols-3 sm:grid-cols-5 gap-1.5 pr-1 content-start min-h-0">
+        <div class="col-span-6 sm:col-span-7 subtle-scroll overflow-y-auto grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-1.5 pr-1 content-start min-h-0">
           <For each={OPPONENTS}>
             {(opp, idx) => {
               const selected = () => ui().selectedOppIndex === idx();
@@ -97,7 +90,7 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
                     style={getPortraitBgStyle(opp.id)}
                   />
                   <div
-                    class="font-display text-[9.5px] font-black uppercase truncate leading-tight"
+                    class="font-display text-base font-black uppercase truncate leading-tight"
                     classList={{
                       "text-amber-300": selected(),
                       "text-slate-100": !selected(),
@@ -105,14 +98,14 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
                   >
                     {opp.shortName}
                   </div>
-                  <div class="text-[8px] font-mono text-slate-400 truncate">CAP.{ch.number}</div>
+                  <small class="block font-mono text-slate-400 truncate">CAP.{ch.number}</small>
                 </button>
               );
             }}
           </For>
         </div>
 
-        <div class="col-span-5 sm:col-span-5 flex flex-col gap-2 min-h-0">
+        <div class="col-span-6 sm:col-span-5 flex flex-col gap-2 min-h-0">
           <div class="flex-1 min-h-0">
             <FighterDossierCard
               opponent={selectedOpp()}
@@ -122,8 +115,8 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
             />
           </div>
 
-          <div class="bg-[#090b10] border border-slate-700/90 p-2 space-y-1.5 shrink-0">
-            <div class="grid grid-cols-2 gap-1.5">
+          <div class="bg-[#090b10] border border-slate-700/90 p-1.5 space-y-1.5 shrink-0">
+            <div class="grid grid-cols-2 gap-1">
               <For each={PLAYER_ROSTER}>
                 {(fighter) => {
                   const locked = () => fighter.id === "pedro_evil" && !ui().evilPedroUnlocked;
@@ -148,7 +141,7 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
                         classList={{ grayscale: locked() }}
                         style={getPortraitBgStyle(fighter.id)}
                       />
-                      <span class="font-display text-[9.5px] font-black uppercase truncate text-slate-100">
+                      <span class="font-display text-sm font-black uppercase truncate text-slate-100">
                         {locked() ? "🔒 " : ""}
                         {fighter.shortName}
                       </span>
@@ -163,7 +156,7 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
                 type="button"
                 aria-label="Dificuldade anterior"
                 onClick={() => props.controller.cycleSettingsTab(-1)}
-                class="px-1.5 py-0.5 text-[9px] font-mono font-black bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
+                class="px-1.5 py-0.5 text-sm font-mono font-black bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
               >
                 {prevKey()}
               </button>
@@ -175,7 +168,7 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
                       <button
                         type="button"
                         onClick={() => props.controller.setQuickDifficulty(opt.value)}
-                        class="arcade-tab px-2 py-0.5 text-[9.5px]"
+                        class="arcade-tab px-1.5 py-0.5 text-sm"
                         classList={{ "is-active": ui().quickDifficulty === opt.value }}
                       >
                         {shortLabel}
@@ -188,37 +181,40 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
                 type="button"
                 aria-label="Próxima dificuldade"
                 onClick={() => props.controller.cycleSettingsTab(1)}
-                class="px-1.5 py-0.5 text-[9px] font-mono font-black bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
+                class="px-1.5 py-0.5 text-sm font-mono font-black bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
               >
                 {nextKey()}
               </button>
             </div>
 
-            <div
-              class="text-[9px] font-mono text-center truncate h-3.5 leading-3.5"
-              classList={{
-                "text-red-400 font-bold": ui().quickDifficulty === "hard",
-                "text-amber-300": unlockNotice() && !ui().evilPedroUnlocked,
-                "text-slate-400":
-                  ui().quickDifficulty !== "hard" && !(unlockNotice() && !ui().evilPedroUnlocked),
-              }}
+            <Show
+              when={(unlockNotice() && !ui().evilPedroUnlocked) || ui().quickDifficulty === "hard"}
             >
-              {unlockNotice() && !ui().evilPedroUnlocked
-                ? "🔒 Zere o Arcade no Hardcore para liberar Pedro Evil"
-                : difficultyHint()}
-            </div>
+              <small
+                class="block font-mono text-center truncate"
+                classList={{
+                  "text-amber-300": unlockNotice() && !ui().evilPedroUnlocked,
+                  "text-red-400 font-bold":
+                    !(unlockNotice() && !ui().evilPedroUnlocked) && ui().quickDifficulty === "hard",
+                }}
+              >
+                {unlockNotice() && !ui().evilPedroUnlocked
+                  ? "🔒 Zere o Arcade no Hardcore para liberar Pedro Evil"
+                  : "⚠ Interferências do Grande Líder ativas"}
+              </small>
+            </Show>
 
             <button
               id="startQuickBtn"
               type="button"
               onClick={() => props.controller.startQuickMatch(ui().selectedOppIndex)}
-              class="arcade-btn-frame arcade-btn-primary is-focused w-full py-1.5 px-3 text-xs justify-between"
+              class="arcade-btn-frame arcade-btn-primary is-focused w-full py-1.5 px-3 text-base justify-between whitespace-nowrap"
             >
-              <span>▶ LUTAR CONTRA {selectedOpp().shortName}</span>
+              <span class="truncate">▶ LUTAR ({selectedOpp().shortName})</span>
               <Show when={effectiveMode() !== "mobile"}>
-                <span class="px-1 bg-black/30 border border-black/40 font-mono text-[8.5px]">
+                <small class="px-1.5 bg-black/30 border border-black/40 font-mono leading-tight">
                   {confirmKey()}
-                </span>
+                </small>
               </Show>
             </button>
           </div>

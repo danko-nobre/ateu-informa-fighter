@@ -253,22 +253,20 @@ export function App() {
               height={ARENA_HEIGHT}
               class="w-full h-full block pixel-canvas"
             />
-            <div class="absolute top-2.5 left-3 px-2 py-0.5 rounded bg-black/70 border border-white/10 font-mono text-[11px] text-amber-300">
+            <small class="absolute top-2.5 left-3 px-2 py-0.5 rounded bg-black/70 border border-white/10 font-mono text-amber-300">
               {charEntry()?.label} • {activeState()}
-            </div>
+            </small>
           </div>
 
           <div class="bg-[#12151b] border border-white/10 rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1 flex-wrap">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 mr-1">
-                Fundo
-              </span>
+              <small class="font-bold uppercase tracking-wider text-neutral-500 mr-1">Fundo</small>
               <For each={BACKDROP_OPTIONS}>
                 {(bg) => (
                   <button
                     type="button"
                     onClick={() => setBackdrop(bg.id)}
-                    class="px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer"
+                    class="px-2.5 py-1 rounded text-sm font-semibold border cursor-pointer"
                     classList={{
                       "bg-amber-400/15 border-amber-400 text-amber-300": backdrop() === bg.id,
                       "bg-black/30 border-white/10 text-neutral-300 hover:border-white/25":
@@ -288,7 +286,7 @@ export function App() {
                     <button
                       type="button"
                       onClick={() => setZoom(z)}
-                      class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold cursor-pointer"
+                      class="px-2 py-0.5 rounded text-sm font-mono font-bold cursor-pointer"
                       classList={{
                         "bg-sky-400/25 text-sky-300": zoom() === z,
                         "text-neutral-400 hover:text-white": zoom() !== z,
@@ -303,14 +301,14 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setFacing((f) => (f === 1 ? -1 : 1))}
-                class="px-2 py-1 rounded text-[11px] font-semibold border bg-black/30 border-white/10 text-neutral-200 hover:border-white/25 cursor-pointer"
+                class="px-2.5 py-1 rounded text-sm font-semibold border bg-black/30 border-white/10 text-neutral-200 hover:border-white/25 cursor-pointer"
               >
                 Dir: {facing() === 1 ? "→" : "←"}
               </button>
               <button
                 type="button"
                 onClick={() => setAuraOn((v) => !v)}
-                class="px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer"
+                class="px-2.5 py-1 rounded text-sm font-semibold border cursor-pointer"
                 classList={{
                   "bg-amber-400/15 border-amber-400 text-amber-300": auraOn(),
                   "bg-black/30 border-white/10 text-neutral-300": !auraOn(),
@@ -321,7 +319,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setAfterimagesOn((v) => !v)}
-                class="px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer"
+                class="px-2.5 py-1 rounded text-sm font-semibold border cursor-pointer"
                 classList={{
                   "bg-sky-400/15 border-sky-400 text-sky-300": afterimagesOn(),
                   "bg-black/30 border-white/10 text-neutral-300": !afterimagesOn(),
@@ -332,7 +330,7 @@ export function App() {
               <button
                 type="button"
                 onClick={() => setShowGuides((v) => !v)}
-                class="px-2 py-1 rounded text-[11px] font-semibold border cursor-pointer"
+                class="px-2.5 py-1 rounded text-sm font-semibold border cursor-pointer"
                 classList={{
                   "bg-emerald-500/15 border-emerald-400 text-emerald-300": showGuides(),
                   "bg-black/30 border-white/10 text-neutral-300": !showGuides(),

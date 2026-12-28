@@ -176,21 +176,21 @@ export function TowerOverlay(props: TowerOverlayProps) {
                       <span class="font-display text-2xl font-black text-amber-400">?</span>
                     </div>
                     <div class="min-w-0">
-                      <div class="text-[9px] font-mono font-black uppercase text-amber-300">
+                      <small class="block font-mono font-black uppercase text-amber-300">
                         CAP.{inspectedChapter()?.number} {inspectedLayout()?.code.toUpperCase()} •
                         EM BREVE
-                      </div>
-                      <div class="font-display text-sm font-black uppercase text-white">
+                      </small>
+                      <div class="font-display text-base font-black uppercase text-white">
                         NOVO DESAFIANTE
                       </div>
-                      <div class="text-[10px] font-mono text-slate-400">
+                      <small class="block font-mono text-slate-400">
                         {inspectedChapter()?.title}
-                      </div>
+                      </small>
                     </div>
                   </div>
-                  <div class="flex-1 min-h-0 text-[11px] text-slate-300 leading-relaxed space-y-2 overflow-y-auto subtle-scroll">
+                  <div class="flex-1 min-h-0 text-base text-slate-300 leading-relaxed space-y-2 overflow-y-auto subtle-scroll">
                     <p>{inspectedLayout()?.briefing}</p>
-                    <div class="bg-[#090b10] border-l-2 border-amber-400 px-2.5 py-2 text-[10.5px] text-amber-200/90">
+                    <div class="bg-[#090b10] border-l-2 border-amber-400 px-2.5 py-2 text-base text-amber-200/90">
                       Reservado para próximos personagens do capítulo e{" "}
                       <strong>pulado automaticamente</strong> na campanha.
                     </div>
@@ -209,7 +209,7 @@ export function TowerOverlay(props: TowerOverlayProps) {
             </Show>
           </div>
 
-          <div class="arcade-panel arcade-panel-accent p-2.5 space-y-2 shrink-0">
+          <div class="arcade-panel arcade-panel-accent p-2 space-y-1.5 shrink-0">
             <div class="grid grid-cols-2 gap-1.5">
               <For each={PLAYER_ROSTER}>
                 {(fighter) => {
@@ -221,7 +221,7 @@ export function TowerOverlay(props: TowerOverlayProps) {
                       type="button"
                       title={locked() ? (fighter.unlockHint ?? "") : fighter.title}
                       onClick={() => handleSelectPlayer(fighter.id)}
-                      class="flex items-center gap-2 p-1.5 border text-left transition-colors cursor-pointer min-w-0"
+                      class="flex items-center gap-1.5 p-1 border text-left transition-colors cursor-pointer min-w-0"
                       classList={{
                         "bg-amber-400/15 border-amber-400":
                           selected() && fighter.id === "pedro_evil",
@@ -235,7 +235,7 @@ export function TowerOverlay(props: TowerOverlayProps) {
                       <div
                         role="img"
                         aria-label={fighter.name}
-                        class="w-8 h-8 border shrink-0 relative"
+                        class="w-7 h-7 border shrink-0 relative"
                         classList={{
                           "border-amber-400": selected() && fighter.id === "pedro_evil",
                           "border-cyan-400": selected() && fighter.id === "pedro",
@@ -244,36 +244,31 @@ export function TowerOverlay(props: TowerOverlayProps) {
                         }}
                         style={getPortraitBgStyle(fighter.id)}
                       />
-                      <div class="min-w-0 flex-1">
-                        <div
-                          class="font-display text-[10.5px] font-black uppercase leading-tight truncate"
-                          classList={{
-                            "text-amber-300": selected() && fighter.id === "pedro_evil",
-                            "text-cyan-300": selected() && fighter.id === "pedro",
-                            "text-slate-200": !selected() && !locked(),
-                            "text-slate-400": locked(),
-                          }}
-                        >
-                          {locked() ? "🔒 " : ""}
-                          {fighter.shortName}
-                        </div>
-                        <div class="text-[8.5px] font-mono text-slate-400 truncate">
-                          {locked() ? "Zere no Hardcore" : fighter.title}
-                        </div>
-                      </div>
+                      <span
+                        class="font-display text-sm font-black uppercase leading-tight truncate min-w-0"
+                        classList={{
+                          "text-amber-300": selected() && fighter.id === "pedro_evil",
+                          "text-cyan-300": selected() && fighter.id === "pedro",
+                          "text-slate-200": !selected() && !locked(),
+                          "text-slate-400": locked(),
+                        }}
+                      >
+                        {locked() ? "🔒 " : ""}
+                        {fighter.shortName}
+                      </span>
                     </button>
                   );
                 }}
               </For>
             </div>
 
-            <div class="flex items-center justify-between gap-2 bg-[#090b10]/80 border border-slate-800 px-2 py-1.5">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-[10px] font-mono text-amber-300">
-                  Vitórias: {ui().currentOppIndex}/{OPPONENTS.length}
-                </span>
-                <span
-                  class="px-1.5 py-0.5 text-[8.5px] font-mono font-black uppercase border"
+            <div class="flex items-center justify-between gap-1.5 bg-[#090b10]/80 border border-slate-800 px-2 py-1">
+              <div class="flex items-center gap-1.5 shrink-0">
+                <small class="font-mono text-amber-300 whitespace-nowrap">
+                  {ui().currentOppIndex}/{OPPONENTS.length}
+                </small>
+                <small
+                  class="px-1.5 py-0.5 font-mono font-black uppercase border leading-none"
                   classList={{
                     "bg-red-600/20 border-red-500/70 text-red-300": ui().difficulty === "hard",
                     "bg-cyan-500/15 border-cyan-400/60 text-cyan-300": ui().difficulty === "normal",
@@ -282,60 +277,58 @@ export function TowerOverlay(props: TowerOverlayProps) {
                   }}
                 >
                   {diffLabel()}
-                </span>
+                </small>
               </div>
-              <div class="text-right min-w-0">
-                <span class="text-[8.5px] font-mono uppercase text-slate-400 mr-1">ALVO:</span>
-                <span class="font-display text-[10.5px] font-black uppercase text-amber-300 truncate">
+              <div class="text-right min-w-0 truncate">
+                <small class="font-mono uppercase text-slate-400 mr-1">ALVO:</small>
+                <span class="font-display text-base font-black uppercase text-amber-300">
                   {activeOpp().shortName}
                 </span>
               </div>
             </div>
 
-            <div
-              class="text-[9px] font-mono text-center truncate h-3.5 leading-3.5"
-              classList={{
-                "text-amber-300 font-bold": unlockNotice() && !ui().evilPedroUnlocked,
-                "text-red-400":
-                  !(unlockNotice() && !ui().evilPedroUnlocked) && ui().difficulty === "hard",
-                "text-slate-400":
-                  !(unlockNotice() && !ui().evilPedroUnlocked) && ui().difficulty !== "hard",
-              }}
-            >
-              {unlockNotice() && !ui().evilPedroUnlocked
-                ? "🔒 Zere o Arcade no Hardcore para liberar Pedro Evil"
-                : ui().difficulty === "hard"
-                  ? "⚠ Interferências do Grande Líder ativas nesta campanha"
-                  : "Dificuldade travada durante a campanha Arcade"}
-            </div>
+            <Show when={(unlockNotice() && !ui().evilPedroUnlocked) || ui().difficulty === "hard"}>
+              <small
+                class="block font-mono text-center truncate"
+                classList={{
+                  "text-amber-300 font-bold": unlockNotice() && !ui().evilPedroUnlocked,
+                  "text-red-400":
+                    !(unlockNotice() && !ui().evilPedroUnlocked) && ui().difficulty === "hard",
+                }}
+              >
+                {unlockNotice() && !ui().evilPedroUnlocked
+                  ? "🔒 Zere o Arcade no Hardcore para liberar Pedro Evil"
+                  : "⚠ Interferências do Grande Líder ativas"}
+              </small>
+            </Show>
 
             <div class="flex items-center gap-1.5">
               <button
                 id="towerFightBtn"
                 type="button"
                 onClick={() => props.controller.startCurrentTowerFight()}
-                class="arcade-btn-frame arcade-btn-primary flex-1 py-2 px-3 text-xs justify-between"
+                class="arcade-btn-frame arcade-btn-primary flex-1 py-1.5 px-2.5 text-base justify-between whitespace-nowrap"
                 classList={{ "is-focused": ui().overlayFocusIndex === 0 }}
               >
-                <span>{ui().overlayFocusIndex === 0 ? "▶ " : ""}LUTAR AGORA!</span>
+                <span>{ui().overlayFocusIndex === 0 ? "▶ " : ""}LUTAR</span>
                 <Show when={effectiveMode() !== "mobile"}>
-                  <span class="px-1 py-0.2 bg-black/30 border border-black/40 font-mono text-[8.5px]">
+                  <small class="px-1.5 bg-black/30 border border-black/40 font-mono leading-tight">
                     {confirmKey()}
-                  </span>
+                  </small>
                 </Show>
               </button>
               <button
                 id="towerMenuBtn"
                 type="button"
                 onClick={() => props.controller.goMenu()}
-                class="arcade-btn-frame px-2.5 py-2 text-[11px] gap-1.5"
+                class="arcade-btn-frame px-2.5 py-1.5 text-base gap-1 whitespace-nowrap"
                 classList={{ "is-focused": ui().overlayFocusIndex === 1 }}
               >
                 <span>MENU</span>
                 <Show when={effectiveMode() !== "mobile"}>
-                  <span class="px-1 bg-black/50 border border-slate-600 font-mono text-[8.5px] text-amber-300">
+                  <small class="px-1 bg-black/50 border border-slate-600 font-mono text-amber-300 leading-tight">
                     {backKey()}
-                  </span>
+                  </small>
                 </Show>
               </button>
             </div>

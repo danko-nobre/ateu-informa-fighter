@@ -120,7 +120,7 @@ test("files get the right content type", async () => {
     [`/assets/${jsFile}`]: "application/javascript; charset=utf-8",
     "/logo.png": "image/png",
     "/sprites/fighters/pedro.webp": "image/webp",
-    "/stages/praca_vermelha/background.jpg": "image/jpeg",
+    "/stages/praca_vermelha/background.webp": "image/webp",
     "/audio/announcer/round_um.mp3": "audio/mpeg",
   };
   for (const [url, type] of Object.entries(cases)) {

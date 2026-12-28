@@ -10,11 +10,11 @@ interface KeycapProps {
 function Keycap(props: KeycapProps) {
   return (
     <kbd
-      class="keycap inline-flex items-center justify-center font-mono font-bold leading-none whitespace-nowrap select-none"
+      class="keycap inline-flex items-center justify-center font-mono text-sm font-bold leading-none whitespace-nowrap select-none"
       classList={{
         "keycap-accent": Boolean(props.accent),
-        "text-[9px] px-1.5 py-0.5": Boolean(props.compact),
-        "text-[10px] px-1.5 py-1": !props.compact,
+        "px-1.5 py-0.5": Boolean(props.compact),
+        "px-2 py-1": !props.compact,
       }}
     >
       {props.label}
@@ -30,12 +30,12 @@ interface ControlHintPillProps {
 
 export function ControlHintPill(props: ControlHintPillProps) {
   return (
-    <span class="inline-flex items-center gap-1 whitespace-nowrap">
+    <span class="inline-flex items-center gap-1.5 whitespace-nowrap">
       <For each={props.item.keys}>
         {(keyLabel, idx) => (
           <>
             <Show when={idx() > 0}>
-              <span class="text-neutral-500 text-[10px]">/</span>
+              <small class="text-neutral-500">/</small>
             </Show>
             <Keycap label={keyLabel} accent={Boolean(props.highlight)} compact={props.compact} />
           </>
@@ -46,8 +46,8 @@ export function ControlHintPill(props: ControlHintPillProps) {
         classList={{
           "text-amber-300 font-bold": Boolean(props.highlight),
           "text-neutral-300": !props.highlight,
-          "text-[10px]": Boolean(props.compact),
-          "text-[11px]": !props.compact,
+          "text-sm": Boolean(props.compact),
+          "text-base": !props.compact,
         }}
       >
         {props.item.label}

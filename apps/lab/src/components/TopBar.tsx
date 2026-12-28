@@ -17,10 +17,10 @@ export function TopBar(props: TopBarProps) {
   return (
     <header class="bg-[#12151b] border-b border-white/10 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2">
-        <span class="px-1.5 py-0.5 rounded bg-amber-400 text-neutral-950 font-black text-[10px] tracking-wider">
+        <small class="px-2 py-0.5 rounded bg-amber-400 text-neutral-950 font-black tracking-wider leading-none">
           LAB
-        </span>
-        <span class="text-xs font-bold tracking-wide text-neutral-200">
+        </small>
+        <span class="text-base font-bold tracking-wide text-neutral-200">
           SPRITES &amp; TRANSIÇÕES
         </span>
       </div>
@@ -31,7 +31,7 @@ export function TopBar(props: TopBarProps) {
             type="button"
             title="Voltar 1 tick (,)"
             onClick={() => props.onStepTick(-1)}
-            class="px-2 py-1 rounded text-[11px] font-mono font-bold text-neutral-300 hover:bg-white/10 cursor-pointer"
+            class="px-2.5 py-1 rounded text-base font-mono font-bold text-neutral-300 hover:bg-white/10 cursor-pointer"
           >
             -1
           </button>
@@ -39,7 +39,7 @@ export function TopBar(props: TopBarProps) {
             type="button"
             title="Play / Pause (Espaço)"
             onClick={() => props.onTogglePlay()}
-            class="px-3 py-1 rounded text-[11px] font-black cursor-pointer"
+            class="px-3 py-1 rounded text-base font-black cursor-pointer"
             classList={{
               "bg-amber-400 text-neutral-950": props.playing,
               "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40": !props.playing,
@@ -51,7 +51,7 @@ export function TopBar(props: TopBarProps) {
             type="button"
             title="Avançar 1 tick (.)"
             onClick={() => props.onStepTick(1)}
-            class="px-2 py-1 rounded text-[11px] font-mono font-bold text-neutral-300 hover:bg-white/10 cursor-pointer"
+            class="px-2.5 py-1 rounded text-base font-mono font-bold text-neutral-300 hover:bg-white/10 cursor-pointer"
           >
             +1
           </button>
@@ -63,7 +63,7 @@ export function TopBar(props: TopBarProps) {
               <button
                 type="button"
                 onClick={() => props.onSelectSpeed(spd)}
-                class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold cursor-pointer"
+                class="px-2 py-0.5 rounded text-sm font-mono font-bold cursor-pointer"
                 classList={{
                   "bg-sky-400/25 text-sky-300 border border-sky-400/40": props.speed === spd,
                   "text-neutral-400 hover:text-white": props.speed !== spd,
@@ -75,10 +75,10 @@ export function TopBar(props: TopBarProps) {
           </For>
         </div>
 
-        <div class="px-2.5 py-1 rounded-lg bg-black/50 border border-white/10 font-mono text-[11px] text-neutral-300">
+        <small class="px-2.5 py-1 rounded-lg bg-black/50 border border-white/10 font-mono text-neutral-300">
           T:<span class="text-amber-300 font-bold">{String(props.tick).padStart(4, "0")}</span> • F:
           <span class="text-sky-300 font-bold">#{props.frameIdx}</span> ({props.col},{props.row})
-        </div>
+        </small>
       </div>
     </header>
   );

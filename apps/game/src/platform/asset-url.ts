@@ -9,3 +9,7 @@ export function optimizedSpriteUrl(assetPath: string): string {
   }
   return assetUrl(assetPath);
 }
+
+export function stageBackgroundUrl(stageFolder: string, version: number): string {
+  return assetUrl(`/stages/${stageFolder}/background.webp?v=${version}`);
+}

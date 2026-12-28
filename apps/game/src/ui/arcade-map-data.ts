@@ -1,5 +1,5 @@
 import type { ArcadeChapterId, OpponentId } from "../game/types";
-import { assetUrl } from "../platform/asset-url";
+import { STAGE_URLS } from "../platform/assets";
 
 export const ARCADE_WORLD_W = 2400;
 export const ARCADE_WORLD_H = 640;
@@ -35,7 +35,7 @@ export const MAP_TERRITORIES: readonly TerritoryLayout[] = [
     path: "M 54,164 C 110,112 315,112 372,164 C 402,240 398,448 360,510 C 296,558 118,554 62,504 C 24,432 22,238 54,164 Z",
     fill: "rgba(180, 114, 24, 0.34)",
     stroke: "rgba(245, 158, 11, 0.72)",
-    imageUrl: assetUrl("/stages/olavismo/background.jpg?v=2"),
+    imageUrl: STAGE_URLS.olavismo,
   },
   {
     id: "oportunismo_direita",
@@ -44,7 +44,7 @@ export const MAP_TERRITORIES: readonly TerritoryLayout[] = [
     path: "M 432,164 C 490,114 695,114 756,164 C 786,244 782,450 742,510 C 676,556 498,554 440,504 C 402,434 400,238 432,164 Z",
     fill: "rgba(29, 78, 216, 0.36)",
     stroke: "rgba(96, 165, 250, 0.8)",
-    imageUrl: assetUrl("/stages/olavismo/background.jpg?v=2"),
+    imageUrl: STAGE_URLS.olavismo,
   },
   {
     id: "bolsonarismo",
@@ -53,7 +53,7 @@ export const MAP_TERRITORIES: readonly TerritoryLayout[] = [
     path: "M 818,162 C 895,108 1170,108 1244,162 C 1278,242 1274,452 1232,512 C 1152,560 896,558 824,506 C 788,432 786,238 818,162 Z",
     fill: "rgba(202, 138, 4, 0.34)",
     stroke: "rgba(250, 204, 21, 0.75)",
-    imageUrl: assetUrl("/stages/vale_do_nilo/background.jpg?v=2"),
+    imageUrl: STAGE_URLS.nile,
   },
   {
     id: "esquerdismo",
@@ -62,7 +62,7 @@ export const MAP_TERRITORIES: readonly TerritoryLayout[] = [
     path: "M 1304,162 C 1384,108 1648,108 1724,162 C 1758,244 1754,452 1712,512 C 1630,560 1386,558 1312,506 C 1274,432 1272,238 1304,162 Z",
     fill: "rgba(220, 38, 38, 0.32)",
     stroke: "rgba(248, 113, 113, 0.72)",
-    imageUrl: assetUrl("/stages/esquerdismo/background.jpg?v=1"),
+    imageUrl: STAGE_URLS.esquerdismo,
   },
   {
     id: "covardismo",
@@ -71,7 +71,7 @@ export const MAP_TERRITORIES: readonly TerritoryLayout[] = [
     path: "M 1776,184 C 1812,134 1918,134 1954,184 C 1974,256 1972,442 1946,498 C 1906,544 1816,542 1782,494 C 1758,430 1756,248 1776,184 Z",
     fill: "rgba(82, 82, 91, 0.42)",
     stroke: "rgba(161, 161, 170, 0.72)",
-    imageUrl: assetUrl("/stages/covardismo/background.jpg?v=1"),
+    imageUrl: STAGE_URLS.covardismo,
   },
   {
     id: "oportunismo_esquerda",
@@ -80,7 +80,7 @@ export const MAP_TERRITORIES: readonly TerritoryLayout[] = [
     path: "M 2002,162 C 2076,108 2284,108 2354,162 C 2386,244 2382,452 2342,512 C 2266,560 2074,558 2008,506 C 1976,432 1974,238 2002,162 Z",
     fill: "rgba(153, 27, 27, 0.38)",
     stroke: "rgba(250, 204, 21, 0.78)",
-    imageUrl: assetUrl("/stages/praca_vermelha/background.jpg?v=7"),
+    imageUrl: STAGE_URLS.kremlin,
   },
 ];
 

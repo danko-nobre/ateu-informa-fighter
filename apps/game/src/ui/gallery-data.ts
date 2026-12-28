@@ -1,6 +1,7 @@
 import { PEDRO_EVIL_RANTS, PEDRO_EVIL_TAUNTS, PEDRO_RANTS } from "../game/roster";
 import type { StageId, VoiceId } from "../game/types";
 import { assetUrl, optimizedSpriteUrl } from "../platform/asset-url";
+import { STAGE_URLS } from "../platform/assets";
 import type { MusicTrack } from "../platform/audio/music";
 
 export type VoiceCategory = "pedro" | "pedro_evil" | "announcer";
@@ -166,7 +167,7 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
     title: "Pixelated Pursuit",
     subtitle: "Tema Principal • Arcade Edition",
     where: "Menus, Mapa da Campanha, Praça Vermelha e lutas padrão",
-    coverUrl: assetUrl("/stages/praca_vermelha/background.jpg?v=7"),
+    coverUrl: STAGE_URLS.kremlin,
     accent: "#facc15",
   },
   {
@@ -174,7 +175,7 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
     title: "Velho Fascista Morto",
     subtitle: "Tema do Capítulo 1a • Olavismo",
     where: "Batalha contra Velho Fascista Morto",
-    coverUrl: assetUrl("/stages/olavismo/background.jpg?v=2"),
+    coverUrl: STAGE_URLS.olavismo,
     accent: "#a8a29e",
   },
   {
@@ -182,7 +183,7 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
     title: "Calma é o Caralho",
     subtitle: "Tema do Capítulo 1b • Guitarra da Shopee",
     where: "Batalha contra Nando Moura & Nando Moura Teen",
-    coverUrl: assetUrl("/stages/olavismo/background.jpg?v=2"),
+    coverUrl: STAGE_URLS.olavismo,
     accent: "#f59e0b",
   },
   {
@@ -190,7 +191,7 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
     title: "Trilha do Vale do Nilo",
     subtitle: "Tema do Faraó & Beat 'em Up",
     where: "Batalha contra Pavanaton e modo Briga de Rua — Vale do Nilo",
-    coverUrl: assetUrl("/stages/vale_do_nilo/background.jpg?v=2"),
+    coverUrl: STAGE_URLS.nile,
     accent: "#eab308",
   },
   {
@@ -198,7 +199,7 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
     title: "NKVD Teen",
     subtitle: "Tema do Capítulo 4 • Esquerdismo",
     where: "Tijolo, Chimarrão, KrupskaiaBoladona e Stalin_Kawaii_2007",
-    coverUrl: assetUrl("/stages/esquerdismo/background.jpg?v=1"),
+    coverUrl: STAGE_URLS.esquerdismo,
     accent: "#ef4444",
   },
 ];
@@ -210,7 +211,7 @@ export const GALLERY_STAGES_ART: readonly GalleryArtEntry[] = [
     stageId: "olavismo",
     title: "Porão Olavista",
     subtitle: "Capítulo 1 & 2 — Olavismo e Oportunismo de Direita",
-    imageUrl: assetUrl("/stages/olavismo/background.jpg?v=2"),
+    imageUrl: STAGE_URLS.olavismo,
   },
   {
     id: "stage_nile",
@@ -218,7 +219,7 @@ export const GALLERY_STAGES_ART: readonly GalleryArtEntry[] = [
     stageId: "nile",
     title: "Vale do Nilo",
     subtitle: "Capítulo 3 & Briga de Rua — Domínio do Faraó do Capital",
-    imageUrl: assetUrl("/stages/vale_do_nilo/background.jpg?v=2"),
+    imageUrl: STAGE_URLS.nile,
   },
   {
     id: "stage_esquerdismo",
@@ -226,7 +227,7 @@ export const GALLERY_STAGES_ART: readonly GalleryArtEntry[] = [
     stageId: "esquerdismo",
     title: "Pátio do DCE",
     subtitle: "Capítulo 4 — Esquerdismo & NKVD Teen",
-    imageUrl: assetUrl("/stages/esquerdismo/background.jpg?v=1"),
+    imageUrl: STAGE_URLS.esquerdismo,
   },
   {
     id: "stage_covardismo",
@@ -234,7 +235,7 @@ export const GALLERY_STAGES_ART: readonly GalleryArtEntry[] = [
     stageId: "covardismo",
     title: "Estúdio 4h AM",
     subtitle: "Capítulo 5 — Covardismo & Live de 6 Horas",
-    imageUrl: assetUrl("/stages/covardismo/background.jpg?v=1"),
+    imageUrl: STAGE_URLS.covardismo,
   },
   {
     id: "stage_kremlin",
@@ -242,7 +243,7 @@ export const GALLERY_STAGES_ART: readonly GalleryArtEntry[] = [
     stageId: "kremlin",
     title: "Praça Vermelha",
     subtitle: "Capítulo 6 — Oportunismo de Esquerda & Chefe Final",
-    imageUrl: assetUrl("/stages/praca_vermelha/background.jpg?v=7"),
+    imageUrl: STAGE_URLS.kremlin,
   },
 ];
 

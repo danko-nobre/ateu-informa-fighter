@@ -480,21 +480,21 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                       when={parts().length > 1}
                       fallback={
                         <div
-                          class="text-[12px] font-black tracking-[0.14em] uppercase"
+                          class="text-base font-black tracking-[0.14em] uppercase"
                           style={{ color: territory.active ? "#fde68a" : "#e2e8f0" }}
                         >
                           {territory.label}
                         </div>
                       }
                     >
-                      <div
-                        class="text-[9px] font-black tracking-[0.2em] uppercase opacity-75"
+                      <small
+                        class="block font-black tracking-[0.18em] uppercase opacity-75"
                         style={{ color: territory.active ? "#fde68a" : "#cbd5e1" }}
                       >
                         {parts()[0]}
-                      </div>
+                      </small>
                       <div
-                        class="text-[12px] font-black tracking-[0.12em] uppercase"
+                        class="text-base font-black tracking-[0.12em] uppercase"
                         style={{ color: territory.active ? "#fde68a" : "#e2e8f0" }}
                       >
                         {parts().slice(1).join(" • ")}
@@ -577,17 +577,15 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                           </Show>
                           <Show when={isCleared()}>
                             <div class="absolute inset-0 bg-emerald-950/65 flex items-center justify-center">
-                              <span class="text-xs font-black text-emerald-300 tracking-wider">
-                                KO
-                              </span>
+                              <small class="font-black text-emerald-300 tracking-wider">KO</small>
                             </div>
                           </Show>
                         </div>
                       </div>
                     </div>
 
-                    <div
-                      class="mt-1 px-2 py-0.5 rounded bg-black/90 border text-[11px] font-black uppercase tracking-wider whitespace-nowrap shadow-md"
+                    <small
+                      class="block mt-1 px-2 py-0.5 rounded bg-black/90 border font-black uppercase tracking-wider whitespace-nowrap shadow-md"
                       classList={{
                         "border-amber-400 text-amber-300": isCurrent(),
                         "border-emerald-500/50 text-emerald-300": isCleared(),
@@ -599,7 +597,7 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                       }}
                     >
                       {node.code} • {node.shortName}
-                    </div>
+                    </small>
                   </button>
                 );
               }}
@@ -623,24 +621,24 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
           </div>
         </div>
 
-        <div class="absolute top-2.5 left-2.5 z-10 pointer-events-none flex flex-col gap-0.5 max-w-xs sm:max-w-sm bg-[#070a10]/80 border border-slate-700/70 px-2.5 py-1.5 backdrop-blur-xs">
-          <div class="inline-flex items-center gap-2">
-            <span
-              class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-[0.2em] text-white shadow"
+        <div class="absolute top-2.5 left-2.5 z-10 pointer-events-none flex flex-col gap-0.5 max-w-xs sm:max-w-md bg-[#070a10]/85 border border-slate-700/70 px-3 py-2 backdrop-blur-xs">
+          <div class="inline-flex items-center gap-2 flex-wrap">
+            <small
+              class="px-2 py-0.5 rounded font-black uppercase tracking-[0.18em] text-white shadow leading-none"
               style={{ background: props.badgeColor }}
             >
               {props.badgeText}
-            </span>
+            </small>
             <Show when={props.progressText}>
               {(pt) => (
-                <span class="text-[10px] font-mono font-bold text-amber-300/90 uppercase tracking-widest">
+                <small class="font-mono font-bold text-amber-300/90 uppercase tracking-widest">
                   {pt()}
-                </span>
+                </small>
               )}
             </Show>
           </div>
-          <h2 class="text-sm sm:text-lg font-black tracking-tight text-white">{props.title}</h2>
-          <div class="text-[10px] text-slate-300/90 leading-snug">{props.subtitle}</div>
+          <h2 class="text-base sm:text-lg font-black tracking-tight text-white">{props.title}</h2>
+          <small class="text-slate-300/90 leading-snug">{props.subtitle}</small>
         </div>
 
         <Show when={props.topRightSlot}>
@@ -655,7 +653,7 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
             aria-label="Diminuir zoom (-)"
             title="Diminuir zoom (-)"
             onClick={() => applyZoomAt(zoom() - 0.35)}
-            class="w-6 h-6 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-xs font-mono font-black text-amber-300 cursor-pointer"
+            class="w-7 h-7 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-base font-mono font-black text-amber-300 cursor-pointer"
           >
             −
           </button>
@@ -664,7 +662,7 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
             aria-label="Aumentar zoom (+)"
             title="Aumentar zoom (+)"
             onClick={() => applyZoomAt(zoom() + 0.35)}
-            class="w-6 h-6 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-xs font-mono font-black text-amber-300 cursor-pointer"
+            class="w-7 h-7 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-base font-mono font-black text-amber-300 cursor-pointer"
           >
             +
           </button>
@@ -673,11 +671,11 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
             aria-label="Centralizar no selecionado (Z)"
             title="Centralizar no selecionado (Z)"
             onClick={() => recenterOnFocused()}
-            class="h-6 px-1.5 inline-flex items-center justify-center gap-1 bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
+            class="h-7 px-2 inline-flex items-center justify-center gap-1 bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
           >
             <svg
               viewBox="0 0 16 16"
-              class="w-3.5 h-3.5"
+              class="w-4 h-4"
               fill="none"
               stroke="currentColor"
               stroke-width="1.6"
@@ -689,7 +687,7 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
               <line x1="1.2" y1="8" x2="3.5" y2="8" />
               <line x1="12.5" y1="8" x2="14.8" y2="8" />
             </svg>
-            <span class="font-mono text-[8.5px] font-black opacity-85">Z</span>
+            <small class="font-mono font-black opacity-85 leading-none">Z</small>
           </button>
         </div>
 
@@ -697,7 +695,7 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
           <div class="absolute bottom-2.5 left-2.5 right-2.5 z-10 flex items-end justify-between gap-2.5 pointer-events-none">
             <Show when={inspectedNode()}>
               {(node) => (
-                <div class="arcade-panel arcade-panel-accent pointer-events-auto flex items-center gap-2.5 p-2 sm:p-2.5 max-w-md mb-8">
+                <div class="arcade-panel arcade-panel-accent pointer-events-auto flex items-center gap-2.5 p-2.5 max-w-md mb-10">
                   <div class="w-12 h-12 sm:w-14 sm:h-14 bg-black/80 border border-slate-600 overflow-hidden shrink-0 flex items-center justify-center">
                     <Show
                       when={node().spriteKey}
@@ -710,19 +708,17 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                   </div>
                   <div class="min-w-0">
                     <div class="flex items-center gap-1.5 flex-wrap">
-                      <span class="font-display text-[11px] font-black uppercase text-amber-400">
+                      <small class="font-display font-black uppercase text-amber-400">
                         {node().code}
-                      </span>
-                      <span class="text-[10px] font-mono text-slate-400 truncate">
-                        {node().metaLine}
-                      </span>
+                      </small>
+                      <small class="font-mono text-slate-400 truncate">{node().metaLine}</small>
                     </div>
-                    <div class="font-display text-sm sm:text-base font-black uppercase text-white truncate">
+                    <div class="font-display text-base font-black uppercase text-white truncate">
                       {node().fullName}
                     </div>
-                    <p class="hidden sm:line-clamp-2 text-[11px] text-slate-300 leading-snug mt-0.5">
+                    <small class="hidden sm:line-clamp-2 text-slate-300 leading-snug mt-0.5">
                       {node().briefing}
-                    </p>
+                    </small>
                   </div>
                 </div>
               )}
@@ -733,14 +729,14 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                 <div
                   role="img"
                   aria-label={props.playerKey === "pedro_evil" ? "Pedro Evil Dourado" : "Pedro Ivo"}
-                  class="w-8 h-8 border-2 border-amber-400"
+                  class="w-9 h-9 border-2 border-amber-400"
                   style={getPortraitBgStyle(props.playerKey ?? "pedro")}
                 />
                 <div class="text-left">
-                  <div class="font-display text-xs font-black uppercase text-white leading-tight">
+                  <div class="font-display text-base font-black uppercase text-white leading-tight">
                     {props.playerKey === "pedro_evil" ? "PEDRO EVIL" : "PEDRO IVO"}
                   </div>
-                  <div class="text-[10px] font-mono text-amber-300">{props.statusLabel}</div>
+                  <small class="block font-mono text-amber-300">{props.statusLabel}</small>
                 </div>
               </div>
 
@@ -752,11 +748,11 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                       type="button"
                       onMouseEnter={() => props.onFocusAction(idx())}
                       onClick={() => act.onTrigger()}
-                      class="arcade-btn-frame text-xs sm:text-sm"
+                      class="arcade-btn-frame text-base"
                       classList={{
                         "arcade-btn-primary px-4 sm:px-5 py-2": act.variant === "primary",
                         "arcade-btn-secondary px-3.5 py-2": act.variant === "secondary",
-                        "px-3.5 py-2 text-xs": act.variant === "ghost",
+                        "px-3.5 py-2": act.variant === "ghost",
                         "is-focused": props.focusedActionIndex === idx(),
                       }}
                     >
@@ -766,16 +762,14 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
                   )}
                 </For>
               </div>
-              <div class="hidden sm:block text-[10px] font-mono text-slate-400">
-                {props.navLegend}
-              </div>
+              <small class="hidden sm:block font-mono text-slate-400">{props.navLegend}</small>
             </div>
           </div>
         </Show>
       </div>
 
       <Show when={props.sidePanel}>
-        <div class="w-full md:w-[34%] lg:w-[33%] shrink-0 h-[44%] md:h-full p-2 sm:p-2.5 bg-[#070a10] border-t md:border-t-0 md:border-l border-slate-800/90 flex flex-col min-h-0">
+        <div class="w-full md:w-[38%] lg:w-[36%] shrink-0 h-[46%] md:h-full p-2 sm:p-2.5 bg-[#070a10] border-t md:border-t-0 md:border-l border-slate-800/90 flex flex-col min-h-0">
           {props.sidePanel}
         </div>
       </Show>

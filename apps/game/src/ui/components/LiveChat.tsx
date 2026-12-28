@@ -44,7 +44,7 @@ export function LiveChat(props: LiveChatProps) {
             <div class="flex items-center justify-between px-3 py-2 border-b border-amber-400/40 bg-[#14110a] shrink-0">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 bg-amber-400" />
-                <span class="font-display text-xs font-black uppercase tracking-wider text-amber-300">
+                <span class="font-display text-base font-black uppercase tracking-wider text-amber-300">
                   DEBUG MENU
                 </span>
               </div>
@@ -52,7 +52,7 @@ export function LiveChat(props: LiveChatProps) {
                 id="closeDebugMenuBtn"
                 type="button"
                 onClick={() => props.controller.closeDebugMenu()}
-                class="px-2 py-0.5 bg-[#1f2433] hover:bg-amber-400 hover:text-black border border-slate-600 text-[10px] font-mono font-black uppercase text-slate-200 cursor-pointer"
+                class="px-2.5 py-1 bg-[#1f2433] hover:bg-amber-400 hover:text-black border border-slate-600 text-sm font-mono font-black uppercase text-slate-200 cursor-pointer"
               >
                 ✕ CHAT
               </button>
@@ -60,24 +60,24 @@ export function LiveChat(props: LiveChatProps) {
 
             <div
               id="debugMenuPanel"
-              class="subtle-scroll flex-1 overflow-y-auto p-2.5 space-y-2.5 text-xs"
+              class="subtle-scroll flex-1 overflow-y-auto p-2.5 space-y-2.5 text-base"
             >
-              <div class="bg-[#090b10] border border-amber-400/50 p-2 space-y-2">
-                <div class="flex items-center gap-2">
+              <div class="bg-[#090b10] border border-amber-400/50 p-2.5 space-y-2">
+                <div class="flex items-center gap-2.5">
                   <div
                     role="img"
                     aria-label="Pedro Evil Dourado"
-                    class="w-9 h-9 border border-amber-400 shrink-0"
+                    class="w-10 h-10 border border-amber-400 shrink-0"
                     classList={{ grayscale: !ui().evilPedroUnlocked }}
                     style={getPortraitBgStyle("pedro_evil")}
                   />
                   <div class="min-w-0 flex-1">
-                    <div class="font-display text-[11px] font-black uppercase text-amber-300 leading-tight">
+                    <div class="font-display text-base font-black uppercase text-amber-300 leading-tight">
                       PETER EVIL DOURADO
                     </div>
-                    <div class="text-[10px] font-mono text-slate-400">
+                    <small class="block font-mono text-slate-400">
                       {ui().evilPedroUnlocked ? "Status: LIBERADO" : "Status: BLOQUEADO"}
-                    </div>
+                    </small>
                   </div>
                 </div>
 
@@ -88,7 +88,7 @@ export function LiveChat(props: LiveChatProps) {
                     onClick={() =>
                       props.controller.debugSetEvilPedroUnlocked(!ui().evilPedroUnlocked)
                     }
-                    class="arcade-btn-frame flex-1 py-1.5 px-2 text-[10.5px] justify-center"
+                    class="arcade-btn-frame flex-1 py-1.5 px-2.5 text-sm justify-center"
                     classList={{
                       "arcade-btn-primary": !ui().evilPedroUnlocked,
                     }}
@@ -101,29 +101,29 @@ export function LiveChat(props: LiveChatProps) {
                   <button
                     type="button"
                     onClick={() => props.controller.setSelectedPlayer("pedro_evil")}
-                    class="arcade-btn-frame arcade-btn-primary w-full py-1 px-2 text-[10px] justify-center"
+                    class="arcade-btn-frame arcade-btn-primary w-full py-1.5 px-2.5 text-sm justify-center"
                   >
                     SELECIONAR PETER EVIL
                   </button>
                 </Show>
               </div>
 
-              <div class="bg-[#090b10] border border-slate-700/80 p-2 space-y-1.5">
-                <div class="font-display text-[10px] font-black uppercase tracking-wider text-cyan-300">
+              <div class="bg-[#090b10] border border-slate-700/80 p-2.5 space-y-2">
+                <small class="block font-display font-black uppercase tracking-wider text-cyan-300">
                   COMBATE / PLAYTEST
-                </div>
+                </small>
                 <div class="grid grid-cols-2 gap-1.5">
                   <button
                     type="button"
                     onClick={() => props.controller.debugFillMeter()}
-                    class="arcade-btn-frame py-1.5 px-2 text-[10px] justify-center"
+                    class="arcade-btn-frame py-1.5 px-2 text-sm justify-center"
                   >
                     ⚡ ULT 100%
                   </button>
                   <button
                     type="button"
                     onClick={() => props.controller.debugHealPlayer()}
-                    class="arcade-btn-frame py-1.5 px-2 text-[10px] justify-center"
+                    class="arcade-btn-frame py-1.5 px-2 text-sm justify-center"
                   >
                     ❤️ CURAR HP
                   </button>
@@ -132,22 +132,22 @@ export function LiveChat(props: LiveChatProps) {
                   type="button"
                   disabled={!inFightOrBrawler()}
                   onClick={() => props.controller.debugInstantKoOpponent()}
-                  class="arcade-btn-frame w-full py-1.5 px-2 text-[10px] justify-center disabled:opacity-40"
+                  class="arcade-btn-frame w-full py-1.5 px-2 text-sm justify-center disabled:opacity-40"
                 >
                   💀 K.O. INSTANTÂNEO NO INIMIGO
                 </button>
               </div>
 
-              <div class="bg-[#090b10] border border-slate-700/80 p-2 space-y-1.5">
-                <div class="font-display text-[10px] font-black uppercase tracking-wider text-slate-300">
+              <div class="bg-[#090b10] border border-slate-700/80 p-2.5 space-y-2">
+                <small class="block font-display font-black uppercase tracking-wider text-slate-300">
                   PULAR FASE DO ARCADE
-                </div>
+                </small>
                 <div class="flex gap-1.5">
                   <select
                     aria-label="Selecionar fase do Arcade"
                     value={jumpIdx()}
                     onChange={(e) => setJumpIdx(Number(e.currentTarget.value))}
-                    class="flex-1 min-w-0 bg-[#121722] border border-slate-600 px-2 py-1 text-[10.5px] font-mono text-white"
+                    class="flex-1 min-w-0 bg-[#121722] border border-slate-600 px-2 py-1 text-base font-mono text-white"
                   >
                     <For each={OPPONENTS}>
                       {(opp, idx) => (
@@ -160,7 +160,7 @@ export function LiveChat(props: LiveChatProps) {
                   <button
                     type="button"
                     onClick={() => props.controller.debugJumpToArcadeStage(jumpIdx())}
-                    class="px-2.5 py-1 bg-amber-400 hover:bg-amber-300 text-black font-display text-[10.5px] font-black uppercase cursor-pointer"
+                    class="px-3 py-1 bg-amber-400 hover:bg-amber-300 text-black font-display text-base font-black uppercase cursor-pointer"
                   >
                     IR
                   </button>
@@ -168,7 +168,7 @@ export function LiveChat(props: LiveChatProps) {
                 <button
                   type="button"
                   onClick={() => props.controller.resetArcadeSave()}
-                  class="arcade-btn-frame w-full py-1 px-2 text-[10px] justify-center text-red-300"
+                  class="arcade-btn-frame w-full py-1.5 px-2 text-sm justify-center text-red-300"
                 >
                   ↺ REINICIAR SAVE ARCADE
                 </button>
@@ -180,19 +180,19 @@ export function LiveChat(props: LiveChatProps) {
         <div class="flex items-center justify-between px-3 py-2 border-b border-[var(--border)] bg-[#0b0e16] shrink-0">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 bg-red-500 live-dot" />
-            <span class="font-display text-xs font-black uppercase tracking-wider">
+            <span class="font-display text-base font-black uppercase tracking-wider">
               CHAT AO VIVO
             </span>
           </div>
-          <span id="viewerCount" class="text-[11px] font-mono text-[var(--muted-foreground)]">
+          <small id="viewerCount" class="font-mono text-[var(--muted-foreground)]">
             {ui().viewerCount.toLocaleString("pt-BR")}
-          </span>
+          </small>
         </div>
 
         <div
           ref={listRef}
           id="liveChat"
-          class="subtle-scroll flex-1 overflow-y-auto px-3 py-2 space-y-1.5 text-xs"
+          class="subtle-scroll flex-1 overflow-y-auto px-3 py-2 space-y-2 text-base"
         >
           <For each={ui().chatMessages}>
             {(msg) => (
@@ -218,11 +218,11 @@ export function LiveChat(props: LiveChatProps) {
             value={draft()}
             onInput={(e) => setDraft(e.currentTarget.value)}
             placeholder="Comentar na live..."
-            class="flex-1 min-w-0 bg-[var(--background)] border border-[var(--border)] px-2.5 py-1 text-xs text-[var(--foreground)] focus:outline-none focus:border-amber-400"
+            class="flex-1 min-w-0 bg-[var(--background)] border border-[var(--border)] px-2.5 py-1.5 text-base text-[var(--foreground)] focus:outline-none focus:border-amber-400"
           />
           <button
             type="submit"
-            class="px-3 py-1 bg-red-600 hover:bg-red-500 text-white text-xs font-black cursor-pointer"
+            class="px-3.5 py-1.5 bg-red-600 hover:bg-red-500 text-white text-base font-black cursor-pointer"
           >
             ➤
           </button>

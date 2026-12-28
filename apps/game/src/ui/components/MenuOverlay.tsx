@@ -4,7 +4,7 @@ import { getEffectiveInputMode } from "../../app/store";
 import { APP_VERSION, DIFFICULTY_OPTIONS } from "../../game/constants";
 import { getChapterForOpponent, getOpponentByIndex, OPPONENTS } from "../../game/roster";
 import { assetUrl } from "../../platform/asset-url";
-import { getPortraitBgStyle } from "../../platform/assets";
+import { getPortraitBgStyle, STAGE_URLS } from "../../platform/assets";
 import { getControlHints } from "../controls-data";
 import { GalleryPanel } from "./GalleryPanel";
 import { ControlHintPill } from "./Keycap";
@@ -15,9 +15,9 @@ interface MenuOverlayProps {
   controller: GameController;
 }
 
-const ARCADE_BG_URL = assetUrl("/stages/praca_vermelha/background.jpg?v=7");
-const QUICK_BG_URL = assetUrl("/stages/olavismo/background.jpg?v=2");
-const BRAWLER_BG_URL = assetUrl("/stages/vale_do_nilo/background.jpg?v=2");
+const ARCADE_BG_URL = STAGE_URLS.kremlin;
+const QUICK_BG_URL = STAGE_URLS.olavismo;
+const BRAWLER_BG_URL = STAGE_URLS.nile;
 const LOGO_URL = assetUrl("/logo.png?v=7");
 
 export function MenuOverlay(props: MenuOverlayProps) {
@@ -62,7 +62,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
       }}
       classList={{ hidden: ui().phase !== "menu" }}
     >
-      <div class="w-full flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-slate-400 select-none shrink-0">
+      <small class="w-full flex items-center justify-between font-mono uppercase tracking-widest text-slate-400 select-none shrink-0">
         <span class="inline-flex items-center gap-1.5">
           <span class="w-2 h-2 bg-red-500 live-dot" />
           ARCADE EDITION
@@ -114,26 +114,26 @@ export function MenuOverlay(props: MenuOverlayProps) {
             </Show>
           </button>
         </span>
-      </div>
+      </small>
 
       <div class="w-full flex-1 flex flex-col items-center justify-center min-h-0 py-1 sm:py-2">
         <Switch>
           <Match when={ui().menuScreen === "root"}>
-            <div class="menu-screen-enter w-full max-w-sm flex flex-col items-center justify-center gap-3 sm:gap-5">
+            <div class="menu-screen-enter w-full max-w-sm flex flex-col items-center justify-center gap-1.5 sm:gap-5">
               <img
                 src={LOGO_URL}
                 id="menuLogo"
                 alt="Ateu Informa Fighter II"
-                class="logo-hero h-20 sm:h-32 md:h-36 w-auto object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.95)] select-none"
+                class="logo-hero h-12 sm:h-32 md:h-36 w-auto object-contain drop-shadow-[0_10px_24px_rgba(0,0,0,0.95)] select-none"
               />
 
-              <div class="w-full max-w-[260px] sm:max-w-[280px] flex flex-col gap-1.5 sm:gap-2">
+              <div class="w-full max-w-[240px] sm:max-w-[300px] flex flex-col gap-1 sm:gap-2">
                 <button
                   id="menuPlayBtn"
                   type="button"
                   onMouseEnter={() => props.controller.setMenuFocusIndex(0)}
                   onClick={() => props.controller.setMenuScreen("play")}
-                  class="arcade-btn-frame w-full py-2 sm:py-2.5 px-5 justify-center text-xs sm:text-base"
+                  class="arcade-btn-frame w-full py-1 sm:py-2.5 px-4 sm:px-5 justify-center text-base sm:text-lg"
                   classList={{ "is-focused": ui().menuFocusIndex === 0 }}
                 >
                   <span>{ui().menuFocusIndex === 0 ? "▶ " : ""}JOGAR</span>
@@ -144,7 +144,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                   type="button"
                   onMouseEnter={() => props.controller.setMenuFocusIndex(1)}
                   onClick={() => props.controller.setMenuScreen("gallery")}
-                  class="arcade-btn-frame w-full py-2 sm:py-2.5 px-5 justify-center text-xs sm:text-base"
+                  class="arcade-btn-frame w-full py-1 sm:py-2.5 px-4 sm:px-5 justify-center text-base sm:text-lg"
                   classList={{ "is-focused": ui().menuFocusIndex === 1 }}
                 >
                   <span>{ui().menuFocusIndex === 1 ? "▶ " : ""}ACERVO</span>
@@ -155,7 +155,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                   type="button"
                   onMouseEnter={() => props.controller.setMenuFocusIndex(2)}
                   onClick={() => props.controller.setMenuScreen("settings")}
-                  class="arcade-btn-frame w-full py-2 sm:py-2.5 px-5 justify-center text-xs sm:text-base"
+                  class="arcade-btn-frame w-full py-1 sm:py-2.5 px-4 sm:px-5 justify-center text-base sm:text-lg"
                   classList={{ "is-focused": ui().menuFocusIndex === 2 }}
                 >
                   <span>{ui().menuFocusIndex === 2 ? "▶ " : ""}CONFIGURAR</span>
@@ -168,23 +168,23 @@ export function MenuOverlay(props: MenuOverlayProps) {
             <div class="menu-screen-enter w-full max-w-5xl flex flex-col gap-2 sm:gap-3 px-1">
               <div class="flex items-center justify-between gap-2">
                 <div>
-                  <div class="font-display text-[10px] font-black uppercase tracking-[0.22em] text-amber-400">
+                  <div class="font-display text-base font-black uppercase tracking-[0.18em] text-amber-400">
                     SELECIONE O MODO DE JOGO
                   </div>
-                  <div class="hidden sm:block text-[11px] text-slate-400">
+                  <small class="hidden sm:block text-slate-400">
                     Use ← → para alternar ou clique no modo desejado
-                  </div>
+                  </small>
                 </div>
                 <button
                   type="button"
                   onClick={() => props.controller.backMenu()}
-                  class="arcade-btn-frame px-3 py-1 text-[11px] gap-1.5"
+                  class="arcade-btn-frame px-3 py-1 text-base gap-1.5"
                 >
                   <span>VOLTAR</span>
                   <Show when={effectiveMode() !== "mobile"}>
-                    <span class="px-1 bg-black/50 border border-slate-600 font-mono text-[9px] text-amber-300">
+                    <small class="px-1.5 bg-black/50 border border-slate-600 font-mono text-amber-300 leading-tight">
                       {backKey()}
-                    </span>
+                    </small>
                   </Show>
                 </button>
               </div>
@@ -194,16 +194,16 @@ export function MenuOverlay(props: MenuOverlayProps) {
                   type="button"
                   aria-label="Modo anterior"
                   onClick={() => stepCarousel(-1)}
-                  class="hidden sm:inline-flex w-7 h-16 shrink-0 items-center justify-center bg-[#121722]/90 hover:bg-amber-400 hover:text-black border border-slate-600 text-lg font-black text-amber-300 cursor-pointer transition-colors"
+                  class="hidden sm:inline-flex w-8 h-16 shrink-0 items-center justify-center bg-[#121722]/90 hover:bg-amber-400 hover:text-black border border-slate-600 text-xl font-black text-amber-300 cursor-pointer transition-colors"
                 >
                   ‹
                 </button>
 
-                <div class="flex-1 grid grid-cols-3 gap-2 sm:gap-2.5">
+                <div class="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5">
                   <div
                     onMouseEnter={() => props.controller.setMenuFocusIndex(0)}
                     onClick={() => props.controller.triggerArcadeMode()}
-                    class="mode-carousel-card border-2 bg-[#0b0f18] flex flex-col justify-between p-2 sm:p-3.5 min-h-[185px] sm:min-h-[268px] cursor-pointer"
+                    class="mode-carousel-card border-2 bg-[#0b0f18] flex flex-col justify-between p-2.5 sm:p-3.5 min-h-[168px] sm:min-h-[278px] cursor-pointer"
                     classList={{
                       "is-active border-amber-400 shadow-[0_0_24px_rgba(250,204,21,0.22)] scale-[1.01]":
                         ui().menuFocusIndex === 0,
@@ -223,39 +223,39 @@ export function MenuOverlay(props: MenuOverlayProps) {
                     />
 
                     <div class="relative z-10 flex items-center justify-between gap-1 flex-wrap">
-                      <span class="px-1.5 py-0.5 bg-red-600 text-white font-display text-[9px] font-black uppercase tracking-wider">
+                      <small class="px-1.5 py-0.5 bg-red-600 text-white font-display font-black uppercase tracking-wider leading-none">
                         CAMPANHA • 6 CAP.
-                      </span>
+                      </small>
                       <Show when={hasArcadeSave()}>
-                        <span class="px-1.5 py-0.5 bg-amber-400 text-black font-mono text-[8.5px] font-black uppercase">
+                        <small class="px-1.5 py-0.5 bg-amber-400 text-black font-mono font-black uppercase leading-none">
                           {ui().arcadeSavedOppIndex}/{OPPONENTS.length} • {savedDiffLabel()}
-                        </span>
+                        </small>
                       </Show>
                     </div>
 
-                    <div class="relative z-10 flex items-center justify-center gap-1.5 sm:gap-2.5 my-1">
+                    <div class="relative z-10 flex items-center justify-center gap-2 my-1">
                       <div
-                        class="w-9 h-9 sm:w-12 sm:h-12 border-2 border-cyan-400 shadow-lg"
+                        class="w-10 h-10 sm:w-12 sm:h-12 border-2 border-cyan-400 shadow-lg"
                         style={getPortraitBgStyle(ui().selectedPlayer)}
                       />
-                      <span class="font-display text-sm sm:text-xl font-black italic text-amber-400">
+                      <span class="font-display text-base sm:text-xl font-black italic text-amber-400">
                         VS
                       </span>
                       <div
-                        class="w-9 h-9 sm:w-12 sm:h-12 border-2 border-red-500 shadow-lg"
+                        class="w-10 h-10 sm:w-12 sm:h-12 border-2 border-red-500 shadow-lg"
                         style={getPortraitBgStyle(hasArcadeSave() ? savedOpp().id : "grande_lider")}
                       />
                     </div>
 
                     <div class="relative z-10 space-y-1.5">
                       <div>
-                        <h3 class="font-display text-xs sm:text-lg font-black italic uppercase tracking-wide text-white leading-tight">
+                        <h3 class="font-display text-base sm:text-lg font-black italic uppercase tracking-wide text-white leading-tight">
                           MODO ARCADE
                         </h3>
-                        <p class="hidden sm:block text-[10.5px] text-slate-300 leading-snug mt-0.5">
+                        <small class="hidden md:block text-slate-300 leading-snug mt-0.5">
                           15 lutas pelo mapa com dificuldade fixa. Zere no Hardcore para liberar
                           Pedro Evil.
-                        </p>
+                        </small>
                       </div>
                       <button
                         id="startArcadeBtn"
@@ -264,7 +264,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                           e.stopPropagation();
                           props.controller.triggerArcadeMode();
                         }}
-                        class="arcade-btn-frame w-full py-1.5 px-2.5 text-[10.5px] sm:text-xs justify-between"
+                        class="arcade-btn-frame w-full py-1.5 px-2.5 text-base justify-between"
                         classList={{ "is-focused": ui().menuFocusIndex === 0 }}
                       >
                         <span class="truncate">
@@ -272,9 +272,9 @@ export function MenuOverlay(props: MenuOverlayProps) {
                           {hasArcadeSave() ? "CONTINUAR / NOVO" : "INICIAR"}
                         </span>
                         <Show when={effectiveMode() !== "mobile" && ui().menuFocusIndex === 0}>
-                          <span class="px-1 bg-black/30 border border-black/40 font-mono text-[8px]">
+                          <small class="px-1.5 bg-black/30 border border-black/40 font-mono leading-tight">
                             {confirmKey()}
-                          </span>
+                          </small>
                         </Show>
                       </button>
                     </div>
@@ -283,7 +283,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                   <div
                     onMouseEnter={() => props.controller.setMenuFocusIndex(1)}
                     onClick={() => props.controller.setMenuScreen("quick")}
-                    class="mode-carousel-card border-2 bg-[#0b0f18] flex flex-col justify-between p-2 sm:p-3.5 min-h-[185px] sm:min-h-[268px] cursor-pointer"
+                    class="mode-carousel-card border-2 bg-[#0b0f18] flex flex-col justify-between p-2.5 sm:p-3.5 min-h-[168px] sm:min-h-[278px] cursor-pointer"
                     classList={{
                       "is-active border-amber-400 shadow-[0_0_24px_rgba(250,204,21,0.22)] scale-[1.01]":
                         ui().menuFocusIndex === 1,
@@ -303,34 +303,34 @@ export function MenuOverlay(props: MenuOverlayProps) {
                     />
 
                     <div class="relative z-10 flex items-center justify-between gap-1 flex-wrap">
-                      <span class="px-1.5 py-0.5 bg-cyan-600 text-white font-display text-[9px] font-black uppercase tracking-wider">
+                      <small class="px-1.5 py-0.5 bg-cyan-600 text-white font-display font-black uppercase tracking-wider leading-none">
                         1v1 LIVRE • 15 LUTADORES
-                      </span>
+                      </small>
                     </div>
 
-                    <div class="relative z-10 flex items-center justify-center gap-1.5 sm:gap-2.5 my-1">
+                    <div class="relative z-10 flex items-center justify-center gap-2 my-1">
                       <div
-                        class="w-9 h-9 sm:w-12 sm:h-12 border-2 border-cyan-400 shadow-lg"
+                        class="w-10 h-10 sm:w-12 sm:h-12 border-2 border-cyan-400 shadow-lg"
                         style={getPortraitBgStyle(ui().selectedPlayer)}
                       />
-                      <span class="font-display text-sm sm:text-xl font-black italic text-amber-400">
+                      <span class="font-display text-base sm:text-xl font-black italic text-amber-400">
                         VS
                       </span>
                       <div
-                        class="w-9 h-9 sm:w-12 sm:h-12 border-2 border-cyan-400 shadow-lg"
+                        class="w-10 h-10 sm:w-12 sm:h-12 border-2 border-cyan-400 shadow-lg"
                         style={getPortraitBgStyle("brasao_armas")}
                       />
                     </div>
 
                     <div class="relative z-10 space-y-1.5">
                       <div>
-                        <h3 class="font-display text-xs sm:text-lg font-black italic uppercase tracking-wide text-white leading-tight">
+                        <h3 class="font-display text-base sm:text-lg font-black italic uppercase tracking-wide text-white leading-tight">
                           X1 FRANCO (LUTA RÁPIDA)
                         </h3>
-                        <p class="hidden sm:block text-[10.5px] text-slate-300 leading-snug mt-0.5">
+                        <small class="hidden md:block text-slate-300 leading-snug mt-0.5">
                           Escolha qualquer oponente e troque a dificuldade livremente a qualquer
                           momento.
-                        </p>
+                        </small>
                       </div>
                       <button
                         id="startQuickModeBtn"
@@ -339,16 +339,16 @@ export function MenuOverlay(props: MenuOverlayProps) {
                           e.stopPropagation();
                           props.controller.setMenuScreen("quick");
                         }}
-                        class="arcade-btn-frame w-full py-1.5 px-2.5 text-[10.5px] sm:text-xs justify-between"
+                        class="arcade-btn-frame w-full py-1.5 px-2.5 text-base justify-between"
                         classList={{ "is-focused": ui().menuFocusIndex === 1 }}
                       >
                         <span class="truncate">
-                          {ui().menuFocusIndex === 1 ? "▶ " : ""}ESCOLHER RIVAL
+                          {ui().menuFocusIndex === 1 ? "▶ " : ""}ESCOLHER
                         </span>
                         <Show when={effectiveMode() !== "mobile" && ui().menuFocusIndex === 1}>
-                          <span class="px-1 bg-black/30 border border-black/40 font-mono text-[8px]">
+                          <small class="px-1.5 bg-black/30 border border-black/40 font-mono leading-tight">
                             {confirmKey()}
-                          </span>
+                          </small>
                         </Show>
                       </button>
                     </div>
@@ -357,7 +357,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                   <div
                     onMouseEnter={() => props.controller.setMenuFocusIndex(2)}
                     onClick={() => props.controller.openBrawlerMode()}
-                    class="mode-carousel-card border-2 bg-[#0b0f18] flex flex-col justify-between p-2 sm:p-3.5 min-h-[185px] sm:min-h-[268px] cursor-pointer"
+                    class="mode-carousel-card border-2 bg-[#0b0f18] flex flex-col justify-between p-2.5 sm:p-3.5 min-h-[168px] sm:min-h-[278px] cursor-pointer"
                     classList={{
                       "is-active border-amber-400 shadow-[0_0_24px_rgba(250,204,21,0.22)] scale-[1.01]":
                         ui().menuFocusIndex === 2,
@@ -377,38 +377,38 @@ export function MenuOverlay(props: MenuOverlayProps) {
                     />
 
                     <div class="relative z-10 flex items-center justify-between gap-1 flex-wrap">
-                      <span class="px-1.5 py-0.5 bg-amber-600 text-white font-display text-[9px] font-black uppercase tracking-wider">
+                      <small class="px-1.5 py-0.5 bg-amber-600 text-white font-display font-black uppercase tracking-wider leading-none">
                         BEAT &apos;EM UP • 4 ZONAS
-                      </span>
+                      </small>
                       <Show when={ui().brawlerHasCheckpoint}>
-                        <span class="px-1.5 py-0.5 bg-emerald-400 text-black font-mono text-[8.5px] font-black uppercase">
+                        <small class="px-1.5 py-0.5 bg-emerald-400 text-black font-mono font-black uppercase leading-none">
                           CHECKPOINT
-                        </span>
+                        </small>
                       </Show>
                     </div>
 
-                    <div class="relative z-10 flex items-center justify-center gap-1.5 sm:gap-2.5 my-1">
+                    <div class="relative z-10 flex items-center justify-center gap-2 my-1">
                       <div
-                        class="w-9 h-9 sm:w-12 sm:h-12 border-2 border-cyan-400 shadow-lg"
+                        class="w-10 h-10 sm:w-12 sm:h-12 border-2 border-cyan-400 shadow-lg"
                         style={getPortraitBgStyle(ui().selectedPlayer)}
                       />
-                      <span class="font-display text-sm sm:text-xl font-black italic text-amber-400">
+                      <span class="font-display text-base sm:text-xl font-black italic text-amber-400">
                         VS
                       </span>
                       <div
-                        class="w-9 h-9 sm:w-12 sm:h-12 border-2 border-amber-400 shadow-lg"
+                        class="w-10 h-10 sm:w-12 sm:h-12 border-2 border-amber-400 shadow-lg"
                         style={getPortraitBgStyle("pavanaton")}
                       />
                     </div>
 
                     <div class="relative z-10 space-y-1.5">
                       <div>
-                        <h3 class="font-display text-xs sm:text-lg font-black italic uppercase tracking-wide text-white leading-tight">
+                        <h3 class="font-display text-base sm:text-lg font-black italic uppercase tracking-wide text-white leading-tight">
                           BRIGA DE RUA
                         </h3>
-                        <p class="hidden sm:block text-[10.5px] text-slate-300 leading-snug mt-0.5">
+                        <small class="hidden md:block text-slate-300 leading-snug mt-0.5">
                           Vale do Nilo estilo Streets of Rage com ondas de inimigos e upgrades.
-                        </p>
+                        </small>
                       </div>
                       <button
                         id="startBrawlerBtn"
@@ -417,16 +417,16 @@ export function MenuOverlay(props: MenuOverlayProps) {
                           e.stopPropagation();
                           props.controller.openBrawlerMode();
                         }}
-                        class="arcade-btn-frame w-full py-1.5 px-2.5 text-[10.5px] sm:text-xs justify-between"
+                        class="arcade-btn-frame w-full py-1.5 px-2.5 text-base justify-between"
                         classList={{ "is-focused": ui().menuFocusIndex === 2 }}
                       >
                         <span class="truncate">
                           {ui().menuFocusIndex === 2 ? "▶ " : ""}VALE DO NILO
                         </span>
                         <Show when={effectiveMode() !== "mobile" && ui().menuFocusIndex === 2}>
-                          <span class="px-1 bg-black/30 border border-black/40 font-mono text-[8px]">
+                          <small class="px-1.5 bg-black/30 border border-black/40 font-mono leading-tight">
                             {confirmKey()}
-                          </span>
+                          </small>
                         </Show>
                       </button>
                     </div>
@@ -437,7 +437,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                   type="button"
                   aria-label="Próximo modo"
                   onClick={() => stepCarousel(1)}
-                  class="hidden sm:inline-flex w-7 h-16 shrink-0 items-center justify-center bg-[#121722]/90 hover:bg-amber-400 hover:text-black border border-slate-600 text-lg font-black text-amber-300 cursor-pointer transition-colors"
+                  class="hidden sm:inline-flex w-8 h-16 shrink-0 items-center justify-center bg-[#121722]/90 hover:bg-amber-400 hover:text-black border border-slate-600 text-xl font-black text-amber-300 cursor-pointer transition-colors"
                 >
                   ›
                 </button>
@@ -467,22 +467,22 @@ export function MenuOverlay(props: MenuOverlayProps) {
                 onClick={() => props.controller.setArcadePromptMode("closed")}
               >
                 <div
-                  class="modal-pop arcade-panel arcade-panel-accent w-full max-w-sm p-4 sm:p-5 space-y-3 text-center"
+                  class="modal-pop arcade-panel arcade-panel-accent w-full max-w-md p-4 sm:p-5 space-y-3 text-center"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <Switch>
                     <Match when={ui().arcadePromptMode === "choose"}>
                       <div class="space-y-1 border-b border-slate-700/80 pb-2">
-                        <div class="font-display text-[10px] font-black uppercase tracking-[0.22em] text-amber-400">
+                        <small class="block font-display font-black uppercase tracking-[0.22em] text-amber-400">
                           MODO ARCADE
-                        </div>
+                        </small>
                         <h3 class="font-display text-xl font-black italic uppercase text-white">
                           CONTINUAR CAMPANHA?
                         </h3>
-                        <div class="text-[11px] font-mono text-amber-300">
+                        <small class="block font-mono text-amber-300">
                           CAP.{savedChapter().number} • {ui().arcadeSavedOppIndex}/
                           {OPPONENTS.length} • {savedDiffLabel()}
-                        </div>
+                        </small>
                       </div>
 
                       <div class="flex flex-col gap-2">
@@ -494,7 +494,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                             props.controller.setArcadePromptMode("closed");
                             props.controller.continueArcadeSave();
                           }}
-                          class="arcade-btn-frame arcade-btn-primary w-full py-2.5 px-4 text-xs sm:text-sm justify-center"
+                          class="arcade-btn-frame arcade-btn-primary w-full py-2.5 px-4 text-base justify-center"
                           classList={{ "is-focused": ui().arcadePromptFocus === 0 }}
                         >
                           {ui().arcadePromptFocus === 0 ? "▶ " : ""}CONTINUAR
@@ -505,7 +505,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                           type="button"
                           onMouseEnter={() => props.controller.setArcadePromptFocus(1)}
                           onClick={() => props.controller.setArcadePromptMode("confirm_reset")}
-                          class="arcade-btn-frame w-full py-2 px-4 text-xs sm:text-sm justify-center"
+                          class="arcade-btn-frame w-full py-2 px-4 text-base justify-center"
                           classList={{ "is-focused": ui().arcadePromptFocus === 1 }}
                         >
                           {ui().arcadePromptFocus === 1 ? "▶ " : ""}RECOMEÇAR
@@ -515,7 +515,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                           type="button"
                           onMouseEnter={() => props.controller.setArcadePromptFocus(2)}
                           onClick={() => props.controller.setArcadePromptMode("closed")}
-                          class="arcade-btn-frame w-full py-1.5 px-4 text-xs justify-center"
+                          class="arcade-btn-frame w-full py-2 px-4 text-base justify-center"
                           classList={{ "is-focused": ui().arcadePromptFocus === 2 }}
                         >
                           {ui().arcadePromptFocus === 2 ? "▶ " : ""}CANCELAR
@@ -525,13 +525,13 @@ export function MenuOverlay(props: MenuOverlayProps) {
 
                     <Match when={ui().arcadePromptMode === "confirm_reset"}>
                       <div class="space-y-1.5 border-b border-red-500/40 pb-2.5">
-                        <div class="font-display text-[10px] font-black uppercase tracking-[0.2em] text-red-400">
+                        <small class="block font-display font-black uppercase tracking-[0.2em] text-red-400">
                           ⚠ ATENÇÃO
-                        </div>
-                        <h3 class="font-display text-lg font-black italic uppercase text-white">
+                        </small>
+                        <h3 class="font-display text-xl font-black italic uppercase text-white">
                           RECOMEÇAR CAMPANHA?
                         </h3>
-                        <p class="text-xs text-slate-300">
+                        <p class="text-base text-slate-300">
                           O progresso atual ({ui().arcadeSavedOppIndex}/{OPPONENTS.length}) será
                           perdido.
                         </p>
@@ -542,7 +542,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                           type="button"
                           onMouseEnter={() => props.controller.setArcadePromptFocus(0)}
                           onClick={() => props.controller.setArcadePromptMode("choose")}
-                          class="arcade-btn-frame py-2 px-3 text-xs justify-center"
+                          class="arcade-btn-frame py-2 px-3 text-base justify-center"
                           classList={{ "is-focused": ui().arcadePromptFocus === 0 }}
                         >
                           {ui().arcadePromptFocus === 0 ? "▶ " : ""}CANCELAR
@@ -555,7 +555,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                             props.controller.setPendingArcadeDifficulty(ui().difficulty);
                             props.controller.setArcadePromptMode("pick_difficulty");
                           }}
-                          class="arcade-btn-frame arcade-btn-danger py-2 px-3 text-xs justify-center"
+                          class="arcade-btn-frame arcade-btn-danger py-2 px-3 text-base justify-center"
                           classList={{ "is-focused": ui().arcadePromptFocus === 1 }}
                         >
                           {ui().arcadePromptFocus === 1 ? "▶ " : ""}RECOMEÇAR
@@ -565,9 +565,9 @@ export function MenuOverlay(props: MenuOverlayProps) {
 
                     <Match when={ui().arcadePromptMode === "pick_difficulty"}>
                       <div class="space-y-1 border-b border-slate-700/80 pb-2">
-                        <div class="font-display text-[10px] font-black uppercase tracking-[0.22em] text-amber-400">
+                        <small class="block font-display font-black uppercase tracking-[0.22em] text-amber-400">
                           NOVA CAMPANHA ARCADE
-                        </div>
+                        </small>
                         <h3 class="font-display text-xl font-black italic uppercase text-white">
                           DIFICULDADE
                         </h3>
@@ -585,7 +585,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                                 onClick={() =>
                                   props.controller.setPendingArcadeDifficulty(opt.value)
                                 }
-                                class="arcade-btn-frame py-2 px-2 text-xs justify-center"
+                                class="arcade-btn-frame py-2 px-2 text-base justify-center"
                                 classList={{
                                   "is-active": selected() && opt.value !== "hard",
                                   "is-off": selected() && opt.value === "hard",
@@ -598,15 +598,15 @@ export function MenuOverlay(props: MenuOverlayProps) {
                         </For>
                       </div>
 
-                      <div
-                        class="text-[10px] font-mono h-4 leading-4 truncate"
+                      <small
+                        class="block font-mono min-h-[20px] leading-snug"
                         classList={{
                           "text-red-400 font-bold": ui().pendingArcadeDifficulty === "hard",
                           "text-slate-400": ui().pendingArcadeDifficulty !== "hard",
                         }}
                       >
                         {pendingDiffHint()}
-                      </div>
+                      </small>
 
                       <div class="grid grid-cols-2 gap-2 pt-0.5">
                         <button
@@ -614,7 +614,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                           type="button"
                           onMouseEnter={() => props.controller.setArcadePromptFocus(0)}
                           onClick={() => props.controller.startNewArcadeWithDifficulty()}
-                          class="arcade-btn-frame arcade-btn-primary py-2 px-3 text-xs justify-center"
+                          class="arcade-btn-frame arcade-btn-primary py-2 px-3 text-base justify-center"
                           classList={{ "is-focused": ui().arcadePromptFocus === 0 }}
                         >
                           {ui().arcadePromptFocus === 0 ? "▶ " : ""}INICIAR
@@ -623,7 +623,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                           type="button"
                           onMouseEnter={() => props.controller.setArcadePromptFocus(1)}
                           onClick={() => props.controller.setArcadePromptMode("closed")}
-                          class="arcade-btn-frame py-2 px-3 text-xs justify-center"
+                          class="arcade-btn-frame py-2 px-3 text-base justify-center"
                           classList={{ "is-focused": ui().arcadePromptFocus === 1 }}
                         >
                           {ui().arcadePromptFocus === 1 ? "▶ " : ""}CANCELAR

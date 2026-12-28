@@ -1,5 +1,16 @@
 @import "tailwindcss";
 
+html,
+body {
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+small {
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
 canvas.pixel-canvas {
   image-rendering: auto;
 }

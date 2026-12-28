@@ -19,12 +19,12 @@ export function AtlasInspector(props: AtlasInspectorProps) {
   return (
     <aside class="lg:col-span-3 bg-[#12151b] border border-white/10 rounded-xl p-3 flex flex-col gap-3 overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h2 class="text-[11px] font-black uppercase tracking-widest text-neutral-400">
+        <h2 class="text-base font-black uppercase tracking-widest text-neutral-400">
           Spritesheet Atlas
         </h2>
-        <span class="text-[10px] font-mono text-amber-300">
+        <small class="font-mono text-amber-300">
           {meta().cols}×{meta().rows}
-        </span>
+        </small>
       </div>
 
       <div
@@ -59,32 +59,32 @@ export function AtlasInspector(props: AtlasInspectorProps) {
                     "background-position": `${meta().cols > 1 ? (col() / (meta().cols - 1)) * 100 : 0}% ${meta().rows > 1 ? (row() / (meta().rows - 1)) * 100 : 0}%`,
                   }}
                 />
-                <span
-                  class="absolute top-0.5 left-0.5 px-1 rounded text-[9px] font-mono font-bold"
+                <small
+                  class="absolute top-0.5 left-0.5 px-1 rounded font-mono font-bold leading-tight"
                   classList={{
                     "bg-amber-400 text-neutral-950": isActive(),
                     "bg-black/75 text-neutral-300": !isActive(),
                   }}
                 >
                   {cellIdx}
-                </span>
+                </small>
               </button>
             );
           }}
         </For>
       </div>
 
-      <div class="bg-black/40 border border-white/10 rounded-lg p-2.5 space-y-1.5 text-[11px] font-mono">
-        <div class="text-[10px] font-sans font-black uppercase tracking-wider text-neutral-400">
+      <div class="bg-black/40 border border-white/10 rounded-lg p-2.5 space-y-1.5 text-sm font-mono">
+        <small class="block font-sans font-black uppercase tracking-wider text-neutral-400">
           Estados mapeados no Frame #{props.activeFrameIdx}
-        </div>
+        </small>
         <div class="flex flex-wrap gap-1">
           <For each={props.statesForFrame(props.activeFrameIdx)}>
             {(st) => (
               <button
                 type="button"
                 onClick={() => props.onPickState(st)}
-                class="px-1.5 py-0.5 rounded text-[10px] cursor-pointer"
+                class="px-2 py-0.5 rounded text-sm cursor-pointer"
                 classList={{
                   "bg-amber-400/20 text-amber-300 border border-amber-400/40":
                     st === props.activeState,
@@ -98,10 +98,10 @@ export function AtlasInspector(props: AtlasInspectorProps) {
         </div>
       </div>
 
-      <div class="bg-black/40 border border-white/10 rounded-lg p-2.5 space-y-1 text-[11px] font-mono text-neutral-300">
-        <div class="text-[10px] font-sans font-black uppercase tracking-wider text-neutral-400 mb-1">
+      <div class="bg-black/40 border border-white/10 rounded-lg p-2.5 space-y-1 text-sm font-mono text-neutral-300">
+        <small class="block font-sans font-black uppercase tracking-wider text-neutral-400 mb-1">
           Metadados do Frame
-        </div>
+        </small>
         <div class="flex justify-between">
           <span class="text-neutral-500">sheetKey</span>
           <span>{props.sheetKey}</span>
@@ -122,13 +122,13 @@ export function AtlasInspector(props: AtlasInspectorProps) {
         </div>
       </div>
 
-      <div class="text-[10px] text-neutral-500 font-mono leading-relaxed">
+      <small class="block text-neutral-500 font-mono leading-relaxed">
         Atalhos: <kbd class="px-1 rounded bg-neutral-800 text-neutral-300">Espaço</kbd> Play/Pause •{" "}
         <kbd class="px-1 rounded bg-neutral-800 text-neutral-300">,</kbd>/
         <kbd class="px-1 rounded bg-neutral-800 text-neutral-300">.</kbd> ±1 tick •{" "}
         <kbd class="px-1 rounded bg-neutral-800 text-neutral-300">F</kbd> Inverter •{" "}
         <kbd class="px-1 rounded bg-neutral-800 text-neutral-300">G</kbd> Guias
-      </div>
+      </small>
     </aside>
   );
 }
