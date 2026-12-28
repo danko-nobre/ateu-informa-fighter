@@ -277,17 +277,60 @@ function drawNileAmbient(
   drawNileFishermanCameo(ctx, tick, assets, drawW * 0.305, drawH * 0.725, 96);
 }
 
-function drawEsquerdismoAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
+function drawEsquerdismoAmbient(
+  ctx: CanvasRenderingContext2D,
+  tick: number,
+  assets: RenderAssets,
+  drawW: number,
+  drawH: number,
+): void {
   ctx.save();
+  const animImg = assets.esquerdismoAnim;
+  if (isImageReady(animImg)) {
+    const cellW = animImg.naturalWidth * 0.5;
+    const cellH = animImg.naturalHeight * 0.5;
+    const syOff = cellH * 0.275;
+    const sh = cellH * 0.415;
+
+    const drawBanner = (
+      frame: number,
+      leftX: number,
+      leftY: number,
+      rightX: number,
+      rightY: number,
+      heightScale: number,
+    ): void => {
+      const col = frame % 2;
+      const row = Math.floor(frame / 2);
+      const dx = rightX - leftX;
+      const dy = rightY - leftY;
+      const span = Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx);
+      const h = span * 0.405 * heightScale;
+      ctx.save();
+      ctx.translate(leftX, leftY);
+      ctx.rotate(angle);
+      ctx.drawImage(animImg, col * cellW, row * cellH + syOff, cellW, sh, 0, 0, span, h);
+      ctx.restore();
+    };
+
+    const f1 = Math.floor(tick / 12) % 4;
+    const f2 = Math.floor((tick + 18) / 12) % 4;
+    drawBanner(f1, drawW * 0.276, drawH * 0.276, drawW * 0.506, drawH * 0.378, 0.92);
+    drawBanner(f2, drawW * 0.55, drawH * 0.4, drawW * 0.654, drawH * 0.442, 0.95);
+  }
+
   const rgbHue = (tick * 2.4) % 360;
-  const pcGlow = ctx.createRadialGradient(382, 322, 10, 382, 322, 125);
-  pcGlow.addColorStop(0, `hsla(${rgbHue}, 95%, 60%, 0.28)`);
+  const pcX = drawW * 0.382;
+  const pcY = drawH * 0.7;
+  const pcGlow = ctx.createRadialGradient(pcX, pcY, 10, pcX, pcY, 130);
+  pcGlow.addColorStop(0, `hsla(${rgbHue}, 95%, 60%, 0.26)`);
   pcGlow.addColorStop(1, `hsla(${rgbHue}, 95%, 60%, 0)`);
   ctx.fillStyle = pcGlow;
-  ctx.fillRect(240, 200, 280, 210);
+  ctx.fillRect(pcX - 140, pcY - 110, 280, 210);
 
-  const jetX = ((tick * 1.45) % (ARENA_WIDTH + 240)) - 120;
-  const jetY = 72 + Math.sin(tick * 0.02) * 8;
+  const jetX = ((tick * 1.45) % (drawW + 240)) - 120;
+  const jetY = drawH * 0.13 + Math.sin(tick * 0.02) * 8;
   ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
   ctx.lineWidth = 2;
   ctx.beginPath();
@@ -302,9 +345,9 @@ function drawEsquerdismoAmbient(ctx: CanvasRenderingContext2D, tick: number): vo
   ctx.closePath();
   ctx.fill();
 
-  for (let i = 0; i < 9; i++) {
-    const x = ((tick * (0.9 + (i % 3) * 0.3) + i * 117) % (ARENA_WIDTH + 40)) - 20;
-    const y = 110 + ((i * 59 + tick * 0.55) % 260);
+  for (let i = 0; i < 11; i++) {
+    const x = ((tick * (0.9 + (i % 3) * 0.3) + i * 117) % (drawW + 40)) - 20;
+    const y = drawH * 0.2 + ((i * 59 + tick * 0.55) % (drawH * 0.5));
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(Math.sin(tick * 0.08 + i) * 0.6);
@@ -478,12 +521,13 @@ function drawStageImage(
       drawOlavismoAmbient(ctx, tick, assets, drawW, drawH);
     } else if (stage === "nile") {
       drawNileAmbient(ctx, tick, assets, bg, drawW, drawH);
+    } else if (stage === "esquerdismo") {
+      drawEsquerdismoAmbient(ctx, tick, assets, drawW, drawH);
     } else if (stage === "kremlin") {
       drawKremlinAmbient(ctx, tick, assets, drawW, drawH);
     } else {
       ctx.scale(drawW / ARENA_WIDTH, drawH / ARENA_HEIGHT);
-      if (stage === "esquerdismo") drawEsquerdismoAmbient(ctx, tick);
-      else if (stage === "covardismo") drawCovardismoAmbient(ctx, tick);
+      if (stage === "covardismo") drawCovardismoAmbient(ctx, tick);
     }
     ctx.restore();
   }

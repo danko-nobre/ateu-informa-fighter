@@ -60,6 +60,7 @@ export interface RenderAssets {
   readonly olavismoStage: HTMLImageElement;
   readonly olavismoAnim: HTMLImageElement;
   readonly esquerdismoStage: HTMLImageElement;
+  readonly esquerdismoAnim: HTMLImageElement;
   readonly covardismoStage: HTMLImageElement;
   readonly fxAtlas: HTMLImageElement;
   readonly fxSpecials: HTMLImageElement;
