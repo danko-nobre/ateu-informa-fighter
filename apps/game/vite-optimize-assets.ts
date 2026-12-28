@@ -3,11 +3,8 @@ import path from "node:path";
 import sharp from "sharp";
 import type { Plugin } from "vite";
 
-const WEBP_PREFIXES = ["sprites/fighters/", "sprites/fx/"] as const;
-const WEBP_EXACT = new Set<string>([
-  "sprites/portraits.png",
-  "stages/vale_do_nilo/pescador_cameo.png",
-]);
+const WEBP_PREFIXES = ["sprites/fighters/", "sprites/fx/", "stages/"] as const;
+const WEBP_EXACT = new Set<string>(["sprites/portraits.png"]);
 const JPEG_PREFIXES = ["stages/"] as const;
 
 const WEBP_OPTIONS = {

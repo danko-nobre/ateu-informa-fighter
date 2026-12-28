@@ -173,7 +173,7 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
     title: "Velho Fascista Morto",
     subtitle: "Tema do Capítulo 1a • Olavismo",
     where: "Batalha contra Velho Fascista Morto",
-    coverUrl: assetUrl("/stages/olavismo/background.jpg?v=1"),
+    coverUrl: assetUrl("/stages/olavismo/background.jpg?v=2"),
     accent: "#a8a29e",
   },
   {
@@ -181,7 +181,7 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
     title: "Calma é o Caralho",
     subtitle: "Tema do Capítulo 1b • Guitarra da Shopee",
     where: "Batalha contra Nando Moura & Nando Moura Teen",
-    coverUrl: assetUrl("/stages/olavismo/background.jpg?v=1"),
+    coverUrl: assetUrl("/stages/olavismo/background.jpg?v=2"),
     accent: "#f59e0b",
   },
   {
@@ -208,7 +208,7 @@ export const GALLERY_STAGES_ART: readonly GalleryArtEntry[] = [
     kind: "stage",
     title: "Porão Olavista",
     subtitle: "Capítulo 1 & 2 — Olavismo e Oportunismo de Direita",
-    imageUrl: assetUrl("/stages/olavismo/background.jpg?v=1"),
+    imageUrl: assetUrl("/stages/olavismo/background.jpg?v=2"),
   },
   {
     id: "stage_nile",

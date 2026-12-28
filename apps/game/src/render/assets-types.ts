@@ -57,6 +57,7 @@ export interface RenderAssets {
   readonly nileStage: HTMLImageElement;
   readonly nileFisherman: HTMLImageElement;
   readonly olavismoStage: HTMLImageElement;
+  readonly olavismoAnim: HTMLImageElement;
   readonly esquerdismoStage: HTMLImageElement;
   readonly covardismoStage: HTMLImageElement;
   readonly fxAtlas: HTMLImageElement;

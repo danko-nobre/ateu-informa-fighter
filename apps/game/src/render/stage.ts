@@ -54,40 +54,96 @@ function drawTopHudScrim(ctx: CanvasRenderingContext2D, alpha = 0.45): void {
   ctx.fillRect(0, 0, ARENA_WIDTH, 96);
 }
 
-function drawOlavismoAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
+const OLAVISMO_BULB_FRAMES = [0, 3, 2, 1, 2, 3] as const;
+
+function drawOlavismoAmbient(
+  ctx: CanvasRenderingContext2D,
+  tick: number,
+  assets: RenderAssets,
+  drawW: number,
+  drawH: number,
+): void {
   ctx.save();
   const lampFlicker = 0.24 + Math.sin(tick * 0.17) * 0.05 + Math.sin(tick * 0.43) * 0.025;
-  const bulbGlow = ctx.createRadialGradient(348, 122, 6, 348, 122, 130);
+  const bulbCenterX = drawW * 0.555;
+  const bulbTopY = 34;
+  const bulbW = 240;
+  const bulbH = 120;
+  const bulbGlowY = bulbTopY + bulbH * 0.72;
+  const bulbGlow = ctx.createRadialGradient(bulbCenterX, bulbGlowY, 6, bulbCenterX, bulbGlowY, 130);
   bulbGlow.addColorStop(0, `rgba(253, 224, 71, ${lampFlicker})`);
   bulbGlow.addColorStop(1, "rgba(253, 224, 71, 0)");
   ctx.fillStyle = bulbGlow;
-  ctx.fillRect(200, 0, 300, 260);
+  ctx.fillRect(bulbCenterX - 135, 0, 270, 260);
 
-  const deskGlow = ctx.createRadialGradient(398, 286, 8, 398, 286, 115);
+  const deskX = drawW * 0.518;
+  const deskY = drawH * 0.535;
+  const deskGlow = ctx.createRadialGradient(deskX, deskY, 8, deskX, deskY, 125);
   deskGlow.addColorStop(0, `rgba(251, 191, 36, ${lampFlicker + 0.08})`);
   deskGlow.addColorStop(1, "rgba(251, 191, 36, 0)");
   ctx.fillStyle = deskGlow;
-  ctx.fillRect(270, 170, 260, 230);
+  ctx.fillRect(deskX - 130, deskY - 130, 260, 260);
 
-  for (let i = 0; i < 14; i++) {
+  const animImg = assets.olavismoAnim;
+  if (isImageReady(animImg)) {
+    const cellW = animImg.naturalWidth * 0.5;
+    const cellH = animImg.naturalHeight * 0.5;
+    const halfCellH = cellH * 0.5;
+
+    const bulbFrame =
+      OLAVISMO_BULB_FRAMES[Math.floor(tick / 14) % OLAVISMO_BULB_FRAMES.length] ?? 0;
+    const bCol = bulbFrame % 2;
+    const bRow = Math.floor(bulbFrame / 2);
+    const cordX = bulbFrame === 0 || bulbFrame === 3 ? bulbCenterX + 7 : bulbCenterX - 7;
+    ctx.strokeStyle = "#181210";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(cordX, 0);
+    ctx.lineTo(cordX, bulbTopY + 8);
+    ctx.stroke();
+    ctx.drawImage(
+      animImg,
+      bCol * cellW,
+      bRow * cellH,
+      cellW,
+      halfCellH,
+      bulbCenterX - bulbW * 0.5,
+      bulbTopY,
+      bulbW,
+      bulbH,
+    );
+
+    const smokeFrame = Math.floor(tick / 12) % 4;
+    const sCol = smokeFrame % 2;
+    const sRow = Math.floor(smokeFrame / 2);
+    const smokeX = drawW * 0.435;
+    const smokeBottomY = drawH * 0.625;
+    const smokeW = 118;
+    const smokeH = 92;
+    ctx.save();
+    ctx.globalAlpha = 0.64 + Math.sin(tick * 0.08) * 0.1;
+    ctx.drawImage(
+      animImg,
+      sCol * cellW,
+      sRow * cellH + halfCellH,
+      cellW,
+      halfCellH,
+      smokeX - smokeW * 0.5,
+      smokeBottomY - smokeH,
+      smokeW,
+      smokeH,
+    );
+    ctx.restore();
+  }
+
+  for (let i = 0; i < 16; i++) {
     const phase = (tick * 0.45 + i * 37) % 180;
     const t = phase / 180;
-    const x = 660 + ((i * 53) % 240) - t * 90;
-    const y = 78 + ((i * 29) % 130) + t * 95;
+    const x = drawW * 0.72 + ((i * 53) % (drawW * 0.22)) - t * 110;
+    const y = drawH * 0.14 + ((i * 29) % (drawH * 0.24)) + t * 95;
     ctx.fillStyle = `rgba(254, 240, 138, ${Math.sin(t * Math.PI) * 0.42})`;
     ctx.beginPath();
     ctx.arc(x, y, 1.5 + (i % 2), 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  for (let s = 0; s < 5; s++) {
-    const age = (tick * 0.7 + s * 28) % 140;
-    const t = age / 140;
-    const sx = 330 + s * 16 + Math.sin(tick * 0.06 + s) * 14;
-    const sy = 318 - t * 145;
-    ctx.fillStyle = `rgba(226, 232, 240, ${Math.sin(t * Math.PI) * 0.14})`;
-    ctx.beginPath();
-    ctx.arc(sx, sy, 8 + t * 18, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.restore();
@@ -344,12 +400,15 @@ function drawStageImageWithParallax(
   if (ambientFx) {
     ctx.save();
     ctx.translate(baseLeft + upperShiftX, baseTop + upperShiftY);
-    ctx.scale(drawW / ARENA_WIDTH, drawH / ARENA_HEIGHT);
-    if (stage === "olavismo") drawOlavismoAmbient(ctx, tick);
-    else if (stage === "nile") drawNileAmbient(ctx, tick, assets);
-    else if (stage === "esquerdismo") drawEsquerdismoAmbient(ctx, tick);
-    else if (stage === "covardismo") drawCovardismoAmbient(ctx, tick);
-    else if (stage === "kremlin") drawKremlinAmbient(ctx, tick);
+    if (stage === "olavismo") {
+      drawOlavismoAmbient(ctx, tick, assets, drawW, drawH);
+    } else {
+      ctx.scale(drawW / ARENA_WIDTH, drawH / ARENA_HEIGHT);
+      if (stage === "nile") drawNileAmbient(ctx, tick, assets);
+      else if (stage === "esquerdismo") drawEsquerdismoAmbient(ctx, tick);
+      else if (stage === "covardismo") drawCovardismoAmbient(ctx, tick);
+      else if (stage === "kremlin") drawKremlinAmbient(ctx, tick);
+    }
     ctx.restore();
   }
   ctx.restore();
