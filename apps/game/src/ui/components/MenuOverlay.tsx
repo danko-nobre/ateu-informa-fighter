@@ -17,7 +17,7 @@ interface MenuOverlayProps {
 
 const ARCADE_BG_URL = assetUrl("/stages/praca_vermelha/background.jpg?v=7");
 const QUICK_BG_URL = assetUrl("/stages/olavismo/background.jpg?v=2");
-const BRAWLER_BG_URL = assetUrl("/stages/vale_do_nilo/background.webp?v=1");
+const BRAWLER_BG_URL = assetUrl("/stages/vale_do_nilo/background.jpg?v=2");
 const LOGO_URL = assetUrl("/logo.png?v=7");
 
 export function MenuOverlay(props: MenuOverlayProps) {

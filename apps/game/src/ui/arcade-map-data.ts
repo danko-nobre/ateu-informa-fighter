@@ -35,7 +35,7 @@ export const MAP_TERRITORIES: readonly TerritoryLayout[] = [
     path: "M 54,164 C 110,112 315,112 372,164 C 402,240 398,448 360,510 C 296,558 118,554 62,504 C 24,432 22,238 54,164 Z",
     fill: "rgba(180, 114, 24, 0.34)",
     stroke: "rgba(245, 158, 11, 0.72)",
-    imageUrl: assetUrl("/stages/olavismo/background.jpg?v=1"),
+    imageUrl: assetUrl("/stages/olavismo/background.jpg?v=2"),
   },
   {
     id: "oportunismo_direita",
@@ -44,7 +44,7 @@ export const MAP_TERRITORIES: readonly TerritoryLayout[] = [
     path: "M 432,164 C 490,114 695,114 756,164 C 786,244 782,450 742,510 C 676,556 498,554 440,504 C 402,434 400,238 432,164 Z",
     fill: "rgba(29, 78, 216, 0.36)",
     stroke: "rgba(96, 165, 250, 0.8)",
-    imageUrl: assetUrl("/stages/olavismo/background.jpg?v=1"),
+    imageUrl: assetUrl("/stages/olavismo/background.jpg?v=2"),
   },
   {
     id: "bolsonarismo",
@@ -53,7 +53,7 @@ export const MAP_TERRITORIES: readonly TerritoryLayout[] = [
     path: "M 818,162 C 895,108 1170,108 1244,162 C 1278,242 1274,452 1232,512 C 1152,560 896,558 824,506 C 788,432 786,238 818,162 Z",
     fill: "rgba(202, 138, 4, 0.34)",
     stroke: "rgba(250, 204, 21, 0.75)",
-    imageUrl: assetUrl("/stages/vale_do_nilo/background.webp?v=1"),
+    imageUrl: assetUrl("/stages/vale_do_nilo/background.jpg?v=2"),
   },
   {
     id: "esquerdismo",

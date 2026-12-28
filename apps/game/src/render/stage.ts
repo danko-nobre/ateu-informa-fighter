@@ -221,24 +221,78 @@ export function drawNileFishermanCameo(
   ctx.restore();
 }
 
-function drawNileAmbient(ctx: CanvasRenderingContext2D, tick: number, assets: RenderAssets): void {
+function drawNileAmbient(
+  ctx: CanvasRenderingContext2D,
+  tick: number,
+  assets: RenderAssets,
+  bg: HTMLImageElement,
+  drawW: number,
+  drawH: number,
+): void {
   ctx.save();
+  const riverLeft = drawW * 0.04;
+  const riverRight = drawW * 0.32;
+  const riverTop = drawH * 0.56;
+  const riverBottom = drawH * 0.738;
+  const riverW = riverRight - riverLeft;
+  const riverH = riverBottom - riverTop;
+  const bands = 18;
+  const srcLeft = bg.naturalWidth * 0.04;
+  const srcW = bg.naturalWidth * 0.28;
+  const srcTop = bg.naturalHeight * 0.56;
+  const srcH = bg.naturalHeight * 0.178;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(drawW * 0.12, riverTop);
+  ctx.lineTo(drawW * 0.26, riverTop);
+  ctx.lineTo(riverRight, riverBottom);
+  ctx.lineTo(riverLeft, riverBottom);
+  ctx.closePath();
+  ctx.clip();
+
+  for (let b = 0; b < bands; b++) {
+    const t0 = b / bands;
+    const t1 = (b + 1) / bands;
+    const sy = srcTop + t0 * srcH;
+    const sh = Math.max(1, (t1 - t0) * srcH + 0.6);
+    const dy = riverTop + t0 * riverH;
+    const dh = (t1 - t0) * riverH + 0.6;
+    const amp = 1.1 + t0 * 2.4;
+    const shift = Math.sin(tick * 0.065 + b * 0.85) * amp;
+    ctx.drawImage(bg, srcLeft, sy, srcW, sh, riverLeft + shift, dy, riverW, dh);
+  }
+
+  for (let g = 0; g < 14; g++) {
+    const rowT = (g + 0.5) / 14;
+    const gy = riverTop + rowT * riverH;
+    const wave = Math.sin(tick * 0.09 + g * 1.3);
+    const gx = drawW * 0.178 + Math.sin(tick * 0.04 + g * 2.1) * (10 + rowT * 18);
+    const gw = 12 + rowT * 26 + wave * 6;
+    const alpha = 0.14 + Math.max(0, wave) * 0.24;
+    ctx.fillStyle = `rgba(254, 240, 138, ${alpha})`;
+    ctx.fillRect(gx - gw * 0.5, gy, gw, 1.4 + rowT * 1.1);
+  }
+  ctx.restore();
+
   const sunPulse = 0.12 + Math.sin(tick * 0.04) * 0.04;
-  const sunGrad = ctx.createRadialGradient(820, 60, 10, 820, 60, 260);
+  const sunX = drawW * 0.19;
+  const sunY = drawH * 0.16;
+  const sunGrad = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 260);
   sunGrad.addColorStop(0, `rgba(254, 240, 138, ${sunPulse})`);
   sunGrad.addColorStop(1, "rgba(254, 240, 138, 0)");
   ctx.fillStyle = sunGrad;
-  ctx.fillRect(540, 0, 420, 320);
+  ctx.fillRect(sunX - 260, 0, 520, 340);
 
   for (let i = 0; i < 20; i++) {
-    const x = ARENA_WIDTH - ((tick * (1.2 + (i % 3) * 0.45) + i * 71) % (ARENA_WIDTH + 60)) + 30;
-    const y = 130 + ((i * 43) % 270) + Math.sin(tick * 0.05 + i) * 6;
+    const x = drawW - ((tick * (1.2 + (i % 3) * 0.45) + i * 71) % (drawW + 60)) + 30;
+    const y = drawH * 0.24 + ((i * 43) % (drawH * 0.48)) + Math.sin(tick * 0.05 + i) * 6;
     ctx.fillStyle = "rgba(253, 224, 71, 0.24)";
     ctx.fillRect(x, y, 4 + (i % 4) * 2, 1.5);
   }
   ctx.restore();
 
-  drawNileFishermanCameo(ctx, tick, assets, 276, 372, 108);
+  drawNileFishermanCameo(ctx, tick, assets, drawW * 0.305, drawH * 0.725, 96);
 }
 
 function drawEsquerdismoAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
@@ -402,10 +456,11 @@ function drawStageImageWithParallax(
     ctx.translate(baseLeft + upperShiftX, baseTop + upperShiftY);
     if (stage === "olavismo") {
       drawOlavismoAmbient(ctx, tick, assets, drawW, drawH);
+    } else if (stage === "nile") {
+      drawNileAmbient(ctx, tick, assets, bg, drawW, drawH);
     } else {
       ctx.scale(drawW / ARENA_WIDTH, drawH / ARENA_HEIGHT);
-      if (stage === "nile") drawNileAmbient(ctx, tick, assets);
-      else if (stage === "esquerdismo") drawEsquerdismoAmbient(ctx, tick);
+      if (stage === "esquerdismo") drawEsquerdismoAmbient(ctx, tick);
       else if (stage === "covardismo") drawCovardismoAmbient(ctx, tick);
       else if (stage === "kremlin") drawKremlinAmbient(ctx, tick);
     }

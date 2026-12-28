@@ -24,6 +24,7 @@ import {
   GALLERY_VOICES,
   type VoiceCategory,
 } from "../gallery-data";
+import { GalleryStageViewer } from "./GalleryStageViewer";
 
 interface GalleryPanelProps {
   controller: GameController;
@@ -673,25 +674,16 @@ export function GalleryPanel(props: GalleryPanelProps) {
                         )}
                       </For>
                     </div>
-                    <div class="col-span-8 flex flex-col gap-1.5 min-h-0">
-                      <div class="flex-1 min-h-0 bg-[#070a12] border border-slate-700 flex items-center justify-center overflow-hidden p-1.5">
-                        <Show when={activeStageArt()}>
-                          {(st) => (
-                            <img
-                              src={st().imageUrl}
-                              alt={st().title}
-                              class="max-h-full max-w-full object-contain"
-                            />
-                          )}
-                        </Show>
-                      </div>
-                      <div class="bg-[#090b10] border border-slate-800 px-2.5 py-1.5 shrink-0">
-                        <div class="font-display text-xs font-black uppercase text-amber-300">
-                          {activeStageArt()?.title}
-                        </div>
-                        <div class="text-[10px] text-slate-400">{activeStageArt()?.subtitle}</div>
-                      </div>
-                    </div>
+                    <Show when={activeStageArt()}>
+                      {(st) => (
+                        <GalleryStageViewer
+                          controller={props.controller}
+                          stageId={st().stageId ?? "olavismo"}
+                          title={st().title}
+                          subtitle={st().subtitle}
+                        />
+                      )}
+                    </Show>
                   </div>
                 </Match>
 

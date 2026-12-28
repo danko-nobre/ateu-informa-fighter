@@ -58,7 +58,7 @@ Todos os 17 lutadores (Pedro Ivo, Pedro Evil Dourado + 15 oponentes) usam o spri
 Todos os cenários ilustrados incluem **parallax suave em dois planos** (`render/stage.ts`): cenários panorâmicos (`21:9`+) são desenhados na proporção real com amplo scroll horizontal (`±115 px`) sem espremer a imagem; no eixo vertical, apenas o plano de fundo acima da linha do horizonte (`0%..74%`) desliza ao pular, mantendo a **plataforma do chão (`74%..100%`) sempre fixa sob os pés dos lutadores**. As camadas ambientais animadas podem ser alternadas ao vivo pelo botão `FX PALCO` no profiler:
 
 - **Olavismo (`olavismo`):** escritório escuro em `public/stages/olavismo/background.jpg` com lâmpada cintilante, poeira e fumaça de cachimbo.
-- **Vale do Nilo (`nile`):** panorama `public/stages/vale_do_nilo/background.webp` com sol pulsante, areia ao vento e **cameo animado do Pescador da MMT** sentado na margem do rio pescando (presente no 1v1 e com parallax no modo Briga de Rua).
+- **Vale do Nilo (`nile`):** panorama `public/stages/vale_do_nilo/background.jpg` (`21:9`) com água do rio animada via ondas horizontais em tempo real + reflexos solares, areia ao vento e **cameo animado do Pescador da MMT** sentado na margem do rio pescando (presente no 1v1 e com parallax no modo Briga de Rua).
 - **Esquerdismo (`esquerdismo`):** cenário `public/stages/esquerdismo/background.jpg` com brilho RGB pulsante, caça F-50 cruzando o céu e panfletos voando.
 - **Covardismo (`covardismo`):** estúdio de live `public/stages/covardismo/background.jpg` com chuva na janela, letreiro piscante, equalizador de áudio e fumaça de café.
 - **Praça Vermelha (`kremlin`):** cenário `public/stages/praca_vermelha/background.jpg` com holofotes cruzados e partículas caindo.

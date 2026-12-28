@@ -1,5 +1,5 @@
 import { PEDRO_EVIL_RANTS, PEDRO_EVIL_TAUNTS, PEDRO_RANTS } from "../game/roster";
-import type { VoiceId } from "../game/types";
+import type { StageId, VoiceId } from "../game/types";
 import { assetUrl, optimizedSpriteUrl } from "../platform/asset-url";
 import type { MusicTrack } from "../platform/audio/music";
 
@@ -24,6 +24,7 @@ export interface GalleryMusicEntry {
 export interface GalleryArtEntry {
   readonly id: string;
   readonly kind: "stage" | "props";
+  readonly stageId?: StageId;
   readonly title: string;
   readonly subtitle: string;
   readonly imageUrl: string;
@@ -189,7 +190,7 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
     title: "Trilha do Vale do Nilo",
     subtitle: "Tema do Faraó & Beat 'em Up",
     where: "Batalha contra Pavanaton e modo Briga de Rua — Vale do Nilo",
-    coverUrl: assetUrl("/stages/vale_do_nilo/background.webp?v=1"),
+    coverUrl: assetUrl("/stages/vale_do_nilo/background.jpg?v=2"),
     accent: "#eab308",
   },
   {
@@ -206,6 +207,7 @@ export const GALLERY_STAGES_ART: readonly GalleryArtEntry[] = [
   {
     id: "stage_olavismo",
     kind: "stage",
+    stageId: "olavismo",
     title: "Porão Olavista",
     subtitle: "Capítulo 1 & 2 — Olavismo e Oportunismo de Direita",
     imageUrl: assetUrl("/stages/olavismo/background.jpg?v=2"),
@@ -213,13 +215,15 @@ export const GALLERY_STAGES_ART: readonly GalleryArtEntry[] = [
   {
     id: "stage_nile",
     kind: "stage",
+    stageId: "nile",
     title: "Vale do Nilo",
     subtitle: "Capítulo 3 & Briga de Rua — Domínio do Faraó do Capital",
-    imageUrl: assetUrl("/stages/vale_do_nilo/background.webp?v=1"),
+    imageUrl: assetUrl("/stages/vale_do_nilo/background.jpg?v=2"),
   },
   {
     id: "stage_esquerdismo",
     kind: "stage",
+    stageId: "esquerdismo",
     title: "Pátio do DCE",
     subtitle: "Capítulo 4 — Esquerdismo & NKVD Teen",
     imageUrl: assetUrl("/stages/esquerdismo/background.jpg?v=1"),
@@ -227,6 +231,7 @@ export const GALLERY_STAGES_ART: readonly GalleryArtEntry[] = [
   {
     id: "stage_covardismo",
     kind: "stage",
+    stageId: "covardismo",
     title: "Estúdio 4h AM",
     subtitle: "Capítulo 5 — Covardismo & Live de 6 Horas",
     imageUrl: assetUrl("/stages/covardismo/background.jpg?v=1"),
@@ -234,6 +239,7 @@ export const GALLERY_STAGES_ART: readonly GalleryArtEntry[] = [
   {
     id: "stage_kremlin",
     kind: "stage",
+    stageId: "kremlin",
     title: "Praça Vermelha",
     subtitle: "Capítulo 6 — Oportunismo de Esquerda & Chefe Final",
     imageUrl: assetUrl("/stages/praca_vermelha/background.jpg?v=7"),
