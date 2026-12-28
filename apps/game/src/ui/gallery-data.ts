@@ -113,6 +113,12 @@ export const GALLERY_VOICES: readonly GalleryVoiceEntry[] = [
     quote: "Round 1 — Lute!",
   },
   {
+    id: "lutem",
+    category: "announcer",
+    label: "NARRADOR • LUTEM!",
+    quote: "Lutem!!",
+  },
+  {
     id: "ko_pedro",
     category: "announcer",
     label: "NARRADOR • K.O. PEDRO",
@@ -350,6 +356,14 @@ export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
     coverUrl: STAGE_URLS.kremlin,
     accent: "#dc2626",
     originalUrl: "https://www.youtube.com/watch?v=--9TeLEEL-s",
+  },
+  {
+    track: "eu_avisei",
+    title: "Eu Avisei",
+    subtitle: "Tema do Covardismo & Oportunismo de Esquerda",
+    where: "Capitão Burnout, Crepe, Pikachu do Grande Líder, Pescador MMT e Stalin-Vargas",
+    coverUrl: STAGE_URLS.covardismo,
+    accent: "#38bdf8",
   },
 ];
 

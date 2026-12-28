@@ -32,6 +32,10 @@ test("arcade mode: menu -> play -> tower -> fight -> ESC pauses and resumes -> m
   await expect(page.locator("#towerOverlay")).toBeVisible();
   await page.click("#towerFightBtn");
   await expect
+    .poll(() => page.evaluate(() => (window.__game?.state.roundFade ?? 99) <= 8), { timeout: 5000 })
+    .toBe(true);
+  await page.keyboard.press("KeyD", { delay: 60 });
+  await expect
     .poll(() => page.evaluate(() => window.__game?.state.phase), { timeout: 10000 })
     .toBe("fight");
 
@@ -68,10 +72,16 @@ test.describe("on a phone in landscape", () => {
     await page.tap("#menuPlayBtn");
     await page.tap("#startQuickModeBtn");
     await page.tap("#startQuickBtn");
+    await expect(page.locator("#touchControls")).toBeVisible();
+    await expect(page.locator('[data-maction="punch"]')).toBeVisible();
+    await expect
+      .poll(() => page.evaluate(() => (window.__game?.state.roundFade ?? 99) <= 8), {
+        timeout: 5000,
+      })
+      .toBe(true);
+    await page.tap('[data-maction="punch"]');
     await expect
       .poll(() => page.evaluate(() => window.__game?.state.phase), { timeout: 10000 })
       .toBe("fight");
-    await expect(page.locator("#touchControls")).toBeVisible();
-    await expect(page.locator('[data-maction="punch"]')).toBeVisible();
   });
 });

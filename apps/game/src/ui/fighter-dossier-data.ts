@@ -203,13 +203,13 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
     },
     specials: [
       {
-        name: "Live de 6 Horas",
-        desc: "Evita confronto direto até o Grande Líder aparecer de surpresa.",
+        name: "Nenhum golpe ofensivo",
+        desc: "Não possui ataques nem especiais: apenas anda para trás e defende.",
       },
     ],
     ultimate: {
-      name: "W.O. — Facada nas Costas",
-      desc: "Grande Líder desce gritando 'SECTÁRIO!!' com chuva de facas; todo mundo perde e a fase avança.",
+      name: "Sem Ultimate (Evento Externo: W.O.)",
+      desc: "Não possui ultimate própria. Após resistir na defensiva, o Grande Líder invade a call, chama ele de sectário e o narrador anuncia a derrota por W.O.",
     },
   },
   crepe: {

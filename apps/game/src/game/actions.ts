@@ -1,6 +1,7 @@
 import { canAct, triggerBasicAction } from "./combat";
 import { MAX_METER } from "./constants";
 import { emitSfx } from "./events";
+import { beginFightFromIntro } from "./match";
 import { triggerSpecialAction } from "./specials";
 import { addFloatingText } from "./state";
 import { triggerSuperAction, triggerSuperClash } from "./supers";
@@ -41,6 +42,10 @@ export function triggerAction(
   playerInput: Readonly<DirectionalInput>,
   rng: Rng,
 ): void {
+  if (state.phase === "intro" && fighter.isPlayer && state.roundFade <= 8) {
+    beginFightFromIntro(state);
+  }
+
   if (
     action === "super" &&
     state.phase === "fight" &&

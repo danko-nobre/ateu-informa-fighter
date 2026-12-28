@@ -1,6 +1,6 @@
 import type { Difficulty } from "./types";
 
-export const APP_VERSION = "0.40.0";
+export const APP_VERSION = "0.40.1";
 
 export const ARENA_WIDTH = 960;
 export const ARENA_HEIGHT = 540;
@@ -25,7 +25,6 @@ export const MAX_METER = 100;
 export const ROUNDS_TO_WIN = 2;
 export const INITIAL_ROUND_TIME = 99;
 export const INTRO_DURATION_TICKS = 74;
-export const INTRO_FIGHT_CALL_TICK = 24;
 export const WO_CUTSCENE_TICKS = 510;
 export const WO_TRIGGER_ELAPSED_TICKS = 720;
 export const WO_HP_THRESHOLD = 0.65;

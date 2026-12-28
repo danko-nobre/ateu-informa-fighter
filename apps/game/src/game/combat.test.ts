@@ -883,4 +883,26 @@ describe("combat rules", () => {
       false,
     );
   });
+
+  it("holds round 1 intro until player moves or attacks, plays lutem, and keeps Cap. Burnout meter at zero", () => {
+    const state = createGameState();
+    startMatch(state, "quick", getOpponentIndexById("capitao_burnout"));
+    expect(state.phase).toBe("intro");
+    expect(state.introWaitingForPlayer).toBe(true);
+    expect(state.roundFade).toBeGreaterThan(0);
+    expect(state.announcerSubtitle.length).toBeGreaterThan(0);
+
+    for (let i = 0; i < 40; i++) stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.phase).toBe("intro");
+
+    state.events.length = 0;
+    const moveRight: DirectionalInput = { left: false, right: true, up: false, down: false };
+    stepGame(state, moveRight, FIXED_RNG);
+    expect(state.phase).toBe("fight");
+    expect(state.announcerText).toBe("LUTEM!!");
+    expect(state.events.some((ev) => ev.type === "voice" && ev.id === "lutem")).toBe(true);
+
+    applyDamage(state, state.p1, state.p2, 12, 5, 0, false, false, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p2.meter).toBe(0);
+  });
 });

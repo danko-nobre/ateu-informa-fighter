@@ -7,7 +7,8 @@ export type MusicTrack =
   | "nkvd_teen"
   | "velho_fascista_morto"
   | "calma_rock"
-  | "farol_brazino";
+  | "farol_brazino"
+  | "eu_avisei";
 
 const MUSIC_TRACKS: Record<MusicTrack, string> = {
   classic: assetUrl("/audio/music/trilha_ateu_robo.mp3?v=1"),
@@ -16,6 +17,7 @@ const MUSIC_TRACKS: Record<MusicTrack, string> = {
   velho_fascista_morto: assetUrl("/audio/music/trilha_velho_fascista_morto.mp3?v=1"),
   calma_rock: assetUrl("/audio/music/trilha_calma_rock.mp3?v=1"),
   farol_brazino: assetUrl("/audio/music/trilha_farol_brazino.mp3?v=1"),
+  eu_avisei: assetUrl("/audio/music/trilha_eu_avisei.mp3?v=1"),
 };
 
 const OPPONENT_MUSIC_TRACKS: Partial<Record<OpponentId, MusicTrack>> = {
@@ -27,7 +29,12 @@ const OPPONENT_MUSIC_TRACKS: Partial<Record<OpponentId, MusicTrack>> = {
   f50: "nkvd_teen",
   krupskaia: "nkvd_teen",
   stalin_kawaii: "nkvd_teen",
+  capitao_burnout: "eu_avisei",
+  crepe: "eu_avisei",
+  gaiofato: "eu_avisei",
+  pescador_mmt: "eu_avisei",
   grande_lider: "farol_brazino",
+  stalin_vargas: "eu_avisei",
 };
 
 export function musicTrackForOpponent(opponentId: OpponentId | undefined): MusicTrack {

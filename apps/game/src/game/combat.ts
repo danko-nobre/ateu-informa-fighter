@@ -395,7 +395,9 @@ export function applyDamage(
     defender.state = crouched ? "crouch_block" : "block";
     defender.stateTimer = 0;
     defender.stateDur = BLOCK_STUN_TICKS;
-    defender.meter = Math.min(MAX_METER, defender.meter + 4);
+    if (defender.opp?.id !== "capitao_burnout") {
+      defender.meter = Math.min(MAX_METER, defender.meter + 4);
+    }
     if (!fromSuper) {
       attacker.meter = Math.min(MAX_METER, attacker.meter + 2);
     }
@@ -472,7 +474,9 @@ export function applyDamage(
   if (!fromSuper) {
     attacker.meter = Math.min(MAX_METER, attacker.meter + (isHeavy ? 9 : 6));
   }
-  defender.meter = Math.min(MAX_METER, defender.meter + 6);
+  if (defender.opp?.id !== "capitao_burnout") {
+    defender.meter = Math.min(MAX_METER, defender.meter + 6);
+  }
   attacker.comboCount++;
   attacker.comboTimer = 70;
 

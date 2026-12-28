@@ -16,7 +16,7 @@ const STAGE_GROUND_LIFT: Readonly<Partial<Record<StageId, number>>> = {
 let smoothCameraX = 0;
 
 export function updateStageCameraX(state: Readonly<GameState>): number {
-  if (state.phase === "menu" || state.phase === "tower") {
+  if (state.phase === "menu" || state.phase === "tower" || state.phase === "intro") {
     smoothCameraX = 0;
     return 0;
   }

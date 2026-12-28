@@ -138,6 +138,7 @@ test("only the announcer has echo", async ({ page }) => {
     "intro_velho_fascista_2",
     "ko_derrota",
     "ko_pedro",
+    "lutem",
     "round_um",
     "taunt_camisa",
     "wo_sectario",
@@ -170,6 +171,10 @@ test("Pedro's rant plays to the end during a fight", async ({ page }) => {
   await page.click("#menuPlayBtn");
   await page.click("#startQuickModeBtn");
   await page.click("#startQuickBtn");
+  await expect
+    .poll(() => page.evaluate(() => (window.__game?.state.roundFade ?? 99) <= 8), { timeout: 5000 })
+    .toBe(true);
+  await page.keyboard.press("KeyD", { delay: 60 });
   await expect
     .poll(() => page.evaluate(() => window.__game?.state.phase), { timeout: 10000 })
     .toBe("fight");

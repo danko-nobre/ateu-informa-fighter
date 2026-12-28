@@ -927,11 +927,41 @@ export function drawRagingFrogOverlay(
   ctx.restore();
 }
 
-export function drawAnnouncer(ctx: CanvasRenderingContext2D, text: string): void {
+function wrapAnnouncerLines(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string[] {
+  const words = text.split(" ");
+  const lines: string[] = [];
+  let current = "";
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (ctx.measureText(candidate).width <= maxWidth) {
+      current = candidate;
+    } else {
+      if (current) lines.push(current);
+      current = word;
+    }
+  }
+  if (current) lines.push(current);
+  return lines;
+}
+
+export function drawAnnouncer(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  subtitle = "",
+  waitingForPlayer = false,
+  tick = 0,
+): void {
   const isKo = text === "K.O.!!" || text === "W.O.!!";
+  const hasSubtitle = subtitle.length > 0;
+  const centerY = hasSubtitle || waitingForPlayer ? ARENA_HEIGHT / 2 - 44 : ARENA_HEIGHT / 2;
+
   ctx.save();
-  traceSlantedRect(ctx, ARENA_WIDTH / 2 - 230, ARENA_HEIGHT / 2 - 44, 460, 86, 18);
-  ctx.fillStyle = "rgba(9, 11, 16, 0.78)";
+  traceSlantedRect(ctx, ARENA_WIDTH / 2 - 230, centerY - 44, 460, 86, 18);
+  ctx.fillStyle = "rgba(9, 11, 16, 0.82)";
   ctx.fill();
   ctx.strokeStyle = isKo ? "#ef4444" : "#facc15";
   ctx.lineWidth = 3;
@@ -941,11 +971,64 @@ export function drawAnnouncer(ctx: CanvasRenderingContext2D, text: string): void
     ctx,
     text,
     ARENA_WIDTH / 2,
-    ARENA_HEIGHT / 2 + 2,
+    centerY + 2,
     72,
     isKo ? "#ef4444" : "#facc15",
     "center",
     true,
   );
+
+  if (hasSubtitle) {
+    ctx.font = `italic 900 18px ${HUD_FONT}`;
+    const maxLineW = 680;
+    const lines = wrapAnnouncerLines(ctx, `"${subtitle}"`, maxLineW);
+    const lineH = 24;
+    const boxW = Math.min(740, Math.max(460, ...lines.map((l) => ctx.measureText(l).width + 56)));
+    const boxH = lines.length * lineH + 24;
+    const boxX = ARENA_WIDTH / 2 - boxW / 2;
+    const boxY = centerY + 56;
+
+    traceChamferRect(ctx, boxX, boxY, boxW, boxH, 10);
+    ctx.fillStyle = "rgba(9, 11, 16, 0.88)";
+    ctx.fill();
+    ctx.strokeStyle = "rgba(250, 204, 21, 0.72)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fef9c3";
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, ARENA_WIDTH / 2, boxY + 18 + idx * lineH + lineH * 0.25);
+    });
+
+    if (waitingForPlayer) {
+      const pulseAlpha = 0.55 + 0.45 * Math.sin(tick * 0.14);
+      ctx.globalAlpha = pulseAlpha;
+      drawHudText(
+        ctx,
+        "MOVA OU ATAQUE PARA COMEÇAR",
+        ARENA_WIDTH / 2,
+        boxY + boxH + 22,
+        15,
+        "#38bdf8",
+        "center",
+        true,
+      );
+    }
+  } else if (waitingForPlayer) {
+    const pulseAlpha = 0.55 + 0.45 * Math.sin(tick * 0.14);
+    ctx.globalAlpha = pulseAlpha;
+    drawHudText(
+      ctx,
+      "MOVA OU ATAQUE PARA COMEÇAR",
+      ARENA_WIDTH / 2,
+      centerY + 68,
+      15,
+      "#38bdf8",
+      "center",
+      true,
+    );
+  }
   ctx.restore();
 }

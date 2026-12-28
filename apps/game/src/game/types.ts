@@ -178,6 +178,7 @@ export type VoiceId =
   | "intro_velho_fascista_1"
   | "intro_velho_fascista_2"
   | "round_um"
+  | "lutem"
   | "wo_sectario"
   | "taunt_camisa"
   | "super_pedro"
@@ -653,7 +654,10 @@ export interface GameState {
   superFlash: number;
   tick: number;
   announcerText: string;
+  announcerSubtitle: string;
   announcerTimer: number;
+  introWaitingForPlayer: boolean;
+  roundFade: number;
   fightElapsed: number;
   burnoutWOTriggered: boolean;
   lastWinWasWO: boolean;

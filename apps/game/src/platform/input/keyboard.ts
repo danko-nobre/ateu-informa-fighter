@@ -77,7 +77,7 @@ export function bindKeyboardInput(
       return;
     }
 
-    if (phase !== "fight" && phase !== "brawler") return;
+    if (phase !== "fight" && phase !== "intro" && phase !== "brawler") return;
 
     if (PREVENTED_KEYS.has(k)) {
       e.preventDefault();

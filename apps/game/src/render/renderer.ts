@@ -108,6 +108,13 @@ export function renderGame(
   drawStampede(ctx, state.stampede, state.tick, assets);
   ctx.restore();
 
+  if (state.roundFade > 0) {
+    ctx.save();
+    ctx.fillStyle = `rgba(9, 11, 16, ${Math.min(1, state.roundFade / 20)})`;
+    ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+    ctx.restore();
+  }
+
   if (state.historyRewrite) {
     drawHistoryRewrite(ctx, state.historyRewrite);
   }
@@ -139,7 +146,13 @@ export function renderGame(
   }
 
   if (state.announcerTimer > 0 && state.announcerText) {
-    drawAnnouncer(ctx, state.announcerText);
+    drawAnnouncer(
+      ctx,
+      state.announcerText,
+      state.announcerSubtitle,
+      state.introWaitingForPlayer,
+      state.tick,
+    );
   }
 
   if (timings) {

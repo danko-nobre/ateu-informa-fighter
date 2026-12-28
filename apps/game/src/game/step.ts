@@ -2,7 +2,6 @@ import { updateAI } from "./ai";
 import {
   ARENA_WIDTH,
   GROUND_Y,
-  INTRO_FIGHT_CALL_TICK,
   MAX_METER,
   ROUNDS_TO_WIN,
   TICKS_PER_SECOND,
@@ -11,7 +10,7 @@ import {
 import { updateEntities, updateScheduledTasks } from "./entities";
 import { emitChat, emitSfx } from "./events";
 import { updateGoldenFrog, updateRagingFrog } from "./golden-frog";
-import { finishMatch, startRound, triggerBurnoutWO } from "./match";
+import { beginFightFromIntro, finishMatch, startRound, triggerBurnoutWO } from "./match";
 import { separateFighters, updateFighter } from "./physics";
 import {
   addFloatingText,
@@ -169,19 +168,21 @@ export function stepGame(
   }
 
   if (state.superFlash > 0) state.superFlash--;
+  if (state.roundFade > 0) state.roundFade--;
   if (state.shake > 0) state.shake *= 0.82;
   if (state.shake < 0.3) state.shake = 0;
 
   updateScheduledTasks(state, rng);
 
   if (state.phase === "intro") {
-    state.phaseTimer--;
-    if (state.phaseTimer === INTRO_FIGHT_CALL_TICK) {
-      state.announcerText = "FIGHT!!";
-      state.announcerTimer = 32;
-    }
-    if (state.phaseTimer <= 0) {
-      state.phase = "fight";
+    const playerMoved = playerInput.left || playerInput.right || playerInput.up || playerInput.down;
+    if (state.roundFade <= 8 && playerMoved) {
+      beginFightFromIntro(state);
+    } else if (!state.introWaitingForPlayer) {
+      state.phaseTimer--;
+      if (state.phaseTimer <= 0) {
+        beginFightFromIntro(state);
+      }
     }
   } else if (state.phase === "wo_cutscene") {
     state.phaseTimer--;
