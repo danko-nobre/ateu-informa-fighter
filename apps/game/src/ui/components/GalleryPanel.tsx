@@ -336,8 +336,7 @@ export function GalleryPanel(props: GalleryPanelProps) {
                 {(item) => {
                   const isPlaying = () => ui().activeGalleryTrack === item.track;
                   return (
-                    <button
-                      type="button"
+                    <div
                       onClick={() => props.controller.previewMusicTrack(item.track)}
                       class="relative overflow-hidden border text-left p-2.5 flex items-center gap-3 cursor-pointer transition-colors min-h-[82px]"
                       classList={{
@@ -349,7 +348,15 @@ export function GalleryPanel(props: GalleryPanelProps) {
                         class="absolute inset-0 bg-cover bg-center opacity-20 pointer-events-none"
                         style={{ "background-image": `url('${item.coverUrl}')` }}
                       />
-                      <div class="relative z-10 w-10 h-10 shrink-0 bg-[#090b10]/90 border border-slate-600 flex items-center justify-center">
+                      <button
+                        type="button"
+                        aria-label={`Tocar ${item.title}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          props.controller.previewMusicTrack(item.track);
+                        }}
+                        class="relative z-10 w-10 h-10 shrink-0 bg-[#090b10]/90 border border-slate-600 flex items-center justify-center cursor-pointer"
+                      >
                         <Show
                           when={isPlaying()}
                           fallback={<span class="text-amber-300 text-base">▶</span>}
@@ -369,17 +376,32 @@ export function GalleryPanel(props: GalleryPanelProps) {
                             />
                           </div>
                         </Show>
-                      </div>
+                      </button>
                       <div class="relative z-10 min-w-0 flex-1">
                         <div class="flex items-center justify-between gap-2">
                           <span class="font-display text-base font-black uppercase text-white truncate">
                             {item.title}
                           </span>
-                          <Show when={isPlaying()}>
-                            <small class="font-mono font-black uppercase text-amber-300 shrink-0">
-                              TOCANDO
-                            </small>
-                          </Show>
+                          <div class="flex items-center gap-1.5 shrink-0">
+                            <Show when={isPlaying()}>
+                              <small class="font-mono font-black uppercase text-amber-300">
+                                TOCANDO
+                              </small>
+                            </Show>
+                            <Show when={item.originalUrl}>
+                              {(url) => (
+                                <a
+                                  href={url()}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  class="px-1.5 py-0.5 bg-black/70 border border-slate-600 hover:border-amber-400 text-slate-200 hover:text-amber-300 font-mono text-sm leading-tight transition-colors"
+                                >
+                                  ↗ YT
+                                </a>
+                              )}
+                            </Show>
+                          </div>
                         </div>
                         <small
                           class="block font-mono font-bold uppercase truncate"
@@ -391,7 +413,7 @@ export function GalleryPanel(props: GalleryPanelProps) {
                           {item.where}
                         </small>
                       </div>
-                    </button>
+                    </div>
                   );
                 }}
               </For>

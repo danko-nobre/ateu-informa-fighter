@@ -6,24 +6,28 @@ export type MusicTrack =
   | "nile"
   | "nkvd_teen"
   | "velho_fascista_morto"
-  | "calma_o_caralho";
+  | "calma_rock"
+  | "farol_brazino";
 
 const MUSIC_TRACKS: Record<MusicTrack, string> = {
-  classic: assetUrl("/audio/music/pixelated_pursuit.mp3?v=1"),
+  classic: assetUrl("/audio/music/trilha_ateu_robo.mp3?v=1"),
   nile: assetUrl("/audio/music/trilha_nilo.mp3?v=1"),
-  nkvd_teen: assetUrl("/audio/music/nkvd_teen.mp3?v=1"),
-  velho_fascista_morto: assetUrl("/audio/music/velho_fascista_morto.mp3?v=1"),
-  calma_o_caralho: assetUrl("/audio/music/calma_o_caralho.mp3?v=1"),
+  nkvd_teen: assetUrl("/audio/music/trilha_nkvd_teen.mp3?v=1"),
+  velho_fascista_morto: assetUrl("/audio/music/trilha_velho_fascista_morto.mp3?v=1"),
+  calma_rock: assetUrl("/audio/music/trilha_calma_rock.mp3?v=1"),
+  farol_brazino: assetUrl("/audio/music/trilha_farol_brazino.mp3?v=1"),
 };
 
 const OPPONENT_MUSIC_TRACKS: Partial<Record<OpponentId, MusicTrack>> = {
   velho_fascista: "velho_fascista_morto",
-  nando_duo: "calma_o_caralho",
+  nando_duo: "calma_rock",
   pavanaton: "nile",
-  stalin_kawaii: "nkvd_teen",
   tijolo: "nkvd_teen",
   chimarrao: "nkvd_teen",
+  f50: "nkvd_teen",
   krupskaia: "nkvd_teen",
+  stalin_kawaii: "nkvd_teen",
+  grande_lider: "farol_brazino",
 };
 
 export function musicTrackForOpponent(opponentId: OpponentId | undefined): MusicTrack {

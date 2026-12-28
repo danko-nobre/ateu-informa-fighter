@@ -20,6 +20,7 @@ export interface GalleryMusicEntry {
   readonly where: string;
   readonly coverUrl: string;
   readonly accent: string;
+  readonly originalUrl?: string;
 }
 
 export interface GalleryArtEntry {
@@ -298,43 +299,57 @@ export const GALLERY_VOICES: readonly GalleryVoiceEntry[] = [
 export const GALLERY_TRACKS: readonly GalleryMusicEntry[] = [
   {
     track: "classic",
-    title: "Pixelated Pursuit",
-    subtitle: "Tema Principal • Arcade Edition",
-    where: "Menus, Mapa da Campanha, Praça Vermelha e lutas padrão",
+    title: "AtEU Robô",
+    subtitle: "Tema Principal • Ateu Recorta",
+    where: "Menus, Mapa da Campanha e lutas padrão",
     coverUrl: STAGE_URLS.kremlin,
     accent: "#facc15",
+    originalUrl: "https://www.youtube.com/watch?v=QA33yr0YveY",
   },
   {
     track: "velho_fascista_morto",
-    title: "Velho Fascista Morto",
-    subtitle: "Tema do Capítulo 1a • Olavismo",
+    title: "Escutem o Professor Aivo! (Olavo é um Fascista Morto)",
+    subtitle: "Tema do Olavismo • Ateu Recorta",
     where: "Batalha contra Velho Fascista Morto",
     coverUrl: STAGE_URLS.olavismo,
     accent: "#a8a29e",
+    originalUrl: "https://www.youtube.com/watch?v=CkGJNgeNHGI",
   },
   {
-    track: "calma_o_caralho",
+    track: "calma_rock",
     title: "Calma é o Caralho",
-    subtitle: "Tema do Capítulo 1b • Guitarra da Shopee",
-    where: "Batalha contra Nando Moura & Nando Moura Teen",
+    subtitle: "Tema do Nando Moura • Ateu Recorta",
+    where: "Batalha contra Nando & Teen",
     coverUrl: STAGE_URLS.olavismo,
     accent: "#f59e0b",
+    originalUrl: "https://www.youtube.com/watch?v=bhlAcsdB2IY",
   },
   {
     track: "nile",
-    title: "Trilha do Vale do Nilo",
-    subtitle: "Tema do Faraó & Beat 'em Up",
+    title: "Pavanatom, o Faraó do Capital",
+    subtitle: "Tema do Vale do Nilo • Ateu Recorta",
     where: "Batalha contra Pavanaton e modo Briga de Rua — Vale do Nilo",
     coverUrl: STAGE_URLS.nile,
     accent: "#eab308",
+    originalUrl: "https://www.youtube.com/watch?v=cO1LDEPLrYU",
   },
   {
     track: "nkvd_teen",
-    title: "NKVD Teen",
-    subtitle: "Tema do Capítulo 4 • Esquerdismo",
-    where: "Tijolo, Chimarrão, KrupskaiaBoladona e Stalin_Kawaii_2007",
+    title: "Somos a N-K-V-D-Teen!!",
+    subtitle: "Tema do Esquerdismo • Ateu Recorta",
+    where: "Tijolo, Chimarrão, Caça F-50, Krupskaia e Stalin Kawaii",
     coverUrl: STAGE_URLS.esquerdismo,
     accent: "#ef4444",
+    originalUrl: "https://www.youtube.com/watch?v=RcJLwQMPPD8",
+  },
+  {
+    track: "farol_brazino",
+    title: "Farol Brazino (Golpe da Galera)",
+    subtitle: "Tema do Grande Líder • Ed Cipriano",
+    where: "Batalha contra o Grande Líder",
+    coverUrl: STAGE_URLS.kremlin,
+    accent: "#dc2626",
+    originalUrl: "https://www.youtube.com/watch?v=--9TeLEEL-s",
   },
 ];
 
