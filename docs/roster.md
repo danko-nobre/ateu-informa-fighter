@@ -54,7 +54,7 @@ Todos os 17 lutadores (Pedro Ivo, Pedro Evil Dourado + 15 oponentes) usam o spri
 
 ## Cenários (6 arenas)
 
-Todos os cenários ilustrados incluem camadas ambientais animadas em `render/stage.ts` (alternáveis ao vivo pelo botão `FX PALCO` no profiler):
+Todos os cenários ilustrados incluem **parallax suave horizontal e vertical** (acompanhando o deslocamento lateral e o pulo dos lutadores com overscan de `6%` sem expor bordas) e camadas ambientais animadas em `render/stage.ts` (alternáveis ao vivo pelo botão `FX PALCO` no profiler):
 
 - **Olavismo (`olavismo`):** escritório escuro em `public/stages/olavismo/background.jpg` com lâmpada cintilante, poeira e fumaça de cachimbo.
 - **Vale do Nilo (`nile`):** panorama `public/stages/vale_do_nilo/background.webp` com sol pulsante, areia ao vento e **cameo animado do Pescador da MMT** sentado na margem do rio pescando (presente no 1v1 e com parallax no modo Briga de Rua).

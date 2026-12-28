@@ -1,6 +1,40 @@
-import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
+import { ARENA_HEIGHT, ARENA_WIDTH, GROUND_Y } from "../game/constants";
 import type { GameState, StageId } from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
+
+const STAGE_PARALLAX_SCALE = 1.06;
+const STAGE_PARALLAX_MAX_X = 20;
+const STAGE_PARALLAX_MAX_Y = 13;
+const STAGE_PARALLAX_EASE_X = 0.08;
+const STAGE_PARALLAX_EASE_Y = 0.11;
+const STAGE_JUMP_RANGE = 180;
+
+export interface StageParallax {
+  readonly x: number;
+  readonly y: number;
+}
+
+let smoothParallaxX = 0;
+let smoothParallaxY = 0;
+
+export function updateStageParallax(state: Readonly<GameState>): StageParallax {
+  if (state.phase === "menu" || state.phase === "tower") {
+    smoothParallaxX = 0;
+    smoothParallaxY = 0;
+    return { x: 0, y: 0 };
+  }
+
+  const focusX = state.p1.x * 0.65 + state.p2.x * 0.35;
+  const targetX = Math.max(-1, Math.min(1, (focusX - ARENA_WIDTH * 0.5) / (ARENA_WIDTH * 0.42)));
+  const highestY = Math.min(state.p1.y, state.p2.y);
+  const jumpHeight = Math.max(0, GROUND_Y - highestY);
+  const targetY = Math.max(0, Math.min(1, jumpHeight / STAGE_JUMP_RANGE));
+
+  smoothParallaxX += (targetX - smoothParallaxX) * STAGE_PARALLAX_EASE_X;
+  smoothParallaxY += (targetY - smoothParallaxY) * STAGE_PARALLAX_EASE_Y;
+
+  return { x: smoothParallaxX, y: smoothParallaxY };
+}
 
 export function resolveStage(state: Readonly<GameState>): StageId {
   if (state.stagePreference !== "auto") return state.stagePreference;
@@ -272,6 +306,7 @@ export function drawStage(
   tick: number,
   assets: RenderAssets,
   ambientFx = true,
+  parallax: StageParallax = { x: 0, y: 0 },
 ): void {
   const stageImageMap: Partial<Record<StageId, HTMLImageElement>> = {
     olavismo: assets.olavismoStage,
@@ -281,8 +316,16 @@ export function drawStage(
     kremlin: assets.pracaStage,
   };
 
+  const offsetX = -parallax.x * STAGE_PARALLAX_MAX_X;
+  const offsetY = parallax.y * STAGE_PARALLAX_MAX_Y;
+
   const bg = stageImageMap[stage];
   if (bg && isImageReady(bg)) {
+    ctx.save();
+    ctx.translate(ARENA_WIDTH * 0.5 + offsetX, ARENA_HEIGHT * 0.5 + offsetY);
+    ctx.scale(STAGE_PARALLAX_SCALE, STAGE_PARALLAX_SCALE);
+    ctx.translate(-ARENA_WIDTH * 0.5, -ARENA_HEIGHT * 0.5);
+
     ctx.drawImage(bg, 0, 0, ARENA_WIDTH, ARENA_HEIGHT);
 
     if (ambientFx) {
@@ -293,9 +336,15 @@ export function drawStage(
       else if (stage === "kremlin") drawKremlinAmbient(ctx, tick);
     }
 
+    ctx.restore();
     drawTopHudScrim(ctx, 0.45);
     return;
   }
+
+  ctx.save();
+  ctx.translate(ARENA_WIDTH * 0.5 + offsetX, ARENA_HEIGHT * 0.5 + offsetY);
+  ctx.scale(STAGE_PARALLAX_SCALE, STAGE_PARALLAX_SCALE);
+  ctx.translate(-ARENA_WIDTH * 0.5, -ARENA_HEIGHT * 0.5);
 
   ctx.fillStyle = "#f4f4f5";
   ctx.fillRect(0, 0, ARENA_WIDTH, 385);
@@ -334,5 +383,6 @@ export function drawStage(
     ctx.stroke();
   }
 
+  ctx.restore();
   drawTopHudScrim(ctx, 0.55);
 }
