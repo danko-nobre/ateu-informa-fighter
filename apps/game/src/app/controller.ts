@@ -77,7 +77,7 @@ import {
 } from "./store";
 
 const SETTINGS_TABS: readonly SettingsTab[] = ["sound", "music", "controls", "other"];
-const GALLERY_TABS: readonly GalleryTab[] = ["voices", "music", "art"];
+const GALLERY_TABS: readonly GalleryTab[] = ["voices", "music", "fighters", "stages", "props"];
 const DIFFICULTIES: readonly Difficulty[] = ["easy", "normal", "hard"];
 const STAGES: readonly StagePreference[] = [
   "auto",

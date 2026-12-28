@@ -19,7 +19,7 @@ import type { KeycastChip } from "./keycast";
 export type MenuScreen = "root" | "play" | "quick" | "gallery" | "settings";
 type PauseScreen = "root" | "settings";
 export type SettingsTab = "sound" | "music" | "controls" | "other";
-export type GalleryTab = "voices" | "music" | "art";
+export type GalleryTab = "voices" | "music" | "fighters" | "stages" | "props";
 export type ArcadePromptMode = "closed" | "choose" | "confirm_reset" | "pick_difficulty";
 
 export interface UiStoreState {
