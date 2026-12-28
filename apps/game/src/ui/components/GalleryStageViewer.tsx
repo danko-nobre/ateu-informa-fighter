@@ -23,12 +23,11 @@ export function GalleryStageViewer(props: GalleryStageViewerProps) {
   let viewportRef: HTMLDivElement | undefined;
 
   const [playing, setPlaying] = createSignal(true);
-  const [autoParallax, setAutoParallax] = createSignal(true);
+  const [autoPan, setAutoPan] = createSignal(true);
   const [zoom, setZoom] = createSignal(1);
   const [panX, setPanX] = createSignal(0);
   const [panY, setPanY] = createSignal(0);
-  const [parallaxX, setParallaxX] = createSignal(0);
-  const [parallaxY, setParallaxY] = createSignal(0);
+  const [cameraX, setCameraX] = createSignal(0);
   const [dragging, setDragging] = createSignal(false);
 
   let dragPointerId: number | null = null;
@@ -36,9 +35,7 @@ export function GalleryStageViewer(props: GalleryStageViewerProps) {
   let dragStartY = 0;
   let startPanX = 0;
   let startPanY = 0;
-  let startParallaxX = 0;
-  let startParallaxY = 0;
-  let jumpPulseTicks = 0;
+  let startCameraX = 0;
 
   function clampPan(nextX: number, nextY: number, z: number): { x: number; y: number } {
     const maxX = ((z - 1) * ARENA_WIDTH) / 2;
@@ -61,13 +58,7 @@ export function GalleryStageViewer(props: GalleryStageViewerProps) {
     setZoom(1);
     setPanX(0);
     setPanY(0);
-    setParallaxX(0);
-    setParallaxY(0);
-    jumpPulseTicks = 0;
-  }
-
-  function triggerJumpPreview(): void {
-    jumpPulseTicks = 44;
+    setCameraX(0);
   }
 
   createEffect(() => {
@@ -88,20 +79,10 @@ export function GalleryStageViewer(props: GalleryStageViewerProps) {
         if (ctx) {
           if (playing()) tick++;
 
-          let px = parallaxX();
-          let py = parallaxY();
-
-          if (jumpPulseTicks > 0) {
-            const progress = 1 - jumpPulseTicks / 44;
-            py = Math.sin(progress * Math.PI);
-            jumpPulseTicks--;
-            setParallaxY(py);
-          } else if (autoParallax() && !dragging() && playing()) {
-            px = Math.sin(tick * 0.015) * 0.92;
-            const jumpCycle = tick % 240;
-            py = jumpCycle < 44 ? Math.sin((jumpCycle / 44) * Math.PI) : 0;
-            setParallaxX(px);
-            setParallaxY(py);
+          let cx = cameraX();
+          if (autoPan() && !dragging() && playing()) {
+            cx = Math.sin(tick * 0.015) * 0.92;
+            setCameraX(cx);
           }
 
           ctx.clearRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
@@ -110,7 +91,7 @@ export function GalleryStageViewer(props: GalleryStageViewerProps) {
           ctx.translate(ARENA_WIDTH * 0.5 + panX(), ARENA_HEIGHT * 0.5 + panY());
           ctx.scale(z, z);
           ctx.translate(-ARENA_WIDTH * 0.5, -ARENA_HEIGHT * 0.5);
-          props.controller.renderStagePreview(ctx, stageId, tick, { x: px, y: py }, true);
+          props.controller.renderStagePreview(ctx, stageId, tick, cx, true);
           ctx.restore();
         }
       }
@@ -137,11 +118,9 @@ export function GalleryStageViewer(props: GalleryStageViewerProps) {
     dragStartY = e.clientY;
     startPanX = panX();
     startPanY = panY();
-    startParallaxX = parallaxX();
-    startParallaxY = parallaxY();
+    startCameraX = cameraX();
     setDragging(true);
-    setAutoParallax(false);
-    jumpPulseTicks = 0;
+    setAutoPan(false);
   }
 
   function handlePointerMove(e: PointerEvent): void {
@@ -163,10 +142,8 @@ export function GalleryStageViewer(props: GalleryStageViewerProps) {
       setPanY(clamped.y);
     }
 
-    const nextPx = clamp(startParallaxX - dx / (rect.width * 0.42), -1, 1);
-    const nextPy = clamp(startParallaxY + dy / (rect.height * 0.35), 0, 1);
-    setParallaxX(nextPx);
-    setParallaxY(nextPy);
+    const nextCx = clamp(startCameraX - dx / (rect.width * 0.42), -1, 1);
+    setCameraX(nextCx);
   }
 
   function handlePointerUp(e: PointerEvent): void {
@@ -189,18 +166,11 @@ export function GalleryStageViewer(props: GalleryStageViewerProps) {
           </button>
           <button
             type="button"
-            onClick={() => setAutoParallax((v) => !v)}
+            onClick={() => setAutoPan((v) => !v)}
             class="arcade-btn-frame px-2 py-0.5 text-sm"
-            classList={{ "is-active": autoParallax() }}
+            classList={{ "is-active": autoPan() }}
           >
-            Parallax
-          </button>
-          <button
-            type="button"
-            onClick={() => triggerJumpPreview()}
-            class="arcade-btn-frame px-2 py-0.5 text-sm"
-          >
-            Pulo
+            Auto Pan
           </button>
         </div>
 
@@ -255,8 +225,7 @@ export function GalleryStageViewer(props: GalleryStageViewerProps) {
           class="w-full h-full object-contain pointer-events-none"
         />
         <small class="pointer-events-none absolute bottom-1.5 left-1.5 bg-[#090b10]/85 border border-slate-700/80 px-2 py-0.5 font-mono text-slate-300">
-          Arraste p/ pan &amp; parallax • Scroll p/ zoom • X:{parallaxX().toFixed(2)} Y:
-          {parallaxY().toFixed(2)}
+          Arraste p/ mover câmera • Scroll p/ zoom • X:{cameraX().toFixed(2)}
         </small>
       </div>
 

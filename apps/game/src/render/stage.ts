@@ -1,4 +1,4 @@
-import { ARENA_HEIGHT, ARENA_WIDTH, GROUND_Y } from "../game/constants";
+import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
 import type { GameState, StageId } from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
 
@@ -6,47 +6,21 @@ const STAGE_PANORAMA_THRESHOLD = 1.92;
 const STAGE_STANDARD_SCALE = 1.06;
 const STAGE_STANDARD_MAX_X = 22;
 const STAGE_PANORAMA_MAX_X = 115;
-const STAGE_VERTICAL_HEADROOM = 20;
-const STAGE_VERTICAL_MAX_Y = 16;
-const STAGE_FLOOR_PARALLAX_DEPTH = 1.06;
-const STAGE_PARALLAX_EASE_X = 0.08;
-const STAGE_PARALLAX_EASE_Y = 0.11;
-const STAGE_JUMP_RANGE = 180;
+const STAGE_CAMERA_EASE_X = 0.08;
 
-const STAGE_FLOOR_HORIZON_RATIO: Record<StageId, number> = {
-  olavismo: 0.764,
-  nile: 0.762,
-  esquerdismo: 0.775,
-  covardismo: 0.692,
-  kremlin: 0.845,
-  training: 0.72,
-};
+let smoothCameraX = 0;
 
-export interface StageParallax {
-  readonly x: number;
-  readonly y: number;
-}
-
-let smoothParallaxX = 0;
-let smoothParallaxY = 0;
-
-export function updateStageParallax(state: Readonly<GameState>): StageParallax {
+export function updateStageCameraX(state: Readonly<GameState>): number {
   if (state.phase === "menu" || state.phase === "tower") {
-    smoothParallaxX = 0;
-    smoothParallaxY = 0;
-    return { x: 0, y: 0 };
+    smoothCameraX = 0;
+    return 0;
   }
 
   const focusX = state.p1.x * 0.65 + state.p2.x * 0.35;
   const targetX = Math.max(-1, Math.min(1, (focusX - ARENA_WIDTH * 0.5) / (ARENA_WIDTH * 0.42)));
-  const highestY = Math.min(state.p1.y, state.p2.y);
-  const jumpHeight = Math.max(0, GROUND_Y - highestY);
-  const targetY = Math.max(0, Math.min(1, jumpHeight / STAGE_JUMP_RANGE));
+  smoothCameraX += (targetX - smoothCameraX) * STAGE_CAMERA_EASE_X;
 
-  smoothParallaxX += (targetX - smoothParallaxX) * STAGE_PARALLAX_EASE_X;
-  smoothParallaxY += (targetY - smoothParallaxY) * STAGE_PARALLAX_EASE_Y;
-
-  return { x: smoothParallaxX, y: smoothParallaxY };
+  return smoothCameraX;
 }
 
 export function resolveStage(state: Readonly<GameState>): StageId {
@@ -74,7 +48,7 @@ function drawOlavismoAmbient(
   ctx.save();
   const lampFlicker = 0.24 + Math.sin(tick * 0.17) * 0.05 + Math.sin(tick * 0.43) * 0.025;
   const bulbCenterX = drawW * 0.555;
-  const bulbTopY = 34;
+  const bulbTopY = 14;
   const bulbW = 240;
   const bulbH = 120;
   const bulbGlowY = bulbTopY + bulbH * 0.72;
@@ -423,23 +397,20 @@ function drawKremlinAmbient(ctx: CanvasRenderingContext2D, tick: number): void {
   ctx.restore();
 }
 
-function drawStageImageWithParallax(
+function drawStageImage(
   ctx: CanvasRenderingContext2D,
   bg: HTMLImageElement,
   stage: StageId,
   tick: number,
   assets: RenderAssets,
   ambientFx: boolean,
-  parallax: StageParallax,
+  cameraX: number,
 ): void {
   const aspect =
     bg.naturalWidth > 0 && bg.naturalHeight > 0
       ? bg.naturalWidth / bg.naturalHeight
       : ARENA_WIDTH / ARENA_HEIGHT;
-  const horizonRatio = STAGE_FLOOR_HORIZON_RATIO[stage];
-  const drawH = ARENA_HEIGHT + STAGE_VERTICAL_HEADROOM;
-  const baseTop = -STAGE_VERTICAL_HEADROOM;
-  const horizonY = Math.round(baseTop + drawH * horizonRatio);
+  const drawH = ARENA_HEIGHT;
   const isPanorama = aspect > STAGE_PANORAMA_THRESHOLD;
   const drawW = isPanorama
     ? Math.round(drawH * aspect)
@@ -449,20 +420,13 @@ function drawStageImageWithParallax(
     ? Math.min(STAGE_PANORAMA_MAX_X, availX * 0.85)
     : Math.min(STAGE_STANDARD_MAX_X, availX * 0.85);
   const baseLeft = (ARENA_WIDTH - drawW) * 0.5;
+  const shiftX = -cameraX * maxShiftX;
 
-  const upperShiftX = -parallax.x * maxShiftX;
-  const upperShiftY = parallax.y * STAGE_VERTICAL_MAX_Y;
-  const floorShiftX = Math.max(-availX, Math.min(availX, upperShiftX * STAGE_FLOOR_PARALLAX_DEPTH));
-
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, 0, ARENA_WIDTH, horizonY);
-  ctx.clip();
-  ctx.drawImage(bg, baseLeft + upperShiftX, baseTop + upperShiftY, drawW, drawH);
+  ctx.drawImage(bg, baseLeft + shiftX, 0, drawW, drawH);
 
   if (ambientFx) {
     ctx.save();
-    ctx.translate(baseLeft + upperShiftX, baseTop + upperShiftY);
+    ctx.translate(baseLeft + shiftX, 0);
     if (stage === "olavismo") {
       drawOlavismoAmbient(ctx, tick, assets, drawW, drawH);
     } else if (stage === "nile") {
@@ -475,25 +439,6 @@ function drawStageImageWithParallax(
     }
     ctx.restore();
   }
-  ctx.restore();
-
-  const exactRatio = (horizonY - baseTop) / drawH;
-  const srcFloorY = bg.naturalHeight * exactRatio;
-  const srcFloorH = bg.naturalHeight - srcFloorY;
-  const dstFloorH = ARENA_HEIGHT - horizonY;
-  ctx.save();
-  ctx.drawImage(
-    bg,
-    0,
-    srcFloorY,
-    bg.naturalWidth,
-    srcFloorH,
-    baseLeft + floorShiftX,
-    horizonY,
-    drawW,
-    dstFloorH,
-  );
-  ctx.restore();
 }
 
 export function drawStage(
@@ -502,7 +447,7 @@ export function drawStage(
   tick: number,
   assets: RenderAssets,
   ambientFx = true,
-  parallax: StageParallax = { x: 0, y: 0 },
+  cameraX = 0,
 ): void {
   const stageImageMap: Partial<Record<StageId, HTMLImageElement>> = {
     olavismo: assets.olavismoStage,
@@ -514,43 +459,34 @@ export function drawStage(
 
   const bg = stageImageMap[stage];
   if (bg && isImageReady(bg)) {
-    drawStageImageWithParallax(ctx, bg, stage, tick, assets, ambientFx, parallax);
+    drawStageImage(ctx, bg, stage, tick, assets, ambientFx, cameraX);
     drawTopHudScrim(ctx, 0.45);
     return;
   }
 
-  const offsetX = -parallax.x * STAGE_STANDARD_MAX_X;
-  const offsetY = parallax.y * STAGE_VERTICAL_MAX_Y;
+  const offsetX = -cameraX * STAGE_STANDARD_MAX_X;
 
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(0, 0, ARENA_WIDTH, 385);
-  ctx.clip();
-  ctx.translate(ARENA_WIDTH * 0.5 + offsetX, ARENA_HEIGHT * 0.5 + offsetY);
-  ctx.scale(STAGE_STANDARD_SCALE, STAGE_STANDARD_SCALE);
-  ctx.translate(-ARENA_WIDTH * 0.5, -ARENA_HEIGHT * 0.5);
+  ctx.translate(offsetX, 0);
 
   ctx.fillStyle = "#f4f4f5";
-  ctx.fillRect(0, 0, ARENA_WIDTH, 405);
+  ctx.fillRect(-48, 0, ARENA_WIDTH + 96, 387);
 
   ctx.strokeStyle = "#e4e4e7";
   ctx.lineWidth = 1;
-  for (let x = 0; x <= ARENA_WIDTH; x += 48) {
+  for (let x = -48; x <= ARENA_WIDTH + 48; x += 48) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
-    ctx.lineTo(x, 405);
+    ctx.lineTo(x, 387);
     ctx.stroke();
   }
-  for (let y = 0; y <= 405; y += 48) {
+  for (let y = 0; y <= 387; y += 48) {
     ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(ARENA_WIDTH, y);
+    ctx.moveTo(-48, y);
+    ctx.lineTo(ARENA_WIDTH + 48, y);
     ctx.stroke();
   }
-  ctx.restore();
 
-  ctx.save();
-  ctx.translate(offsetX * STAGE_FLOOR_PARALLAX_DEPTH, 0);
   ctx.fillStyle = "#d4d4d8";
   ctx.fillRect(-48, 383, ARENA_WIDTH + 96, 4);
   ctx.fillStyle = "#e4e4e7";

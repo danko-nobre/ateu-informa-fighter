@@ -39,7 +39,7 @@ import type {
   StagePreference,
   VoiceId,
 } from "../game/types";
-import { drawStage, type StageParallax } from "../render/stage";
+import { drawStage } from "../render/stage";
 import {
   clearArcadeRun,
   loadArcadeSave,
@@ -183,7 +183,7 @@ export interface GameController {
     ctx: CanvasRenderingContext2D,
     stage: StageId,
     tick: number,
-    parallax: StageParallax,
+    cameraX: number,
     ambientFx?: boolean,
   ): void;
 }
@@ -1464,7 +1464,7 @@ export function createGameController(): GameController {
     pushAmbientChat,
     spawnDebugAfterimage,
     startDirectFight,
-    renderStagePreview: (ctx, stage, tick, parallax, ambientFx = true) =>
-      drawStage(ctx, stage, tick, assets, ambientFx, parallax),
+    renderStagePreview: (ctx, stage, tick, cameraX, ambientFx = true) =>
+      drawStage(ctx, stage, tick, assets, ambientFx, cameraX),
   };
 }

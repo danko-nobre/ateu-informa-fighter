@@ -33,7 +33,7 @@ import {
   drawGoldenFrogEntity,
   drawRagingFrogDash,
 } from "./sprites";
-import { drawStage, resolveStage, updateStageParallax } from "./stage";
+import { drawStage, resolveStage, updateStageCameraX } from "./stage";
 
 export function renderGame(
   ctx: CanvasRenderingContext2D,
@@ -56,8 +56,8 @@ export function renderGame(
   }
 
   const t0 = timings ? performance.now() : 0;
-  const stageParallax = updateStageParallax(state);
-  drawStage(ctx, resolveStage(state), state.tick, assets, ambientFx, stageParallax);
+  const stageCameraX = updateStageCameraX(state);
+  drawStage(ctx, resolveStage(state), state.tick, assets, ambientFx, stageCameraX);
 
   if (state.superFlash > 0) {
     ctx.fillStyle = `rgba(10, 5, 25, ${Math.min(0.76, state.superFlash / 26)})`;
