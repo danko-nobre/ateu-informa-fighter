@@ -1,5 +1,4 @@
 import type { GameController } from "../../app/controller";
-import { isInMatchPhase } from "../../app/store";
 import { PEDRO_PORTRAIT_URL } from "../../platform/assets";
 
 interface ChannelBarProps {
@@ -7,13 +6,10 @@ interface ChannelBarProps {
 }
 
 export function ChannelBar(props: ChannelBarProps) {
-  const ui = () => props.controller.uiStore.ui;
-  const inMatch = () => isInMatchPhase(ui().phase);
-
   return (
     <div
       id="streamBar"
-      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-2 py-1.5 bg-[var(--surface)] border border-[var(--border)]"
+      class="flex items-center justify-between gap-2 px-2 py-1.5 bg-[var(--surface)] border border-[var(--border)]"
     >
       <div class="flex items-center gap-2.5 min-w-0">
         <img
@@ -32,37 +28,7 @@ export function ChannelBar(props: ChannelBarProps) {
         </div>
       </div>
 
-      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 flex-wrap justify-between sm:justify-end">
-        <button
-          id="barMuteBtn"
-          type="button"
-          title="Som"
-          onClick={() => props.controller.toggleMute()}
-          class="arcade-btn-frame px-2.5 py-1 text-[11px]"
-          classList={{ "is-off": ui().muted }}
-        >
-          {ui().muted ? "Mudo" : "Som"}
-        </button>
-        <button
-          id="barMusicBtn"
-          type="button"
-          title="Música de fundo"
-          onClick={() => props.controller.toggleMusic()}
-          class="arcade-btn-frame px-2.5 py-1 text-[11px]"
-          classList={{ "is-off": ui().audio.musicVolume <= 0 }}
-        >
-          {ui().audio.musicVolume > 0 ? "Música" : "Sem música"}
-        </button>
-        <button
-          id="barFullscreenBtn"
-          type="button"
-          title="Tela cheia"
-          onClick={() => props.controller.toggleFullscreen()}
-          class="arcade-btn-frame px-2.5 py-1 text-[11px]"
-          classList={{ "is-active": ui().fullscreen }}
-        >
-          {ui().fullscreen ? "Sair" : "Tela cheia"}
-        </button>
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button
           id="barPerfBtn"
           type="button"
@@ -72,16 +38,6 @@ export function ChannelBar(props: ChannelBarProps) {
           classList={{ "is-active": props.controller.profiler.enabled() }}
         >
           FPS
-        </button>
-        <button
-          id="barMenuBtn"
-          type="button"
-          title={inMatch() ? "Pausar (ESC)" : "Menu"}
-          onClick={() => (inMatch() ? props.controller.togglePause() : props.controller.goMenu())}
-          class="arcade-btn-frame px-2.5 py-1 text-[11px]"
-        >
-          {inMatch() ? "Pausa" : "Menu"}{" "}
-          <span class="hidden sm:inline text-[9px] opacity-65 font-mono">ESC</span>
         </button>
       </div>
     </div>

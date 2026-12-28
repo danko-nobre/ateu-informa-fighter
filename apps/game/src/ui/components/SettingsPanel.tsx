@@ -43,6 +43,7 @@ function cycleValue<T>(list: readonly T[], current: T, delta: -1 | 1): T {
 }
 
 interface VolumeRowProps {
+  id?: string;
   label: string;
   value: number;
   focused: boolean;
@@ -65,6 +66,7 @@ function VolumeRow(props: VolumeRowProps) {
       <span class="text-xs font-bold text-slate-100 whitespace-nowrap">{props.label}</span>
       <div class="flex items-center gap-2.5">
         <input
+          id={props.id}
           type="range"
           min={0}
           max={100}
@@ -242,6 +244,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
         <Switch>
           <Match when={ui().settingsTab === "sound"}>
             <VolumeRow
+              id="settingsMasterVolume"
               label="Som Geral"
               value={ui().audio.masterVolume}
               focused={ui().menuFocusIndex === 0}
@@ -308,6 +311,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
 
           <Match when={ui().settingsTab === "music"}>
             <VolumeRow
+              id="settingsMusicVolume"
               label="Volume da Música"
               value={ui().audio.musicVolume}
               focused={ui().menuFocusIndex === 0}

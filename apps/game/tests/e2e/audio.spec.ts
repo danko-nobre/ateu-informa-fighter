@@ -45,34 +45,38 @@ test.describe("background music", () => {
     expect(await page.evaluate(() => window.__game?.musicLooping)).toBe(true);
   });
 
-  test("the mute button stops it and turning sound back on resumes it", async ({ page }) => {
+  test("muting master volume stops music and turning it back on resumes it", async ({ page }) => {
     await page.goto("/");
-    await page.click("#barMuteBtn");
+    await page.click("#menuSettingsBtn");
+    await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(true);
+
+    await page.locator("#settingsMasterVolume").fill("0");
     await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(false);
-    await page.click("#barMuteBtn");
+
+    await page.locator("#settingsMasterVolume").fill("100");
     await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(true);
   });
 
-  test("the music button turns only the music off, and it stays off after reloading", async ({
+  test("music volume turns only the music off, and it stays off after reloading", async ({
     page,
   }) => {
     await page.goto("/");
-    await page.mouse.click(5, 5);
+    await page.click("#menuSettingsBtn");
     await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(true);
 
-    await page.click("#barMusicBtn");
-    await expect(page.locator("#barMusicBtn")).toHaveText("Sem música");
+    await page.click("#settingsTab_music");
+    await page.locator("#settingsMusicVolume").fill("0");
     await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(false);
     expect(await page.evaluate(() => window.__game?.sfxMuted)).toBe(false);
 
     await page.reload();
-    await page.mouse.click(5, 5);
-    await expect(page.locator("#barMusicBtn")).toHaveText("Sem música");
+    await page.click("#menuSettingsBtn");
+    await page.click("#settingsTab_music");
+    await expect(page.locator("#settingsMusicVolume")).toHaveValue("0");
     await page.waitForTimeout(300);
     expect(await page.evaluate(() => window.__game?.musicPlaying)).toBe(false);
 
-    await page.click("#barMusicBtn");
-    await expect(page.locator("#barMusicBtn")).toHaveText("Música");
+    await page.locator("#settingsMusicVolume").fill("65");
     await expect.poll(() => page.evaluate(() => window.__game?.musicPlaying)).toBe(true);
   });
 });
