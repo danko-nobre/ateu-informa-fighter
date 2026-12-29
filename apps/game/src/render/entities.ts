@@ -1,4 +1,10 @@
-import { ARENA_HEIGHT, ARENA_WIDTH, GROUND_Y, QTE_WINDOW_TICKS } from "../game/constants";
+import {
+  ARENA_HEIGHT,
+  ARENA_WIDTH,
+  GROUND_Y,
+  QTE_WINDOW_TICKS,
+  STAGE_WIDTH,
+} from "../game/constants";
 import type {
   BurnoutGagEntity,
   CockatooEntity,
@@ -671,11 +677,11 @@ export function drawShockwaves(
 }
 
 const CONSPIRACY_PINS = [
-  { x: 140, y: 122, label: "FORO DE SP" },
-  { x: 350, y: 92, label: "GEORGE SOROS" },
-  { x: 580, y: 118, label: "FETO NA PEPSI" },
-  { x: 805, y: 96, label: "TERRA PLANA?" },
-  { x: 475, y: 186, label: "GRAMSCISMO" },
+  { x: 185, y: 122, label: "FORO DE SP" },
+  { x: 430, y: 92, label: "GEORGE SOROS" },
+  { x: 645, y: 186, label: "GRAMSCISMO" },
+  { x: 825, y: 118, label: "FETO NA PEPSI" },
+  { x: 1075, y: 96, label: "TERRA PLANA?" },
 ] as const;
 
 export function drawConspiracyWeb(
@@ -689,7 +695,7 @@ export function drawConspiracyWeb(
   ctx.globalAlpha = fade * 0.88;
 
   ctx.fillStyle = "rgba(18, 10, 16, 0.32)";
-  ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+  ctx.fillRect(-300, 0, STAGE_WIDTH + 600, ARENA_HEIGHT);
 
   ctx.strokeStyle = "rgba(239, 68, 68, 0.72)";
   ctx.lineWidth = 2;
@@ -1105,7 +1111,7 @@ export function drawPodiumRantBack(
 
   const frameW = 216;
   const frameH = 340;
-  const frameX = Math.max(18, Math.min(ARENA_WIDTH - frameW - 18, rant.x - frameW / 2));
+  const frameX = Math.max(18, Math.min(STAGE_WIDTH - frameW - 18, rant.x - frameW / 2));
   const frameY = Math.max(76, rant.y - frameH + 14);
 
   ctx.fillStyle = "rgba(37, 99, 235, 0.14)";
@@ -1153,7 +1159,7 @@ export function drawPodiumRantFront(
 
   const frameW = 216;
   const frameH = 340;
-  const frameX = Math.max(18, Math.min(ARENA_WIDTH - frameW - 18, rant.x - frameW / 2));
+  const frameX = Math.max(18, Math.min(STAGE_WIDTH - frameW - 18, rant.x - frameW / 2));
   const frameY = Math.max(76, rant.y - frameH + 14);
   const blink = tick % 18 < 10;
 
@@ -1222,6 +1228,7 @@ export function drawTelegraphLines(
   ctx: CanvasRenderingContext2D,
   telegraphs: readonly TelegraphLine[],
   tick: number,
+  cameraX = 0,
 ): void {
   for (const tg of telegraphs) {
     const progress = 1 - tg.timer / Math.max(1, tg.maxTimer);
@@ -1244,7 +1251,7 @@ export function drawTelegraphLines(
     ctx.stroke();
     ctx.setLineDash([]);
 
-    const badgeX = Math.max(24, Math.min(ARENA_WIDTH - 24, tg.startX));
+    const badgeX = Math.max(cameraX + 24, Math.min(cameraX + ARENA_WIDTH - 24, tg.startX));
     const badgeY = Math.max(88, Math.min(GROUND_Y - 24, tg.startY));
     ctx.globalAlpha = 0.88 + pulse * 0.12;
     traceChamferRect(ctx, badgeX - 15, badgeY - 15, 30, 30, 6);

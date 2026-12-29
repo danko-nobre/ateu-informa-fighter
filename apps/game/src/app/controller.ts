@@ -14,7 +14,7 @@ import {
 import { BRAWLER_STAGE_COUNT } from "../game/brawler/stages";
 import type { BrawlerPerkId, BrawlerState } from "../game/brawler/types";
 import { applyDamage, handleScreenCrackQteInput } from "../game/combat";
-import { MAX_METER } from "../game/constants";
+import { INITIAL_CAMERA_X, MAX_METER } from "../game/constants";
 import { drainEvents } from "../game/events";
 import { openTower, returnToMenu, startMatch } from "../game/match";
 import {
@@ -1478,6 +1478,6 @@ export function createGameController(): GameController {
     spawnDebugAfterimage,
     startDirectFight,
     renderStagePreview: (ctx, stage, tick, cameraX, ambientFx = true) =>
-      drawStage(ctx, stage, tick, assets, ambientFx, cameraX),
+      drawStage(ctx, stage, tick, assets, ambientFx, INITIAL_CAMERA_X + cameraX * INITIAL_CAMERA_X),
   };
 }

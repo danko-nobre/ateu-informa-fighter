@@ -2,12 +2,19 @@ import { describe, expect, it } from "vitest";
 import { triggerAction } from "./actions";
 import { applyDamage, handleScreenCrackQteInput } from "./combat";
 import {
+  ARENA_MARGIN_X,
   GROUND_Y,
+  INITIAL_CAMERA_X,
+  MAX_CAMERA_X,
+  MAX_FIGHTER_SEPARATION,
   MAX_METER,
+  OPPONENT_START_X,
   PASSIVE_SHIELD_COOLDOWN_TICKS,
+  PLAYER_START_X,
   PLAYER_WALK_SPEED,
   QTE_INVERTED_TICKS,
   SPECIAL_STARTUP_TICKS,
+  STAGE_WIDTH,
   SUPER_CLASH_REFUND_METER,
 } from "./constants";
 import {
@@ -17,7 +24,7 @@ import {
   getMeleeHitbox,
   SIZE_CLASS_SPECS,
 } from "./frame-data";
-import { finishMatch, startMatch } from "./match";
+import { finishMatch, startMatch, startRound } from "./match";
 import { startDash } from "./physics";
 import { ARCADE_CHAPTERS, getOpponentIndexById, OPPONENTS } from "./roster";
 import { createGameState } from "./state";
@@ -926,5 +933,43 @@ describe("combat rules", () => {
     for (let i = 0; i < 45; i++) stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
     expect(state.p1.y).toBe(GROUND_Y);
     expect(state.p1.state).toBe("idle");
+  });
+
+  it("enforces world-space camera tracking, max fighter separation lock, corner pan, and round reset", () => {
+    const state = createFightState(getOpponentIndexById("capitao_burnout"));
+    expect(state.p1.x).toBe(PLAYER_START_X);
+    expect(state.p2.x).toBe(OPPONENT_START_X);
+    expect(state.cameraX).toBe(INITIAL_CAMERA_X);
+
+    state.p1.x = 200;
+    state.p2.x = 200 + MAX_FIGHTER_SEPARATION;
+    state.cameraX = 200 - ARENA_MARGIN_X;
+    state.p2.aiTimer = 999;
+    state.p2.vx = 0;
+    const lockedCam = state.cameraX;
+    const p2Start = state.p2.x;
+    const walkLeft: DirectionalInput = { left: true, right: false, up: false, down: false };
+
+    for (let i = 0; i < 12; i++) {
+      stepGame(state, walkLeft, FIXED_RNG);
+    }
+    expect(Math.abs(state.p2.x - state.p1.x)).toBeLessThanOrEqual(MAX_FIGHTER_SEPARATION);
+    expect(state.p1.x).toBeGreaterThanOrEqual(200);
+    expect(state.p2.x).toBe(p2Start);
+    expect(state.cameraX).toBe(lockedCam);
+
+    state.p1.x = STAGE_WIDTH - 240;
+    state.p2.x = STAGE_WIDTH - ARENA_MARGIN_X;
+    state.p2.aiTimer = 999;
+    state.p2.vx = 0;
+    for (let i = 0; i < 30; i++) {
+      stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    }
+    expect(state.cameraX).toBe(MAX_CAMERA_X);
+
+    startRound(state);
+    expect(state.cameraX).toBe(INITIAL_CAMERA_X);
+    expect(state.p1.x).toBe(PLAYER_START_X);
+    expect(state.p2.x).toBe(OPPONENT_START_X);
   });
 });

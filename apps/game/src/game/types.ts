@@ -665,6 +665,7 @@ export interface GameState {
   hitstop: number;
   shake: number;
   superFlash: number;
+  cameraX: number;
   tick: number;
   announcerText: string;
   announcerSubtitle: string;

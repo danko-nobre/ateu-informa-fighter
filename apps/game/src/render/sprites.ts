@@ -1,6 +1,6 @@
 import { getFighterDrawSize, getFighterFrameIndex, getFighterSheetKey } from "../game/animation";
 import { hasPassiveShield } from "../game/combat";
-import { ARENA_WIDTH, GROUND_Y, MAX_METER } from "../game/constants";
+import { GROUND_Y, MAX_METER, STAGE_WIDTH } from "../game/constants";
 import { getFighterMeleeSpec, getMeleeHitbox, type MeleeAttackState } from "../game/frame-data";
 import type {
   Afterimage,
@@ -334,7 +334,7 @@ export function drawGoldenFrogEntity(
   assets: RenderAssets,
 ): void {
   if (!isImageReady(assets.goldenFrogAtlas)) return;
-  const x = Math.max(40, Math.min(ARENA_WIDTH - 40, frog.x));
+  const x = Math.max(40, Math.min(STAGE_WIDTH - 40, frog.x));
   const y = frog.y;
   const hopHeight = Math.max(0, GROUND_Y - y);
   const drawW = 104;

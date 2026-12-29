@@ -3,11 +3,11 @@ import { canAct } from "./combat";
 import {
   AI_JUMP_VELOCITY,
   ARENA_MARGIN_X,
-  ARENA_WIDTH,
   DIFFICULTY_REACT_RATE,
   GROUND_Y,
   MAX_ACTIVE_SPECIAL_PROJECTILES,
   MAX_METER,
+  STAGE_WIDTH,
 } from "./constants";
 import { emitSfx } from "./events";
 import { SIZE_CLASS_SPECS } from "./frame-data";
@@ -245,7 +245,7 @@ export function updateAI(
   const profile = ARCHETYPE_PROFILES[ai.archetype];
   const dist = Math.abs(target.x - ai.x);
   const dir = target.x > ai.x ? 1 : -1;
-  const nearCorner = ai.x < ARENA_MARGIN_X + 75 || ai.x > ARENA_WIDTH - ARENA_MARGIN_X - 75;
+  const nearCorner = ai.x < ARENA_MARGIN_X + 75 || ai.x > STAGE_WIDTH - ARENA_MARGIN_X - 75;
 
   if (
     !canAct(state, ai) &&

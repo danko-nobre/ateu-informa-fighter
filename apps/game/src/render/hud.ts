@@ -311,6 +311,7 @@ export function drawHUD(
 export function drawFighterChargeBars(
   ctx: CanvasRenderingContext2D,
   state: Readonly<GameState>,
+  cameraX = 0,
 ): void {
   const fighters: readonly Fighter[] = [state.p1, state.p2];
   for (const fighter of fighters) {
@@ -328,7 +329,7 @@ export function drawFighterChargeBars(
       ? `FÚRIA +${fighter.tauntMeterPending} ULT`
       : `CARREGANDO +${fighter.tauntMeterPending} ULT`;
 
-    const cx = Math.max(76, Math.min(ARENA_WIDTH - 76, Math.round(fighter.x)));
+    const cx = Math.max(76, Math.min(ARENA_WIDTH - 76, Math.round(fighter.x - cameraX)));
     const panelW = 122;
     const panelH = 26;
     const px = cx - panelW / 2;
@@ -710,9 +711,10 @@ export function drawSpeechBubbles(
 export function drawFloatingTexts(
   ctx: CanvasRenderingContext2D,
   texts: readonly FloatingText[],
+  cameraX = 0,
 ): void {
   for (const ft of texts) {
-    const clampedX = Math.max(108, Math.min(ARENA_WIDTH - 108, ft.x));
+    const clampedX = Math.max(108, Math.min(ARENA_WIDTH - 108, ft.x - cameraX));
     const clampedY = Math.max(106, Math.min(ARENA_HEIGHT - 72, ft.y));
     ctx.save();
     ctx.globalAlpha = Math.min(1, ft.life / 18);

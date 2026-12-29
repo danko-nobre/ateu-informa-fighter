@@ -50,12 +50,12 @@ Especificação exata dos arquivos estáticos em `apps/game/public/` (versionado
 
 - **Resolução e proporção:** panorâmico `21:9` (`3061×1312` nos 5 cenários ilustrados). O loader (`stageBackgroundUrl` em `platform/asset-url.ts`) aceita `.jpg`, `.png`, `.jpeg` ou `.webp` na origem e gera `dist/stages/<arena>/background.webp` no build.
 - **Faixa de chão obrigatória:** os lutadores ficam em `GROUND_Y = 480` de `ARENA_HEIGHT = 540` (`88.9%` da altura). Paredes, pilares, móveis e objetos de fundo devem terminar acima de `~76%` da imagem para deixar a faixa inferior livre para caminhada. Quando a perspectiva desce além disso (`esquerdismo`, `kremlin`), o ajuste vertical é configurado em `STAGE_GROUND_LIFT` (`apps/game/src/render/stage.ts`).
-- **Câmera:** scroll horizontal unificado (`±115 px` em panoramas `21:9`), sem recorte parallax em planos separados. A câmera volta instantaneamente para o centro (`0`) em `intro`, com fade-in de `20` ticks.
+- **Câmera de mundo real:** a arena física mede `STAGE_WIDTH = 1260` (casando 1:1 com a proporção `21:9` em `ARENA_HEIGHT = 540`) e a janela visível padrão mede `ARENA_WIDTH = 960`. A câmera (`state.cameraX`, `0..300`, centro inicial `150`) move cenário, camadas animadas, lutadores e entidades pela mesma translação `-renderCamX`, mantendo os pés cravados no piso sem deslizamento. Em telas mobile mais largas que `16:9` (`viewportPadX > 0`), `renderCamX` é limitado ao intervalo que evita bordas pretas mantendo a mesma simulação de 60 Hz. A câmera volta instantaneamente para `150` em `startRound()` com fade-in de `20` ticks.
 
 ### Camadas animadas (`anim.png`)
 
 - **Formato:** PNG RGBA transparente `2×2` (4 frames) em `apps/game/public/stages/<arena>/anim.png` (resolução `1024×1024` ou `2048×2048`), com apenas o elemento móvel isolado (ex.: bandeiras tremulando, lâmpada oscilando, monitor de bateria crítica, vapor de café).
-- **Posicionamento:** desenhado dentro da mesma transformação `(baseLeft + shiftX, drawY)` do fundo em `apps/game/src/render/stage.ts`, mantendo travamento de pixel com o cenário durante o scroll horizontal.
+- **Posicionamento:** desenhado dentro da mesma transformação de mundo (`-renderCamX`) do fundo em `apps/game/src/render/stage.ts`, mantendo travamento de pixel com o cenário e com os lutadores.
 - **Cameo independente:** `stages/vale_do_nilo/pescador_cameo.png` (PNG RGBA transparente) é desenhado como camada própria na margem do rio no 1v1 e na Briga de Rua.
 
 ## Props, Companheiros e Efeitos VFX (`apps/game/public/sprites/fx/`)

@@ -2,7 +2,8 @@
 
 ## Arena e física
 
-- Resolução lógica da arena: `960×540`, chão em `GROUND_Y = 480`, limites horizontais `[58, 902]`.
+- Janela lógica visível (`ARENA_WIDTH × ARENA_HEIGHT`): `960×540`; palco físico (`STAGE_WIDTH`): `1260px` com chão em `GROUND_Y = 480` e paredes físicas em `[58, 1202]`.
+- **Câmera de mundo real (padrão SF/KOF):** `state.cameraX` (`0..300`, centro inicial `150`) acompanha o ponto médio dos dois lutadores e aplica a mesma translação `-renderCamX` a cenário, lutadores, projéteis e efeitos. A separação horizontal entre lutadores é limitada a `MAX_FIGHTER_SEPARATION = 844px` (`constrainFighterSeparation` em `physics.ts`), travando a câmera nos extremos da tela sem arrastar o lutador parado nem fazer os pés deslizarem no chão.
 - Gravidade de `0.84` por tick; distância mínima de separação entre lutadores de `62px` quando a diferença vertical é menor que `92px`.
 - **Dash / avanço rápido:** dois toques rápidos para frente ou para trás (`←←` / `→→`) executam o mesmo micro-pulo com afterimages (compartilhado entre Pedro Ivo e CPU via `startDash` em `physics.ts`, com invulnerabilidade inicial no backdash).
 - **Screen shake isolado da UI:** tremidas de impacto e Ultimate afetam apenas cenário, lutadores e efeitos da arena; HUD, textos flutuantes, balões de fala, cut-in de Ultimate, QTE e anunciador ficam sempre estáveis.

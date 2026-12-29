@@ -8,6 +8,7 @@ import {
   PASSIVE_SHIELD_COOLDOWN_TICKS,
   PASSIVE_SHIELD_METER_GAIN,
   PLAYER_TAUNT_COOLDOWN_TICKS,
+  STAGE_WIDTH,
   WO_HP_THRESHOLD,
 } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
@@ -407,7 +408,7 @@ export function applyDamage(
     const blockY = defender.y - (crouched ? 74 : 112);
     spawnHitBurst(state, blockX, blockY, "block", attacker.facing);
     spawnParticles(state, rng, blockX, blockY, "#38bdf8", 12, 5.5);
-    const labelX = Math.max(78, Math.min(ARENA_WIDTH - 78, defender.x));
+    const labelX = Math.max(78, Math.min(STAGE_WIDTH - 78, defender.x));
     const labelY = defender.y - (crouched ? Math.round(defender.h * 0.78) : defender.h + 10);
     addFloatingText(state, labelX, labelY, `DEFENDEU! -${chip}`, "#38bdf8", 16);
     return;
@@ -490,7 +491,7 @@ export function applyDamage(
     spawnParticles(state, rng, hitX, hitY, "#ffffff", 8, 6.5);
     spawnParticles(state, rng, defender.x, GROUND_Y - 4, "#a8a29e", 6, 4);
   }
-  const dmgX = Math.max(48, Math.min(ARENA_WIDTH - 48, hitX));
+  const dmgX = Math.max(48, Math.min(STAGE_WIDTH - 48, hitX));
   addFloatingText(
     state,
     dmgX,
@@ -565,7 +566,14 @@ export function handleScreenCrackQteInput(
     crack.resolved = true;
     crack.timer = 20;
     crack.invertedTimer = 0;
-    addFloatingText(state, ARENA_WIDTH / 2, 195, "RACHA ANULADO! CONTRA-ATAQUE!", "#34d399", 24);
+    addFloatingText(
+      state,
+      state.cameraX + ARENA_WIDTH / 2,
+      195,
+      "RACHA ANULADO! CONTRA-ATAQUE!",
+      "#34d399",
+      24,
+    );
     emitChat(state, "🔥 PEDRO REAGIU A TEMPO E ANULOU O RACHA DO PARTIDO!!", {
       name: "mod_do_canal",
       color: "#facc15",

@@ -1,11 +1,15 @@
 import type { Difficulty } from "./types";
 
-export const APP_VERSION = "0.43.0";
+export const APP_VERSION = "0.44.0";
 
 export const ARENA_WIDTH = 960;
+export const STAGE_WIDTH = 1260;
+export const MAX_CAMERA_X = STAGE_WIDTH - ARENA_WIDTH;
+export const INITIAL_CAMERA_X = MAX_CAMERA_X / 2;
 export const ARENA_HEIGHT = 540;
 export const GROUND_Y = 480;
 export const ARENA_MARGIN_X = 58;
+export const MAX_FIGHTER_SEPARATION = ARENA_WIDTH - ARENA_MARGIN_X * 2;
 
 export const STEP_MS = 1000 / 60;
 export const MAX_STEPS_PER_FRAME = 5;
@@ -14,8 +18,8 @@ export const TICKS_PER_SECOND = 60;
 export const GRAVITY = 0.84;
 export const PUSH_VERTICAL_THRESHOLD = 92;
 
-export const PLAYER_START_X = 250;
-export const OPPONENT_START_X = 710;
+export const PLAYER_START_X = INITIAL_CAMERA_X + 250;
+export const OPPONENT_START_X = INITIAL_CAMERA_X + 710;
 export const PLAYER_MAX_HP = 115;
 export const PLAYER_WALK_SPEED = 4.9;
 export const PLAYER_JUMP_VELOCITY = -16.5;

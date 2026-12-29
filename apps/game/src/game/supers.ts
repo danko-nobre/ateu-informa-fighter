@@ -6,6 +6,7 @@ import {
   QTE_REQUIRED_HITS,
   QTE_TOTAL_TICKS,
   QTE_WINDOW_TICKS,
+  STAGE_WIDTH,
   SUPER_CLASH_HITSTOP_TICKS,
   SUPER_CLASH_REFUND_METER,
   SUPER_INVULN_TICKS,
@@ -504,7 +505,7 @@ function dispatchSuperPayload(
         kind: "spawn_cockatoo",
         entry: {
           owner: fighter.side,
-          x: fighter.facing < 0 ? ARENA_WIDTH + 110 : -110,
+          x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 110 : state.cameraX - 110,
           y: GROUND_Y - 125,
           vx: fighter.facing * 9.2,
           shout,
@@ -548,7 +549,7 @@ function dispatchSuperPayload(
       spawnParticles(state, rng, fighter.x, fighter.y - 80, "#f8fafc", 18, 6.5);
       const tags = ["BAH TCHÊ!", "80°C!", "MATE AMARGO!", "BASED!", "MOGGADO!"] as const;
       for (let i = 0; i < tags.length; i++) {
-        const dropX = 115 + i * 182 + (rng() * 32 - 16);
+        const dropX = state.cameraX + 115 + i * 182 + (rng() * 32 - 16);
         scheduleTelegraphedProjectile(
           state,
           i * 8,
@@ -575,7 +576,7 @@ function dispatchSuperPayload(
         entry: {
           owner: fighter.side,
           sheetKey: "tijolo",
-          x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+          x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 60 : state.cameraX - 60,
           y: GROUND_Y,
           vx: fighter.facing * 10.2,
           hasHit: false,
@@ -585,7 +586,7 @@ function dispatchSuperPayload(
         kind: "spawn_jet",
         entry: {
           owner: fighter.side,
-          x: fighter.facing < 0 ? ARENA_WIDTH + 100 : -100,
+          x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 100 : state.cameraX - 100,
           y: 120,
           vx: fighter.facing * 12.8,
           dropped: false,
@@ -618,7 +619,7 @@ function dispatchSuperPayload(
         );
       }
       for (let m = 0; m < 5; m++) {
-        const dropX = 110 + m * 175 + (rng() * 40 - 20);
+        const dropX = state.cameraX + 110 + m * 175 + (rng() * 40 - 20);
         scheduleTelegraphedProjectile(
           state,
           m * 10,
@@ -675,7 +676,7 @@ function dispatchSuperPayload(
         timer: 185,
         maxTimer: 185,
         tendrils: tendrilLabels.map((label, idx) => ({
-          x: Math.max(95, Math.min(ARENA_WIDTH - 95, targetX + (offsets[idx] ?? 0))),
+          x: Math.max(95, Math.min(STAGE_WIDTH - 95, targetX + (offsets[idx] ?? 0))),
           delay: idx * 28,
           telegraph: 28,
           active: 22,
@@ -711,7 +712,7 @@ function dispatchSuperPayload(
         "GARANTIA SHOPEE!",
       ] as const;
       for (let i = 0; i < boxes.length; i++) {
-        const dropX = 140 + i * 215 + (rng() * 50 - 25);
+        const dropX = state.cameraX + 140 + i * 215 + (rng() * 50 - 25);
         scheduleTelegraphedProjectile(
           state,
           i * 10,
@@ -740,7 +741,7 @@ function dispatchSuperPayload(
         24,
         {
           owner: fighter.side,
-          x: fighter.facing < 0 ? ARENA_WIDTH + 80 : -80,
+          x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 80 : state.cameraX - 80,
           y: GROUND_Y - 30,
           vx: fighter.facing * 14.5,
           vy: 0,
@@ -777,7 +778,7 @@ function dispatchSuperPayload(
         color: "#facc15",
       });
       for (let i = 0; i < 6; i++) {
-        const dropX = 100 + i * 150 + (rng() * 36 - 18);
+        const dropX = state.cameraX + 100 + i * 150 + (rng() * 36 - 18);
         scheduleTelegraphedProjectile(
           state,
           i * 8,
@@ -858,7 +859,7 @@ function dispatchSuperPayload(
         "COMPARTILHA!!",
       ] as const;
       for (let i = 0; i < poopTags.length; i++) {
-        const dropX = 95 + i * 158 + (rng() * 32 - 16);
+        const dropX = state.cameraX + 95 + i * 158 + (rng() * 32 - 16);
         scheduleTelegraphedProjectile(
           state,
           12 + i * 14,
@@ -907,7 +908,7 @@ function dispatchSuperPayload(
           entry: {
             owner: fighter.side,
             sheetKey: "brasao_armas",
-            x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+            x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 60 : state.cameraX - 60,
             y: GROUND_Y,
             vx: fighter.facing * (8.6 + k * 1.4),
             hasHit: false,
@@ -916,7 +917,7 @@ function dispatchSuperPayload(
       }
       const chapters = ["PESQUISA!", "ROTEIRO!", "EDIÇÃO!", "DIREÇÃO!"] as const;
       for (let i = 0; i < chapters.length; i++) {
-        const dropX = 135 + i * 215 + (rng() * 44 - 22);
+        const dropX = state.cameraX + 135 + i * 215 + (rng() * 44 - 22);
         scheduleTelegraphedProjectile(
           state,
           i * 11,
@@ -976,7 +977,7 @@ function dispatchSuperPayload(
           entry: {
             owner: fighter.side,
             sheetKey,
-            x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+            x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 60 : state.cameraX - 60,
             y: GROUND_Y,
             vx: fighter.facing * (8.0 + idx * 1.2),
             hasHit: false,
@@ -991,7 +992,7 @@ function dispatchSuperPayload(
         "FRENTE SEM PT!",
       ] as const;
       for (let i = 0; i < headlines.length; i++) {
-        const dropX = 115 + i * 180 + (rng() * 36 - 18);
+        const dropX = state.cameraX + 115 + i * 180 + (rng() * 36 - 18);
         scheduleTelegraphedProjectile(
           state,
           i * 9,
@@ -1051,7 +1052,7 @@ function dispatchSuperPayload(
         "RUPTURA JÁ!",
       ] as const;
       for (let i = 0; i < bolts.length; i++) {
-        const dropX = 110 + i * 185 + (rng() * 34 - 17);
+        const dropX = state.cameraX + 110 + i * 185 + (rng() * 34 - 17);
         scheduleTelegraphedProjectile(
           state,
           i * 8,
@@ -1116,7 +1117,7 @@ function dispatchSuperPayload(
         "PASSANDO PANO!",
       ] as const;
       for (let i = 0; i < hooks.length; i++) {
-        const dropX = 115 + i * 182 + (rng() * 30 - 15);
+        const dropX = state.cameraX + 115 + i * 182 + (rng() * 30 - 15);
         scheduleTelegraphedProjectile(
           state,
           i * 8,
@@ -1142,7 +1143,7 @@ function dispatchSuperPayload(
         kind: "spawn_cockatoo",
         entry: {
           owner: fighter.side,
-          x: fighter.facing < 0 ? ARENA_WIDTH + 110 : -110,
+          x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 110 : state.cameraX - 110,
           y: GROUND_Y - 125,
           vx: fighter.facing * 9.8,
           shout: "VAMOS APAZIGUAR E PESCAR!!",
@@ -1172,7 +1173,7 @@ function dispatchSuperPayload(
           entry: {
             owner: fighter.side,
             sheetKey,
-            x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+            x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 60 : state.cameraX - 60,
             y: GROUND_Y,
             vx: fighter.facing * (7.2 + (idx % 3) * 1.1),
             hasHit: false,
@@ -1228,7 +1229,7 @@ function dispatchSuperPayload(
           kind: "spawn_tank",
           entry: {
             owner: fighter.side,
-            x: fighter.facing < 0 ? ARENA_WIDTH + 90 : -90,
+            x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 90 : state.cameraX - 90,
             y: GROUND_Y,
             vx: fighter.facing * 5.8,
             hasHit: false,
@@ -1249,7 +1250,7 @@ function dispatchSuperPayload(
             entry: {
               owner: fighter.side,
               sheetKey,
-              x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+              x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 60 : state.cameraX - 60,
               y: GROUND_Y,
               vx: fighter.facing * (7.8 + (idx % 2) * 1.3),
               hasHit: false,
@@ -1259,7 +1260,7 @@ function dispatchSuperPayload(
       });
       const labels = ["BNDES!", "PETROBRAS!", "PROJETO v47!", "SOBERANIA!", "DIALÉTICA!"] as const;
       for (let m = 0; m < labels.length; m++) {
-        const dropX = 125 + m * 175;
+        const dropX = state.cameraX + 125 + m * 175;
         scheduleTelegraphedProjectile(
           state,
           m * 9,
@@ -1341,7 +1342,7 @@ function dispatchSuperPayload(
         "FIO 99/99!",
       ] as const;
       for (let i = 0; i < tweets.length; i++) {
-        const dropX = 120 + i * 180 + (rng() * 34 - 17);
+        const dropX = state.cameraX + 120 + i * 180 + (rng() * 34 - 17);
         scheduleTelegraphedProjectile(
           state,
           i * 9,

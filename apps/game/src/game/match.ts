@@ -1,6 +1,7 @@
 import {
   ARENA_WIDTH,
   GROUND_Y,
+  INITIAL_CAMERA_X,
   INITIAL_ROUND_TIME,
   INTRO_DURATION_TICKS,
   WO_CUTSCENE_TICKS,
@@ -150,6 +151,7 @@ export function startRound(state: GameState): void {
   state.hitstop = 0;
   state.shake = 0;
   state.superFlash = 0;
+  state.cameraX = INITIAL_CAMERA_X;
   state.phase = "intro";
   state.phaseTimer = INTRO_DURATION_TICKS;
   state.roundFade = 20;
@@ -192,7 +194,10 @@ export function triggerBurnoutWO(state: GameState): void {
   emitSfx(state, "thunder");
   emitVoice(state, "wo_sectario");
 
-  const dropX = Math.max(180, Math.min(ARENA_WIDTH - 180, (state.p1.x + state.p2.x) / 2));
+  const dropX = Math.max(
+    state.cameraX + 180,
+    Math.min(state.cameraX + ARENA_WIDTH - 180, (state.p1.x + state.p2.x) / 2),
+  );
   state.cameoLider = {
     x: dropX,
     y: -60,

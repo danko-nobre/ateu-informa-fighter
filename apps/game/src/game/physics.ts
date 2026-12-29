@@ -5,9 +5,12 @@ import {
   FURY_DAMAGE_MULTIPLIER,
   GRAVITY,
   GROUND_Y,
+  MAX_CAMERA_X,
+  MAX_FIGHTER_SEPARATION,
   PLAYER_JUMP_VELOCITY,
   PLAYER_WALK_SPEED,
   PUSH_VERTICAL_THRESHOLD,
+  STAGE_WIDTH,
 } from "./constants";
 import { emitSfx } from "./events";
 import { boxesOverlap, getFighterHurtbox, getFighterMeleeSpec, getMeleeHitbox } from "./frame-data";
@@ -239,7 +242,7 @@ export function updateFighter(
     if (fighter.state === "win") fighter.vx = 0;
   }
 
-  fighter.x = Math.max(ARENA_MARGIN_X, Math.min(ARENA_WIDTH - ARENA_MARGIN_X, fighter.x));
+  fighter.x = Math.max(ARENA_MARGIN_X, Math.min(STAGE_WIDTH - ARENA_MARGIN_X, fighter.x));
   if (TURNABLE_STATES.includes(fighter.state) && other.state !== "ko") {
     fighter.facing = other.x >= fighter.x ? 1 : -1;
   }
@@ -253,11 +256,45 @@ export function separateFighters(state: GameState): void {
     const sign = dx >= 0 ? 1 : -1;
     state.p1.x = Math.max(
       ARENA_MARGIN_X,
-      Math.min(ARENA_WIDTH - ARENA_MARGIN_X, state.p1.x - sign * push),
+      Math.min(STAGE_WIDTH - ARENA_MARGIN_X, state.p1.x - sign * push),
     );
     state.p2.x = Math.max(
       ARENA_MARGIN_X,
-      Math.min(ARENA_WIDTH - ARENA_MARGIN_X, state.p2.x + sign * push),
+      Math.min(STAGE_WIDTH - ARENA_MARGIN_X, state.p2.x + sign * push),
     );
   }
+}
+
+export function constrainFighterSeparation(state: GameState): void {
+  const dx = state.p2.x - state.p1.x;
+  const absDx = Math.abs(dx);
+  if (absDx <= MAX_FIGHTER_SEPARATION) return;
+
+  const excess = absDx - MAX_FIGHTER_SEPARATION;
+  const dir = dx >= 0 ? 1 : -1;
+  const p1MovingOut = state.p1.vx * -dir > 0.05;
+  const p2MovingOut = state.p2.vx * dir > 0.05;
+
+  if (p1MovingOut && !p2MovingOut) {
+    state.p1.x += dir * excess;
+  } else if (p2MovingOut && !p1MovingOut) {
+    state.p2.x -= dir * excess;
+  } else {
+    state.p1.x += dir * (excess * 0.5);
+    state.p2.x -= dir * (excess * 0.5);
+  }
+
+  state.p1.x = Math.max(ARENA_MARGIN_X, Math.min(STAGE_WIDTH - ARENA_MARGIN_X, state.p1.x));
+  state.p2.x = Math.max(ARENA_MARGIN_X, Math.min(STAGE_WIDTH - ARENA_MARGIN_X, state.p2.x));
+}
+
+export function updateCameraX(state: GameState): void {
+  const minX = Math.min(state.p1.x, state.p2.x);
+  const maxX = Math.max(state.p1.x, state.p2.x);
+  const targetX = (minX + maxX) * 0.5 - ARENA_WIDTH * 0.5;
+  const minCam = Math.max(0, maxX - (ARENA_WIDTH - ARENA_MARGIN_X));
+  const maxCam = Math.min(MAX_CAMERA_X, minX - ARENA_MARGIN_X);
+  const clampedTarget = Math.max(minCam, Math.min(maxCam, targetX));
+  state.cameraX += (clampedTarget - state.cameraX) * 0.22;
+  state.cameraX = Math.max(minCam, Math.min(maxCam, state.cameraX));
 }

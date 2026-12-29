@@ -56,7 +56,7 @@ Todos os 18 lutadores (Pedro Ivo, Pedro Evil Dourado + 16 oponentes) usam o spri
 
 ## Cenários (6 arenas)
 
-Todos os cenários ilustrados ficam em `public/stages/<arena>/background.{png,jpg,jpeg,webp}` (formato agnóstico na origem, convertidos para `background.webp` no build e servidos via `STAGE_URLS`) e usam **scroll horizontal suave da câmera** (`render/stage.ts`): cenários panorâmicos (`21:9`+) são desenhados na proporção real com amplo deslocamento horizontal (`±115 px`) acompanhando os lutadores sem espremer a imagem e sem recorte artificial entre parede e chão. As camadas ambientais animadas podem ser alternadas ao vivo pelo botão `FX PALCO` no profiler:
+Todos os cenários ilustrados ficam em `public/stages/<arena>/background.{png,jpg,jpeg,webp}` (formato agnóstico na origem, convertidos para `background.webp` no build e servidos via `STAGE_URLS`) e operam no espaço físico de `1260×540` com **câmera unificada de mundo real** (`state.cameraX` em `physics.ts` + `-renderCamX` em `render/renderer.ts` e `render/stage.ts`): cenário, lutadores e entidades compartilham a mesma coordenada de piso, eliminando deslizamento quando um lutador se move. As camadas ambientais animadas podem ser alternadas ao vivo pelo botão `FX PALCO` no profiler:
 
 - **Olavismo (`olavismo`):** escritório escuro em `public/stages/olavismo/background.*` com camada animada `anim.png` (lâmpada oscilante e fumaça de cachimbo) e poeira.
 - **Vale do Nilo (`nile`):** panorama `public/stages/vale_do_nilo/background.*` (`21:9`) com água do rio animada via ondas horizontais em tempo real + reflexos solares, areia ao vento e **cameo animado do Pescador da MMT** sentado na margem do rio pescando (presente no 1v1 e com parallax no modo Briga de Rua).

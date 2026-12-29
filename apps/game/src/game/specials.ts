@@ -6,6 +6,7 @@ import {
   SPECIAL_HEAVY_COOLDOWN_TICKS,
   SPECIAL_LIGHT_COOLDOWN_TICKS,
   SPECIAL_STARTUP_TICKS,
+  STAGE_WIDTH,
 } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
 import { getFighterVfxAnchor } from "./vfx-anchors";
@@ -211,7 +212,7 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
       kind: "spawn_jet",
       entry: {
         owner: fighter.side,
-        x: fighter.facing < 0 ? ARENA_WIDTH + 100 : -100,
+        x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 100 : state.cameraX - 100,
         y: 120,
         vx: fighter.facing * 12.5,
         dropped: false,
@@ -321,7 +322,7 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
         entry: {
           owner: fighter.side,
           sheetKey: "tijolo",
-          x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+          x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 60 : state.cameraX - 60,
           y: GROUND_Y,
           vx: fighter.facing * 9.8,
           hasHit: false,
@@ -360,7 +361,7 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
     } else {
       fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
       addSpeech(state, fighter.side, "RADAR TRAVADO!! BOMBA AÉREA!!", "#fff", "#0284c7", 90);
-      const dropX = Math.max(96, Math.min(ARENA_WIDTH - 96, target.x + (rng() * 60 - 30)));
+      const dropX = Math.max(96, Math.min(STAGE_WIDTH - 96, target.x + (rng() * 60 - 30)));
       scheduleTelegraphedProjectile(
         state,
         0,
@@ -683,7 +684,7 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
         entry: {
           owner: fighter.side,
           sheetKey: "brasao_armas",
-          x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+          x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 60 : state.cameraX - 60,
           y: GROUND_Y,
           vx: fighter.facing * 9.8,
           hasHit: false,
@@ -834,7 +835,7 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
         entry: {
           owner: fighter.side,
           sheetKey: ally,
-          x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+          x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 60 : state.cameraX - 60,
           y: GROUND_Y,
           vx: fighter.facing * 9.4,
           hasHit: false,
@@ -967,7 +968,7 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
       );
     } else {
       fighter.specialCooldown = 124;
-      const gagX = Math.max(76, Math.min(ARENA_WIDTH - 76, fighter.x - fighter.facing * 94));
+      const gagX = Math.max(76, Math.min(STAGE_WIDTH - 76, fighter.x - fighter.facing * 94));
       state.burnoutGag = {
         x: gagX,
         y: GROUND_Y,
@@ -1111,7 +1112,7 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
         kind: "spawn_cockatoo",
         entry: {
           owner: fighter.side,
-          x: fighter.facing < 0 ? ARENA_WIDTH + 110 : -110,
+          x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 110 : state.cameraX - 110,
           y: GROUND_Y - 125,
           vx: fighter.facing * 9.0,
           shout,
@@ -1357,7 +1358,7 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
           entry: {
             owner: fighter.side,
             sheetKey: ally,
-            x: fighter.facing < 0 ? ARENA_WIDTH + 60 : -60,
+            x: fighter.facing < 0 ? state.cameraX + ARENA_WIDTH + 60 : state.cameraX - 60,
             y: GROUND_Y,
             vx: fighter.facing * (8.4 + idx * 1.1),
             hasHit: false,

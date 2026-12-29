@@ -1,32 +1,11 @@
-import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
+import { ARENA_HEIGHT, ARENA_WIDTH, INITIAL_CAMERA_X, STAGE_WIDTH } from "../game/constants";
 import type { GameState, StageId } from "../game/types";
 import { isImageReady, type RenderAssets } from "./assets-types";
-
-const STAGE_PANORAMA_THRESHOLD = 1.92;
-const STAGE_STANDARD_SCALE = 1.06;
-const STAGE_STANDARD_MAX_X = 22;
-const STAGE_PANORAMA_MAX_X = 115;
-const STAGE_CAMERA_EASE_X = 0.08;
 
 const STAGE_GROUND_LIFT: Readonly<Partial<Record<StageId, number>>> = {
   esquerdismo: 38,
   kremlin: 26,
 };
-
-let smoothCameraX = 0;
-
-export function updateStageCameraX(state: Readonly<GameState>): number {
-  if (state.phase === "menu" || state.phase === "tower" || state.phase === "intro") {
-    smoothCameraX = 0;
-    return 0;
-  }
-
-  const focusX = state.p1.x * 0.65 + state.p2.x * 0.35;
-  const targetX = Math.max(-1, Math.min(1, (focusX - ARENA_WIDTH * 0.5) / (ARENA_WIDTH * 0.42)));
-  smoothCameraX += (targetX - smoothCameraX) * STAGE_CAMERA_EASE_X;
-
-  return smoothCameraX;
-}
 
 export function resolveStage(state: Readonly<GameState>): StageId {
   if (state.stagePreference !== "auto") return state.stagePreference;
@@ -540,26 +519,20 @@ function drawStageImage(
   cameraX: number,
   viewportPadX: number,
 ): void {
-  const aspect =
-    bg.naturalWidth > 0 && bg.naturalHeight > 0
-      ? bg.naturalWidth / bg.naturalHeight
-      : ARENA_WIDTH / ARENA_HEIGHT;
   const drawH = ARENA_HEIGHT;
-  const isPanorama = aspect > STAGE_PANORAMA_THRESHOLD;
+  const naturalW =
+    bg.naturalWidth > 0 && bg.naturalHeight > 0
+      ? Math.round(drawH * (bg.naturalWidth / bg.naturalHeight))
+      : STAGE_WIDTH;
   const visibleW = ARENA_WIDTH + viewportPadX * 2;
-  const drawW = isPanorama
-    ? Math.max(Math.round(drawH * aspect), Math.ceil(visibleW))
-    : Math.max(Math.round(ARENA_WIDTH * STAGE_STANDARD_SCALE), Math.ceil(visibleW));
-  const availX = Math.max(0, (drawW - visibleW) * 0.5);
-  const maxShiftX = isPanorama
-    ? Math.min(STAGE_PANORAMA_MAX_X, availX * 0.85)
-    : Math.min(STAGE_STANDARD_MAX_X, availX * 0.85);
-  const baseLeft = (ARENA_WIDTH - drawW) * 0.5;
-  const shiftX = -cameraX * maxShiftX;
+  const drawW = Math.max(STAGE_WIDTH, naturalW, Math.ceil(visibleW));
+  const drawX = (STAGE_WIDTH - drawW) * 0.5;
   const liftY = STAGE_GROUND_LIFT[stage] ?? 0;
   const drawY = -liftY;
 
-  ctx.drawImage(bg, baseLeft + shiftX, drawY, drawW, drawH);
+  ctx.save();
+  ctx.translate(-Math.round(cameraX), 0);
+  ctx.drawImage(bg, drawX, drawY, drawW, drawH);
 
   if (liftY > 0 && bg.naturalHeight > 0) {
     const stripSrcY = Math.floor(bg.naturalHeight * 0.92);
@@ -570,7 +543,7 @@ function drawStageImage(
       stripSrcY,
       bg.naturalWidth,
       stripSrcH,
-      baseLeft + shiftX,
+      drawX,
       drawY + drawH - 2,
       drawW,
       liftY + 4,
@@ -579,7 +552,7 @@ function drawStageImage(
 
   if (ambientFx) {
     ctx.save();
-    ctx.translate(baseLeft + shiftX, drawY);
+    ctx.translate(drawX, drawY);
     if (stage === "olavismo") {
       drawOlavismoAmbient(ctx, tick, assets, drawW, drawH);
     } else if (stage === "nile") {
@@ -593,6 +566,7 @@ function drawStageImage(
     }
     ctx.restore();
   }
+  ctx.restore();
 }
 
 export function drawStage(
@@ -601,7 +575,7 @@ export function drawStage(
   tick: number,
   assets: RenderAssets,
   ambientFx = true,
-  cameraX = 0,
+  cameraX = INITIAL_CAMERA_X,
   viewportPadX = 0,
 ): void {
   const stageImageMap: Partial<Record<StageId, HTMLImageElement>> = {
@@ -619,18 +593,17 @@ export function drawStage(
     return;
   }
 
-  const offsetX = -cameraX * STAGE_STANDARD_MAX_X;
   const spanPad = Math.ceil(viewportPadX) + 48;
 
   ctx.save();
-  ctx.translate(offsetX, 0);
+  ctx.translate(-Math.round(cameraX), 0);
 
   ctx.fillStyle = "#f4f4f5";
-  ctx.fillRect(-spanPad, 0, ARENA_WIDTH + spanPad * 2, 387);
+  ctx.fillRect(-spanPad, 0, STAGE_WIDTH + spanPad * 2, 387);
 
   ctx.strokeStyle = "#e4e4e7";
   ctx.lineWidth = 1;
-  for (let x = -spanPad; x <= ARENA_WIDTH + spanPad; x += 48) {
+  for (let x = -spanPad; x <= STAGE_WIDTH + spanPad; x += 48) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, 387);
@@ -639,26 +612,26 @@ export function drawStage(
   for (let y = 0; y <= 387; y += 48) {
     ctx.beginPath();
     ctx.moveTo(-spanPad, y);
-    ctx.lineTo(ARENA_WIDTH + spanPad, y);
+    ctx.lineTo(STAGE_WIDTH + spanPad, y);
     ctx.stroke();
   }
 
   ctx.fillStyle = "#d4d4d8";
-  ctx.fillRect(-spanPad, 383, ARENA_WIDTH + spanPad * 2, 4);
+  ctx.fillRect(-spanPad, 383, STAGE_WIDTH + spanPad * 2, 4);
   ctx.fillStyle = "#e4e4e7";
-  ctx.fillRect(-spanPad, 387, ARENA_WIDTH + spanPad * 2, ARENA_HEIGHT - 387);
+  ctx.fillRect(-spanPad, 387, STAGE_WIDTH + spanPad * 2, ARENA_HEIGHT - 387);
 
   ctx.strokeStyle = "#d4d4d8";
-  for (let x = -280 - spanPad; x <= ARENA_WIDTH + 280 + spanPad; x += 64) {
+  for (let x = -280 - spanPad; x <= STAGE_WIDTH + 280 + spanPad; x += 64) {
     ctx.beginPath();
-    ctx.moveTo(ARENA_WIDTH / 2 + (x - ARENA_WIDTH / 2) * 0.55, 387);
+    ctx.moveTo(STAGE_WIDTH / 2 + (x - STAGE_WIDTH / 2) * 0.55, 387);
     ctx.lineTo(x, ARENA_HEIGHT);
     ctx.stroke();
   }
   for (let y = 415; y < ARENA_HEIGHT; y += 34) {
     ctx.beginPath();
     ctx.moveTo(-spanPad, y);
-    ctx.lineTo(ARENA_WIDTH + spanPad, y);
+    ctx.lineTo(STAGE_WIDTH + spanPad, y);
     ctx.stroke();
   }
 

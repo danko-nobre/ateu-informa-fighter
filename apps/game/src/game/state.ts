@@ -3,10 +3,12 @@ import {
   ARENA_WIDTH,
   DIFFICULTY_HP_MULT,
   GROUND_Y,
+  INITIAL_CAMERA_X,
   INITIAL_ROUND_TIME,
   OPPONENT_START_X,
   PLAYER_MAX_HP,
   PLAYER_START_X,
+  STAGE_WIDTH,
 } from "./constants";
 import { SIZE_CLASS_SPECS } from "./frame-data";
 import { getOpponentByIndex, getPlayerDefinition } from "./roster";
@@ -100,6 +102,7 @@ export function createGameState(): GameState {
     hitstop: 0,
     shake: 0,
     superFlash: 0,
+    cameraX: INITIAL_CAMERA_X,
     tick: 0,
     announcerText: "",
     announcerSubtitle: "",
@@ -263,20 +266,22 @@ export function scheduleTelegraphedProjectile(
   color: string,
   sfx?: SfxId,
 ): void {
-  const startX = Math.max(14, Math.min(ARENA_WIDTH - 14, projectile.x));
+  const viewLeft = state.cameraX;
+  const viewRight = state.cameraX + ARENA_WIDTH;
+  const startX = Math.max(viewLeft + 14, Math.min(viewRight - 14, projectile.x));
   const startY = Math.max(18, Math.min(GROUND_Y - 18, projectile.y));
   const falling = projectile.vy > 0;
   const targetX = falling
     ? Math.max(
         28,
         Math.min(
-          ARENA_WIDTH - 28,
+          STAGE_WIDTH - 28,
           projectile.x + projectile.vx * ((GROUND_Y - 36 - projectile.y) / projectile.vy),
         ),
       )
     : projectile.vx >= 0
-      ? ARENA_WIDTH - 28
-      : 28;
+      ? viewRight - 28
+      : viewLeft + 28;
   const targetY = falling ? GROUND_Y - 36 : startY;
   const telegraph: TelegraphLine = {
     startX,
@@ -308,10 +313,12 @@ export function scheduleLaneTelegraph(
   color: string,
   action: ScheduledAction,
 ): void {
+  const viewLeft = state.cameraX;
+  const viewRight = state.cameraX + ARENA_WIDTH;
   const telegraph: TelegraphLine = {
-    startX: fromRight ? ARENA_WIDTH - 14 : 14,
+    startX: fromRight ? viewRight - 14 : viewLeft + 14,
     startY: y,
-    targetX: fromRight ? 36 : ARENA_WIDTH - 36,
+    targetX: fromRight ? viewLeft + 36 : viewRight - 36,
     targetY: y,
     color,
     timer: leadTicks,

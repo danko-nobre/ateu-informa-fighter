@@ -1,5 +1,5 @@
 import { applyDamage } from "./combat";
-import { ARENA_WIDTH, GRAVITY, GROUND_Y, MAX_METER } from "./constants";
+import { ARENA_WIDTH, GRAVITY, GROUND_Y, MAX_METER, STAGE_WIDTH } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
 import { addFloatingText, spawnHitBurst, spawnParticles } from "./state";
 import type { DirectionalInput, GameState, GoldenFrogEntity, RagingFrogEntity, Rng } from "./types";
@@ -104,7 +104,7 @@ export function updateRagingFrog(state: GameState, rng: Rng): boolean {
   if (rf.phase === "dash") {
     const progress = 1 - rf.timer / rf.maxTimer;
     const eased = 1 - (1 - progress) * (1 - progress);
-    const targetX = Math.max(76, Math.min(ARENA_WIDTH - 76, state.p2.x - rf.facing * 42));
+    const targetX = Math.max(76, Math.min(STAGE_WIDTH - 76, state.p2.x - rf.facing * 42));
     rf.x = rf.startX + (targetX - rf.startX) * eased;
     state.p1.x = rf.x;
     state.p1.y = GROUND_Y;
@@ -127,7 +127,7 @@ export function updateRagingFrog(state: GameState, rng: Rng): boolean {
     const elapsed = rf.maxTimer - rf.timer;
     if (elapsed > 0 && elapsed % 6 === 0 && rf.hitFlashes.length < RAGING_KANJIS.length) {
       const idx = rf.hitFlashes.length;
-      const fx = state.p2.x + (rng() - 0.5) * 260;
+      const fx = state.p2.x - state.cameraX + (rng() - 0.5) * 260;
       const fy = GROUND_Y - 120 + (rng() - 0.5) * 190;
       rf.hitFlashes.push({
         x: Math.max(120, Math.min(ARENA_WIDTH - 120, fx)),
@@ -154,7 +154,7 @@ export function updateRagingFrog(state: GameState, rng: Rng): boolean {
       state.p2.vx = rf.facing * 9.5;
       state.p2.vy = -10;
       if (state.goldenFrog) {
-        state.goldenFrog.x = Math.max(76, Math.min(ARENA_WIDTH - 76, rf.x - rf.facing * 56));
+        state.goldenFrog.x = Math.max(76, Math.min(STAGE_WIDTH - 76, rf.x - rf.facing * 56));
         state.goldenFrog.y = GROUND_Y;
         state.goldenFrog.state = "croak";
       }
@@ -203,7 +203,7 @@ export function updateGoldenFrog(
     if (frog.stateTimer >= frog.stateDur) {
       const preferredX = Math.max(
         56,
-        Math.min(ARENA_WIDTH - 56, state.p1.x - state.p1.facing * FROG_FOLLOW_OFFSET_X),
+        Math.min(STAGE_WIDTH - 56, state.p1.x - state.p1.facing * FROG_FOLLOW_OFFSET_X),
       );
       const dx = preferredX - frog.x;
       frog.facing = dx >= 0 ? 1 : -1;
@@ -218,7 +218,7 @@ export function updateGoldenFrog(
   }
 
   if (frog.state === "hop") {
-    frog.x = Math.max(46, Math.min(ARENA_WIDTH - 46, frog.x + frog.vx));
+    frog.x = Math.max(46, Math.min(STAGE_WIDTH - 46, frog.x + frog.vx));
     frog.y += frog.vy;
     frog.vy += GRAVITY;
     if (frog.y >= GROUND_Y) {
@@ -335,7 +335,7 @@ export function updateGoldenFrog(
 
   const preferredX = Math.max(
     56,
-    Math.min(ARENA_WIDTH - 56, state.p1.x - state.p1.facing * FROG_FOLLOW_OFFSET_X),
+    Math.min(STAGE_WIDTH - 56, state.p1.x - state.p1.facing * FROG_FOLLOW_OFFSET_X),
   );
   if (Math.abs(preferredX - frog.x) > FROG_LEASH_DEADZONE) {
     frog.state = "hop_windup";

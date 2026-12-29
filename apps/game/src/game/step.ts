@@ -11,7 +11,13 @@ import { updateEntities, updateScheduledTasks } from "./entities";
 import { emitChat, emitSfx } from "./events";
 import { updateGoldenFrog, updateRagingFrog } from "./golden-frog";
 import { beginFightFromIntro, finishMatch, startRound, triggerBurnoutWO } from "./match";
-import { applyFighterGravity, separateFighters, updateFighter } from "./physics";
+import {
+  applyFighterGravity,
+  constrainFighterSeparation,
+  separateFighters,
+  updateCameraX,
+  updateFighter,
+} from "./physics";
 import {
   addFloatingText,
   addSpeech,
@@ -79,7 +85,7 @@ function maybeTriggerChapterCameo(state: GameState, rng: Rng): void {
     rng() < 0.36
   ) {
     const backDir = -state.p1.facing;
-    const startX = backDir < 0 ? 14 : ARENA_WIDTH - 14;
+    const startX = backDir < 0 ? state.cameraX + 14 : state.cameraX + ARENA_WIDTH - 14;
     const startY = Math.max(96, state.p1.y - 255);
     const targetX = state.p1.x;
     const targetY = state.p1.y - 78;
@@ -165,6 +171,7 @@ export function stepGame(
     if (state.shake > 0) state.shake = Math.max(0, state.shake - 1.1);
     if (state.superFlash > 0) state.superFlash--;
     updateRagingFrog(state, rng);
+    updateCameraX(state);
     return;
   }
 
@@ -209,7 +216,7 @@ export function stepGame(
         emitSfx(state, "superFlash");
         state.shake = 16;
         addSpeech(state, "cameo", "SECTÁRIO!!", "#fff", "#dc2626", 180);
-        addFloatingText(state, ARENA_WIDTH / 2, 165, '"SECTÁRIO!!"', "#ef4444", 36);
+        addFloatingText(state, state.cameraX + ARENA_WIDTH / 2, 165, '"SECTÁRIO!!"', "#ef4444", 36);
         emitChat(state, 'GRANDE LÍDER: "SECTÁRIO!!" 🔪🔪🔪', {
           name: "grande_lider_oficial",
           color: "#ef4444",
@@ -322,9 +329,13 @@ export function stepGame(
     updateFighter(state, state.p1, state.p2, playerInput, rng);
     updateFighter(state, state.p2, state.p1, playerInput, rng);
     separateFighters(state);
+    constrainFighterSeparation(state);
+    updateCameraX(state);
   } else if (state.phase === "round_end") {
     updateFighter(state, state.p1, state.p2, playerInput, rng);
     updateFighter(state, state.p2, state.p1, playerInput, rng);
+    constrainFighterSeparation(state);
+    updateCameraX(state);
     state.phaseTimer--;
     if (state.phaseTimer <= 0) {
       if (state.p1Wins >= ROUNDS_TO_WIN || state.p2Wins >= ROUNDS_TO_WIN) {

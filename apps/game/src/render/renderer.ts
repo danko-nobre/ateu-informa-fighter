@@ -1,4 +1,4 @@
-import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
+import { ARENA_HEIGHT, ARENA_WIDTH, INITIAL_CAMERA_X, MAX_CAMERA_X } from "../game/constants";
 import type { GameState, Rng } from "../game/types";
 import type { RenderAssets, RenderOptions } from "./assets-types";
 import {
@@ -35,7 +35,7 @@ import {
   drawGoldenFrogEntity,
   drawRagingFrogDash,
 } from "./sprites";
-import { drawStage, resolveStage, updateStageCameraX } from "./stage";
+import { drawStage, resolveStage } from "./stage";
 
 export function renderGame(
   ctx: CanvasRenderingContext2D,
@@ -59,8 +59,10 @@ export function renderGame(
   }
 
   const t0 = timings ? performance.now() : 0;
-  const stageCameraX = updateStageCameraX(state);
-  drawStage(ctx, resolveStage(state), state.tick, assets, ambientFx, stageCameraX, viewportPadX);
+  const minRenderCamX = Math.ceil(Math.min(INITIAL_CAMERA_X, viewportPadX));
+  const maxRenderCamX = Math.floor(Math.max(INITIAL_CAMERA_X, MAX_CAMERA_X - viewportPadX));
+  const renderCamX = Math.round(Math.max(minRenderCamX, Math.min(maxRenderCamX, state.cameraX)));
+  drawStage(ctx, resolveStage(state), state.tick, assets, ambientFx, renderCamX, viewportPadX);
 
   if (state.superFlash > 0) {
     ctx.fillStyle = `rgba(10, 5, 25, ${Math.min(0.76, state.superFlash / 26)})`;
@@ -68,6 +70,8 @@ export function renderGame(
   }
 
   const t1 = timings ? performance.now() : 0;
+  ctx.save();
+  ctx.translate(-renderCamX, 0);
   drawAfterimages(ctx, state.afterimages, assets);
   drawJets(ctx, state.jets, assets);
   if (state.ragingFrog?.phase === "dash") {
@@ -96,7 +100,7 @@ export function renderGame(
 
   const t2 = timings ? performance.now() : 0;
   if (state.telegraphs.length > 0) {
-    drawTelegraphLines(ctx, state.telegraphs, state.tick);
+    drawTelegraphLines(ctx, state.telegraphs, state.tick, renderCamX);
   }
 
   drawProjectiles(ctx, state.projectiles, state.tick, assets);
@@ -116,6 +120,7 @@ export function renderGame(
   drawCockatoos(ctx, state.cockatoos, state.tick, assets);
   drawStampede(ctx, state.stampede, state.tick, assets);
   ctx.restore();
+  ctx.restore();
 
   if (state.roundFade > 0) {
     ctx.save();
@@ -128,8 +133,8 @@ export function renderGame(
     drawHistoryRewrite(ctx, state.historyRewrite);
   }
 
-  drawFighterChargeBars(ctx, state);
-  drawFloatingTexts(ctx, state.floatingTexts);
+  drawFighterChargeBars(ctx, state, renderCamX);
+  drawFloatingTexts(ctx, state.floatingTexts, renderCamX);
 
   const t3 = timings ? performance.now() : 0;
   if (state.phase !== "menu" && state.phase !== "tower") {

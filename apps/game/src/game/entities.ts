@@ -5,6 +5,7 @@ import {
   GROUND_Y,
   MAX_METER,
   QTE_INVERTED_TICKS,
+  STAGE_WIDTH,
 } from "./constants";
 import { emitChat, emitSfx } from "./events";
 import { boxesOverlap, getFighterHurtbox } from "./frame-data";
@@ -175,7 +176,7 @@ export function updateEntities(
         "whiff",
       );
     }
-    if (jet.x < -160 || jet.x > ARENA_WIDTH + 160) state.jets.splice(i, 1);
+    if (jet.x < -160 || jet.x > STAGE_WIDTH + 160) state.jets.splice(i, 1);
   }
 
   for (let i = state.cockatoos.length - 1; i >= 0; i--) {
@@ -218,7 +219,7 @@ export function updateEntities(
       );
       addFloatingText(state, target.x, target.y - 180, "BICADA DA CACATUA!", "#facc15", 20);
     }
-    if (ck.x < -180 || ck.x > ARENA_WIDTH + 180) state.cockatoos.splice(i, 1);
+    if (ck.x < -180 || ck.x > STAGE_WIDTH + 180) state.cockatoos.splice(i, 1);
   }
 
   for (let i = state.stampede.length - 1; i >= 0; i--) {
@@ -244,7 +245,7 @@ export function updateEntities(
         fromSuper: Boolean(st.isSuper),
       });
     }
-    if (st.x < -120 || st.x > ARENA_WIDTH + 120) state.stampede.splice(i, 1);
+    if (st.x < -120 || st.x > STAGE_WIDTH + 120) state.stampede.splice(i, 1);
   }
 
   if (state.vortex) {
@@ -355,7 +356,7 @@ export function updateEntities(
         fromSuper: Boolean(tk.isSuper),
       });
     }
-    if (tk.x < -140 || tk.x > ARENA_WIDTH + 140) state.tanks.splice(i, 1);
+    if (tk.x < -140 || tk.x > STAGE_WIDTH + 140) state.tanks.splice(i, 1);
   }
 
   if (state.screenCrack) {
@@ -369,7 +370,7 @@ export function updateEntities(
         applyDamage(state, state.p2, state.p1, 14, 6, -5, true, false, playerInput, rng);
         addFloatingText(
           state,
-          ARENA_WIDTH / 2,
+          state.cameraX + ARENA_WIDTH / 2,
           195,
           "PARTIDO RACHADO! CONTROLES INVERTIDOS!",
           "#ef4444",
@@ -396,7 +397,7 @@ export function updateEntities(
       if (td.delay > 0) {
         td.delay--;
         if (td.delay === 0) {
-          td.x = Math.max(85, Math.min(ARENA_WIDTH - 85, target.x + (rng() * 70 - 35)));
+          td.x = Math.max(85, Math.min(STAGE_WIDTH - 85, target.x + (rng() * 70 - 35)));
         }
         continue;
       }
@@ -608,7 +609,7 @@ export function updateEntities(
       continue;
     }
 
-    if (pr.life <= 0 || pr.x < -130 || pr.x > ARENA_WIDTH + 130) {
+    if (pr.life <= 0 || pr.x < -130 || pr.x > STAGE_WIDTH + 130) {
       state.projectiles.splice(i, 1);
     }
   }
