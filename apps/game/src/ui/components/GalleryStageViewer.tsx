@@ -153,13 +153,13 @@ export function GalleryStageViewer(props: GalleryStageViewerProps) {
   }
 
   return (
-    <div class="col-span-8 flex flex-col gap-1.5 min-h-0">
+    <div class="flex-1 sm:col-span-8 flex flex-col gap-1.5 min-h-0">
       <div class="flex items-center justify-between gap-1 flex-wrap shrink-0">
         <div class="flex items-center gap-1 flex-wrap">
           <button
             type="button"
             onClick={() => setPlaying((v) => !v)}
-            class="arcade-btn-frame px-2 py-0.5 text-sm"
+            class="arcade-btn-frame px-2 py-1 sm:py-0.5 text-xs sm:text-sm"
             classList={{ "is-active": playing() }}
           >
             {playing() ? "⏸ Pausar" : "▶ Tocar"}
@@ -167,7 +167,7 @@ export function GalleryStageViewer(props: GalleryStageViewerProps) {
           <button
             type="button"
             onClick={() => setAutoPan((v) => !v)}
-            class="arcade-btn-frame px-2 py-0.5 text-sm"
+            class="arcade-btn-frame px-2 py-1 sm:py-0.5 text-xs sm:text-sm"
             classList={{ "is-active": autoPan() }}
           >
             Auto Pan
@@ -179,18 +179,18 @@ export function GalleryStageViewer(props: GalleryStageViewerProps) {
             type="button"
             title="Diminuir zoom"
             onClick={() => applyZoom(zoom() - ZOOM_STEP)}
-            class="arcade-btn-frame px-2 py-0.5 text-sm"
+            class="arcade-btn-frame px-2 py-1 sm:py-0.5 text-xs sm:text-sm"
           >
             −
           </button>
-          <small class="font-mono font-bold text-amber-300 w-11 text-center">
+          <small class="font-mono font-bold text-amber-300 w-10 text-center text-xs sm:text-sm">
             {Math.round(zoom() * 100)}%
           </small>
           <button
             type="button"
             title="Aumentar zoom"
             onClick={() => applyZoom(zoom() + ZOOM_STEP)}
-            class="arcade-btn-frame px-2 py-0.5 text-sm"
+            class="arcade-btn-frame px-2 py-1 sm:py-0.5 text-xs sm:text-sm"
           >
             +
           </button>
@@ -198,7 +198,7 @@ export function GalleryStageViewer(props: GalleryStageViewerProps) {
             type="button"
             title="Centralizar vista"
             onClick={() => resetView()}
-            class="arcade-btn-frame px-2 py-0.5 text-sm"
+            class="arcade-btn-frame px-2 py-1 sm:py-0.5 text-xs sm:text-sm"
           >
             ↺
           </button>
@@ -224,14 +224,16 @@ export function GalleryStageViewer(props: GalleryStageViewerProps) {
           height={ARENA_HEIGHT}
           class="w-full h-full object-contain pointer-events-none"
         />
-        <small class="pointer-events-none absolute bottom-1.5 left-1.5 bg-[#090b10]/85 border border-slate-700/80 px-2 py-0.5 font-mono text-slate-300">
-          Arraste p/ mover câmera • Scroll p/ zoom • X:{cameraX().toFixed(2)}
+        <small class="pointer-events-none absolute bottom-1.5 left-1.5 right-1.5 truncate bg-[#090b10]/85 border border-slate-700/80 px-2 py-0.5 font-mono text-slate-300 text-xs short-landscape:hidden">
+          Arraste p/ mover câmera • +/- p/ zoom • X:{cameraX().toFixed(2)}
         </small>
       </div>
 
-      <div class="bg-[#090b10] border border-slate-800 px-2.5 py-1.5 shrink-0">
-        <div class="font-display text-base font-black uppercase text-amber-300">{props.title}</div>
-        <small class="block text-slate-400">{props.subtitle}</small>
+      <div class="bg-[#090b10] border border-slate-800 px-2.5 py-1.5 short-landscape:py-1 shrink-0">
+        <div class="font-display text-sm sm:text-base font-black uppercase text-amber-300 truncate">
+          {props.title}
+        </div>
+        <small class="block text-slate-400 text-xs sm:text-sm truncate">{props.subtitle}</small>
       </div>
     </div>
   );

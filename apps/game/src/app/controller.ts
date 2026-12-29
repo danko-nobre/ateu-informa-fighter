@@ -68,7 +68,7 @@ import { createKeycastLog, formatKeyLabel, type KeycastDevice } from "./keycast"
 import { createPerfProfiler, type PerfProfiler } from "./profiler";
 import {
   createUiStore,
-  isInMatchPhase,
+  isActiveCombatPhase,
   type ArcadePromptMode,
   type GalleryTab,
   type MenuScreen,
@@ -354,7 +354,7 @@ export function createGameController(): GameController {
       }
     }
 
-    document.body.classList.toggle("in-fight", isInMatchPhase(state.phase));
+    document.body.classList.toggle("in-fight", isActiveCombatPhase(state.phase, brawler.phase));
   }
 
   function flushEvents(): void {
@@ -505,15 +505,7 @@ export function createGameController(): GameController {
   }
 
   function isPausable(): boolean {
-    if (
-      state.phase === "fight" ||
-      state.phase === "intro" ||
-      state.phase === "round_end" ||
-      state.phase === "wo_cutscene"
-    ) {
-      return true;
-    }
-    return state.phase === "brawler" && (brawler.phase === "fight" || brawler.phase === "travel");
+    return isActiveCombatPhase(state.phase, brawler.phase);
   }
 
   function isOverlayActive(): boolean {

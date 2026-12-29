@@ -85,6 +85,13 @@ export function isInMatchPhase(phase: GamePhase): boolean {
   );
 }
 
+export function isActiveCombatPhase(phase: GamePhase, brawlerPhase: BrawlerPhase): boolean {
+  if (phase === "brawler") {
+    return brawlerPhase === "fight" || brawlerPhase === "travel";
+  }
+  return isInMatchPhase(phase);
+}
+
 export function getEffectiveInputMode(ui: Readonly<UiStoreState>): InputDeviceMode {
   return ui.controlPreference === "auto" ? ui.detectedInputMode : ui.controlPreference;
 }

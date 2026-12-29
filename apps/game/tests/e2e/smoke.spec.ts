@@ -67,13 +67,27 @@ test("arcade mode: menu -> play -> tower -> fight -> ESC pauses and resumes -> m
 test.describe("on a phone in landscape", () => {
   test.use({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
 
-  test("shows the touch controls during a fight", async ({ page }) => {
+  test("fills viewport edge-to-edge and keeps touch controls visible even in fullscreen", async ({
+    page,
+  }) => {
     await page.goto("/");
     await page.tap("#menuPlayBtn");
     await page.tap("#startQuickModeBtn");
     await page.tap("#startQuickBtn");
     await expect(page.locator("#touchControls")).toBeVisible();
+    await expect(page.locator("#stickBase")).toBeVisible();
     await expect(page.locator('[data-maction="punch"]')).toBeVisible();
+    await expect(page.locator("#landscapeMenuBtn")).toBeVisible();
+
+    const canvasBox = await page.locator("#gameCanvas").boundingBox();
+    expect(canvasBox?.width ?? 0).toBeGreaterThanOrEqual(840);
+    expect(canvasBox?.height ?? 0).toBeGreaterThanOrEqual(385);
+
+    await page.tap("#mobileFullscreenBtn");
+    await expect(page.locator("#touchControls")).toBeVisible();
+    await expect(page.locator("#stickBase")).toBeVisible();
+    await expect(page.locator('[data-maction="punch"]')).toBeVisible();
+
     await expect
       .poll(() => page.evaluate(() => (window.__game?.state.roundFade ?? 99) <= 8), {
         timeout: 5000,
@@ -84,12 +98,30 @@ test.describe("on a phone in landscape", () => {
       .poll(() => page.evaluate(() => window.__game?.state.phase), { timeout: 10000 })
       .toBe("fight");
   });
+
+  test("keeps Briga de Rua map buttons and Arcade map dossier usable in short landscape", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.tap("#menuPlayBtn");
+    await page.tap("#startBrawlerBtn");
+    await expect(page.locator("#brawlerMapOverlay")).toBeVisible();
+
+    const startBtn = page.locator("#brawlerStartBtn_mobile");
+    await expect(startBtn).toBeVisible();
+    const startBox = await startBtn.boundingBox();
+    expect(startBox).not.toBeNull();
+    if (startBox) {
+      expect(startBox.x + startBox.width).toBeLessThanOrEqual(844);
+      expect(startBox.y + startBox.height).toBeLessThanOrEqual(390);
+    }
+  });
 });
 
 test.describe("on a phone in portrait", () => {
   test.use({ viewport: { width: 393, height: 852 }, isMobile: true, hasTouch: true });
 
-  test("expands menus vertically and places touch controls below the canvas during a fight", async ({
+  test("expands menus vertically, keeps chat compact and avoids Pause/Special overlap in fight", async ({
     page,
   }) => {
     await page.goto("/");
@@ -97,16 +129,38 @@ test.describe("on a phone in portrait", () => {
     expect(menuBox?.height ?? 0).toBeGreaterThan(450);
 
     await page.tap("#menuPlayBtn");
+    await page.tap("#startBrawlerBtn");
+    await expect(page.locator("#brawlerMapOverlay")).toBeVisible();
+    const brawlerMapBox = await page.locator("#brawlerMapOverlay").boundingBox();
+    expect(brawlerMapBox?.height ?? 0).toBeGreaterThan(450);
+    await page.locator("#brawlerMapOverlay button:has-text('MENU') >> visible=true").tap();
+
+    await page.tap("#menuPlayBtn");
     await page.tap("#startQuickModeBtn");
     await page.tap("#startQuickBtn");
     await expect(page.locator("#touchControls")).toBeVisible();
 
     const canvasBox = await page.locator("#gameCanvas").boundingBox();
+    const chatBox = await page.locator("#chatSidebar").boundingBox();
     const touchBox = await page.locator("#touchControls").boundingBox();
+    const pauseBox = await page.locator("#landscapeMenuBtn").boundingBox();
+    const fullscreenBox = await page.locator("#mobileFullscreenBtn").boundingBox();
+    const specialBox = await page.locator('[data-maction="special"]').boundingBox();
+    const tauntBox = await page.locator('[data-maction="taunt"]').boundingBox();
+
     expect(canvasBox).not.toBeNull();
+    expect(chatBox).not.toBeNull();
     expect(touchBox).not.toBeNull();
-    if (canvasBox && touchBox) {
+    expect(pauseBox).not.toBeNull();
+    expect(fullscreenBox).not.toBeNull();
+    expect(specialBox).not.toBeNull();
+    expect(tauntBox).not.toBeNull();
+    if (canvasBox && chatBox && touchBox && pauseBox && fullscreenBox && specialBox && tauntBox) {
       expect(touchBox.y).toBeGreaterThanOrEqual(canvasBox.y + canvasBox.height - 2);
+      expect(chatBox.height).toBeLessThanOrEqual(170);
+      expect(fullscreenBox.x).toBeGreaterThanOrEqual(40);
+      expect(specialBox.y).toBeGreaterThanOrEqual(pauseBox.y + pauseBox.height + 4);
+      expect(tauntBox.y).toBeGreaterThanOrEqual(pauseBox.y + pauseBox.height + 2);
     }
   });
 });

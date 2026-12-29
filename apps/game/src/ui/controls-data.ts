@@ -43,6 +43,23 @@ const GAMEPAD_CONTROLS: ControlHintGroups = {
   ],
 };
 
+const TOUCH_CONTROLS: ControlHintGroups = {
+  move: [
+    { keys: ["Analógico"], label: "Mover / Pular / Abaixar" },
+    { keys: ["←←", "→→"], label: "Dash" },
+    { keys: ["Trás"], label: "Defender" },
+  ],
+  actions: [
+    { keys: ["Verde"], label: "Soco" },
+    { keys: ["Azul"], label: "Chute / Rasteira" },
+    { keys: ["Amarelo"], label: "Xingar" },
+    { keys: ["Vermelho"], label: "Ultimate", isSuper: true },
+    { keys: ["Roxo"], label: "Rir / Provocar" },
+  ],
+};
+
 export function getControlHints(mode: InputDeviceMode): ControlHintGroups {
-  return mode === "gamepad" ? GAMEPAD_CONTROLS : KEYBOARD_CONTROLS;
+  if (mode === "gamepad") return GAMEPAD_CONTROLS;
+  if (mode === "mobile") return TOUCH_CONTROLS;
+  return KEYBOARD_CONTROLS;
 }

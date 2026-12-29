@@ -727,18 +727,20 @@ export function drawSuperCutin(
   tick: number,
   assets: RenderAssets,
   playerCanClash = false,
+  viewportPadX = 0,
 ): void {
   const prog = 1 - sc.timer / sc.maxTimer;
   const isPlayer = sc.fighterSide === "p1";
+  const spanW = ARENA_WIDTH + viewportPadX * 2;
   ctx.save();
   ctx.fillStyle = "rgba(6, 9, 18, 0.92)";
-  ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+  ctx.fillRect(-viewportPadX, 0, spanW, ARENA_HEIGHT);
 
   const colors = [...SPEED_LINE_COLORS, sc.color];
   for (let i = 0; i < 36; i++) {
     const ly = (i * 17 + tick * 7) % ARENA_HEIGHT;
     const lw = 180 + ((i * 97) % 480);
-    const lx = ((i * 193 + tick * 42) % (ARENA_WIDTH + lw)) - lw;
+    const lx = ((i * 193 + tick * 42) % (spanW + lw)) - lw - viewportPadX;
     ctx.fillStyle = colors[i % colors.length] ?? sc.color;
     ctx.globalAlpha = 0.72;
     ctx.fillRect(lx, ly, lw, 4 + (i % 4) * 3);
@@ -835,10 +837,11 @@ export function drawRagingFrogOverlay(
   rf: Readonly<RagingFrogEntity>,
   tick: number,
   assets: RenderAssets,
+  viewportPadX = 0,
 ): void {
   ctx.save();
   ctx.fillStyle = "#030308";
-  ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+  ctx.fillRect(-viewportPadX, 0, ARENA_WIDTH + viewportPadX * 2, ARENA_HEIGHT);
 
   if (rf.phase === "blackout") {
     for (const fl of rf.hitFlashes) {

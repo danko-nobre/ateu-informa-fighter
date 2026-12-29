@@ -33,12 +33,12 @@ export function resolveStage(state: Readonly<GameState>): StageId {
   return state.p2.opp?.stage ?? "kremlin";
 }
 
-function drawTopHudScrim(ctx: CanvasRenderingContext2D, alpha = 0.45): void {
+function drawTopHudScrim(ctx: CanvasRenderingContext2D, alpha = 0.45, viewportPadX = 0): void {
   const tg = ctx.createLinearGradient(0, 0, 0, 96);
   tg.addColorStop(0, `rgba(0,0,0,${alpha})`);
   tg.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = tg;
-  ctx.fillRect(0, 0, ARENA_WIDTH, 96);
+  ctx.fillRect(-viewportPadX, 0, ARENA_WIDTH + viewportPadX * 2, 96);
 }
 
 const OLAVISMO_BULB_FRAMES = [0, 3, 2, 1, 2, 3] as const;
@@ -538,6 +538,7 @@ function drawStageImage(
   assets: RenderAssets,
   ambientFx: boolean,
   cameraX: number,
+  viewportPadX: number,
 ): void {
   const aspect =
     bg.naturalWidth > 0 && bg.naturalHeight > 0
@@ -545,10 +546,11 @@ function drawStageImage(
       : ARENA_WIDTH / ARENA_HEIGHT;
   const drawH = ARENA_HEIGHT;
   const isPanorama = aspect > STAGE_PANORAMA_THRESHOLD;
+  const visibleW = ARENA_WIDTH + viewportPadX * 2;
   const drawW = isPanorama
-    ? Math.round(drawH * aspect)
-    : Math.round(ARENA_WIDTH * STAGE_STANDARD_SCALE);
-  const availX = Math.max(0, (drawW - ARENA_WIDTH) * 0.5);
+    ? Math.max(Math.round(drawH * aspect), Math.ceil(visibleW))
+    : Math.max(Math.round(ARENA_WIDTH * STAGE_STANDARD_SCALE), Math.ceil(visibleW));
+  const availX = Math.max(0, (drawW - visibleW) * 0.5);
   const maxShiftX = isPanorama
     ? Math.min(STAGE_PANORAMA_MAX_X, availX * 0.85)
     : Math.min(STAGE_STANDARD_MAX_X, availX * 0.85);
@@ -600,6 +602,7 @@ export function drawStage(
   assets: RenderAssets,
   ambientFx = true,
   cameraX = 0,
+  viewportPadX = 0,
 ): void {
   const stageImageMap: Partial<Record<StageId, HTMLImageElement>> = {
     olavismo: assets.olavismoStage,
@@ -611,22 +614,23 @@ export function drawStage(
 
   const bg = stageImageMap[stage];
   if (bg && isImageReady(bg)) {
-    drawStageImage(ctx, bg, stage, tick, assets, ambientFx, cameraX);
-    drawTopHudScrim(ctx, 0.45);
+    drawStageImage(ctx, bg, stage, tick, assets, ambientFx, cameraX, viewportPadX);
+    drawTopHudScrim(ctx, 0.45, viewportPadX);
     return;
   }
 
   const offsetX = -cameraX * STAGE_STANDARD_MAX_X;
+  const spanPad = Math.ceil(viewportPadX) + 48;
 
   ctx.save();
   ctx.translate(offsetX, 0);
 
   ctx.fillStyle = "#f4f4f5";
-  ctx.fillRect(-48, 0, ARENA_WIDTH + 96, 387);
+  ctx.fillRect(-spanPad, 0, ARENA_WIDTH + spanPad * 2, 387);
 
   ctx.strokeStyle = "#e4e4e7";
   ctx.lineWidth = 1;
-  for (let x = -48; x <= ARENA_WIDTH + 48; x += 48) {
+  for (let x = -spanPad; x <= ARENA_WIDTH + spanPad; x += 48) {
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, 387);
@@ -634,18 +638,18 @@ export function drawStage(
   }
   for (let y = 0; y <= 387; y += 48) {
     ctx.beginPath();
-    ctx.moveTo(-48, y);
-    ctx.lineTo(ARENA_WIDTH + 48, y);
+    ctx.moveTo(-spanPad, y);
+    ctx.lineTo(ARENA_WIDTH + spanPad, y);
     ctx.stroke();
   }
 
   ctx.fillStyle = "#d4d4d8";
-  ctx.fillRect(-48, 383, ARENA_WIDTH + 96, 4);
+  ctx.fillRect(-spanPad, 383, ARENA_WIDTH + spanPad * 2, 4);
   ctx.fillStyle = "#e4e4e7";
-  ctx.fillRect(-48, 387, ARENA_WIDTH + 96, ARENA_HEIGHT - 387);
+  ctx.fillRect(-spanPad, 387, ARENA_WIDTH + spanPad * 2, ARENA_HEIGHT - 387);
 
   ctx.strokeStyle = "#d4d4d8";
-  for (let x = -280; x <= ARENA_WIDTH + 280; x += 64) {
+  for (let x = -280 - spanPad; x <= ARENA_WIDTH + 280 + spanPad; x += 64) {
     ctx.beginPath();
     ctx.moveTo(ARENA_WIDTH / 2 + (x - ARENA_WIDTH / 2) * 0.55, 387);
     ctx.lineTo(x, ARENA_HEIGHT);
@@ -653,11 +657,11 @@ export function drawStage(
   }
   for (let y = 415; y < ARENA_HEIGHT; y += 34) {
     ctx.beginPath();
-    ctx.moveTo(-48, y);
-    ctx.lineTo(ARENA_WIDTH + 48, y);
+    ctx.moveTo(-spanPad, y);
+    ctx.lineTo(ARENA_WIDTH + spanPad, y);
     ctx.stroke();
   }
 
   ctx.restore();
-  drawTopHudScrim(ctx, 0.55);
+  drawTopHudScrim(ctx, 0.55, viewportPadX);
 }

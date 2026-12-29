@@ -1,4 +1,4 @@
-import { For, Match, Switch } from "solid-js";
+import { For, Match, Show, Switch } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode, type SettingsTab } from "../../app/store";
 import type { StagePreference } from "../../game/types";
@@ -57,14 +57,16 @@ function VolumeRow(props: VolumeRowProps) {
   return (
     <div
       onMouseEnter={() => props.onFocus()}
-      class="arcade-row flex items-center justify-between gap-3 px-2.5 py-1.5"
+      class="arcade-row flex items-center justify-between gap-2 sm:gap-3 px-2 sm:px-2.5 py-1.5"
       classList={{
         "is-focused": props.focused,
-        "ml-3": Boolean(props.indented),
+        "ml-2 sm:ml-3": Boolean(props.indented),
       }}
     >
-      <span class="text-base font-bold text-slate-100 whitespace-nowrap">{props.label}</span>
-      <div class="flex items-center gap-2.5">
+      <span class="text-sm sm:text-base font-bold text-slate-100 min-w-0 truncate">
+        {props.label}
+      </span>
+      <div class="flex items-center gap-2 shrink-0">
         <input
           id={props.id}
           type="range"
@@ -76,9 +78,9 @@ function VolumeRow(props: VolumeRowProps) {
           style={{
             background: `linear-gradient(90deg, #facc15 0%, #facc15 ${pct()}%, #0b0e16 ${pct()}%, #0b0e16 100%)`,
           }}
-          class="arcade-range w-24 sm:w-36"
+          class="arcade-range w-20 sm:w-36"
         />
-        <small class="w-12 text-right font-mono font-bold text-amber-300">
+        <small class="w-10 sm:w-12 text-right font-mono font-bold text-amber-300 text-xs sm:text-sm">
           {pct() === 0 ? "OFF" : `${pct()}%`}
         </small>
       </div>
@@ -140,29 +142,29 @@ function StepperRow(props: StepperRowProps) {
   return (
     <div
       onMouseEnter={() => props.onFocus()}
-      class="arcade-row flex items-center justify-between gap-3 px-2.5 py-1.5"
+      class="arcade-row flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-3 px-2 sm:px-2.5 py-1.5"
       classList={{ "is-focused": props.focused }}
     >
-      <span class="text-base font-bold text-slate-100">{props.label}</span>
-      <div class="inline-flex items-center gap-1.5">
+      <span class="text-sm sm:text-base font-bold text-slate-100">{props.label}</span>
+      <div class="flex items-center justify-between sm:justify-end gap-1.5">
         <button
           type="button"
           aria-label={`Anterior ${props.label}`}
           onClick={() => props.onStep(-1)}
-          class="w-7 h-7 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-slate-200 cursor-pointer"
+          class="w-9 h-9 sm:w-7 sm:h-7 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-slate-200 cursor-pointer shrink-0"
         >
           <svg viewBox="0 0 10 10" class="w-3 h-3 fill-current" aria-hidden="true">
             <polygon points="8,1 2,5 8,9" />
           </svg>
         </button>
-        <span class="min-w-36 text-center font-display text-base font-extrabold uppercase tracking-wide text-amber-300">
+        <span class="flex-1 sm:flex-none sm:min-w-36 text-center font-display text-sm sm:text-base font-extrabold uppercase tracking-wide text-amber-300 truncate">
           {props.displayValue}
         </span>
         <button
           type="button"
           aria-label={`Próximo ${props.label}`}
           onClick={() => props.onStep(1)}
-          class="w-7 h-7 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-slate-200 cursor-pointer"
+          class="w-9 h-9 sm:w-7 sm:h-7 inline-flex items-center justify-center bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-slate-200 cursor-pointer shrink-0"
         >
           <svg viewBox="0 0 10 10" class="w-3 h-3 fill-current" aria-hidden="true">
             <polygon points="2,1 8,5 2,9" />
@@ -188,59 +190,61 @@ export function SettingsPanel(props: SettingsPanelProps) {
   const stageLabel = () =>
     STAGE_OPTIONS.find((o) => o.value === ui().stagePreference)?.label ?? ui().stagePreference;
 
-  const prevTabKey = () =>
-    effectiveMode() === "gamepad" ? "L1" : effectiveMode() === "mobile" ? "‹" : "Q";
-  const nextTabKey = () =>
-    effectiveMode() === "gamepad" ? "R1" : effectiveMode() === "mobile" ? "›" : "E";
+  const prevTabKey = () => (effectiveMode() === "gamepad" ? "L1" : "Q");
+  const nextTabKey = () => (effectiveMode() === "gamepad" ? "R1" : "E");
 
   return (
     <div
       id="settingsPanel"
-      class="arcade-panel arcade-panel-accent w-full max-w-2xl p-3 sm:p-4 space-y-2.5"
+      class="arcade-panel arcade-panel-accent w-full max-w-2xl max-h-full flex flex-col p-2.5 sm:p-4 short-landscape:p-2 gap-2 short-landscape:gap-1.5 min-h-0"
     >
-      <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-2 flex-wrap">
-        <div class="flex items-center gap-1 flex-wrap">
-          <button
-            type="button"
-            aria-label="Aba anterior"
-            onClick={() => props.controller.cycleSettingsTab(-1)}
-            class="px-2 py-0.5 text-sm font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
-          >
-            {prevTabKey()}
-          </button>
+      <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-1.5 sm:pb-2 short-landscape:pb-1 shrink-0">
+        <div class="flex items-center gap-1 overflow-x-auto subtle-scroll min-w-0">
+          <Show when={effectiveMode() !== "mobile" && !ui().isShortViewport}>
+            <button
+              type="button"
+              aria-label="Aba anterior"
+              onClick={() => props.controller.cycleSettingsTab(-1)}
+              class="px-2 py-0.5 text-sm font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer shrink-0"
+            >
+              {prevTabKey()}
+            </button>
+          </Show>
           <For each={TABS}>
             {(tab) => (
               <button
                 id={`settingsTab_${tab.id}`}
                 type="button"
                 onClick={() => props.controller.setSettingsTab(tab.id)}
-                class="arcade-tab px-3 py-1 text-base"
+                class="arcade-tab px-2.5 sm:px-3 py-1 text-xs sm:text-base whitespace-nowrap shrink-0"
                 classList={{ "is-active": ui().settingsTab === tab.id }}
               >
                 {tab.label}
               </button>
             )}
           </For>
-          <button
-            type="button"
-            aria-label="Próxima aba"
-            onClick={() => props.controller.cycleSettingsTab(1)}
-            class="px-2 py-0.5 text-sm font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer"
-          >
-            {nextTabKey()}
-          </button>
+          <Show when={effectiveMode() !== "mobile" && !ui().isShortViewport}>
+            <button
+              type="button"
+              aria-label="Próxima aba"
+              onClick={() => props.controller.cycleSettingsTab(1)}
+              class="px-2 py-0.5 text-sm font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer shrink-0"
+            >
+              {nextTabKey()}
+            </button>
+          </Show>
         </div>
         <button
           id="settingsBackBtn"
           type="button"
           onClick={() => props.controller.backMenu()}
-          class="arcade-btn-frame px-3 py-1 text-base"
+          class="arcade-btn-frame px-2.5 sm:px-3 py-1 text-xs sm:text-base shrink-0 whitespace-nowrap"
         >
           VOLTAR
         </button>
       </div>
 
-      <div class="subtle-scroll space-y-1.5 h-[240px] sm:h-[290px] overflow-y-auto pr-0.5">
+      <div class="subtle-scroll space-y-1.5 flex-1 min-h-0 lg:flex-none lg:h-[290px] overflow-y-auto pr-0.5">
         <Switch>
           <Match when={ui().settingsTab === "sound"}>
             <VolumeRow
@@ -397,7 +401,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
             />
 
             <ToggleRow
-              id="menuFullscreenBtn"
+              id="settingsFullscreenBtn"
               label="Tela Cheia"
               value={ui().fullscreen}
               focused={ui().menuFocusIndex === 2}

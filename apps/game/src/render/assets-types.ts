@@ -89,6 +89,7 @@ export interface RenderPhaseTimings {
 export interface RenderOptions {
   readonly ambientFx?: boolean;
   readonly timings?: RenderPhaseTimings;
+  readonly viewportPadX?: number;
 }
 
 export function isImageReady(img: HTMLImageElement | undefined): img is HTMLImageElement {

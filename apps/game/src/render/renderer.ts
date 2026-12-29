@@ -46,10 +46,11 @@ export function renderGame(
 ): void {
   const timings = options?.timings;
   const ambientFx = options?.ambientFx ?? true;
+  const viewportPadX = options?.viewportPadX ?? 0;
 
   if (state.shake > 0) {
     ctx.fillStyle = "#090b10";
-    ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+    ctx.fillRect(-viewportPadX - 48, -48, ARENA_WIDTH + viewportPadX * 2 + 96, ARENA_HEIGHT + 96);
   }
 
   ctx.save();
@@ -59,11 +60,11 @@ export function renderGame(
 
   const t0 = timings ? performance.now() : 0;
   const stageCameraX = updateStageCameraX(state);
-  drawStage(ctx, resolveStage(state), state.tick, assets, ambientFx, stageCameraX);
+  drawStage(ctx, resolveStage(state), state.tick, assets, ambientFx, stageCameraX, viewportPadX);
 
   if (state.superFlash > 0) {
     ctx.fillStyle = `rgba(10, 5, 25, ${Math.min(0.76, state.superFlash / 26)})`;
-    ctx.fillRect(-32, -32, ARENA_WIDTH + 64, ARENA_HEIGHT + 64);
+    ctx.fillRect(-viewportPadX - 32, -32, ARENA_WIDTH + viewportPadX * 2 + 64, ARENA_HEIGHT + 64);
   }
 
   const t1 = timings ? performance.now() : 0;
@@ -119,7 +120,7 @@ export function renderGame(
   if (state.roundFade > 0) {
     ctx.save();
     ctx.fillStyle = `rgba(9, 11, 16, ${Math.min(1, state.roundFade / 20)})`;
-    ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+    ctx.fillRect(-viewportPadX, 0, ARENA_WIDTH + viewportPadX * 2, ARENA_HEIGHT);
     ctx.restore();
   }
 
@@ -146,11 +147,11 @@ export function renderGame(
       state.superCutin.fighterSide === "p2" &&
       state.p1.meter >= 100 &&
       !(state.screenCrack && (state.screenCrack.timer > 0 || state.screenCrack.invertedTimer > 0));
-    drawSuperCutin(ctx, state.superCutin, state.tick, assets, playerCanClash);
+    drawSuperCutin(ctx, state.superCutin, state.tick, assets, playerCanClash, viewportPadX);
   }
 
   if (state.ragingFrog && state.ragingFrog.phase !== "dash") {
-    drawRagingFrogOverlay(ctx, state.ragingFrog, state.tick, assets);
+    drawRagingFrogOverlay(ctx, state.ragingFrog, state.tick, assets, viewportPadX);
   }
 
   if (state.announcerTimer > 0 && state.announcerText) {

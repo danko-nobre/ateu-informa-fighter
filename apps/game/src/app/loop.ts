@@ -8,6 +8,7 @@ import { renderBrawler } from "../render/brawler-renderer";
 import { renderGame } from "../render/renderer";
 import type { RenderPhaseTimings } from "../render/assets-types";
 import type { GameController } from "./controller";
+import { isTouchControlsEnabled } from "./store";
 
 const AMBIENT_CHAT_INTERVAL_MS = 2800;
 
@@ -185,6 +186,7 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
   let cachedRectW = ARENA_WIDTH;
   let cachedRectH = ARENA_HEIGHT;
   let activeDpr = 1;
+  let activeViewportPadX = 0;
   let lastDprMode = controller.profiler.getDprMode();
   const phaseTimings: RenderPhaseTimings = {
     stageMs: 0,
@@ -206,10 +208,14 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
     const rawDpr = window.devicePixelRatio || 1;
     const dpr = mode === "1x" ? 1 : Math.min(rawDpr, MAX_DPR);
     activeDpr = dpr;
-    const targetW =
-      mode === "1x" ? ARENA_WIDTH : Math.max(ARENA_WIDTH, Math.round(cachedRectW * dpr));
+    const baseAspect = ARENA_WIDTH / ARENA_HEIGHT;
+    const rawAspect = cachedRectH > 0 ? cachedRectW / cachedRectH : baseAspect;
+    const effectiveAspect = Math.max(baseAspect, Math.min(2.333, rawAspect));
+    const logicalW = ARENA_HEIGHT * effectiveAspect;
+    activeViewportPadX = Math.max(0, (logicalW - ARENA_WIDTH) * 0.5);
     const targetH =
       mode === "1x" ? ARENA_HEIGHT : Math.max(ARENA_HEIGHT, Math.round(cachedRectH * dpr));
+    const targetW = Math.round(targetH * effectiveAspect);
     if (canvas.width !== targetW || canvas.height !== targetH) {
       canvas.width = targetW;
       canvas.height = targetH;
@@ -231,7 +237,7 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
 
   function isCanvasCoveredByOpaqueOverlay(): boolean {
     if (controller.state.phase === "tower") return true;
-    if (controller.state.phase === "brawler" && controller.brawler.phase === "travel") return true;
+    if (controller.state.phase === "brawler" && controller.brawler.phase === "intro") return true;
     return false;
   }
 
@@ -278,15 +284,24 @@ export function startGameLoop(canvas: HTMLCanvasElement, controller: GameControl
 
     const renderStart = profEnabled ? performance.now() : 0;
     if (!skippedRender) {
-      ctx.setTransform(canvas.width / ARENA_WIDTH, 0, 0, canvas.height / ARENA_HEIGHT, 0, 0);
+      const scale = canvas.height / ARENA_HEIGHT;
+      ctx.setTransform(scale, 0, 0, scale, activeViewportPadX * scale, 0);
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = smoothing;
       if (controller.state.phase === "brawler") {
-        renderBrawler(ctx, controller.brawler, controller.assets, controller.rng);
+        renderBrawler(
+          ctx,
+          controller.brawler,
+          controller.assets,
+          controller.rng,
+          activeViewportPadX,
+          !isTouchControlsEnabled(controller.uiStore.ui),
+        );
       } else {
         renderGame(ctx, controller.state, controller.assets, controller.rng, {
           ambientFx: controller.profiler.isAmbientFxEnabled(),
           timings: profEnabled ? phaseTimings : undefined,
+          viewportPadX: activeViewportPadX,
         });
       }
     }

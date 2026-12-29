@@ -20,11 +20,11 @@ interface AppProps {
 
 export function App(props: AppProps) {
   let canvasRef: HTMLCanvasElement | undefined;
-  let playerWrapRef: HTMLDivElement | undefined;
+  let appShellRef: HTMLDivElement | undefined;
 
   onMount(() => {
-    if (playerWrapRef) {
-      props.controller.setFullscreenTarget(playerWrapRef);
+    if (appShellRef) {
+      props.controller.setFullscreenTarget(appShellRef);
     }
     if (!canvasRef) return;
     const stopLoop = startGameLoop(canvasRef, props.controller);
@@ -36,12 +36,12 @@ export function App(props: AppProps) {
 
   return (
     <div
+      ref={appShellRef}
       id="appShell"
       class="w-full max-w-[1920px] mx-auto grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px] gap-3 items-stretch lg:h-[calc(100dvh-1.5rem)]"
     >
       <div id="playerColumn" class="flex flex-col gap-2 min-w-0 lg:h-full">
         <div
-          ref={playerWrapRef}
           id="playerWrap"
           class="player-wrap relative bg-black overflow-hidden border-2 border-[var(--border)] shadow-2xl aspect-video w-full lg:flex-1 lg:min-h-0 lg:aspect-auto flex items-center justify-center"
         >

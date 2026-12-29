@@ -89,20 +89,22 @@ function drawBackground(
   ctx: CanvasRenderingContext2D,
   state: Readonly<BrawlerState>,
   assets: RenderAssets,
+  viewportPadX: number,
 ): void {
+  const visibleW = ARENA_WIDTH + viewportPadX * 2;
   ctx.fillStyle = "#a96e31";
-  ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+  ctx.fillRect(-viewportPadX, 0, visibleW, ARENA_HEIGHT);
 
   if (isImageReady(assets.nileStage)) {
     const img = assets.nileStage;
-    const sw = Math.min(img.naturalWidth, (img.naturalHeight * ARENA_WIDTH) / ARENA_HEIGHT);
+    const sw = Math.min(img.naturalWidth, (img.naturalHeight * visibleW) / ARENA_HEIGHT);
     const ratio = clamp(state.cameraX / (BRAWLER_WORLD_WIDTH - ARENA_WIDTH), 0, 1);
     const sx = ratio * (img.naturalWidth - sw);
     ctx.imageSmoothingEnabled = true;
-    ctx.drawImage(img, sx, 0, sw, img.naturalHeight, 0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+    ctx.drawImage(img, sx, 0, sw, img.naturalHeight, -viewportPadX, 0, visibleW, ARENA_HEIGHT);
     const fisherImgX = img.naturalWidth * 0.26;
-    const fisherScreenX = ((fisherImgX - sx) / sw) * ARENA_WIDTH;
-    if (fisherScreenX > -120 && fisherScreenX < ARENA_WIDTH + 120) {
+    const fisherScreenX = ((fisherImgX - sx) / sw) * visibleW - viewportPadX;
+    if (fisherScreenX > -viewportPadX - 120 && fisherScreenX < ARENA_WIDTH + viewportPadX + 120) {
       drawNileFishermanCameo(ctx, state.tick, assets, fisherScreenX, 366, 114);
     }
   } else {
@@ -110,11 +112,11 @@ function drawBackground(
     grad.addColorStop(0, "#76b9e5");
     grad.addColorStop(1, "#f4d091");
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, ARENA_WIDTH, BRAWLER_LANE_TOP);
+    ctx.fillRect(-viewportPadX, 0, visibleW, BRAWLER_LANE_TOP);
     ctx.fillStyle = "#397eac";
-    ctx.fillRect(0, 295, ARENA_WIDTH, 70);
+    ctx.fillRect(-viewportPadX, 295, visibleW, 70);
     ctx.fillStyle = "#d5a463";
-    ctx.fillRect(0, BRAWLER_LANE_TOP, ARENA_WIDTH, ARENA_HEIGHT - BRAWLER_LANE_TOP);
+    ctx.fillRect(-viewportPadX, BRAWLER_LANE_TOP, visibleW, ARENA_HEIGHT - BRAWLER_LANE_TOP);
   }
 
   const shade = ctx.createLinearGradient(0, 0, 0, 120);
@@ -529,6 +531,7 @@ function drawHud(
   ctx: CanvasRenderingContext2D,
   state: Readonly<BrawlerState>,
   assets: RenderAssets,
+  showAbilityStrip = true,
 ): void {
   const p = state.player;
   const stageName = (BRAWLER_STAGES[state.stageIndex] ?? BRAWLER_STAGES[0])?.name ?? "Vale do Nilo";
@@ -688,7 +691,9 @@ function drawHud(
     );
   }
 
-  drawAbilityStrip(ctx, state);
+  if (showAbilityStrip) {
+    drawAbilityStrip(ctx, state);
+  }
   ctx.restore();
 }
 
@@ -697,9 +702,11 @@ export function renderBrawler(
   state: Readonly<BrawlerState>,
   assets: RenderAssets,
   rng: Rng,
+  viewportPadX = 0,
+  showAbilityStrip = true,
 ): void {
-  ctx.clearRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
-  drawBackground(ctx, state, assets);
+  ctx.clearRect(-viewportPadX, 0, ARENA_WIDTH + viewportPadX * 2, ARENA_HEIGHT);
+  drawBackground(ctx, state, assets, viewportPadX);
 
   ctx.save();
   if (state.shake > 0) {
@@ -766,9 +773,9 @@ export function renderBrawler(
 
   if (state.flashTicks > 0) {
     ctx.fillStyle = `rgba(255, 218, 133, ${Math.min(0.28, state.flashTicks * 0.015)})`;
-    ctx.fillRect(0, 0, ARENA_WIDTH, ARENA_HEIGHT);
+    ctx.fillRect(-viewportPadX, 0, ARENA_WIDTH + viewportPadX * 2, ARENA_HEIGHT);
   }
 
   drawFloaters(ctx, state);
-  drawHud(ctx, state, assets);
+  drawHud(ctx, state, assets, showAbilityStrip);
 }

@@ -29,6 +29,7 @@ export interface CampaignMapNode {
 export interface CampaignMapAction {
   readonly id?: string;
   readonly label: string;
+  readonly compactLabel?: string;
   readonly variant: "primary" | "secondary" | "ghost";
   readonly onTrigger: () => void;
 }

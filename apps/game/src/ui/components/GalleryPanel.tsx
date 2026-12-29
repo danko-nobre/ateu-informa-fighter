@@ -190,78 +190,71 @@ export function GalleryPanel(props: GalleryPanelProps) {
   return (
     <div
       id="galleryPanel"
-      class="menu-screen-enter arcade-panel arcade-panel-accent w-full max-w-5xl flex-1 min-h-0 p-2 sm:p-3 flex flex-col gap-2"
+      class="menu-screen-enter arcade-panel arcade-panel-accent w-full max-w-5xl flex-1 min-h-0 p-2 sm:p-3 short-landscape:p-1.5 flex flex-col gap-2 short-landscape:gap-1.5"
     >
-      <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-1.5 shrink-0">
+      <div class="flex items-center justify-between gap-2 border-b border-slate-700/80 pb-1.5 short-landscape:pb-1 shrink-0">
         <div class="flex items-center gap-1 overflow-x-auto subtle-scroll min-w-0">
-          <button
-            type="button"
-            aria-label="Aba anterior"
-            onClick={() => props.controller.cycleSettingsTab(-1)}
-            class="hidden sm:inline-flex px-2 py-0.5 text-sm font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer shrink-0"
-          >
-            {prevTabKey()}
-          </button>
+          <Show when={effectiveMode() !== "mobile" && !ui().isShortViewport}>
+            <button
+              type="button"
+              aria-label="Aba anterior"
+              onClick={() => props.controller.cycleSettingsTab(-1)}
+              class="hidden sm:inline-flex px-2 py-0.5 text-sm font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer shrink-0"
+            >
+              {prevTabKey()}
+            </button>
+          </Show>
           <For each={GALLERY_TABS}>
             {(tab) => (
               <button
                 id={`galleryTab_${tab.id}`}
                 type="button"
                 onClick={() => props.controller.setGalleryTab(tab.id)}
-                class="arcade-tab px-2.5 sm:px-3 py-1 text-sm sm:text-base whitespace-nowrap shrink-0"
+                class="arcade-tab px-2 sm:px-3 py-1 text-xs sm:text-base whitespace-nowrap shrink-0"
                 classList={{ "is-active": ui().galleryTab === tab.id }}
               >
                 {tab.label}
               </button>
             )}
           </For>
-          <button
-            type="button"
-            aria-label="Próxima aba"
-            onClick={() => props.controller.cycleSettingsTab(1)}
-            class="hidden sm:inline-flex px-2 py-0.5 text-sm font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer shrink-0"
-          >
-            {nextTabKey()}
-          </button>
-        </div>
-
-        <div class="flex items-center gap-1.5 shrink-0">
-          <Show when={ui().galleryTab === "voices" && ui().activeGalleryVoice !== null}>
+          <Show when={effectiveMode() !== "mobile" && !ui().isShortViewport}>
             <button
               type="button"
-              onClick={() => props.controller.stopVoicePreview()}
-              class="px-2.5 py-1 bg-red-600/85 hover:bg-red-500 text-white font-display text-sm font-black uppercase tracking-wider cursor-pointer"
+              aria-label="Próxima aba"
+              onClick={() => props.controller.cycleSettingsTab(1)}
+              class="hidden sm:inline-flex px-2 py-0.5 text-sm font-mono font-black uppercase bg-[#171d2b] hover:bg-amber-400 hover:text-black border border-slate-600 text-amber-300 cursor-pointer shrink-0"
             >
-              ⏹ PARAR VOZ
+              {nextTabKey()}
             </button>
           </Show>
-          <button
-            id="galleryBackBtn"
-            type="button"
-            onClick={() => props.controller.backMenu()}
-            class="arcade-btn-frame px-3 py-1 text-base gap-1.5"
-          >
-            <span>VOLTAR</span>
-            <Show when={effectiveMode() !== "mobile"}>
-              <small class="px-1.5 bg-black/50 border border-slate-600 font-mono text-amber-300 leading-tight">
-                {backKey()}
-              </small>
-            </Show>
-          </button>
         </div>
+
+        <button
+          id="galleryBackBtn"
+          type="button"
+          onClick={() => props.controller.backMenu()}
+          class="arcade-btn-frame px-2.5 sm:px-3 py-1 text-xs sm:text-base gap-1.5 shrink-0 whitespace-nowrap"
+        >
+          <span>VOLTAR</span>
+          <Show when={effectiveMode() !== "mobile" && !ui().isShortViewport}>
+            <small class="px-1.5 bg-black/50 border border-slate-600 font-mono text-amber-300 leading-tight">
+              {backKey()}
+            </small>
+          </Show>
+        </button>
       </div>
 
-      <div class="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+      <div class="flex-1 min-h-0 flex flex-col gap-2 short-landscape:gap-1.5 overflow-hidden">
         <Switch>
           <Match when={ui().galleryTab === "voices"}>
-            <div class="flex items-center justify-between gap-2 flex-wrap shrink-0">
-              <div class="flex items-center gap-1 flex-wrap">
+            <div class="flex items-center justify-between gap-1.5 flex-wrap shrink-0">
+              <div class="flex items-center gap-1 overflow-x-auto subtle-scroll min-w-0">
                 <For each={VOICE_FILTERS}>
                   {(f) => (
                     <button
                       type="button"
                       onClick={() => setVoiceFilter(f.id)}
-                      class="px-3 py-1 border text-base font-display font-black uppercase tracking-wide cursor-pointer transition-colors"
+                      class="px-2.5 sm:px-3 py-1 border text-xs sm:text-base font-display font-black uppercase tracking-wide cursor-pointer transition-colors whitespace-nowrap shrink-0"
                       classList={{
                         "bg-amber-400 text-black border-amber-200": voiceFilter() === f.id,
                         "bg-[#0d111a] text-slate-300 border-slate-700 hover:border-slate-500":
@@ -274,9 +267,21 @@ export function GalleryPanel(props: GalleryPanelProps) {
                   )}
                 </For>
               </div>
-              <small class="font-mono text-slate-400">
-                {filteredVoices().length} áudios • Clique para ouvir
-              </small>
+              <div class="flex items-center gap-2 shrink-0">
+                <Show when={ui().activeGalleryVoice !== null}>
+                  <button
+                    type="button"
+                    onClick={() => props.controller.stopVoicePreview()}
+                    class="px-2 py-0.5 bg-red-600/85 hover:bg-red-500 text-white font-display text-xs sm:text-sm font-black uppercase tracking-wider cursor-pointer whitespace-nowrap"
+                  >
+                    ⏹ PARAR
+                  </button>
+                </Show>
+                <small class="font-mono text-slate-400 text-xs sm:text-sm">
+                  {filteredVoices().length} áudios •{" "}
+                  {effectiveMode() === "mobile" ? "Toque" : "Clique"} para ouvir
+                </small>
+              </div>
             </div>
 
             <Show
@@ -453,8 +458,8 @@ export function GalleryPanel(props: GalleryPanelProps) {
               </button>
             </div>
 
-            <div class="flex-1 min-h-0 grid grid-cols-12 gap-2 overflow-hidden">
-              <div class="col-span-4 sm:col-span-3 subtle-scroll overflow-y-auto space-y-1 pr-1 min-h-0">
+            <div class="flex-1 min-h-0 flex flex-col sm:grid sm:grid-cols-12 gap-2 overflow-hidden">
+              <div class="shrink-0 sm:col-span-3 subtle-scroll flex sm:block gap-1 sm:space-y-1 overflow-x-auto sm:overflow-y-auto sm:overflow-x-hidden pb-1 sm:pb-0 sm:pr-1 min-h-0">
                 <For each={ALL_FIGHTER_ITEMS}>
                   {(item) => {
                     const locked = () => item.id === "pedro_evil" && evilLocked();
@@ -467,7 +472,7 @@ export function GalleryPanel(props: GalleryPanelProps) {
                           setSelectedFighterId(item.id);
                           setFrameStep(0);
                         }}
-                        class="w-full flex items-center gap-2 p-1.5 border text-left transition-colors cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
+                        class="shrink-0 sm:w-full flex items-center gap-1.5 sm:gap-2 p-1.5 border text-left transition-colors cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed"
                         classList={{
                           "bg-amber-400/15 border-amber-400 text-amber-200": active(),
                           "bg-[#0b0e16] border-slate-800 text-slate-200 hover:border-slate-500":
@@ -475,21 +480,21 @@ export function GalleryPanel(props: GalleryPanelProps) {
                         }}
                       >
                         <div
-                          class="w-8 h-8 border border-slate-700 shrink-0 relative overflow-hidden"
+                          class="w-7 h-7 sm:w-8 sm:h-8 border border-slate-700 shrink-0 relative overflow-hidden"
                           classList={{ grayscale: locked() }}
                           style={getPortraitBgStyle(item.id)}
                         >
                           <Show when={locked()}>
-                            <div class="absolute inset-0 bg-black/75 flex items-center justify-center text-sm">
+                            <div class="absolute inset-0 bg-black/75 flex items-center justify-center text-xs">
                               🔒
                             </div>
                           </Show>
                         </div>
-                        <div class="min-w-0 flex-1">
-                          <div class="font-display text-base font-black uppercase truncate leading-tight">
+                        <div class="min-w-0 sm:flex-1">
+                          <div class="font-display text-xs sm:text-base font-black uppercase truncate leading-tight">
                             {locked() ? "???" : item.shortName}
                           </div>
-                          <small class="block font-mono text-slate-400 truncate">
+                          <small class="hidden sm:block font-mono text-slate-400 truncate">
                             {locked() ? "Hardcore" : item.isPlayer ? "Jogável" : "Oponente"}
                           </small>
                         </div>
@@ -499,7 +504,7 @@ export function GalleryPanel(props: GalleryPanelProps) {
                 </For>
               </div>
 
-              <div class="col-span-8 sm:col-span-5 flex flex-col gap-1.5 min-h-0">
+              <div class="flex-1 sm:col-span-5 flex flex-col gap-1.5 min-h-0">
                 <div
                   class="flex-1 min-h-0 bg-[#070a12] border border-slate-700 relative flex items-center justify-center overflow-hidden p-2"
                   style={{
@@ -517,7 +522,7 @@ export function GalleryPanel(props: GalleryPanelProps) {
                       />
                     }
                   >
-                    <div class="relative h-full max-h-[210px] aspect-square flex items-center justify-center">
+                    <div class="relative w-full h-full max-w-[210px] max-h-[210px] short-landscape:max-w-[130px] short-landscape:max-h-[130px] aspect-square flex items-center justify-center">
                       <Show when={selectedFighterId() === "pedro_evil"}>
                         <div
                           class="absolute bottom-2 w-[42%] aspect-square pointer-events-none"
@@ -632,14 +637,14 @@ export function GalleryPanel(props: GalleryPanelProps) {
           </Match>
 
           <Match when={ui().galleryTab === "stages"}>
-            <div class="flex-1 min-h-0 grid grid-cols-12 gap-2 overflow-hidden">
-              <div class="col-span-4 subtle-scroll overflow-y-auto space-y-1 pr-1 min-h-0">
+            <div class="flex-1 min-h-0 flex flex-col sm:grid sm:grid-cols-12 gap-2 overflow-hidden">
+              <div class="shrink-0 sm:col-span-4 subtle-scroll flex sm:block gap-1 sm:space-y-1 overflow-x-auto sm:overflow-y-auto sm:overflow-x-hidden pb-1 sm:pb-0 sm:pr-1 min-h-0">
                 <For each={GALLERY_STAGES_ART}>
                   {(st, idx) => (
                     <button
                       type="button"
                       onClick={() => setSelectedStageIdx(idx())}
-                      class="w-full p-1.5 border text-left flex items-center gap-2 cursor-pointer transition-colors"
+                      class="shrink-0 sm:w-full p-1.5 border text-left flex items-center gap-2 cursor-pointer transition-colors"
                       classList={{
                         "bg-amber-400/15 border-amber-400 text-amber-200":
                           selectedStageIdx() === idx(),
@@ -648,11 +653,11 @@ export function GalleryPanel(props: GalleryPanelProps) {
                       }}
                     >
                       <div
-                        class="w-12 h-8 bg-cover bg-center border border-slate-700 shrink-0"
+                        class="w-10 h-7 sm:w-12 sm:h-8 bg-cover bg-center border border-slate-700 shrink-0"
                         style={{ "background-image": `url('${st.imageUrl}')` }}
                       />
-                      <div class="min-w-0 flex-1">
-                        <div class="font-display text-base font-black uppercase truncate">
+                      <div class="min-w-0 sm:flex-1">
+                        <div class="font-display text-xs sm:text-base font-black uppercase truncate">
                           {st.title}
                         </div>
                       </div>
@@ -674,8 +679,8 @@ export function GalleryPanel(props: GalleryPanelProps) {
           </Match>
 
           <Match when={ui().galleryTab === "props"}>
-            <div class="flex-1 min-h-0 grid grid-cols-12 gap-2 overflow-hidden">
-              <div class="col-span-4 subtle-scroll overflow-y-auto space-y-1 pr-1 min-h-0">
+            <div class="flex-1 min-h-0 flex flex-col sm:grid sm:grid-cols-12 gap-2 overflow-hidden">
+              <div class="shrink-0 sm:col-span-4 subtle-scroll flex sm:block gap-1 sm:space-y-1 overflow-x-auto sm:overflow-y-auto sm:overflow-x-hidden pb-1 sm:pb-0 sm:pr-1 min-h-0">
                 <For each={GALLERY_PROPS_ART}>
                   {(art, idx) => {
                     const locked = () => Boolean(art.lockedByEvil && evilLocked());
@@ -684,7 +689,7 @@ export function GalleryPanel(props: GalleryPanelProps) {
                         type="button"
                         disabled={locked()}
                         onClick={() => setSelectedPropIdx(idx())}
-                        class="w-full p-2 border text-left cursor-pointer transition-colors disabled:opacity-55 disabled:cursor-not-allowed"
+                        class="shrink-0 sm:w-full p-1.5 sm:p-2 border text-left cursor-pointer transition-colors disabled:opacity-55 disabled:cursor-not-allowed max-w-[180px] sm:max-w-none"
                         classList={{
                           "bg-amber-400/15 border-amber-400 text-amber-200":
                             selectedPropIdx() === idx(),
@@ -692,10 +697,10 @@ export function GalleryPanel(props: GalleryPanelProps) {
                             selectedPropIdx() !== idx(),
                         }}
                       >
-                        <div class="font-display text-base font-black uppercase truncate">
+                        <div class="font-display text-xs sm:text-base font-black uppercase truncate">
                           {locked() ? "🔒 ARTE SECRETA" : art.title}
                         </div>
-                        <small class="block text-slate-400 truncate">
+                        <small class="hidden sm:block text-slate-400 truncate">
                           {locked() ? "Zere no Hardcore" : art.subtitle}
                         </small>
                       </button>
@@ -703,7 +708,7 @@ export function GalleryPanel(props: GalleryPanelProps) {
                   }}
                 </For>
               </div>
-              <div class="col-span-8 flex flex-col gap-1.5 min-h-0">
+              <div class="flex-1 sm:col-span-8 flex flex-col gap-1.5 min-h-0">
                 <div
                   class="flex-1 min-h-0 bg-[#070a12] border border-slate-700 flex items-center justify-center overflow-hidden p-2"
                   style={{
