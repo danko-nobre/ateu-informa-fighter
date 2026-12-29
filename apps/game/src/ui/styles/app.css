@@ -35,7 +35,8 @@ canvas#gameCanvas {
     container-type: size;
   }
   .stage-frame {
-    width: min(100cqw, calc(100cqh * 16 / 9));
+    aspect-ratio: auto;
+    width: min(100cqw, calc(100cqh * 21 / 9));
     height: min(100cqh, calc(100cqw * 9 / 16));
   }
 }
