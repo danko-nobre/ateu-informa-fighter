@@ -128,7 +128,7 @@ export function drawProjectiles(
     const dir = Math.sign(pr.vx) || 1;
 
     if (pr.kind === "missile") {
-      ctx.rotate(Math.PI / 2);
+      ctx.rotate(Math.atan2(pr.vy, pr.vx));
       drawPowerCell(ctx, assets, 1, 0, 84);
     } else if (pr.kind === "hmissile") {
       ctx.scale(dir, 1);
@@ -156,9 +156,10 @@ export function drawProjectiles(
       drawProjectileLabel(ctx, pr.text, -40, "#fde68a", 11);
     } else if (pr.kind === "shock_bolt") {
       const pulse = 1 + Math.sin(tick * 0.65) * 0.09;
+      const flightAngle = Math.atan2(pr.vy, Math.abs(pr.vx) || 0.01);
       ctx.save();
       ctx.scale(dir * pulse, pulse);
-      ctx.rotate(Math.sin(tick * 0.9) * 0.08);
+      ctx.rotate(flightAngle + Math.PI / 4 + Math.sin(tick * 0.9) * 0.08);
       if (!drawPowerCell(ctx, assets, 2, 1, 86)) {
         ctx.strokeStyle = "#fef08a";
         ctx.lineWidth = 5;
@@ -196,18 +197,18 @@ export function drawProjectiles(
       drawProjectileLabel(ctx, pr.text, -42, "#86efac", 11);
     } else if (pr.kind === "backstab_knife") {
       ctx.save();
-      ctx.rotate(Math.atan2(pr.vy, pr.vx));
+      ctx.rotate(Math.atan2(pr.vy, pr.vx) + Math.PI / 4);
       if (!drawPropCell(ctx, assets, 3, 0, 62)) {
         ctx.fillStyle = "#e2e8f0";
         ctx.fillRect(-20, -4, 40, 8);
       }
       ctx.restore();
     } else if (pr.kind === "poop") {
-      const wobble = Math.sin(tick * 0.45) * 0.12;
-      const tilt = pr.vx === 0 && pr.vy > 0 ? Math.PI * 0.42 : wobble;
+      const flightAngle = Math.atan2(pr.vy, Math.abs(pr.vx) || 0.01);
+      const wobble = Math.sin(tick * 0.45) * 0.08;
       ctx.save();
       ctx.scale(dir, 1);
-      ctx.rotate(tilt);
+      ctx.rotate(flightAngle + 0.35 + wobble);
       if (isImageReady(assets.deputadoReelsFx)) {
         const halfW = assets.deputadoReelsFx.naturalWidth / 2;
         const halfH = assets.deputadoReelsFx.naturalHeight / 2;
@@ -331,7 +332,7 @@ export function drawProjectiles(
       const pulse = 1 + Math.sin(tick * 0.38) * 0.07;
       ctx.save();
       ctx.scale(dir * pulse, pulse);
-      ctx.rotate(Math.sin(tick * 0.3) * 0.08);
+      ctx.rotate(Math.PI / 4 + Math.sin(tick * 0.3) * 0.08);
       if (!drawPowerCell(ctx, assets, 2, 2, 96)) {
         ctx.restore();
         drawEnergyOrb(ctx, assets, pr.x, pr.y, dir, tick, 0, 92, pr.text, "#ffffff", 13);
@@ -1217,7 +1218,7 @@ export function drawBurnoutGag(
     const propCell = getSpriteCellSize(assets.fxProps, 4, 4);
     ctx.save();
     ctx.translate(-14, -64);
-    ctx.rotate(0.45);
+    ctx.rotate(Math.PI / 4 + 0.35);
     ctx.drawImage(assets.fxProps, 3 * propCell.w, 0, propCell.w, propCell.h, -24, -24, 48, 48);
     ctx.restore();
   }
