@@ -551,7 +551,7 @@ export const PEDRO_RANTS: readonly PedroRant[] = [
     voice: "pedro_anime",
     orb: "MOLEQUE DE ANIME!",
   },
-  { text: "SAI DO DCE E VAI LER!", voice: "pedro_dce", orb: "SAI DO DCE!" },
+  { text: "SAI DO DCE E VAI LER, PORRA!", voice: "pedro_dce", orb: "SAI DO DCE!" },
   { text: "TU NEM LEU O LIVRO, ANIMAL!!", voice: "pedro_livro", orb: "NEM LEU O LIVRO!" },
   { text: "PARA DE FALAR MERDA!", voice: "pedro_merda", orb: "PARA DE MERDA!" },
   { text: "SUA PUTA!!!", voice: "pedro_puta", orb: "SUA PUTA!!!" },
@@ -629,7 +629,7 @@ export const PEDRO_EVIL_RANTS: readonly PedroRant[] = [
     orb: "5 MINUTOS!!",
   },
   {
-    text: "EU QUERO UMA CASA GRANDE PORQUE EU QUERO TER UM ESCRITÓRIO ONDE EU POSSA TRABALHAR!!",
+    text: "EU QUERO UMA CASA GRANDE, QUE EU QUERO TER UM ESCRITÓRIO ONDE EU POSSA TREPAR... TRABALHAR!!",
     voice: "pedro_evil_escritorio",
     orb: "CASA GRANDE!",
   },

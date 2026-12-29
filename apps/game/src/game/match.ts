@@ -39,21 +39,21 @@ const INTRO_VOICES_BY_OPPONENT: Partial<Record<OpponentId, readonly VoiceId[]>> 
   stalin_vargas: ["intro_stalin_vargas_1", "intro_stalin_vargas_2", "intro_stalin_vargas_3"],
 };
 
-const INTRO_SUBTITLES: Partial<Record<VoiceId, string>> = {
+export const INTRO_SUBTITLES: Partial<Record<VoiceId, string>> = {
   intro_velho_fascista_1: "Direto do além: o Velho Fascista Morto!",
   intro_velho_fascista_2: "Vem aí o Defunto Fascista que ainda passa vergonha no YouTube!",
   intro_nando_duo_1: "Com seu Mustang da Shopee e um violão desafinado: Nando e Teen!",
   intro_nando_duo_2: "Vem aí o Pinscher Moura e o eterno adolescente que não larga as bola dele!",
-  intro_pavanaton_1: "Trazendo ouro falso e teoria do útero: Pavanaton, o Faraó do Vale do Nilo!",
-  intro_tijolo_1: "Entrando na arena: Tijolo da Revolução!",
-  intro_chimarrao_1: "Mate fervendo e antipetismo: Chimarrão da Revolução!",
+  intro_pavanaton_1: "O Faraó do Vale do Nilo, especialista em teoria do útero: Pavanaton!",
+  intro_tijolo_1: "Olha quem chegou no chat, direto da Praça Vermelha: o Tijolo da Revolução!",
+  intro_chimarrao_1: "Mate fervendo, antipetismo e zero leitura: Chimarrão da Revolução!",
   intro_chimarrao_2: "Direto da turminha do Tijolo e do F-50: Chimarrão da Revolução!",
-  intro_f50_1: "Apoio aéreo do Twitter: Caça F-50!",
-  intro_krupskaia_1: "A rainha da thread de cancelamento: Krupskaia!",
+  intro_f50_1: "Prepara o radar que ele veio voando baixo: Caça F-50!",
+  intro_krupskaia_1: "A rainha da thread de cancelamento no Twitter: Krupskaia!",
   intro_krupskaia_2: "Megafone na mão e zero autocrítica: Krupskaia!",
-  intro_stalin_kawaii_1: "Teclado RGB e revolução no quarto: Stalin Kawaii!",
-  intro_stalin_kawaii_2: "O webcomunista mais fofo do Twitter: Stalin Kawaii!",
-  intro_capitao_burnout_1: "O adulto na sala sem bateria: Capitão Burnout!",
+  intro_stalin_kawaii_1: "Teclado RGB, avatar de anime e revolução no quarto: Stalin Kawaii!",
+  intro_stalin_kawaii_2: "O webcomunista mais fofo do submundo do Twitter: Stalin Kawaii!",
+  intro_capitao_burnout_1: "Ele tá sem bateria, mas veio contextualizar: Capitão Burnout!",
   intro_crepe_1: "O intérprete oficial do Grande Líder: Crepe!",
   intro_gaiofato_1: "O fiscal da pureza revolucionária da DCE: Pikachu do Grande Líder!",
   intro_gaiofato_2: "Chamando todo mundo de pelego ao vivo: Galhofraco!",
@@ -64,7 +64,8 @@ const INTRO_SUBTITLES: Partial<Record<VoiceId, string>> = {
     "O melhor economista do YouTube e policial bom do Grande Líder: Pescador da MMT!",
   intro_pescador_mmt_4: "Haddad é igualzinho Tarcísio, disse o grande pescador!",
   intro_pescador_mmt_5: "O pescador da MMT voltou da pescaria e pegou um pelegão!",
-  intro_grande_lider_1: "Treino, teoria e culto à personalidade: o Grande Líder!",
+  intro_grande_lider_1:
+    "Atenção galera do chat, segura a cadeira que hoje o negócio vai ficar sério: nasce um novo líder!",
   intro_stalin_vargas_1: "A fusão mais maluca do oportunismo! O grande Stalin-Vargas!",
   intro_stalin_vargas_2: "A conciliação suprema! Stalin-Vargas!",
   intro_stalin_vargas_3:
