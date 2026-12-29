@@ -77,7 +77,7 @@ export function beginFightFromIntro(state: GameState): void {
   if (state.phase !== "intro") return;
   state.phase = "fight";
   state.introWaitingForPlayer = false;
-  state.announcerText = "LUTEM!!";
+  state.announcerText = "DEBATAM!!";
   state.announcerSubtitle = "";
   state.announcerTimer = 42;
   emitVoice(state, "lutem");
@@ -182,7 +182,9 @@ export function triggerBurnoutWO(state: GameState): void {
   state.scheduled = [];
   state.p1.vx = 0;
   state.p2.vx = 0;
-  state.p1.state = "idle";
+  state.p1.vy = Math.max(0, state.p1.vy);
+  state.p2.vy = Math.max(0, state.p2.vy);
+  state.p1.state = state.p1.y < GROUND_Y ? "jump" : "idle";
   state.p2.state = "hurt";
   state.superFlash = 26;
   state.shake = 18;

@@ -11,7 +11,7 @@ import { updateEntities, updateScheduledTasks } from "./entities";
 import { emitChat, emitSfx } from "./events";
 import { updateGoldenFrog, updateRagingFrog } from "./golden-frog";
 import { beginFightFromIntro, finishMatch, startRound, triggerBurnoutWO } from "./match";
-import { separateFighters, updateFighter } from "./physics";
+import { applyFighterGravity, separateFighters, updateFighter } from "./physics";
 import {
   addFloatingText,
   addSpeech,
@@ -146,7 +146,12 @@ export function stepGame(
   state.tick++;
   if (state.announcerTimer > 0) state.announcerTimer--;
 
-  if (state.phase === "menu" || state.phase === "tower" || state.phase === "match_end") return;
+  if (state.phase === "menu" || state.phase === "tower") return;
+  if (state.phase === "match_end") {
+    applyFighterGravity(state.p1);
+    applyFighterGravity(state.p2);
+    return;
+  }
 
   if (state.superCutin) {
     state.superCutin.timer--;
@@ -187,6 +192,8 @@ export function stepGame(
     }
   } else if (state.phase === "wo_cutscene") {
     state.phaseTimer--;
+    applyFighterGravity(state.p1);
+    applyFighterGravity(state.p2);
     state.p1.displayHp += (state.p1.hp - state.p1.displayHp) * 0.14;
     state.p2.displayHp += (state.p2.hp - state.p2.displayHp) * 0.14;
 

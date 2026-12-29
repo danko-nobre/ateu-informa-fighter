@@ -32,6 +32,24 @@ const TURNABLE_STATES: readonly FighterStateName[] = ["idle", "walk", "crouch"];
 const VELOCITY_STOP_EPSILON = 0.05;
 const DOUBLE_TAP_WINDOW_TICKS = 15;
 
+export function applyFighterGravity(fighter: Fighter): void {
+  if (fighter.y >= GROUND_Y && fighter.vy >= 0) {
+    fighter.y = GROUND_Y;
+    fighter.vy = 0;
+    return;
+  }
+  fighter.y += fighter.vy;
+  if (fighter.y < GROUND_Y) {
+    fighter.vy += GRAVITY;
+  } else {
+    fighter.y = GROUND_Y;
+    fighter.vy = 0;
+    if (fighter.state === "jump" || fighter.state === "jump_kick") {
+      fighter.state = "idle";
+    }
+  }
+}
+
 export function startDash(
   state: GameState,
   fighter: Fighter,
@@ -67,6 +85,7 @@ export function updateFighter(
   if (fighter.frozenTimer > 0) {
     fighter.frozenTimer--;
     fighter.vx *= 0.8;
+    applyFighterGravity(fighter);
     return;
   }
   if (fighter.specialCooldown > 0) fighter.specialCooldown--;

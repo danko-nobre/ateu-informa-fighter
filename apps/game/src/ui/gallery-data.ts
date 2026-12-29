@@ -115,8 +115,8 @@ export const GALLERY_VOICES: readonly GalleryVoiceEntry[] = [
   {
     id: "lutem",
     category: "announcer",
-    label: "NARRADOR • LUTEM!",
-    quote: "Lutem!!",
+    label: "NARRADOR • DEBATAM!",
+    quote: "Debatam!!",
   },
   {
     id: "ko_pedro",

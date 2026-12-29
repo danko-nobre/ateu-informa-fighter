@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { triggerAction } from "./actions";
 import { applyDamage, handleScreenCrackQteInput } from "./combat";
 import {
+  GROUND_Y,
   MAX_METER,
   PASSIVE_SHIELD_COOLDOWN_TICKS,
   PLAYER_WALK_SPEED,
@@ -911,10 +912,19 @@ describe("combat rules", () => {
     const moveRight: DirectionalInput = { left: false, right: true, up: false, down: false };
     stepGame(state, moveRight, FIXED_RNG);
     expect(state.phase).toBe("fight");
-    expect(state.announcerText).toBe("LUTEM!!");
+    expect(state.announcerText).toBe("DEBATAM!!");
     expect(state.events.some((ev) => ev.type === "voice" && ev.id === "lutem")).toBe(true);
 
     applyDamage(state, state.p1, state.p2, 12, 5, 0, false, false, NEUTRAL_INPUT, FIXED_RNG);
     expect(state.p2.meter).toBe(0);
+
+    state.p1.y = GROUND_Y - 140;
+    state.p1.vy = -4;
+    state.p1.state = "jump";
+    state.phase = "wo_cutscene";
+    state.phaseTimer = 120;
+    for (let i = 0; i < 45; i++) stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p1.y).toBe(GROUND_Y);
+    expect(state.p1.state).toBe("idle");
   });
 });
