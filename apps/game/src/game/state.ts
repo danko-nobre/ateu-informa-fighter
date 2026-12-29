@@ -1,4 +1,4 @@
-import { getFighterFrameIndex, getFighterSheetKey } from "./animation";
+import { getFighterSheetKey, getFighterSpriteFrame } from "./animation";
 import {
   ARENA_WIDTH,
   DIFFICULTY_HP_MULT,
@@ -80,6 +80,19 @@ export function createFighter(
     lastTapTick: -30,
     prevLeft: false,
     prevRight: false,
+    armorHits: 0,
+    armorFlash: 0,
+    counterWindow: 0,
+    counterTriggered: false,
+    juggleCount: 0,
+    chainCount: 0,
+    recentPunchTick: -20,
+    recentKickTick: -20,
+    pressureHits: 0,
+    pressureTimer: 0,
+    grabTechTimer: 0,
+    hardKnockdownPending: false,
+    hookPullTargetX: null,
   };
 }
 
@@ -109,6 +122,7 @@ export function createGameState(): GameState {
     announcerTimer: 0,
     introWaitingForPlayer: false,
     roundFade: 0,
+    tideTimer: 0,
     fightElapsed: 0,
     burnoutWOTriggered: false,
     lastWinWasWO: false,
@@ -218,9 +232,11 @@ export function addFloatingText(
 }
 
 export function spawnAfterimage(state: GameState, fighter: Readonly<Fighter>): void {
+  const frame = getFighterSpriteFrame(fighter, state.tick);
   state.afterimages.push({
     sheetKey: getFighterSheetKey(fighter),
-    frameIdx: getFighterFrameIndex(fighter, state.tick),
+    sheet: frame.sheet,
+    frameIdx: frame.index,
     x: fighter.x,
     y: fighter.y,
     facing: fighter.facing,

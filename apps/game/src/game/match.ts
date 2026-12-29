@@ -155,6 +155,7 @@ export function startRound(state: GameState): void {
   state.phase = "intro";
   state.phaseTimer = INTRO_DURATION_TICKS;
   state.roundFade = 20;
+  state.tideTimer = 0;
   state.announcerText = `ROUND ${state.roundNum}`;
   state.announcerSubtitle = "";
   state.announcerTimer = INTRO_DURATION_TICKS;

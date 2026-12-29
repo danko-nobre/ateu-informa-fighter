@@ -5,6 +5,7 @@ import {
   drawBurnoutGag,
   drawCockatoos,
   drawConspiracyWeb,
+  drawFishingTide,
   drawHistoryRewrite,
   drawHitBursts,
   drawJets,
@@ -103,7 +104,11 @@ export function renderGame(
     drawTelegraphLines(ctx, state.telegraphs, state.tick, renderCamX);
   }
 
-  drawProjectiles(ctx, state.projectiles, state.tick, assets);
+  if (state.tideTimer > 0) {
+    drawFishingTide(ctx, state.tideTimer, state.tick);
+  }
+
+  drawProjectiles(ctx, state.projectiles, state.tick, assets, { p1: state.p1, p2: state.p2 });
   drawParticles(ctx, state.particles);
   drawHitBursts(ctx, state.hitBursts, assets);
 

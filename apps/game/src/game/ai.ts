@@ -1,5 +1,5 @@
 import { canHitCancelInto, triggerAction } from "./actions";
-import { canAct } from "./combat";
+import { canAct, triggerGrabAction } from "./combat";
 import {
   AI_JUMP_VELOCITY,
   ARENA_MARGIN_X,
@@ -251,19 +251,66 @@ export function updateAI(
     !canAct(state, ai) &&
     ai.archetype !== "frouxo" &&
     ai.hasHit &&
-    rng() < profile.comboCancelBias * reactRate * 0.22
+    rng() < profile.comboCancelBias * reactRate * 0.34
   ) {
-    if (canHitCancelInto(state, ai, "kick") && dist < 145) {
+    if (canHitCancelInto(state, ai, "punch") && dist < 135 && rng() < 0.55) {
+      triggerAction(state, ai, "punch", playerInput, rng);
+      return;
+    }
+    if (canHitCancelInto(state, ai, "kick") && dist < 150) {
       triggerAction(state, ai, "kick", playerInput, rng);
       return;
     }
-    if (canHitCancelInto(state, ai, "special") && canCastSpecial(state, ai) && dist < 210) {
-      triggerAction(state, ai, "special", playerInput, rng);
+    if (canHitCancelInto(state, ai, "special") && canCastSpecial(state, ai) && dist < 220) {
+      const dirChoice =
+        ai.opp.id === "grande_lider" || ai.opp.id === "stalin_vargas" ? "forward" : "neutral";
+      triggerAction(state, ai, "special", playerInput, rng, dirChoice);
       return;
     }
   }
 
   if (!canAct(state, ai)) return;
+
+  if (
+    ai.archetype !== "frouxo" &&
+    ai.pressureHits >= 2 &&
+    dist < 175 &&
+    ai.y >= GROUND_Y &&
+    ai.specialCooldown <= 0
+  ) {
+    const isHeavyOrCounter =
+      ai.sizeClass === "large" ||
+      ai.archetype === "grappler" ||
+      ai.archetype === "bait_punish" ||
+      ai.opp.id === "pescador_mmt";
+    const reversalChance = (isHeavyOrCounter ? 0.62 : 0.22) * reactRate;
+    if (rng() < reversalChance) {
+      ai.pressureHits = 0;
+      const revRoll = rng();
+      if (ai.opp.id === "stalin_vargas") {
+        if (dist < 125 && revRoll < 0.45) {
+          triggerGrabAction(state, ai);
+        } else {
+          triggerAction(
+            state,
+            ai,
+            "special",
+            playerInput,
+            rng,
+            revRoll < 0.78 ? "forward" : "back",
+          );
+        }
+      } else if (ai.opp.id === "grande_lider" || ai.opp.id === "pescador_mmt") {
+        triggerAction(state, ai, "special", playerInput, rng, revRoll < 0.55 ? "back" : "forward");
+      } else if (ai.opp.id === "pavanaton") {
+        triggerAction(state, ai, "special", playerInput, rng, revRoll < 0.5 ? "forward" : "back");
+      } else {
+        triggerAction(state, ai, "special", playerInput, rng, "back");
+      }
+      ai.aiTimer = 20;
+      return;
+    }
+  }
 
   if (ai.archetype === "frouxo") {
     ai.aiTimer--;
@@ -400,13 +447,17 @@ export function updateAI(
 
   if (
     target.y < GROUND_Y - 38 &&
-    dist < 155 &&
+    dist < 165 &&
     ai.y >= GROUND_Y &&
     rng() < profile.antiAirBias * reactRate
   ) {
     ai.state = "idle";
     ai.vx = 0;
-    triggerAction(state, ai, "kick", playerInput, rng);
+    if (ai.specialCooldown <= 0 && rng() < 0.65) {
+      triggerAction(state, ai, "special", playerInput, rng, "down");
+    } else {
+      triggerAction(state, ai, "kick", playerInput, rng);
+    }
     ai.aiTimer = 16;
     return;
   }
@@ -463,13 +514,36 @@ export function updateAI(
   const closeRange = 112 + Math.round(ai.w * 0.45);
 
   if (dist < closeRange) {
+    if (ai.opp.id === "pescador_mmt" && target.state === "hurt" && dist < 135) {
+      ai.vx = dir * ai.opp.speed;
+      triggerAction(state, ai, rng() < 0.65 ? "punch" : "kick", playerInput, rng);
+      ai.aiTimer = 16;
+      return;
+    }
+
+    if (
+      (target.state === "crouch" || target.state === "crouch_block" || target.state === "block") &&
+      dist < 110 &&
+      ai.y >= GROUND_Y &&
+      rng() < (ai.archetype === "grappler" ? 0.5 : 0.26) * reactRate
+    ) {
+      if (rng() < 0.55) {
+        triggerGrabAction(state, ai);
+      } else {
+        ai.vx = dir * ai.opp.speed;
+        triggerAction(state, ai, "punch", playerInput, rng);
+      }
+      ai.aiTimer = 18;
+      return;
+    }
+
     if (
       ai.archetype === "grappler" &&
       canCastSpecial(state, ai) &&
       ai.y >= GROUND_Y &&
-      rng() < 0.42 * reactRate
+      rng() < 0.48 * reactRate
     ) {
-      triggerAction(state, ai, "special", playerInput, rng);
+      triggerAction(state, ai, "special", playerInput, rng, rng() < 0.5 ? "forward" : "neutral");
       ai.aiTimer = 22;
       return;
     }
@@ -509,7 +583,17 @@ export function updateAI(
   if (dist < profile.preferredMax) {
     const canSpec = canCastSpecial(state, ai);
     if (canSpec && roll < profile.specialMidBias * reactRate) {
-      triggerAction(state, ai, "special", playerInput, rng);
+      const midDir =
+        ai.opp.id === "grande_lider" || ai.opp.id === "stalin_vargas"
+          ? rng() < 0.55
+            ? "forward"
+            : "neutral"
+          : ai.opp.id === "pescador_mmt"
+            ? rng() < 0.35
+              ? "forward"
+              : "neutral"
+            : "neutral";
+      triggerAction(state, ai, "special", playerInput, rng, midDir);
     } else if (!nearCorner && dist < profile.preferredMin && rng() < profile.retreatBias) {
       ai.state = "walk";
       ai.vx = -dir * ai.opp.speed;

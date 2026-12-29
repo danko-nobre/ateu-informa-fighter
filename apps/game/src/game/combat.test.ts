@@ -366,12 +366,13 @@ describe("combat rules", () => {
     const pescador = createFightState(getOpponentIndexById("pescador_mmt"));
     triggerAction(pescador, pescador.p2, "special", NEUTRAL_INPUT, () => 0.2);
     for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(pescador, NEUTRAL_INPUT, () => 0.2);
-    expect(pescador.projectiles.some((pr) => pr.kind === "fishing_hook")).toBe(true);
+    expect(pescador.projectiles.some((pr) => pr.kind === "scorpion_hook")).toBe(true);
     pescador.p2.state = "idle";
     pescador.p2.meter = MAX_METER;
     triggerAction(pescador, pescador.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
     expect(pescador.superCutin?.payload.kind).toBe("pescador_super");
     for (let i = 0; i < 85; i++) stepGame(pescador, NEUTRAL_INPUT, FIXED_RNG);
+    expect(pescador.tideTimer).toBeGreaterThan(0);
     expect(
       pescador.telegraphs.length + pescador.projectiles.length + pescador.cockatoos.length,
     ).toBeGreaterThan(0);
@@ -444,17 +445,22 @@ describe("combat rules", () => {
     state.p1.x = 300;
     state.p2.x = 390;
 
-    triggerAction(state, state.p1, "punch", holdRight, FIXED_RNG);
-    expect(state.p1.vx).toBeGreaterThan(2);
-
+    triggerAction(state, state.p1, "punch", NEUTRAL_INPUT, FIXED_RNG);
     for (let i = 0; i < 6; i++) {
-      stepGame(state, holdRight, FIXED_RNG);
+      stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
     }
     expect(state.p1.hasHit).toBe(true);
     expect(state.hitBursts.length).toBeGreaterThan(0);
 
+    triggerAction(state, state.p1, "punch", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p1.state).toBe("punch_2");
+    expect(state.p1.vx).toBeGreaterThan(2);
+
+    for (let i = 0; i < 7; i++) {
+      stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    }
     triggerAction(state, state.p1, "kick", holdRight, FIXED_RNG);
-    expect(state.p1.state).toBe("kick");
+    expect(state.p1.state).toBe("kick_3");
   });
 
   it("triggers forward and backward dash micro-hops for both player and enemies", () => {
@@ -468,7 +474,7 @@ describe("combat rules", () => {
     expect(state.p1.dashTimer).toBeGreaterThan(0);
     expect(state.p1.vx).toBeGreaterThan(PLAYER_WALK_SPEED * 1.5);
     expect(state.p1.vy).toBeLessThan(0);
-    expect(state.p1.state).toBe("jump");
+    expect(state.p1.state).toBe("dash_forward");
 
     const backState = createFightState(0);
     stepGame(backState, holdLeft, FIXED_RNG);
@@ -478,12 +484,13 @@ describe("combat rules", () => {
     expect(backState.p1.invuln).toBeGreaterThan(0);
     expect(backState.p1.vx).toBeLessThan(-PLAYER_WALK_SPEED * 1.5);
     expect(backState.p1.vy).toBeLessThan(0);
+    expect(backState.p1.state).toBe("dash_back");
 
     const enemyState = createFightState(0);
     startDash(enemyState, enemyState.p2, -1, FIXED_RNG, 36);
     expect(enemyState.p2.dashTimer).toBeGreaterThan(0);
     expect(enemyState.p2.vy).toBeLessThan(0);
-    expect(enemyState.p2.state).toBe("jump");
+    expect(enemyState.p2.state).toBe("dash_forward");
   });
 
   it("reacts to incoming Pedro Ivo rant projectile even while aiTimer is active", () => {
@@ -971,5 +978,80 @@ describe("combat rules", () => {
     expect(state.cameraX).toBe(INITIAL_CAMERA_X);
     expect(state.p1.x).toBe(PLAYER_START_X);
     expect(state.p2.x).toBe(OPPONENT_START_X);
+  });
+
+  it("supports directional specials (forward, back parry, down anti-air), grab + grab tech, Super Armor and Pescador Scorpion hook pull", () => {
+    const state = createFightState(getOpponentIndexById("stalin_vargas"));
+    const holdRight: DirectionalInput = { left: false, right: true, up: false, down: false };
+    const holdLeft: DirectionalInput = { left: true, right: false, up: false, down: false };
+    const holdDown: DirectionalInput = { left: false, right: false, up: false, down: true };
+
+    triggerAction(state, state.p1, "punch", holdRight, FIXED_RNG);
+    expect(state.p1.state).toBe("overhead");
+
+    state.p1.state = "idle";
+    state.p1.specialCooldown = 0;
+    triggerAction(state, state.p1, "special", holdDown, FIXED_RNG);
+    expect(state.p1.state).toBe("special_down");
+    expect(state.p1.vy).toBeLessThan(0);
+
+    state.p1.state = "idle";
+    state.p1.y = GROUND_Y;
+    state.p1.vy = 0;
+    state.p1.specialCooldown = 0;
+    triggerAction(state, state.p1, "special", holdLeft, FIXED_RNG);
+    expect(state.p1.state).toBe("counter_stance");
+    expect(state.p1.counterWindow).toBeGreaterThan(0);
+
+    const p1HpBeforeParry = state.p1.hp;
+    const p2HpBeforeParry = state.p2.hp;
+    state.p1.x = 500;
+    state.p2.x = 590;
+    applyDamage(state, state.p2, state.p1, 14, 6, 0, true, false, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p1.hp).toBe(p1HpBeforeParry);
+    expect(state.p2.hp).toBeLessThan(p2HpBeforeParry);
+
+    const armorState = createFightState(getOpponentIndexById("stalin_vargas"));
+    triggerAction(armorState, armorState.p2, "special", NEUTRAL_INPUT, FIXED_RNG, "forward");
+    expect(armorState.p2.state).toBe("special_forward");
+    expect(armorState.p2.armorHits).toBe(2);
+    applyDamage(
+      armorState,
+      armorState.p1,
+      armorState.p2,
+      10,
+      6,
+      0,
+      false,
+      false,
+      NEUTRAL_INPUT,
+      FIXED_RNG,
+    );
+    expect(armorState.p2.state).toBe("special_forward");
+    expect(armorState.p2.armorHits).toBe(1);
+
+    const grabState = createFightState(getOpponentIndexById("capitao_burnout"));
+    grabState.p1.x = 500;
+    grabState.p2.x = 570;
+    grabState.p2.aiTimer = 999;
+    triggerAction(grabState, grabState.p1, "punch", NEUTRAL_INPUT, FIXED_RNG);
+    triggerAction(grabState, grabState.p1, "kick", NEUTRAL_INPUT, FIXED_RNG);
+    expect(grabState.p1.state).toBe("grab_attempt");
+    for (let i = 0; i < 6; i++) stepGame(grabState, NEUTRAL_INPUT, FIXED_RNG);
+    expect(grabState.p1.state).toBe("grab_throw");
+    expect(grabState.p2.state).toBe("grabbed");
+
+    triggerAction(grabState, grabState.p2, "punch", NEUTRAL_INPUT, FIXED_RNG);
+    triggerAction(grabState, grabState.p2, "kick", NEUTRAL_INPUT, FIXED_RNG);
+    expect(grabState.p2.state).toBe("idle");
+    expect(grabState.floatingTexts.some((ft) => ft.text === "GRAB TECH!!")).toBe(true);
+
+    const hookState = createFightState(getOpponentIndexById("pescador_mmt"));
+    hookState.p1.x = 320;
+    hookState.p2.x = 760;
+    hookState.p2.aiTimer = 999;
+    triggerAction(hookState, hookState.p2, "special", NEUTRAL_INPUT, () => 0.1, "neutral");
+    for (let i = 0; i < 65; i++) stepGame(hookState, NEUTRAL_INPUT, () => 0.1);
+    expect(hookState.p1.x).toBeGreaterThan(600);
   });
 });

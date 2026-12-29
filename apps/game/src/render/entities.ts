@@ -9,6 +9,7 @@ import type {
   BurnoutGagEntity,
   CockatooEntity,
   ConspiracyWebEntity,
+  Fighter,
   HistoryRewriteEntity,
   HitBurst,
   JetEntity,
@@ -114,14 +115,72 @@ export function drawJets(
   }
 }
 
+export function drawFishingTide(
+  ctx: CanvasRenderingContext2D,
+  tideTimer: number,
+  tick: number,
+): void {
+  const fade = Math.min(1, tideTimer / 28);
+  ctx.save();
+  ctx.globalAlpha = fade * 0.72;
+  const waterTop = GROUND_Y - 26;
+  const grad = ctx.createLinearGradient(0, waterTop, 0, ARENA_HEIGHT);
+  grad.addColorStop(0, "rgba(56, 189, 248, 0.45)");
+  grad.addColorStop(0.4, "rgba(14, 165, 233, 0.65)");
+  grad.addColorStop(1, "rgba(3, 105, 161, 0.85)");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(-240, ARENA_HEIGHT);
+  for (let x = -240; x <= STAGE_WIDTH + 240; x += 40) {
+    const waveY = waterTop + Math.sin(x * 0.03 + tick * 0.16) * 8;
+    ctx.lineTo(x, waveY);
+  }
+  ctx.lineTo(STAGE_WIDTH + 240, ARENA_HEIGHT);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(224, 242, 254, 0.85)";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let x = -240; x <= STAGE_WIDTH + 240; x += 36) {
+    const waveY = waterTop + Math.sin(x * 0.03 + tick * 0.16) * 8;
+    if (x === -240) ctx.moveTo(x, waveY);
+    else ctx.lineTo(x, waveY);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
 export function drawProjectiles(
   ctx: CanvasRenderingContext2D,
   projectiles: readonly Projectile[],
   tick: number,
   assets: RenderAssets,
+  fighters?: { readonly p1: Readonly<Fighter>; readonly p2: Readonly<Fighter> },
 ): void {
   const powersReady = isImageReady(assets.fxPowers);
+  const pescadorFxReady = isImageReady(assets.pescadorMmtFx);
   for (const pr of projectiles) {
+    if (pr.isHook && fighters) {
+      const owner = pr.owner === "p1" ? fighters.p1 : fighters.p2;
+      const rodX = owner.x + owner.facing * 52;
+      const rodY = owner.y - 122;
+      ctx.save();
+      ctx.strokeStyle = "rgba(224, 242, 254, 0.9)";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(rodX, rodY);
+      ctx.lineTo(pr.x, pr.y);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(rodX, rodY);
+      ctx.lineTo(pr.x, pr.y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     ctx.translate(Math.round(pr.x), Math.round(pr.y));
@@ -170,6 +229,56 @@ export function drawProjectiles(
       }
       ctx.restore();
       drawProjectileLabel(ctx, pr.text, -38, "#fef08a", 11);
+    } else if (pr.kind === "scorpion_hook") {
+      const hookDir = pr.hookReturning ? -dir : dir;
+      ctx.save();
+      ctx.scale(hookDir, 1);
+      if (pescadorFxReady) {
+        const halfW = assets.pescadorMmtFx.naturalWidth / 2;
+        const halfH = assets.pescadorMmtFx.naturalHeight / 2;
+        ctx.drawImage(assets.pescadorMmtFx, 0, 0, halfW, halfH, -52, -46, 104, 92);
+      } else {
+        drawPowerCell(ctx, assets, 1, 1, 88);
+      }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -36, "#7dd3fc", 12);
+    } else if (pr.kind === "bobber_trap") {
+      const bob = pr.trapArmed ? Math.sin(tick * 0.25) * 3 : 0;
+      const pulse = pr.trapArmed ? 1 + Math.sin(tick * 0.45) * 0.08 : 1;
+      ctx.save();
+      ctx.translate(0, bob);
+      ctx.scale(pulse, pulse);
+      if (pescadorFxReady) {
+        const halfW = assets.pescadorMmtFx.naturalWidth / 2;
+        const halfH = assets.pescadorMmtFx.naturalHeight / 2;
+        ctx.drawImage(assets.pescadorMmtFx, halfW, 0, halfW, halfH, -38, -42, 76, 76);
+      } else {
+        ctx.fillStyle = "#ef4444";
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      if (pr.trapArmed) {
+        drawProjectileLabel(ctx, pr.text, -44, "#38bdf8", 11);
+      }
+    } else if (pr.kind === "pelegao_fish") {
+      const angle = Math.atan2(pr.vy, Math.abs(pr.vx) || 1) * 0.55;
+      ctx.save();
+      ctx.scale(dir, 1);
+      ctx.rotate(angle);
+      if (pescadorFxReady) {
+        const halfW = assets.pescadorMmtFx.naturalWidth / 2;
+        const halfH = assets.pescadorMmtFx.naturalHeight / 2;
+        ctx.drawImage(assets.pescadorMmtFx, 0, halfH, halfW, halfH, -44, -44, 88, 88);
+      } else {
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 26, 14, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      drawProjectileLabel(ctx, pr.text, -42, "#bae6fd", 11);
     } else if (pr.kind === "fishing_hook") {
       const tilt = Math.atan2(pr.vy, Math.max(1, Math.abs(pr.vx))) * 0.35;
       ctx.save();

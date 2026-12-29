@@ -130,8 +130,9 @@ export function drawNileFishermanCameo(
   y: number,
   size = 112,
 ): void {
+  const fxReady = isImageReady(assets.pescadorMmtFx);
   const img = assets.nileFisherman;
-  if (!isImageReady(img)) return;
+  if (!fxReady && !isImageReady(img)) return;
 
   ctx.save();
   const bob = Math.sin(tick * 0.05) * 1.2;
@@ -155,7 +156,23 @@ export function drawNileFishermanCameo(
   ctx.save();
   ctx.translate(Math.round(x), Math.round(y + bob));
   ctx.scale(-1, 1);
-  ctx.drawImage(img, -size / 2, -size + 6, size, size);
+  if (fxReady) {
+    const halfW = assets.pescadorMmtFx.naturalWidth / 2;
+    const halfH = assets.pescadorMmtFx.naturalHeight / 2;
+    ctx.drawImage(
+      assets.pescadorMmtFx,
+      halfW,
+      halfH,
+      halfW,
+      halfH,
+      -size / 2,
+      -size + 6,
+      size,
+      size,
+    );
+  } else {
+    ctx.drawImage(img, -size / 2, -size + 6, size, size);
+  }
   ctx.restore();
 
   const cycle = tick % 420;

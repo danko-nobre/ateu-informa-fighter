@@ -39,6 +39,29 @@ Especificação exata dos arquivos estáticos em `apps/game/public/` (versionado
 | `#14`  | `3, 2`        | `ko`                           |
 | `#15`  | `3, 3`        | `win` / `taunt`                |
 
+### Folha complementar `4×4` (`<id>_extra.png`, opcional por lutador)
+
+Lutadores registrados em `EXTRA_SPRITE_META` (`apps/game/src/platform/assets.ts` — atualmente `pedro`, `pedro_evil`, `pescador_mmt`, `grande_lider` e `stalin_vargas`) carregam sob demanda um segundo spritesheet `4×4` (`2048×2048` PNG RGBA) para combos, normais direcionais, agarrão, postura defensiva, especiais direcionais, `dash_forward`/`dash_back`, `juggle` e `wakeup`. Quando um lutador ainda não possui `<id>_extra.png`, `getFighterSpriteFrame` (`apps/game/src/game/animation.ts`) faz fallback automático para a folha base.
+
+| Índice | Linha, Coluna | Estado (`FighterStateName`) |
+| ------ | ------------- | --------------------------- |
+| `#0`   | `0, 0`        | `punch_2`                   |
+| `#1`   | `0, 1`        | `punch_3` / `special_down`  |
+| `#2`   | `0, 2`        | `overhead`                  |
+| `#3`   | `0, 3`        | `kick_2`                    |
+| `#4`   | `1, 0`        | `kick_3`                    |
+| `#5`   | `1, 1`        | `crouch_punch`              |
+| `#6`   | `1, 2`        | `crouch_kick`               |
+| `#7`   | `1, 3`        | `air_punch`                 |
+| `#8`   | `2, 0`        | `dash_forward`              |
+| `#9`   | `2, 1`        | `dash_back`                 |
+| `#10`  | `2, 2`        | `grab_attempt`              |
+| `#11`  | `2, 3`        | `grab_throw`                |
+| `#12`  | `3, 0`        | `counter_stance`            |
+| `#13`  | `3, 1`        | `special_forward`           |
+| `#14`  | `3, 2`        | `juggle`                    |
+| `#15`  | `3, 3`        | `wakeup`                    |
+
 ### Portraits
 
 - `apps/game/public/sprites/portraits.png`: grade `4×4` (`2048×2048` ou `1024×1024`), índices `0..15` mapeados em `PORTRAIT_INDEX` (`apps/game/src/render/assets-types.ts`).
@@ -56,17 +79,18 @@ Especificação exata dos arquivos estáticos em `apps/game/public/` (versionado
 
 - **Formato:** PNG RGBA transparente `2×2` (4 frames) em `apps/game/public/stages/<arena>/anim.png` (resolução `1024×1024` ou `2048×2048`), com apenas o elemento móvel isolado (ex.: bandeiras tremulando, lâmpada oscilando, monitor de bateria crítica, vapor de café).
 - **Posicionamento:** desenhado dentro da mesma transformação de mundo (`-renderCamX`) do fundo em `apps/game/src/render/stage.ts`, mantendo travamento de pixel com o cenário e com os lutadores.
-- **Cameo independente:** `stages/vale_do_nilo/pescador_cameo.png` (PNG RGBA transparente) é desenhado como camada própria na margem do rio no 1v1 e na Briga de Rua.
+- **Cameo independente:** o cameo do Pescador na margem do rio (1v1 e Briga de Rua) usa a célula `(1, 1)` em alta resolução de `sprites/fx/pescador_mmt_fx.png` (com fallback para `stages/vale_do_nilo/pescador_cameo.png`).
 
 ## Props, Companheiros e Efeitos VFX (`apps/game/public/sprites/fx/`)
 
-Todos os 9 arquivos em `apps/game/public/sprites/fx/` são PNG RGBA transparente (`2048×2048` nos 8 atlases compartilhados e `1024×1024` em `deputado_reels_fx.png`):
+Todos os 10 arquivos em `apps/game/public/sprites/fx/` são PNG RGBA transparente (`2048×2048` nos atlases principais e `1024×1024` em `deputado_reels_fx.png`):
 
 | Arquivo                 | Grade | Conteúdo                                                                                                                             | Uso no motor                                                          |
 | ----------------------- | ----- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
 | `cacatua.png`           | `4×2` | Ciclo de voo em 8 frames da Cacatua (voltada para `→`)                                                                               | `drawCacatuaFrame` (`fx.ts`), `drawCockatoos`, portrait no balão      |
 | `golden_frog.png`       | `4×2` | 7 poses do Sapo Dourado (`#0`–`#6`: idle, salto, aterrissagem, língua) + `#7` Raio da Clareza                                        | `drawGoldenFrogFrame` (`fx.ts`), `sprites.ts`, `hud.ts`, `brawler`    |
 | `deputado_reels_fx.png` | `2×2` | Projétil de bosta, splat de bosta para balão de fala, palanquinho da Câmara e ring light                                             | `drawProjectiles`, `drawPodiumRantBack/Front`, `drawSpeechBubbles`    |
+| `pescador_mmt_fx.png`   | `2×2` | Anzol horizontal com linha, boia-armadilha, peixão saltando e cameo remasterizado na cadeirinha                                      | `drawProjectiles`, `drawNileFishermanCameo` (`entities.ts`, `stage`)  |
 | `fx_powers.png`         | `4×4` | 16 poderes e projéteis coloridos (F-50, míssil, esferas de energia, anzol, raio, mate, Ban Hammer, gelo, vórtice, som, fumaça, nota) | `drawProjectiles`, `drawJets`, `drawVortex` (`entities.ts`, `fx.ts`)  |
 | `fx_props.png`          | `4×4` | 16 props satíricos (livros, tentáculo, faca, moedas, alerta, crepe, Mustang, caixa Shopee, tanque, megafone, teclado RGB)            | `drawProjectiles`, `drawConspiracyWeb`, `drawTanks`, `drawBurnoutGag` |
 | `vfx_melee.png`         | `4×4` | 4 linhas × 4 frames monocromáticos brancos: L0 soco, L1 chute, L2 rasteira, L3 voadora                                               | `drawFighterSprite` (`sprites.ts`) alinhado 1:1 a `getMeleeHitbox`    |

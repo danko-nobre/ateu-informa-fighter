@@ -51,6 +51,9 @@ const GRANDE_LIDER_FLEX_LINES = [
 ] as const;
 
 const SHOCKWAVE_DELAY_TICKS = 11;
+const GRAB_RANGE_PX = 104;
+const GRAB_TECH_WINDOW_TICKS = 9;
+const MAX_JUGGLE_HITS = 3;
 
 const PASSIVE_SHIELD_CONFIG: Readonly<
   Partial<
@@ -114,7 +117,10 @@ export function canAct(state: Readonly<GameState>, fighter: Readonly<Fighter>): 
   );
 }
 
-function isHoldingBack(fighter: Readonly<Fighter>, input: Readonly<DirectionalInput>): boolean {
+export function isHoldingBack(
+  fighter: Readonly<Fighter>,
+  input: Readonly<DirectionalInput>,
+): boolean {
   if (!fighter.isPlayer) {
     return (
       fighter.state === "crouch" || (fighter.state === "walk" && fighter.vx * fighter.facing < -0.5)
@@ -123,11 +129,155 @@ function isHoldingBack(fighter: Readonly<Fighter>, input: Readonly<DirectionalIn
   return (fighter.facing === 1 && input.left) || (fighter.facing === -1 && input.right);
 }
 
-function isHoldingForward(fighter: Readonly<Fighter>, input: Readonly<DirectionalInput>): boolean {
+export function isHoldingForward(
+  fighter: Readonly<Fighter>,
+  input: Readonly<DirectionalInput>,
+): boolean {
   if (!fighter.isPlayer) {
     return fighter.vx * fighter.facing > 0.5;
   }
   return (fighter.facing === 1 && input.right) || (fighter.facing === -1 && input.left);
+}
+
+function resolveHeavyArmor(fighter: Readonly<Fighter>, state: FighterStateName): number {
+  if (fighter.isPlayer) return 0;
+  const oppId = fighter.opp?.id;
+  if (oppId === "stalin_vargas") {
+    if (state === "overhead" || state === "kick" || state === "kick_3") return 1;
+    if (state === "special_forward" || state === "special_down") return 2;
+  } else if (oppId === "grande_lider") {
+    if (state === "overhead" || state === "special_forward") return 1;
+  } else if (oppId === "pavanaton") {
+    if (state === "overhead" || state === "kick_3" || state === "special_forward") return 1;
+  }
+  return 0;
+}
+
+function enterMeleeState(fighter: Fighter, attackState: FighterStateName, chainStep: number): void {
+  const isStalinKick = attackState === "kick" && fighter.opp?.id === "stalin_vargas";
+  fighter.state = attackState;
+  fighter.stateTimer = 0;
+  fighter.stateDur = isStalinKick
+    ? 34
+    : (getFighterMeleeSpec(fighter, attackState)?.duration ?? 18);
+  fighter.hasHit = false;
+  fighter.chainCount = chainStep;
+  fighter.armorHits = resolveHeavyArmor(fighter, attackState);
+}
+
+export function triggerGrabAction(state: GameState, fighter: Fighter): void {
+  if (fighter.y < GROUND_Y - 4) return;
+  fighter.state = "grab_attempt";
+  fighter.stateTimer = 0;
+  fighter.stateDur = 18;
+  fighter.hasHit = false;
+  fighter.chainCount = 0;
+  fighter.armorHits = 0;
+  fighter.vx = fighter.facing * 3.4;
+  emitSfx(state, "whiff");
+}
+
+export function tryResolveGrabAttempt(
+  state: GameState,
+  attacker: Fighter,
+  defender: Fighter,
+  rng: Rng,
+): void {
+  if (attacker.hasHit || attacker.state !== "grab_attempt") return;
+  if (attacker.stateTimer < 4 || attacker.stateTimer > 8) return;
+  if (defender.invuln > 0 || defender.state === "ko" || defender.state === "wakeup") return;
+  if (defender.y < GROUND_Y - 14) return;
+
+  const dist = Math.abs(defender.x - attacker.x);
+  if (dist > GRAB_RANGE_PX + Math.round((attacker.w + defender.w) * 0.12)) return;
+
+  attacker.hasHit = true;
+  attacker.facing = defender.x >= attacker.x ? 1 : -1;
+  defender.facing = -attacker.facing as 1 | -1;
+  attacker.state = "grab_throw";
+  attacker.stateTimer = 0;
+  attacker.stateDur = 24;
+  attacker.vx = 0;
+
+  defender.state = "grabbed";
+  defender.stateTimer = 0;
+  defender.stateDur = 24;
+  defender.grabTechTimer = GRAB_TECH_WINDOW_TICKS;
+  defender.vx = 0;
+  defender.vy = 0;
+  defender.y = GROUND_Y;
+  defender.x = Math.max(58, Math.min(STAGE_WIDTH - 58, attacker.x + attacker.facing * 68));
+  defender.tauntMeterPending = 0;
+  defender.tauntFuryPending = 0;
+
+  emitSfx(state, "block");
+  spawnParticles(state, rng, (attacker.x + defender.x) * 0.5, GROUND_Y - 110, "#f97316", 10, 4.5);
+}
+
+export function executeGrabTech(state: GameState, a: Fighter, b: Fighter, rng: Rng): void {
+  const midX = (a.x + b.x) * 0.5;
+  const dir = a.x <= b.x ? -1 : 1;
+  for (const [fighter, pushDir] of [
+    [a, dir],
+    [b, -dir],
+  ] as const) {
+    fighter.state = "idle";
+    fighter.stateTimer = 0;
+    fighter.stateDur = 0;
+    fighter.grabTechTimer = 0;
+    fighter.vx = pushDir * 8.4;
+    fighter.invuln = Math.max(fighter.invuln, 10);
+  }
+  state.hitstop = 6;
+  state.shake = 6;
+  emitSfx(state, "block");
+  spawnHitBurst(state, midX, GROUND_Y - 108, "block", 1);
+  spawnParticles(state, rng, midX, GROUND_Y - 108, "#38bdf8", 18, 6.5);
+  addFloatingText(state, midX, GROUND_Y - 178, "GRAB TECH!!", "#38bdf8", 18);
+}
+
+export function finishGrabThrow(
+  state: GameState,
+  attacker: Fighter,
+  defender: Fighter,
+  playerInput: Readonly<DirectionalInput>,
+  rng: Rng,
+): void {
+  if (defender.state !== "grabbed") return;
+  defender.state = "idle";
+  defender.grabTechTimer = 0;
+  const isPescador = attacker.opp?.id === "pescador_mmt";
+  const isGrappler = attacker.archetype === "grappler";
+  const dmg = isGrappler ? 17 : 13;
+  const knockX = isPescador ? 14.5 : isGrappler ? 12.5 : 11.2;
+  const knockY = isGrappler ? -9.5 : -7.6;
+  if (isPescador) {
+    addSpeech(
+      state,
+      attacker.side,
+      "SENTA AÍ, VAMOS CONVERSAR COMO ADULTOS!!",
+      "#e0f2fe",
+      "#0369a1",
+      90,
+    );
+  }
+  applyDamage(
+    state,
+    attacker,
+    defender,
+    dmg,
+    knockX,
+    knockY,
+    true,
+    false,
+    playerInput,
+    rng,
+    undefined,
+    {
+      unblockable: true,
+      hardKnockdown: true,
+    },
+  );
 }
 
 export function triggerBasicAction(
@@ -145,32 +295,88 @@ export function triggerBasicAction(
     fighter.sizeClass === "small" ? 1.18 : fighter.sizeClass === "large" ? 0.78 : 1;
 
   if (action === "punch") {
-    const attackState = crouched ? "crouch_punch" : "punch";
-    fighter.state = attackState;
-    fighter.stateTimer = 0;
-    fighter.stateDur = getFighterMeleeSpec(fighter, attackState)?.duration ?? 17;
-    fighter.hasHit = false;
-    if (!airborne && steppingForward) {
-      fighter.vx = fighter.facing * 3.8 * sizeLungeMult;
+    let attackState: FighterStateName = "punch";
+    let nextChain = 1;
+
+    if (airborne) {
+      attackState = "air_punch";
+      nextChain = 1;
+    } else if (fighter.hasHit && fighter.state === "punch" && fighter.chainCount < 3) {
+      attackState = "punch_2";
+      nextChain = fighter.chainCount + 1;
+    } else if (
+      fighter.hasHit &&
+      (fighter.state === "punch_2" || fighter.state === "kick_2") &&
+      fighter.chainCount < 3
+    ) {
+      attackState = "punch_3";
+      nextChain = fighter.chainCount + 1;
+    } else if (fighter.hasHit && fighter.state === "kick" && fighter.chainCount < 3) {
+      attackState = "punch_2";
+      nextChain = fighter.chainCount + 1;
+    } else if (crouched) {
+      attackState = "crouch_punch";
+      nextChain = 1;
+    } else if (steppingForward && !fighter.hasHit) {
+      attackState = "overhead";
+      nextChain = 1;
+    }
+
+    enterMeleeState(fighter, attackState, nextChain);
+    if (!airborne && (steppingForward || attackState === "punch_2" || attackState === "overhead")) {
+      const lunge = attackState === "overhead" ? 4.8 : attackState === "punch_2" ? 4.2 : 3.6;
+      fighter.vx = fighter.facing * lunge * sizeLungeMult;
       spawnParticles(state, rng, fighter.x - fighter.facing * 14, GROUND_Y - 4, "#cbd5e1", 5, 3);
+    }
+    if (attackState === "punch_3") {
+      fighter.vx = fighter.facing * 4.5 * sizeLungeMult;
+      fighter.vy = -6.2;
+      spawnAfterimage(state, fighter);
+    }
+    if (attackState === "overhead" && fighter.opp?.id === "pescador_mmt") {
+      addSpeech(state, fighter.side, "PEGOU UM PELEGÃO!!", "#e0f2fe", "#0369a1", 75);
     }
     emitSfx(state, "whiff");
     return;
   }
 
   if (action === "kick") {
+    let attackState: FighterStateName = "kick";
+    let nextChain = 1;
+
     if (airborne) {
-      fighter.state = "jump_kick";
-      fighter.stateTimer = 0;
-      fighter.stateDur = getFighterMeleeSpec(fighter, "jump_kick")?.duration ?? 24;
-      fighter.hasHit = false;
-      fighter.vx = fighter.facing * (fighter.sizeClass === "small" ? 7.2 : 6.2);
+      attackState = "jump_kick";
+      nextChain = 1;
+    } else if (
+      fighter.hasHit &&
+      (fighter.state === "punch_2" || fighter.state === "kick_2") &&
+      fighter.chainCount < 3
+    ) {
+      attackState = "kick_3";
+      nextChain = fighter.chainCount + 1;
+    } else if (fighter.hasHit && fighter.state === "kick" && fighter.chainCount < 3) {
+      attackState = "kick_2";
+      nextChain = fighter.chainCount + 1;
+    } else if (fighter.hasHit && fighter.state === "crouch_punch" && fighter.chainCount < 3) {
+      attackState = "crouch_kick";
+      nextChain = fighter.chainCount + 1;
+    } else if (fighter.hasHit && fighter.state === "punch" && fighter.chainCount < 3) {
+      attackState = "kick";
+      nextChain = fighter.chainCount + 1;
     } else if (crouched) {
-      fighter.state = "crouch_kick";
-      fighter.stateTimer = 0;
-      fighter.stateDur = getFighterMeleeSpec(fighter, "crouch_kick")?.duration ?? 24;
-      fighter.hasHit = false;
-      if (steppingForward) {
+      attackState = "crouch_kick";
+      nextChain = 1;
+    } else if (steppingForward && !fighter.hasHit) {
+      attackState = "kick_2";
+      nextChain = 1;
+    }
+
+    enterMeleeState(fighter, attackState, nextChain);
+
+    if (attackState === "jump_kick") {
+      fighter.vx = fighter.facing * (fighter.sizeClass === "small" ? 7.2 : 6.2);
+    } else if (attackState === "crouch_kick") {
+      if (steppingForward || nextChain > 1) {
         fighter.vx = fighter.facing * 5.6 * sizeLungeMult;
         spawnParticles(
           state,
@@ -183,15 +389,10 @@ export function triggerBasicAction(
         );
       }
     } else {
-      const isStalinVargas = fighter.opp?.id === "stalin_vargas";
-      fighter.state = "kick";
-      fighter.stateTimer = 0;
-      fighter.stateDur = isStalinVargas
-        ? 34
-        : (getFighterMeleeSpec(fighter, "kick")?.duration ?? 24);
-      fighter.hasHit = false;
-      if (steppingForward) {
-        fighter.vx = fighter.facing * 4.9 * sizeLungeMult;
+      const lunge =
+        attackState === "kick_3" ? 6.0 : attackState === "kick_2" ? 5.2 : steppingForward ? 4.8 : 0;
+      if (lunge > 0) {
+        fighter.vx = fighter.facing * lunge * sizeLungeMult;
         spawnParticles(
           state,
           rng,
@@ -202,7 +403,7 @@ export function triggerBasicAction(
           3.4,
         );
       }
-      if (isStalinVargas) {
+      if (attackState === "kick" && fighter.opp?.id === "stalin_vargas") {
         addSpeech(state, fighter.side, "PROJETO NACIONAL v47!!", "#facc15", "#365314", 80);
         scheduleAction(state, SHOCKWAVE_DELAY_TICKS, {
           kind: "stalin_vargas_shockwave",
@@ -235,6 +436,7 @@ export function triggerBasicAction(
         : 280;
   fighter.tauntMeterPending = 0;
   fighter.tauntFuryPending = 0;
+  fighter.armorHits = 0;
 
   if (fighter.isPlayer) {
     fighter.tauntMeterPending = 15;
@@ -341,6 +543,148 @@ export interface DamageOptions {
   readonly fromSuper?: boolean;
   readonly isOverhead?: boolean;
   readonly unblockable?: boolean;
+  readonly launches?: boolean;
+  readonly hardKnockdown?: boolean;
+  readonly wallBounce?: boolean;
+  readonly fromProjectile?: boolean;
+}
+
+function triggerCounterResponse(
+  state: GameState,
+  defender: Fighter,
+  attacker: Fighter,
+  playerInput: Readonly<DirectionalInput>,
+  rng: Rng,
+  fromProjectile: boolean,
+): void {
+  defender.counterWindow = 0;
+  defender.counterTriggered = true;
+  defender.invuln = Math.max(defender.invuln, 16);
+  defender.meter = Math.min(MAX_METER, defender.meter + 12);
+  state.hitstop = 8;
+  state.shake = 10;
+  emitSfx(state, "thunder");
+
+  const parryX = defender.x + defender.facing * 32;
+  const parryY = defender.y - 114;
+  spawnHitBurst(state, parryX, parryY, "block", attacker.facing);
+  spawnParticles(state, rng, parryX, parryY, "#38bdf8", 18, 7);
+  spawnParticles(state, rng, parryX, parryY, "#facc15", 12, 6);
+
+  const oppId = defender.opp?.id;
+  const dist = Math.abs(attacker.x - defender.x);
+
+  if (oppId === "pescador_mmt") {
+    const heal = Math.min(6, defender.maxHp - defender.hp);
+    if (heal > 0) defender.hp += heal;
+    attacker.vx = (defender.x < attacker.x ? 1 : -1) * 11.5;
+    addSpeech(
+      state,
+      defender.side,
+      "CALMA! NÃO TÔ PASSANDO PANO, TÔ CONTEXTUALIZANDO!!",
+      "#e0f2fe",
+      "#0284c7",
+      95,
+    );
+    addFloatingText(state, defender.x, defender.y - 186, "PASSANDO PANO!! +HP", "#38bdf8", 18);
+    return;
+  }
+
+  if (oppId === "grande_lider") {
+    addSpeech(state, defender.side, "TREINO E TEORIA!! FALTA SUPINO!!", "#fef08a", "#991b1b", 90);
+    addFloatingText(state, defender.x, defender.y - 186, "COUNTER DO LÍDER!!", "#facc15", 19);
+    if (!fromProjectile && dist < 185) {
+      defender.state = "punch_3";
+      defender.stateTimer = 0;
+      defender.stateDur = 22;
+      defender.hasHit = true;
+      applyDamage(
+        state,
+        defender,
+        attacker,
+        15,
+        9.5,
+        -12.5,
+        true,
+        false,
+        playerInput,
+        rng,
+        undefined,
+        {
+          unblockable: true,
+          launches: true,
+        },
+      );
+    }
+    return;
+  }
+
+  if (oppId === "stalin_vargas") {
+    addSpeech(state, defender.side, "FRENTE PATRIÓTICA INABALÁVEL!!", "#facc15", "#365314", 90);
+    addFloatingText(state, defender.x, defender.y - 186, "CONTRA-EXPURGO!!", "#ef4444", 19);
+    state.shockwaves.push({
+      owner: defender.side,
+      x: defender.x,
+      y: GROUND_Y,
+      r: 20,
+      maxR: 210,
+      hasHit: false,
+      telegraph: 0,
+      maxTelegraph: 1,
+      color: "#ef4444",
+      dmg: 14,
+    });
+    return;
+  }
+
+  if (oppId === "pavanaton" && fromProjectile) {
+    addSpeech(state, defender.side, "ESCUDO DE CAPITAL!!", "#fef9c3", "#a16207", 85);
+    addFloatingText(state, defender.x, defender.y - 186, "REFLETIU OURO!!", "#facc15", 18);
+    state.projectiles.push({
+      owner: defender.side,
+      x: defender.x + defender.facing * 52,
+      y: defender.y - 96,
+      vx: defender.facing * 12.2,
+      vy: 0,
+      w: 56,
+      h: 56,
+      dmg: 13,
+      text: "CAPITAL!",
+      kind: "golden_coin",
+      life: 95,
+    });
+    return;
+  }
+
+  const label = defender.isPlayer
+    ? defender.playerId === "pedro_evil"
+      ? "CLAREZA! CONTRA-ATAQUE!!"
+      : "CALMA AÍ! CONTRA-ATAQUE!!"
+    : "CONTRA-ATAQUE!!";
+  addFloatingText(state, defender.x, defender.y - 186, label, "#38bdf8", 18);
+  if (!fromProjectile && dist < 175) {
+    defender.state = "punch_3";
+    defender.stateTimer = 0;
+    defender.stateDur = 20;
+    defender.hasHit = true;
+    applyDamage(
+      state,
+      defender,
+      attacker,
+      13,
+      8.5,
+      -11.5,
+      true,
+      false,
+      playerInput,
+      rng,
+      undefined,
+      {
+        unblockable: true,
+        launches: true,
+      },
+    );
+  }
 }
 
 export function applyDamage(
@@ -362,6 +706,44 @@ export function applyDamage(
   const fromSuper = Boolean(options?.fromSuper);
   const isOverhead = Boolean(options?.isOverhead);
   const unblockable = Boolean(options?.unblockable);
+  const launches = Boolean(options?.launches);
+  const hardKnockdown = Boolean(options?.hardKnockdown);
+  const wallBounce = Boolean(options?.wallBounce);
+  const fromProjectile = Boolean(options?.fromProjectile);
+
+  if (
+    defender.state === "special_down" &&
+    defender.stateTimer <= 12 &&
+    !fromProjectile &&
+    attacker.y < GROUND_Y - 14
+  ) {
+    addFloatingText(state, defender.x, defender.y - 188, "ANTIAÉREO!!", "#38bdf8", 16);
+    return;
+  }
+
+  if (
+    defender.state === "counter_stance" &&
+    defender.counterWindow > 0 &&
+    !unblockable &&
+    !fromSuper
+  ) {
+    triggerCounterResponse(state, defender, attacker, playerInput, rng, fromProjectile);
+    return;
+  }
+
+  if (defender.armorHits > 0 && !unblockable && !fromSuper && !hardKnockdown && defender.hp > 1) {
+    defender.armorHits--;
+    defender.armorFlash = 12;
+    const armorDmg = Math.max(1, Math.round(dmg * 0.45));
+    defender.hp = Math.max(1, defender.hp - armorDmg);
+    state.hitstop = Math.max(state.hitstop, 4);
+    state.shake = Math.max(state.shake, 5);
+    emitSfx(state, "block");
+    spawnHitBurst(state, defender.x, defender.y - 104, "block", attacker.facing);
+    spawnParticles(state, rng, defender.x, defender.y - 104, "#f59e0b", 14, 6);
+    addFloatingText(state, defender.x, defender.y - 184, `ARMADURA! -${armorDmg}`, "#f59e0b", 16);
+    return;
+  }
 
   const holdingBack = isHoldingBack(defender, playerInput);
   const crouched =
@@ -387,6 +769,11 @@ export function applyDamage(
   const hitY = impactPoint
     ? Math.max(defender.y - defender.h, Math.min(defender.y - 16, impactPoint.y))
     : defaultHitY;
+
+  if (Math.abs(attacker.x - defender.x) < 180) {
+    defender.pressureHits++;
+    defender.pressureTimer = 64;
+  }
 
   if (blocked) {
     const chipRatio = SIZE_CLASS_SPECS[attacker.sizeClass].chipRatio;
@@ -451,9 +838,14 @@ export function applyDamage(
 
   const interruptedTaunt =
     defender.state === "taunt" && (defender.tauntMeterPending > 0 || defender.tauntFuryPending > 0);
-  const interruptedSpecial = defender.state === "special" && defender.stateTimer < 8;
+  const interruptedSpecial =
+    (defender.state === "special" || defender.state === "special_forward") &&
+    defender.stateTimer < 8;
   defender.tauntMeterPending = 0;
   defender.tauntFuryPending = 0;
+  defender.armorHits = 0;
+  defender.counterWindow = 0;
+  defender.hookPullTargetX = null;
 
   if (
     !defender.isPlayer &&
@@ -465,12 +857,41 @@ export function applyDamage(
     addFloatingText(state, defender.x, defender.y - 202, "FACADA INTERROMPIDA!", "#34d399", 16);
   }
 
-  defender.hp = Math.max(0, defender.hp - dmg);
-  defender.vx = (attacker.x < defender.x ? 1 : -1) * knockX;
+  const comboScale =
+    attacker.comboCount <= 1 ? 1 : Math.max(0.35, 1 - (attacker.comboCount - 1) * 0.1);
+  const scaledDmg = Math.max(1, Math.round(dmg * comboScale));
+
+  defender.hp = Math.max(0, defender.hp - scaledDmg);
+  const pushSign = attacker.x < defender.x ? 1 : -1;
+  defender.vx = pushSign * knockX;
   if (knockY) defender.vy = knockY;
-  defender.state = "hurt";
-  defender.stateTimer = 0;
-  defender.stateDur = isHeavy ? 18 : 12;
+
+  const isAirborneHit = defender.y < GROUND_Y - 14 || defender.state === "juggle";
+  if (launches || isAirborneHit) {
+    defender.state = "juggle";
+    defender.stateTimer = 0;
+    defender.stateDur = 45;
+    defender.juggleCount++;
+    defender.vy = Math.min(knockY || -9.5, -8.5);
+    if (defender.juggleCount > MAX_JUGGLE_HITS) {
+      defender.invuln = 28;
+    }
+  } else {
+    defender.state = "hurt";
+    defender.stateTimer = 0;
+    defender.stateDur = isHeavy ? 18 : 13;
+    defender.hardKnockdownPending = hardKnockdown;
+  }
+
+  if (wallBounce && (defender.x < 130 || defender.x > STAGE_WIDTH - 130)) {
+    defender.vx = -pushSign * 6.4;
+    defender.vy = Math.min(defender.vy, -10.5);
+    defender.state = "juggle";
+    defender.stateTimer = 0;
+    defender.stateDur = 40;
+    state.shake = Math.max(state.shake, 14);
+    addFloatingText(state, defender.x, defender.y - 196, "WALL BOUNCE!!", "#facc15", 17);
+  }
 
   if (!fromSuper) {
     attacker.meter = Math.min(MAX_METER, attacker.meter + (isHeavy ? 9 : 6));
@@ -479,7 +900,7 @@ export function applyDamage(
     defender.meter = Math.min(MAX_METER, defender.meter + 6);
   }
   attacker.comboCount++;
-  attacker.comboTimer = 70;
+  attacker.comboTimer = 76;
 
   state.hitstop = isHeavy ? 6 : 3;
   state.shake = isHeavy ? 13 : 6;
@@ -496,7 +917,7 @@ export function applyDamage(
     state,
     dmgX,
     hitY - 18,
-    `-${dmg}`,
+    `-${scaledDmg}`,
     isHeavy ? "#facc15" : "#ffffff",
     isHeavy ? 22 : 17,
   );

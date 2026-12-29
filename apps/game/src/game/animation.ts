@@ -2,6 +2,12 @@ import type { Fighter, SheetKey } from "./types";
 
 const DEFAULT_DRAW_SIZE = 256;
 
+export interface FighterSpriteFrame {
+  readonly sheet: "base" | "extra";
+  readonly index: number;
+  readonly fallbackIndex: number;
+}
+
 export function getFighterSheetKey(fighter: Readonly<Fighter>): SheetKey {
   if (fighter.isPlayer || !fighter.opp) return fighter.playerId;
   return fighter.opp.id;
@@ -11,40 +17,82 @@ export function getFighterDrawSize(): number {
   return DEFAULT_DRAW_SIZE;
 }
 
-export function getFighterFrameIndex(fighter: Readonly<Fighter>, tick: number): number {
+export function getFighterSpriteFrame(
+  fighter: Readonly<Fighter>,
+  tick: number,
+): FighterSpriteFrame {
   switch (fighter.state) {
     case "idle":
-      return 0;
+      return { sheet: "base", index: 0, fallbackIndex: 0 };
     case "walk": {
       const seq = [1, 2, 3, 2] as const;
-      return seq[Math.floor(tick / 6) % 4] ?? 0;
+      const idx = seq[Math.floor(tick / 6) % 4] ?? 0;
+      return { sheet: "base", index: idx, fallbackIndex: idx };
     }
     case "jump":
-      return 4;
+      return { sheet: "base", index: 4, fallbackIndex: 4 };
     case "jump_kick":
-      return 5;
+      return { sheet: "base", index: 5, fallbackIndex: 5 };
     case "block":
-      return 6;
+      return { sheet: "base", index: 6, fallbackIndex: 6 };
     case "crouch":
     case "crouch_block":
-      return 7;
+      return { sheet: "base", index: 7, fallbackIndex: 7 };
     case "punch":
-      return 8;
+      return { sheet: "base", index: 8, fallbackIndex: 8 };
     case "kick":
-      return 9;
+      return { sheet: "base", index: 9, fallbackIndex: 9 };
+    case "punch_2":
+      return { sheet: "extra", index: 0, fallbackIndex: 8 };
+    case "punch_3":
+    case "special_down":
+      return { sheet: "extra", index: 1, fallbackIndex: 8 };
+    case "overhead":
+      return { sheet: "extra", index: 2, fallbackIndex: 8 };
+    case "kick_2":
+      return { sheet: "extra", index: 3, fallbackIndex: 9 };
+    case "kick_3":
+      return { sheet: "extra", index: 4, fallbackIndex: 9 };
     case "crouch_punch":
+      return { sheet: "extra", index: 5, fallbackIndex: 10 };
     case "crouch_kick":
-      return 10;
+      return { sheet: "extra", index: 6, fallbackIndex: 10 };
+    case "air_punch":
+      return { sheet: "extra", index: 7, fallbackIndex: 5 };
+    case "dash_forward":
+      return { sheet: "extra", index: 8, fallbackIndex: 4 };
+    case "dash_back":
+      return { sheet: "extra", index: 9, fallbackIndex: 4 };
+    case "grab_attempt":
+      return { sheet: "extra", index: 10, fallbackIndex: 8 };
+    case "grab_throw":
+      return { sheet: "extra", index: 11, fallbackIndex: 11 };
+    case "counter_stance":
+      return { sheet: "extra", index: 12, fallbackIndex: 6 };
+    case "special_forward":
+      return { sheet: "extra", index: 13, fallbackIndex: 11 };
     case "special":
-      return 11;
+      if (fighter.opp?.id === "pescador_mmt") {
+        return { sheet: "extra", index: 13, fallbackIndex: 11 };
+      }
+      return { sheet: "base", index: 11, fallbackIndex: 11 };
     case "super":
-      return 12;
+      return { sheet: "base", index: 12, fallbackIndex: 12 };
     case "hurt":
-      return 13;
+    case "grabbed":
+      return { sheet: "base", index: 13, fallbackIndex: 13 };
+    case "juggle":
+      return { sheet: "extra", index: 14, fallbackIndex: 13 };
+    case "wakeup":
+      return { sheet: "extra", index: 15, fallbackIndex: 7 };
     case "ko":
-      return 14;
+      return { sheet: "base", index: 14, fallbackIndex: 14 };
     case "win":
     case "taunt":
-      return 15;
+      return { sheet: "base", index: 15, fallbackIndex: 15 };
   }
+}
+
+export function getFighterFrameIndex(fighter: Readonly<Fighter>, tick: number): number {
+  return getFighterSpriteFrame(fighter, tick).fallbackIndex;
 }

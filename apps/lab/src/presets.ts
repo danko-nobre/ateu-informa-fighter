@@ -42,10 +42,37 @@ export const LAB_CHARACTERS: readonly LabCharacterEntry[] = [
 ];
 
 export const STATE_GROUPS: readonly StateGroup[] = [
-  { title: "Base", states: ["idle", "walk", "jump", "crouch"] },
-  { title: "Defesa", states: ["block", "crouch_block"] },
-  { title: "Ataques", states: ["punch", "crouch_punch", "kick", "crouch_kick", "jump_kick"] },
-  { title: "Especiais & Reações", states: ["special", "super", "taunt", "hurt", "ko", "win"] },
+  { title: "Base & Dash", states: ["idle", "walk", "jump", "crouch", "dash_forward", "dash_back"] },
+  { title: "Defesa & Counter", states: ["block", "crouch_block", "counter_stance"] },
+  {
+    title: "Combos & Normais",
+    states: [
+      "punch",
+      "punch_2",
+      "punch_3",
+      "overhead",
+      "crouch_punch",
+      "air_punch",
+      "kick",
+      "kick_2",
+      "kick_3",
+      "crouch_kick",
+      "jump_kick",
+    ],
+  },
+  {
+    title: "Agarrão & Especiais",
+    states: [
+      "grab_attempt",
+      "grab_throw",
+      "special",
+      "special_forward",
+      "special_down",
+      "super",
+      "taunt",
+    ],
+  },
+  { title: "Reações", states: ["hurt", "juggle", "wakeup", "ko", "win"] },
 ];
 
 export const ALL_STATES: readonly FighterStateName[] = STATE_GROUPS.flatMap((g) => g.states);
@@ -63,15 +90,15 @@ export const BACKDROP_OPTIONS: readonly { readonly id: LabBackdrop; readonly lab
 export const SEQUENCE_PRESETS: readonly SequencePreset[] = [
   {
     id: "combat",
-    label: "Combate",
+    label: "Combo J·J·J",
     steps: [
-      { state: "idle", durationTicks: 30 },
-      { state: "walk", durationTicks: 40 },
-      { state: "punch", durationTicks: 18 },
-      { state: "kick", durationTicks: 24 },
-      { state: "special", durationTicks: 30 },
-      { state: "super", durationTicks: 42 },
-      { state: "win", durationTicks: 40 },
+      { state: "idle", durationTicks: 24 },
+      { state: "dash_forward", durationTicks: 14 },
+      { state: "punch", durationTicks: 16 },
+      { state: "punch_2", durationTicks: 19 },
+      { state: "punch_3", durationTicks: 24 },
+      { state: "special_forward", durationTicks: 28 },
+      { state: "super", durationTicks: 40 },
     ],
   },
   {
@@ -100,8 +127,8 @@ export const SEQUENCE_PRESETS: readonly SequencePreset[] = [
   },
   {
     id: "all",
-    label: "Todos os 17",
-    steps: ALL_STATES.map((state) => ({ state, durationTicks: 26 })),
+    label: "Todos",
+    steps: ALL_STATES.map((state) => ({ state, durationTicks: 24 })),
   },
 ];
 

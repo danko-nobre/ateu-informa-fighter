@@ -114,7 +114,7 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     rows: 4,
   },
   grande_lider: {
-    url: optimizedSpriteUrl("/sprites/fighters/grande_lider.png?v=16"),
+    url: optimizedSpriteUrl("/sprites/fighters/grande_lider.png?v=17"),
     cols: 4,
     rows: 4,
   },
@@ -125,7 +125,32 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
   },
 };
 
+const EXTRA_SPRITE_META: Partial<Record<SheetKey, SpriteMeta>> = {
+  pedro: { url: optimizedSpriteUrl("/sprites/fighters/pedro_extra.png?v=1"), cols: 4, rows: 4 },
+  pedro_evil: {
+    url: optimizedSpriteUrl("/sprites/fighters/pedro_evil_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+  },
+  pescador_mmt: {
+    url: optimizedSpriteUrl("/sprites/fighters/pescador_mmt_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+  },
+  grande_lider: {
+    url: optimizedSpriteUrl("/sprites/fighters/grande_lider_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+  },
+  stalin_vargas: {
+    url: optimizedSpriteUrl("/sprites/fighters/stalin_vargas_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+  },
+};
+
 const ALL_SHEET_KEYS = Object.keys(SPRITE_META) as SheetKey[];
+const EXTRA_SHEET_KEYS = Object.keys(EXTRA_SPRITE_META) as SheetKey[];
 
 function loadImage(src: string): HTMLImageElement {
   const img = new Image();
@@ -155,6 +180,8 @@ function waitForImage(img: HTMLImageElement): Promise<void> {
 
 export function createAssetStore(): RenderAssets {
   const requested = new Set<SheetKey>();
+  const requestedExtra = new Set<SheetKey>();
+  const extraSprites: Partial<Record<SheetKey, HTMLImageElement>> = {};
   const sprites: Record<SheetKey, HTMLImageElement> = {
     pedro: createEmptyImage(),
     pedro_evil: createEmptyImage(),
@@ -185,13 +212,32 @@ export function createAssetStore(): RenderAssets {
     return img;
   }
 
+  function ensureExtraSprite(key: SheetKey): HTMLImageElement | null {
+    const meta = EXTRA_SPRITE_META[key];
+    if (!meta) return null;
+    let img = extraSprites[key];
+    if (!img) {
+      img = createEmptyImage();
+      extraSprites[key] = img;
+    }
+    if (!requestedExtra.has(key)) {
+      requestedExtra.add(key);
+      img.src = meta.url;
+    }
+    return img;
+  }
+
   function loadAllSprites(): Promise<void> {
-    return Promise.all(ALL_SHEET_KEYS.map((key) => waitForImage(ensureSprite(key)))).then(
-      () => undefined,
-    );
+    const baseLoads = ALL_SHEET_KEYS.map((key) => waitForImage(ensureSprite(key)));
+    const extraLoads = EXTRA_SHEET_KEYS.map((key) => {
+      const img = ensureExtraSprite(key);
+      return img ? waitForImage(img) : Promise.resolve();
+    });
+    return Promise.all([...baseLoads, ...extraLoads]).then(() => undefined);
   }
 
   ensureSprite("pedro");
+  ensureExtraSprite("pedro");
 
   const vfxTintBuffer = document.createElement("canvas");
   vfxTintBuffer.width = 256;
@@ -203,8 +249,10 @@ export function createAssetStore(): RenderAssets {
 
   return {
     spriteMeta: SPRITE_META,
+    extraSpriteMeta: EXTRA_SPRITE_META,
     sprites,
     ensureSprite,
+    ensureExtraSprite,
     loadAllSprites,
     portraits: loadImage(PORTRAITS_URL),
     pedroPortrait: loadImage(PEDRO_PORTRAIT_URL),
@@ -223,6 +271,7 @@ export function createAssetStore(): RenderAssets {
     cacatuaAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/cacatua.png?v=1")),
     goldenFrogAtlas: loadImage(optimizedSpriteUrl("/sprites/fx/golden_frog.png?v=2")),
     deputadoReelsFx: loadImage(optimizedSpriteUrl("/sprites/fx/deputado_reels_fx.png?v=1")),
+    pescadorMmtFx: loadImage(optimizedSpriteUrl("/sprites/fx/pescador_mmt_fx.png?v=1")),
     fxPowers: loadImage(optimizedSpriteUrl("/sprites/fx/fx_powers.png?v=1")),
     fxProps: loadImage(optimizedSpriteUrl("/sprites/fx/fx_props.png?v=1")),
     vfxMelee: loadImage(optimizedSpriteUrl("/sprites/fx/vfx_melee.png?v=1")),

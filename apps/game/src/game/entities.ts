@@ -112,6 +112,8 @@ export function updateEntities(
   playerInput: Readonly<DirectionalInput>,
   rng: Rng,
 ): void {
+  if (state.tideTimer > 0) state.tideTimer--;
+
   if (state.burnoutGag) {
     const gag = state.burnoutGag;
     gag.timer--;
@@ -497,6 +499,26 @@ export function updateEntities(
   for (let i = state.projectiles.length - 1; i >= 0; i--) {
     const pr = state.projectiles[i];
     if (!pr) continue;
+    const owner = getFighterBySide(state, pr.owner);
+    const target = getOpponentFighter(state, pr.owner);
+
+    if (pr.isHook) {
+      if (!pr.hookReturning && Math.abs(pr.x - owner.x) > 490) {
+        pr.hookReturning = true;
+      }
+      if (pr.hookReturning) {
+        const dx = owner.x - pr.x;
+        const dy = owner.y - 102 - pr.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist <= 32) {
+          state.projectiles.splice(i, 1);
+          continue;
+        }
+        pr.vx = (dx / dist) * 18;
+        pr.vy = (dy / dist) * 18;
+      }
+    }
+
     pr.x += pr.vx;
     if (pr.drag) {
       pr.vx *= pr.drag;
@@ -511,8 +533,6 @@ export function updateEntities(
     if (pr.gravity) pr.vy += pr.gravity;
     pr.life--;
 
-    const owner = getFighterBySide(state, pr.owner);
-    const target = getOpponentFighter(state, pr.owner);
     const projBox = {
       left: pr.x - pr.w * 0.5,
       right: pr.x + pr.w * 0.5,
@@ -522,23 +542,47 @@ export function updateEntities(
     if (
       state.phase === "fight" &&
       pr.dmg > 0 &&
+      !pr.hookReturning &&
       target.invuln <= 0 &&
       boxesOverlap(projBox, getFighterHurtbox(target))
     ) {
+      const isTrap = Boolean(pr.trapGround);
       applyDamage(
         state,
         owner,
         target,
         pr.dmg,
-        7.8,
-        pr.kind === "ban" ? -5.2 : 0,
-        HEAVY_PROJECTILE_KINDS.includes(pr.kind),
-        pr.kind === "fake_mustang",
+        pr.isHook ? 2.0 : 7.8,
+        pr.kind === "ban" ? -5.2 : isTrap ? -12.5 : 0,
+        HEAVY_PROJECTILE_KINDS.includes(pr.kind) || Boolean(pr.isHook) || isTrap,
+        pr.kind === "fake_mustang" || isTrap,
         playerInput,
         rng,
         { x: pr.x, y: pr.y },
-        { fromSuper: Boolean(pr.isSuper) },
+        {
+          fromSuper: Boolean(pr.isSuper),
+          fromProjectile: true,
+          launches: isTrap,
+        },
       );
+      if (pr.isHook) {
+        if (target.state === "hurt" || target.state === "juggle") {
+          target.hookPullTargetX = Math.max(
+            58,
+            Math.min(STAGE_WIDTH - 58, owner.x + owner.facing * 94),
+          );
+          emitSfx(state, "thunder");
+          spawnParticles(state, rng, target.x, target.y - 96, "#38bdf8", 18, 7);
+          addFloatingText(state, target.x, target.y - 182, "PELEGÃO FISGADO!!", "#38bdf8", 19);
+        } else if (target.state === "block" || target.state === "crouch_block") {
+          owner.vx = -owner.facing * 7.8;
+        }
+      }
+      if (isTrap && (target.state === "hurt" || target.state === "juggle")) {
+        emitSfx(state, "crack");
+        spawnParticles(state, rng, pr.x, GROUND_Y - 12, "#38bdf8", 18, 7);
+        addFloatingText(state, target.x, target.y - 178, "MORDEU A ISCA!!", "#38bdf8", 18);
+      }
       if (pr.kind === "ice" && target.state === "hurt") {
         target.frozenTimer = FREEZE_DURATION_TICKS;
         addFloatingText(state, target.x, target.y - 175, "BUROCRATIZADO NO DIP!", "#84cc16", 18);
@@ -584,6 +628,20 @@ export function updateEntities(
     }
 
     if (pr.y >= GROUND_Y + 6) {
+      if (pr.trapGround) {
+        pr.y = GROUND_Y - 12;
+        pr.vx = 0;
+        pr.vy = 0;
+        pr.gravity = 0;
+        if (!pr.trapArmed) {
+          pr.trapArmed = true;
+          pr.life = Math.min(pr.life, 185);
+          emitSfx(state, "block");
+          spawnParticles(state, rng, pr.x, GROUND_Y, "#38bdf8", 10, 4.5);
+        }
+        if (pr.life <= 0) state.projectiles.splice(i, 1);
+        continue;
+      }
       if (pr.bouncesLeft && pr.bouncesLeft > 0) {
         pr.y = GROUND_Y + 4;
         pr.vy = -Math.max(6.2, Math.abs(pr.vy) * 0.8);
@@ -593,7 +651,13 @@ export function updateEntities(
         continue;
       }
       const groundColor =
-        pr.kind === "poop" ? "#78350f" : pr.kind === "shopee_box" ? "#fb923c" : "#f97316";
+        pr.kind === "poop"
+          ? "#78350f"
+          : pr.kind === "pelegao_fish"
+            ? "#38bdf8"
+            : pr.kind === "shopee_box"
+              ? "#fb923c"
+              : "#f97316";
       spawnParticles(state, rng, pr.x, GROUND_Y, groundColor, 14, 6);
       if (pr.kind === "shopee_box" || pr.kind === "poop") {
         addFloatingText(

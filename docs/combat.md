@@ -24,15 +24,19 @@ Os arquétipos definem o perfil da IA e são exibidos ao jogador com nomes satí
 
 ## Defesa (Hold-Back-to-Block), Overhead e Feedback de Impacto
 
-- Segurar para trás em pé defende golpes altos, médios e **overheads** (`jump_kick`).
-- Segurar abaixado + para trás defende golpes baixos (`crouch_punch`, `crouch_kick`, ondas de choque baixas e manada), mas **é quebrado por voadoras (`jump_kick` overhead)** e por **agarrões de comando (`unblockable`)**.
+- Segurar para trás em pé defende golpes altos, médios e **overheads** (`overhead`, `air_punch`, `jump_kick`).
+- Segurar abaixado + para trás defende golpes baixos (`crouch_punch`, `crouch_kick`, ondas de choque baixas e manada), mas **é quebrado por golpes overhead (`→+J`, `air_punch`, `jump_kick`)** e por **agarrões (`J+K` e agarrões de comando `unblockable`)**.
+- **Combos encadeados, Juggle e Escala de Dano:** cadeias de até 3 normais (`J→J→J`, `K→K→K`, `J→K`, `J→J→K`, `K→J`, `K→K→J`, `↓+J→↓+K`) cancelam em especiais ou Ultimate ao conectar. Golpes que lançam (`punch_3`, `special_down`, boia-armadilha) colocam o alvo em `juggle` (máximo `3` hits no ar), seguido de `wakeup` com `12` ticks de invulnerabilidade; cada hit adicional no combo reduz `10%` do dano até o piso de `35%`.
+- **Agarrão universal e Grab Tech:** apertar `J+K` (janela de `3` ticks) em pé de perto executa `grab_attempt` / `grab_throw` quebrando guarda; apertar `J+K` nos `9` primeiros ticks de `grabbed` dispara `GRAB TECH!!`, anulando o dano e afastando ambos.
+- **Super Armor e Contra-Ataque (`←+L`):** golpes pesados e avanços de `stalin_vargas`, `grande_lider` e `pavanaton` possuem `armorHits` (absorvem hits não-Ultimate e não-rasteira sem interrupção, sofrendo `45%` de dano). A postura `counter_stance` (`←+L`) tem `18` ticks ativos de parry/contra-ataque temático por lutador.
 - Golpe defendido aplica o `chipRatio` do porte do atacante (mínimo `1`, nunca derruba abaixo de `1 HP`), aplica `hitstop = 3`, `45%` do knockback e concede `+4` de barra ao defensor e `+2` ao atacante (`0` se vier de Ultimate).
 - **Projectile Clash:** projéteis normais de lados opostos se anulam no ar (`CLASH!`); projéteis de Ultimate (`isSuper`) atravessam e destroem projéteis normais.
 - Partículas de impacto, `hitBursts`, popups numéricos (`-<dmg>`) e `"DEFENDEU! -<chip>"` nascem sempre na posição do defensor.
 
 ## Golpes, Barra de Ultimate, Hyper Clash e Telegraphs
 
-- **Pedro Ivo:** Soco (`J`/`Z`, `↓+J` baixo), Chute (`K`/`X`, `↓+K` rasteira, `↑+K` voadora overhead), Especial/Xingamento (`L`/`C`, cooldown `62` ticks, máximo `2` projéteis ativos), Provocar (`T`, cooldown `180` ticks, `+15` barra ao completar sem ser interrompido), Ultimate (`Espaço`/`U`/`V` com barra em `100`, cancelável a partir de golpes que conectaram ou especiais).
+- **Comandos do jogador (Pedro Ivo / Pedro Evil):** Soco (`J`/`Z`: `J→J→J`, `→+J` overhead, `↓+J` baixo, `J` no ar), Chute (`K`/`X`: `K→K→K`, `→+K` empurrão, `↓+K` rasteira, `K` no ar), Agarrão (`J+K`), Especial direcional (`L`/`C` neutro, `→+L` investida ofensiva, `←+L` postura de contra-ataque, `↓+L` antiaéreo invulnerável a ataques aéreos, `L` no ar diagonal), Provocar (`T`, cooldown `180` ticks, `+15` barra ao completar), Ultimate (`Espaço`/`U`/`V` com barra em `100`).
+- **Pescador da MMT (`zoner`):** dispara o **Anzol Fisgador (`scorpion_hook`)** ligado por linha de pesca à vara que puxa o alvo atordoado para perto ao acertar (ou recua o Pescador se defendido), planta **Boia-Armadilha (`bobber_trap`)** no chão, usa **Passada de Pano** (`←+L`) e ativa a Ultimate **Maré da Pescaria** (`tideTimer`, 3 fisgadas telegrafadas em alturas diferentes, peixões saltando e Cacatua).
 - **Economia de barra (`MAX_METER = 100`):** hit leve `+6`, hit pesado `+9`, hit sofrido `+6`, defesa `+4`/`+2`. **Golpes de Ultimate dão `0` de barra ao atacante** e não existem multiplicadores nem regenerações ocultas.
 - **Taunt interrompível:** toda carga de barra/fúria via provocação (`Pedro +15`, `Grande Líder +28`, `Stalin-Vargas +24 + Fúria 4s`, demais `+14`) exibe barra de carregamento sobre a cabeça e só é entregue ao terminar a animação; bater durante a pose cancela o ganho (`TAUNT INTERROMPIDO!`).
 - **Super Freeze e Hyper Clash:** ativar Ultimate trava a arena durante o cut-in (`58` ticks) e concede `18` ticks de invulnerabilidade de ativação. Se o oponente com barra cheia apertar Ultimate durante o cut-in do rival, dispara **HYPER CLASH!!**: cancela a Ultimate com explosão simétrica, devolve `50%` de barra para ambos e retorna ao neutro.

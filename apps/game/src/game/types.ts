@@ -75,19 +75,37 @@ export type FighterStateName =
   | "crouch"
   | "block"
   | "crouch_block"
+  | "dash_forward"
+  | "dash_back"
   | "punch"
+  | "punch_2"
+  | "punch_3"
+  | "overhead"
   | "crouch_punch"
+  | "air_punch"
   | "kick"
+  | "kick_2"
+  | "kick_3"
   | "crouch_kick"
   | "jump_kick"
+  | "grab_attempt"
+  | "grab_throw"
+  | "grabbed"
+  | "counter_stance"
   | "special"
+  | "special_forward"
+  | "special_down"
   | "super"
   | "taunt"
   | "hurt"
+  | "juggle"
+  | "wakeup"
   | "ko"
   | "win";
 
 export type ActionType = "punch" | "kick" | "special" | "super" | "taunt";
+
+export type SpecialDirection = "neutral" | "forward" | "back" | "down" | "air";
 
 type SpecialType =
   | "jet"
@@ -126,6 +144,9 @@ export type ProjectileKind =
   | "crepe_scroll"
   | "shock_bolt"
   | "fishing_hook"
+  | "scorpion_hook"
+  | "bobber_trap"
+  | "pelegao_fish"
   | "mate_splash"
   | "backstab_knife"
   | "clarity_bolt"
@@ -321,6 +342,19 @@ export interface Fighter {
   lastTapTick: number;
   prevLeft: boolean;
   prevRight: boolean;
+  armorHits: number;
+  armorFlash: number;
+  counterWindow: number;
+  counterTriggered: boolean;
+  juggleCount: number;
+  chainCount: number;
+  recentPunchTick: number;
+  recentKickTick: number;
+  pressureHits: number;
+  pressureTimer: number;
+  grabTechTimer: number;
+  hardKnockdownPending: boolean;
+  hookPullTargetX: number | null;
 }
 
 export interface Projectile {
@@ -341,6 +375,10 @@ export interface Projectile {
   shatterOnHit?: boolean;
   bouncesLeft?: number;
   isSuper?: boolean;
+  isHook?: boolean;
+  hookReturning?: boolean;
+  trapGround?: boolean;
+  trapArmed?: boolean;
   w: number;
   h: number;
   dmg: number;
@@ -374,6 +412,7 @@ export interface HitBurst {
 
 export interface Afterimage {
   sheetKey: SheetKey;
+  sheet?: "base" | "extra";
   frameIdx: number;
   x: number;
   y: number;
@@ -672,6 +711,7 @@ export interface GameState {
   announcerTimer: number;
   introWaitingForPlayer: boolean;
   roundFade: number;
+  tideTimer: number;
   fightElapsed: number;
   burnoutWOTriggered: boolean;
   lastWinWasWO: boolean;

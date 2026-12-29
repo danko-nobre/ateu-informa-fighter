@@ -49,8 +49,10 @@ export function getSpriteCellSize(
 
 export interface RenderAssets {
   readonly spriteMeta: Record<SheetKey, SpriteMeta>;
+  readonly extraSpriteMeta: Partial<Record<SheetKey, SpriteMeta>>;
   readonly sprites: Record<SheetKey, HTMLImageElement>;
   ensureSprite(key: SheetKey): HTMLImageElement;
+  ensureExtraSprite(key: SheetKey): HTMLImageElement | null;
   loadAllSprites(): Promise<void>;
   readonly portraits: HTMLImageElement;
   readonly pedroPortrait: HTMLImageElement;
@@ -69,6 +71,7 @@ export interface RenderAssets {
   readonly cacatuaAtlas: HTMLImageElement;
   readonly goldenFrogAtlas: HTMLImageElement;
   readonly deputadoReelsFx: HTMLImageElement;
+  readonly pescadorMmtFx: HTMLImageElement;
   readonly fxPowers: HTMLImageElement;
   readonly fxProps: HTMLImageElement;
   readonly vfxMelee: HTMLImageElement;

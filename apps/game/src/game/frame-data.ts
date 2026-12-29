@@ -1,7 +1,20 @@
 import type { Fighter, FighterArchetype, FighterStateName, SizeClass } from "./types";
-import { getFighterVfxAnchor, type VfxAnchor } from "./vfx-anchors";
+import { getFighterVfxAnchor, type VfxAnchor, type VfxAnchorKey } from "./vfx-anchors";
 
-export type MeleeAttackState = "punch" | "crouch_punch" | "kick" | "crouch_kick" | "jump_kick";
+export type MeleeAttackState =
+  | "punch"
+  | "punch_2"
+  | "punch_3"
+  | "overhead"
+  | "crouch_punch"
+  | "air_punch"
+  | "kick"
+  | "kick_2"
+  | "kick_3"
+  | "crouch_kick"
+  | "jump_kick"
+  | "special_forward"
+  | "special_down";
 
 export interface SizeClassSpec {
   readonly label: string;
@@ -81,87 +94,210 @@ export interface MeleeFrameSpec {
   readonly isHeavy: boolean;
   readonly isLow: boolean;
   readonly isOverhead: boolean;
+  readonly launches?: boolean;
+  readonly hardKnockdown?: boolean;
+  readonly wallBounce?: boolean;
+  readonly antiAirInvuln?: boolean;
+  readonly vfxAnchorKey: Exclude<VfxAnchorKey, "special">;
 }
 
 export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
   punch: {
-    duration: 17,
-    activeStart: 4,
-    activeEnd: 11,
-    reach: 98,
+    duration: 16,
+    activeStart: 3,
+    activeEnd: 10,
+    reach: 96,
     verticalTolerance: 115,
-    damage: 7,
-    knockX: 5.5,
+    damage: 6,
+    knockX: 4.5,
     knockY: 0,
     isHeavy: false,
     isLow: false,
     isOverhead: false,
+    vfxAnchorKey: "punch",
   },
-  crouch_punch: {
-    duration: 15,
-    activeStart: 4,
-    activeEnd: 11,
-    reach: 98,
+  punch_2: {
+    duration: 19,
+    activeStart: 5,
+    activeEnd: 12,
+    reach: 106,
     verticalTolerance: 115,
-    damage: 7,
-    knockX: 5.5,
+    damage: 8,
+    knockX: 6.2,
     knockY: 0,
     isHeavy: false,
-    isLow: true,
+    isLow: false,
     isOverhead: false,
+    vfxAnchorKey: "punch",
   },
-  kick: {
+  punch_3: {
     duration: 24,
     activeStart: 6,
-    activeEnd: 16,
-    reach: 118,
-    verticalTolerance: 115,
+    activeEnd: 14,
+    reach: 110,
+    verticalTolerance: 130,
     damage: 11,
-    knockX: 9.5,
-    knockY: -4.5,
+    knockX: 5.4,
+    knockY: -13.5,
     isHeavy: true,
     isLow: false,
     isOverhead: false,
+    launches: true,
+    vfxAnchorKey: "punch",
   },
-  crouch_kick: {
-    duration: 24,
-    activeStart: 6,
-    activeEnd: 16,
-    reach: 124,
-    verticalTolerance: 115,
-    damage: 10,
-    knockX: 8.5,
-    knockY: -7.5,
-    isHeavy: true,
-    isLow: true,
-    isOverhead: false,
-  },
-  jump_kick: {
-    duration: 24,
-    activeStart: 6,
-    activeEnd: 16,
-    reach: 118,
-    verticalTolerance: 115,
-    damage: 11,
-    knockX: 9.5,
+  overhead: {
+    duration: 26,
+    activeStart: 10,
+    activeEnd: 17,
+    reach: 114,
+    verticalTolerance: 120,
+    damage: 12,
+    knockX: 6.8,
     knockY: -4.5,
     isHeavy: true,
     isLow: false,
     isOverhead: true,
+    vfxAnchorKey: "punch",
+  },
+  crouch_punch: {
+    duration: 14,
+    activeStart: 3,
+    activeEnd: 10,
+    reach: 96,
+    verticalTolerance: 115,
+    damage: 6,
+    knockX: 4.2,
+    knockY: 0,
+    isHeavy: false,
+    isLow: true,
+    isOverhead: false,
+    vfxAnchorKey: "crouch_punch",
+  },
+  air_punch: {
+    duration: 18,
+    activeStart: 3,
+    activeEnd: 12,
+    reach: 100,
+    verticalTolerance: 115,
+    damage: 7,
+    knockX: 5.4,
+    knockY: -3.5,
+    isHeavy: false,
+    isLow: false,
+    isOverhead: true,
+    vfxAnchorKey: "jump_kick",
+  },
+  kick: {
+    duration: 22,
+    activeStart: 6,
+    activeEnd: 14,
+    reach: 116,
+    verticalTolerance: 115,
+    damage: 10,
+    knockX: 8.0,
+    knockY: -3.5,
+    isHeavy: true,
+    isLow: false,
+    isOverhead: false,
+    vfxAnchorKey: "kick",
+  },
+  kick_2: {
+    duration: 24,
+    activeStart: 6,
+    activeEnd: 15,
+    reach: 132,
+    verticalTolerance: 115,
+    damage: 10,
+    knockX: 11.2,
+    knockY: -3.0,
+    isHeavy: true,
+    isLow: false,
+    isOverhead: false,
+    vfxAnchorKey: "kick",
+  },
+  kick_3: {
+    duration: 27,
+    activeStart: 7,
+    activeEnd: 16,
+    reach: 126,
+    verticalTolerance: 120,
+    damage: 13,
+    knockX: 13.0,
+    knockY: -6.8,
+    isHeavy: true,
+    isLow: false,
+    isOverhead: false,
+    wallBounce: true,
+    vfxAnchorKey: "kick",
+  },
+  crouch_kick: {
+    duration: 24,
+    activeStart: 6,
+    activeEnd: 15,
+    reach: 124,
+    verticalTolerance: 115,
+    damage: 10,
+    knockX: 7.4,
+    knockY: -8.5,
+    isHeavy: true,
+    isLow: true,
+    isOverhead: false,
+    hardKnockdown: true,
+    vfxAnchorKey: "crouch_kick",
+  },
+  jump_kick: {
+    duration: 24,
+    activeStart: 5,
+    activeEnd: 16,
+    reach: 118,
+    verticalTolerance: 115,
+    damage: 11,
+    knockX: 9.2,
+    knockY: -4.5,
+    isHeavy: true,
+    isLow: false,
+    isOverhead: true,
+    vfxAnchorKey: "jump_kick",
+  },
+  special_forward: {
+    duration: 28,
+    activeStart: 7,
+    activeEnd: 18,
+    reach: 126,
+    verticalTolerance: 120,
+    damage: 13,
+    knockX: 12.0,
+    knockY: -5.8,
+    isHeavy: true,
+    isLow: false,
+    isOverhead: false,
+    wallBounce: true,
+    vfxAnchorKey: "punch",
+  },
+  special_down: {
+    duration: 28,
+    activeStart: 4,
+    activeEnd: 14,
+    reach: 108,
+    verticalTolerance: 150,
+    damage: 12,
+    knockX: 5.2,
+    knockY: -14.5,
+    isHeavy: true,
+    isLow: false,
+    isOverhead: false,
+    launches: true,
+    antiAirInvuln: true,
+    vfxAnchorKey: "punch",
   },
 };
 
+export function isMeleeAttackState(state: FighterStateName): state is MeleeAttackState {
+  return Object.prototype.hasOwnProperty.call(MELEE_FRAME_DATA, state);
+}
+
 export function getMeleeFrameSpec(state: FighterStateName): MeleeFrameSpec | null {
-  if (
-    state === "punch" ||
-    state === "crouch_punch" ||
-    state === "kick" ||
-    state === "crouch_kick" ||
-    state === "jump_kick"
-  ) {
-    return MELEE_FRAME_DATA[state];
-  }
-  return null;
+  return isMeleeAttackState(state) ? MELEE_FRAME_DATA[state] : null;
 }
 
 export interface CombatBox {
@@ -176,9 +312,10 @@ const CROUCHING_STATES: readonly FighterStateName[] = [
   "crouch_block",
   "crouch_punch",
   "crouch_kick",
+  "wakeup",
 ];
 
-const MELEE_HITBOX_HALF_H: Readonly<Record<MeleeAttackState, number>> = {
+const MELEE_HITBOX_HALF_H: Readonly<Record<Exclude<VfxAnchorKey, "special">, number>> = {
   punch: 36,
   crouch_punch: 32,
   kick: 44,
@@ -204,20 +341,15 @@ export function getMeleeHitbox(
   melee: Readonly<MeleeFrameSpec>,
   anchorOverride?: Partial<VfxAnchor>,
 ): CombatBox {
-  const attackState: MeleeAttackState =
-    fighter.state === "crouch_punch" ||
-    fighter.state === "kick" ||
-    fighter.state === "crouch_kick" ||
-    fighter.state === "jump_kick"
-      ? fighter.state
-      : "punch";
-  const anchor = getFighterVfxAnchor(fighter, attackState, anchorOverride);
-  const halfH = Math.round(MELEE_HITBOX_HALF_H[attackState] * anchor.scaleY);
+  const anchorKey = melee.vfxAnchorKey;
+  const anchor = getFighterVfxAnchor(fighter, anchorKey, anchorOverride);
+  const isRising = fighter.state === "punch_3" || fighter.state === "special_down";
+  const halfH = Math.round(MELEE_HITBOX_HALF_H[anchorKey] * anchor.scaleY * (isRising ? 1.45 : 1));
   const startOffset = 8 + anchor.offsetX;
   const span = Math.max(48, Math.round((melee.reach - 8) * anchor.scaleX));
   const x1 = fighter.x + fighter.facing * startOffset;
   const x2 = fighter.x + fighter.facing * (startOffset + span);
-  const rawBottom = fighter.y + anchor.offsetY + halfH;
+  const rawBottom = fighter.y + anchor.offsetY + halfH - (isRising ? 22 : 0);
   const bottom = Math.min(fighter.y, rawBottom);
   const top = bottom - halfH * 2;
   return {
@@ -258,5 +390,10 @@ export function getFighterMeleeSpec(
     isHeavy: base.isHeavy,
     isLow: base.isLow,
     isOverhead: base.isOverhead,
+    launches: base.launches,
+    hardKnockdown: base.hardKnockdown,
+    wallBounce: base.wallBounce,
+    antiAirInvuln: base.antiAirInvuln,
+    vfxAnchorKey: base.vfxAnchorKey,
   };
 }

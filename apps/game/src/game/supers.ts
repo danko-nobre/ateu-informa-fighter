@@ -1078,13 +1078,14 @@ function dispatchSuperPayload(
     }
 
     case "pescador_super": {
+      state.tideTimer = 215;
       addSpeech(
         state,
         fighter.side,
-        "ENTRE ESSES DOIS? EU SOU UM HOMEM ADULTO — EU VOU PESCAR!!",
+        "MARÉ DA PESCARIA!! ENTRE ESSES DOIS EU VOU PESCAR!!",
         "#e0f2fe",
         "#0284c7",
-        135,
+        140,
       );
       addSpeech(
         state,
@@ -1101,45 +1102,64 @@ function dispatchSuperPayload(
         x: fighter.x,
         y: GROUND_Y,
         r: 28,
-        maxR: 340,
+        maxR: 320,
         hasHit: false,
         color: "#0ea5e9",
-        dmg: 14,
-        drainMeter: 18,
+        dmg: 13,
+        drainMeter: 16,
       });
       spawnParticles(state, rng, fighter.x, fighter.y - 80, "#38bdf8", 30, 8);
       spawnParticles(state, rng, fighter.x, fighter.y - 80, "#e0f2fe", 22, 7);
-      const hooks = [
-        "VOU PESCAR!",
-        "HADDAD NEOLIBERAL!",
-        "ADULTO NA SALA!",
-        "MELHOR ECONOMISTA!",
-        "PASSANDO PANO!",
-      ] as const;
-      for (let i = 0; i < hooks.length; i++) {
-        const dropX = state.cameraX + 115 + i * 182 + (rng() * 30 - 15);
-        scheduleTelegraphedProjectile(
-          state,
-          i * 8,
-          22,
-          {
+
+      const hookHeights = [GROUND_Y - 52, GROUND_Y - 114, GROUND_Y - 178] as const;
+      const hookTags = ["BAIXO!", "VEM CÁ!", "PELEGÃO!"] as const;
+      for (let h = 0; h < hookHeights.length; h++) {
+        const y = hookHeights[h] ?? GROUND_Y - 110;
+        scheduleLaneTelegraph(state, 10 + h * 26, 20, fighter.facing < 0, y, "#38bdf8", {
+          kind: "spawn_projectile",
+          sfx: "whiff",
+          projectile: {
             owner: fighter.side,
-            x: dropX,
-            y: -26,
-            vx: fighter.facing * 1.2,
-            vy: 9.2,
-            w: 48,
+            x: fighter.x + fighter.facing * 64,
+            y,
+            vx: fighter.facing * 15.2,
+            vy: 0,
+            isHook: true,
+            hookReturning: false,
+            w: 66,
             h: 40,
-            dmg: 11,
-            text: hooks[i] ?? "MMT!",
-            kind: "fishing_hook",
-            life: 96,
+            dmg: 10,
+            text: hookTags[h] ?? "FISGADO!",
+            kind: "scorpion_hook",
+            life: 70,
           },
-          "#38bdf8",
-          "whiff",
-        );
+        });
       }
-      scheduleLaneTelegraph(state, 28, 22, fighter.facing < 0, GROUND_Y - 125, "#facc15", {
+
+      const fishTags = ["PELEGÃO!", "MMT!", "ADULTO!", "VOU PESCAR!"] as const;
+      for (let i = 0; i < fishTags.length; i++) {
+        const jumpX = state.cameraX + 140 + i * 215 + (rng() * 36 - 18);
+        scheduleAction(state, 18 + i * 22, {
+          kind: "spawn_projectile",
+          sfx: "jump",
+          projectile: {
+            owner: fighter.side,
+            x: jumpX,
+            y: GROUND_Y - 8,
+            vx: fighter.facing * (3.2 + (i % 2) * 1.4),
+            vy: -13.2,
+            gravity: 0.36,
+            w: 64,
+            h: 46,
+            dmg: 10,
+            text: fishTags[i] ?? "PELEGÃO!",
+            kind: "pelegao_fish",
+            life: 95,
+          },
+        });
+      }
+
+      scheduleLaneTelegraph(state, 56, 22, fighter.facing < 0, GROUND_Y - 125, "#facc15", {
         kind: "spawn_cockatoo",
         entry: {
           owner: fighter.side,
@@ -1152,7 +1172,7 @@ function dispatchSuperPayload(
       });
       emitChat(
         state,
-        "🎣🌊 PESCADOR DA MMT ATIVOU ABSTENÇÃO CONSCIENTE!! ONDA DE PESCARIA + CHUVA DE ISCAS + CACATUA!!",
+        "🎣🌊 PESCADOR DA MMT ATIVOU MARÉ DA PESCARIA!! 3 FISGADAS + CHUVA DE PELEGÕES + CACATUA!!",
         {
           name: "policial_bom_mmt",
           color: "#38bdf8",

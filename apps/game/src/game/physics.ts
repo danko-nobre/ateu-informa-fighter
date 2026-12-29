@@ -1,4 +1,10 @@
-import { applyDamage, canAct, completeFighterTaunt } from "./combat";
+import {
+  applyDamage,
+  canAct,
+  completeFighterTaunt,
+  finishGrabThrow,
+  tryResolveGrabAttempt,
+} from "./combat";
 import {
   ARENA_MARGIN_X,
   ARENA_WIDTH,
@@ -19,14 +25,27 @@ import type { DirectionalInput, Fighter, FighterStateName, GameState, Rng } from
 
 const TIMED_STATES: readonly FighterStateName[] = [
   "punch",
+  "punch_2",
+  "punch_3",
+  "overhead",
   "crouch_punch",
+  "air_punch",
   "kick",
+  "kick_2",
+  "kick_3",
   "crouch_kick",
   "jump_kick",
+  "grab_attempt",
+  "grab_throw",
+  "grabbed",
+  "counter_stance",
   "special",
+  "special_forward",
+  "special_down",
   "super",
   "taunt",
   "hurt",
+  "wakeup",
   "block",
   "crouch_block",
 ];
@@ -47,7 +66,13 @@ export function applyFighterGravity(fighter: Fighter): void {
   } else {
     fighter.y = GROUND_Y;
     fighter.vy = 0;
-    if (fighter.state === "jump" || fighter.state === "jump_kick") {
+    if (
+      fighter.state === "jump" ||
+      fighter.state === "jump_kick" ||
+      fighter.state === "air_punch" ||
+      fighter.state === "dash_forward" ||
+      fighter.state === "dash_back"
+    ) {
       fighter.state = "idle";
     }
   }
@@ -67,9 +92,11 @@ export function startDash(
   fighter.vy = isForward ? -5.0 : -5.4;
   fighter.dashTimer = isForward ? 12 : 14;
   fighter.dashCooldown = cooldownOverride ?? (isForward ? 22 : 24);
-  fighter.state = "jump";
+  fighter.state = isForward ? "dash_forward" : "dash_back";
+  fighter.stateTimer = 0;
+  fighter.stateDur = fighter.dashTimer;
   if (!isForward) {
-    fighter.invuln = Math.max(fighter.invuln, 8);
+    fighter.invuln = Math.max(fighter.invuln, 9);
   }
   emitSfx(state, "jump");
   spawnAfterimage(state, fighter);
@@ -85,6 +112,32 @@ export function updateFighter(
 ): void {
   if (fighter.invuln > 0) fighter.invuln--;
   if (fighter.furyTimer > 0) fighter.furyTimer--;
+  if (fighter.armorFlash > 0) fighter.armorFlash--;
+  if (fighter.counterWindow > 0) fighter.counterWindow--;
+  if (fighter.grabTechTimer > 0) fighter.grabTechTimer--;
+  if (fighter.pressureTimer > 0) {
+    fighter.pressureTimer--;
+    if (fighter.pressureTimer === 0) fighter.pressureHits = 0;
+  }
+
+  if (fighter.hookPullTargetX !== null) {
+    const diff = fighter.hookPullTargetX - fighter.x;
+    if (Math.abs(diff) <= 18) {
+      fighter.x = fighter.hookPullTargetX;
+      fighter.hookPullTargetX = null;
+      fighter.vx = 0;
+      fighter.state = "hurt";
+      fighter.stateTimer = 0;
+      fighter.stateDur = 24;
+    } else {
+      fighter.x += Math.sign(diff) * 16.5;
+      fighter.y = GROUND_Y;
+      fighter.vy = 0;
+      fighter.state = "hurt";
+      return;
+    }
+  }
+
   if (fighter.frozenTimer > 0) {
     fighter.frozenTimer--;
     fighter.vx *= 0.8;
@@ -168,21 +221,42 @@ export function updateFighter(
     if (Math.abs(fighter.vx) < VELOCITY_STOP_EPSILON) fighter.vx = 0;
   }
 
+  if (fighter.state === "dash_forward" || fighter.state === "dash_back") {
+    fighter.stateTimer++;
+    fighter.vx *= 0.94;
+  }
+
   if (TIMED_STATES.includes(fighter.state)) {
     fighter.stateTimer++;
     if (
       fighter.y >= GROUND_Y &&
       fighter.state !== "hurt" &&
       fighter.state !== "block" &&
-      fighter.state !== "crouch_block"
+      fighter.state !== "crouch_block" &&
+      fighter.state !== "special_forward"
     ) {
       fighter.vx *= 0.84;
+    } else if (fighter.state === "special_forward") {
+      fighter.vx *= 0.93;
     }
+
     if (
-      (fighter.state === "kick" || fighter.state === "jump_kick" || fighter.state === "super") &&
+      (fighter.state === "kick" ||
+        fighter.state === "kick_3" ||
+        fighter.state === "punch_3" ||
+        fighter.state === "jump_kick" ||
+        fighter.state === "special_forward" ||
+        fighter.state === "special_down" ||
+        fighter.state === "super") &&
       fighter.stateTimer % 4 === 0
     ) {
       spawnAfterimage(state, fighter);
+    }
+
+    if (fighter.state === "grab_attempt") {
+      tryResolveGrabAttempt(state, fighter, other, rng);
+    } else if (fighter.state === "grab_throw" && fighter.stateTimer === 11) {
+      finishGrabThrow(state, fighter, other, playerInput, rng);
     }
 
     const melee = getFighterMeleeSpec(fighter, fighter.state);
@@ -208,7 +282,12 @@ export function updateFighter(
             playerInput,
             rng,
             undefined,
-            { isOverhead: melee.isOverhead },
+            {
+              isOverhead: melee.isOverhead,
+              launches: melee.launches,
+              hardKnockdown: melee.hardKnockdown,
+              wallBounce: melee.wallBounce,
+            },
           );
         }
       }
@@ -218,8 +297,21 @@ export function updateFighter(
       if (fighter.state === "taunt") {
         completeFighterTaunt(state, fighter, rng);
       }
-      fighter.state =
-        fighter.y < GROUND_Y ? "jump" : fighter.isPlayer && playerInput.down ? "crouch" : "idle";
+      fighter.armorHits = 0;
+      fighter.counterWindow = 0;
+      fighter.counterTriggered = false;
+      fighter.chainCount = 0;
+      if (fighter.state === "hurt" && fighter.hardKnockdownPending && fighter.y >= GROUND_Y) {
+        fighter.hardKnockdownPending = false;
+        fighter.state = "wakeup";
+        fighter.stateTimer = 0;
+        fighter.stateDur = 14;
+        fighter.invuln = Math.max(fighter.invuln, 12);
+        fighter.vx = 0;
+      } else {
+        fighter.state =
+          fighter.y < GROUND_Y ? "jump" : fighter.isPlayer && playerInput.down ? "crouch" : "idle";
+      }
     }
   }
 
@@ -237,7 +329,23 @@ export function updateFighter(
     }
     fighter.y = GROUND_Y;
     fighter.vy = 0;
-    if (fighter.state === "jump" || fighter.state === "jump_kick") fighter.state = "idle";
+    if (fighter.state === "juggle") {
+      fighter.juggleCount = 0;
+      fighter.hardKnockdownPending = false;
+      fighter.state = "wakeup";
+      fighter.stateTimer = 0;
+      fighter.stateDur = 14;
+      fighter.invuln = Math.max(fighter.invuln, 12);
+      fighter.vx *= 0.35;
+    } else if (
+      fighter.state === "jump" ||
+      fighter.state === "jump_kick" ||
+      fighter.state === "air_punch" ||
+      fighter.state === "dash_forward" ||
+      fighter.state === "dash_back"
+    ) {
+      fighter.state = "idle";
+    }
     if (fighter.state === "ko") fighter.vx *= 0.85;
     if (fighter.state === "win") fighter.vx = 0;
   }

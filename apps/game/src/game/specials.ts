@@ -9,7 +9,8 @@ import {
   STAGE_WIDTH,
 } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
-import { getFighterVfxAnchor } from "./vfx-anchors";
+import { getFighterMeleeSpec } from "./frame-data";
+import { addGoldenFrogMeter } from "./golden-frog";
 import { PEDRO_EVIL_RANTS, PEDRO_RANTS } from "./roster";
 import {
   addFloatingText,
@@ -22,7 +23,8 @@ import {
   spawnAfterimage,
   spawnParticles,
 } from "./state";
-import type { Fighter, FighterSide, GameState, Rng } from "./types";
+import type { Fighter, FighterSide, GameState, Rng, SpecialDirection } from "./types";
+import { getFighterVfxAnchor } from "./vfx-anchors";
 
 const GRANDE_LIDER_ACCUSATIONS = [
   "CARL SCHMITT É GIGANTE!",
@@ -87,8 +89,152 @@ export function countActiveSpecialProjectiles(
   return count;
 }
 
-export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rng): void {
+export function triggerSpecialAction(
+  state: GameState,
+  fighter: Fighter,
+  rng: Rng,
+  direction: SpecialDirection = "neutral",
+): void {
   if (fighter.specialCooldown > 0) return;
+
+  if (direction === "down") {
+    fighter.state = "special_down";
+    fighter.stateTimer = 0;
+    fighter.stateDur = getFighterMeleeSpec(fighter, "special_down")?.duration ?? 28;
+    fighter.hasHit = false;
+    fighter.chainCount = 0;
+    fighter.vx = fighter.facing * 4.4;
+    fighter.vy = -10.8;
+    fighter.specialCooldown = fighter.isPlayer ? 54 : 64;
+    fighter.armorHits =
+      fighter.opp?.id === "stalin_vargas"
+        ? 2
+        : fighter.opp?.id === "grande_lider" || fighter.opp?.id === "pavanaton"
+          ? 1
+          : 0;
+    spawnAfterimage(state, fighter);
+    emitSfx(state, "special");
+    spawnParticles(
+      state,
+      rng,
+      fighter.x,
+      GROUND_Y - 8,
+      fighter.isPlayer ? "#facc15" : "#38bdf8",
+      12,
+      5.5,
+    );
+    if (fighter.isPlayer) {
+      if (fighter.playerId === "pedro_evil") {
+        addSpeech(state, fighter.side, "ASCENSÃO DA CLAREZA!!", "#111", "#facc15", 85);
+        addGoldenFrogMeter(state, 10);
+      } else {
+        addSpeech(state, fighter.side, "CALMA É O CARALHO!!", "#111", "#fde047", 85);
+      }
+    } else if (fighter.opp?.id === "pescador_mmt") {
+      addSpeech(state, fighter.side, "NÃO SUBA O TOM!! VARA ANTIAÉREA!!", "#e0f2fe", "#0369a1", 85);
+    } else if (fighter.opp?.id === "grande_lider") {
+      addSpeech(state, fighter.side, "FALTA SUPINO!!", "#fef08a", "#991b1b", 85);
+    } else if (fighter.opp?.id === "stalin_vargas") {
+      addSpeech(state, fighter.side, "PROJETO NACIONAL!!", "#facc15", "#365314", 85);
+    }
+    return;
+  }
+
+  if (direction === "back") {
+    fighter.state = "counter_stance";
+    fighter.stateTimer = 0;
+    fighter.stateDur = 28;
+    fighter.counterWindow = 18;
+    fighter.counterTriggered = false;
+    fighter.hasHit = false;
+    fighter.chainCount = 0;
+    fighter.vx = 0;
+    fighter.specialCooldown = fighter.isPlayer ? 66 : 78;
+    fighter.armorHits = fighter.opp?.id === "stalin_vargas" ? 2 : 0;
+    emitSfx(state, "block");
+    spawnParticles(state, rng, fighter.x, fighter.y - 104, "#38bdf8", 10, 4.2);
+    if (fighter.isPlayer) {
+      addSpeech(
+        state,
+        fighter.side,
+        fighter.playerId === "pedro_evil" ? "TEM QUE TER CLAREZA!!" : "CALMA AÍ, MOLEQUE!!",
+        "#111",
+        "#facc15",
+        70,
+      );
+    } else if (fighter.opp?.id === "pescador_mmt") {
+      addSpeech(state, fighter.side, "VAMOS TER MATURIDADE!!", "#e0f2fe", "#0369a1", 75);
+    } else if (fighter.opp?.id === "grande_lider") {
+      addSpeech(state, fighter.side, "TREINO E TEORIA!!", "#fef08a", "#991b1b", 75);
+    } else if (fighter.opp?.id === "stalin_vargas") {
+      addSpeech(state, fighter.side, "FRENTE PATRIÓTICA!!", "#facc15", "#365314", 75);
+    }
+    return;
+  }
+
+  if (direction === "forward") {
+    if (fighter.opp?.id === "pescador_mmt") {
+      fighter.state = "special";
+      fighter.stateTimer = 0;
+      fighter.stateDur = 26;
+      fighter.hasHit = false;
+      fighter.specialCooldown = 78;
+      emitSfx(state, "whiff");
+      addSpeech(state, fighter.side, "TOMA ISCA DA MMT!!", "#e0f2fe", "#0369a1", 90);
+      state.projectiles.push({
+        owner: fighter.side,
+        x: fighter.x + fighter.facing * 52,
+        y: fighter.y - 96,
+        vx: fighter.facing * 6.8,
+        vy: -5.8,
+        gravity: 0.34,
+        trapGround: true,
+        trapArmed: false,
+        w: 54,
+        h: 54,
+        dmg: 11,
+        text: "BOIA MMT!",
+        kind: "bobber_trap",
+        life: 240,
+      });
+      return;
+    }
+
+    fighter.state = "special_forward";
+    fighter.stateTimer = 0;
+    fighter.stateDur = getFighterMeleeSpec(fighter, "special_forward")?.duration ?? 28;
+    fighter.hasHit = false;
+    fighter.chainCount = 0;
+    fighter.specialCooldown = fighter.isPlayer ? 62 : 76;
+    const isStalin = fighter.opp?.id === "stalin_vargas";
+    const isLider = fighter.opp?.id === "grande_lider";
+    const isPav = fighter.opp?.id === "pavanaton";
+    fighter.armorHits = isStalin ? 2 : isLider || isPav ? 1 : 0;
+    fighter.vx = fighter.facing * (isStalin ? 11.4 : isLider ? 12.6 : 12.2);
+    fighter.vy = isStalin ? -2.2 : -3.8;
+    spawnAfterimage(state, fighter);
+    emitSfx(state, isStalin || isLider ? "crack" : "special");
+    spawnParticles(state, rng, fighter.x - fighter.facing * 18, GROUND_Y - 12, "#facc15", 14, 6);
+    if (fighter.isPlayer) {
+      if (fighter.playerId === "pedro_evil") {
+        addSpeech(state, fighter.side, "INVESTIDA DA CLAREZA!!", "#111", "#facc15", 85);
+        addGoldenFrogMeter(state, 12);
+      } else {
+        addSpeech(state, fighter.side, "VAI LER UM LIVRO, ANIMAL!!", "#111", "#fde047", 85);
+      }
+    } else if (isStalin) {
+      addSpeech(state, fighter.side, "OMBRADA DO BNDES!!", "#facc15", "#365314", 90);
+      emitChat(state, "🏭 STALIN-VARGAS ATIVOU OMBRADA BLINDADA DO BNDES (SUPER ARMOR!!)", {
+        name: "projeto_nacional_v47",
+        color: "#f97316",
+      });
+    } else if (isLider) {
+      addSpeech(state, fighter.side, "RACHE IMEDIATAMENTE!!", "#fff", "#991b1b", 90);
+    } else if (isPav) {
+      addSpeech(state, fighter.side, "INVESTIDA DO FARAÓ!!", "#fef9c3", "#a16207", 85);
+    }
+    return;
+  }
 
   if (countActiveSpecialProjectiles(state, fighter.side) >= MAX_ACTIVE_SPECIAL_PROJECTILES) {
     if (fighter.isPlayer) {
@@ -101,6 +247,7 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
   fighter.stateTimer = 0;
   fighter.stateDur = 28;
   fighter.hasHit = false;
+  fighter.chainCount = 0;
   fighter.specialCooldown = fighter.isPlayer
     ? PLAYER_SPECIAL_COOLDOWN_TICKS
     : SPECIAL_LIGHT_COOLDOWN_TICKS;
@@ -110,6 +257,11 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
     const specialAnchor = getFighterVfxAnchor(fighter, "special");
     const spawnX = fighter.x + fighter.facing * specialAnchor.offsetX;
     const spawnY = fighter.y + specialAnchor.offsetY;
+    const isAir = direction === "air";
+    if (isAir) {
+      fighter.vy = Math.min(fighter.vy, -4.4);
+      fighter.vx = -fighter.facing * 2.2;
+    }
     if (fighter.playerId === "pedro_evil") {
       const rant = pickRandom(PEDRO_EVIL_RANTS, rng);
       addSpeech(state, fighter.side, rant.text, "#111", "#facc15", 120);
@@ -120,8 +272,8 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
         owner: fighter.side,
         x: spawnX,
         y: spawnY,
-        vx: fighter.facing * 11.4,
-        vy: 0,
+        vx: fighter.facing * (isAir ? 10.2 : 11.4),
+        vy: isAir ? 4.8 : 0,
         w: 98,
         h: 36,
         dmg: 12,
@@ -146,8 +298,8 @@ export function triggerSpecialAction(state: GameState, fighter: Fighter, rng: Rn
       owner: fighter.side,
       x: spawnX,
       y: spawnY,
-      vx: fighter.facing * 9.8,
-      vy: 0,
+      vx: fighter.facing * (isAir ? 9.2 : 9.8),
+      vy: isAir ? 4.6 : 0,
       w: 96,
       h: 36,
       dmg: 11,
@@ -1008,93 +1160,68 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
 
   if (opp.specialType === "mmt_fishing") {
     const roll = rng();
-    if (roll < 0.42) {
+    if (roll < 0.55) {
       const fishLines = [
-        "ENTRE ESSES DOIS? EU SOU UM HOMEM ADULTO — EU VOU PESCAR!!",
-        "HADDAD É NEOLIBERAL!! NÃO TEM DIFERENÇA SUBSTANCIAL!!",
-        "SOU O MELHOR ECONOMISTA DO YOUTUBE (FORMADO EM HISTÓRIA)!!",
-        "NÃO VOU CAIR NESSA FALSA DICOTOMIA — TOMA ISCA DA MMT!!",
+        "VEM CONVERSAR COMO ADULTO!!",
+        "HADDAD É NEOLIBERAL!! VEM CÁ QUE EU EXPLICO!!",
+        "PEGUEI UM PELEGÃO!! PUXA A LINHA!!",
+        "NÃO FUJA DO DEBATE — TOMA ANZOL DA MMT!!",
       ] as const;
       const line = pickRandom(fishLines, rng);
       addSpeech(state, fighter.side, line, "#e0f2fe", "#0369a1", 105);
       emitSfx(state, "whiff");
-      const baseY = fighter.y - 82;
+      const hookY = fighter.y - 102;
       state.projectiles.push({
         owner: fighter.side,
-        x: fighter.x + fighter.facing * 52,
-        y: baseY,
-        baseY,
-        vx: fighter.facing * 8.8,
+        x: fighter.x + fighter.facing * 64,
+        y: hookY,
+        vx: fighter.facing * 14.2,
         vy: 0,
-        waveAmp: 26,
-        waveFreq: 0.24,
-        age: 0,
-        w: 52,
-        h: 34,
-        dmg: 11,
-        text: "HADDAD NEOLIBERAL!",
-        kind: "fishing_hook",
-        life: 105,
+        isHook: true,
+        hookReturning: false,
+        w: 62,
+        h: 38,
+        dmg: 9,
+        text: "VEM CÁ!!",
+        kind: "scorpion_hook",
+        life: 72,
       });
-      spawnParticles(state, rng, fighter.x + fighter.facing * 52, baseY, "#38bdf8", 12, 5.5);
-      emitChat(state, `🎣 PESCADOR DA MMT LANÇOU ISCA DE ABSTENÇÃO: "${line}"`, {
+      spawnParticles(state, rng, fighter.x + fighter.facing * 58, hookY, "#38bdf8", 12, 5.5);
+      emitChat(state, `🎣 PESCADOR DA MMT LANÇOU O ANZOL FISGADOR: "${line}"`, {
         name: "policial_bom_mmt",
         color: "#38bdf8",
       });
-    } else if (roll < 0.72) {
+    } else if (roll < 0.82) {
       fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
-      const heal = Math.min(6, fighter.maxHp - fighter.hp);
-      if (heal > 0) {
-        fighter.hp += heal;
-        addFloatingText(
-          state,
-          fighter.x,
-          fighter.y - 178,
-          `VÍDEO NA SEQUÊNCIA +${heal} HP`,
-          "#38bdf8",
-          15,
-        );
-      }
-      addSpeech(
-        state,
-        "cameo",
-        "LULA É NEOLIBERAL E QUEM DISCORDAR É PELEGO!!",
-        "#fff",
-        "#dc2626",
-        95,
-      );
       addSpeech(
         state,
         fighter.side,
-        "VÍDEO NA SEQUÊNCIA!! NÃO ESTOU PASSANDO PANO PRO LÍDER, ESTOU CONTEXTUALIZANDO!!",
+        "ARMADILHA DA MMT!! VAMOS VER QUEM MORDE A ISCA!!",
         "#e0f2fe",
         "#0284c7",
-        110,
+        105,
       );
-      emitSfx(state, "flex");
-      state.shockwaves.push({
+      emitSfx(state, "special");
+      state.projectiles.push({
         owner: fighter.side,
-        x: fighter.x + fighter.facing * 26,
-        y: GROUND_Y,
-        r: 22,
-        maxR: 235,
-        hasHit: false,
-        color: "#38bdf8",
-        dmg: 10,
-        drainMeter: 10,
-        drainLabel: "CONTEXTUALIZANDO! -ULT",
-        drainColor: "#38bdf8",
+        x: fighter.x + fighter.facing * 52,
+        y: fighter.y - 98,
+        vx: fighter.facing * 6.8,
+        vy: -5.8,
+        gravity: 0.34,
+        trapGround: true,
+        trapArmed: false,
+        w: 54,
+        h: 54,
+        dmg: 11,
+        text: "BOIA MMT!",
+        kind: "bobber_trap",
+        life: 240,
       });
-      spawnParticles(state, rng, fighter.x, fighter.y - 88, "#38bdf8", 18, 6);
-      spawnParticles(state, rng, fighter.x, fighter.y - 88, "#facc15", 10, 5);
-      emitChat(
-        state,
-        "🎬🎣 PESCADOR DA MMT GRAVOU VÍDEO NA SEQUÊNCIA PASSANDO PANO PRO GRANDE LÍDER!! (+6 HP)",
-        {
-          name: "policial_bom_mmt",
-          color: "#38bdf8",
-        },
-      );
+      emitChat(state, "🛟🎣 PESCADOR DA MMT JOGOU UMA BOIA-ARMADILHA NO CHÃO!!", {
+        name: "policial_bom_mmt",
+        color: "#38bdf8",
+      });
     } else {
       fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
       const shout = "SOU O ADULTO NA SALA!! VAMOS APAZIGUAR E IR PESCAR!!";

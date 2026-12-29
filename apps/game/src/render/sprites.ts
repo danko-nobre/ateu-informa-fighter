@@ -1,7 +1,7 @@
-import { getFighterDrawSize, getFighterFrameIndex, getFighterSheetKey } from "../game/animation";
+import { getFighterDrawSize, getFighterSheetKey, getFighterSpriteFrame } from "../game/animation";
 import { hasPassiveShield } from "../game/combat";
 import { GROUND_Y, MAX_METER, STAGE_WIDTH } from "../game/constants";
-import { getFighterMeleeSpec, getMeleeHitbox, type MeleeAttackState } from "../game/frame-data";
+import { getFighterMeleeSpec, getMeleeHitbox } from "../game/frame-data";
 import type {
   Afterimage,
   CameoLider,
@@ -23,9 +23,9 @@ function getFighterVfxColor(fighter: Readonly<Fighter>): string {
 }
 
 function getMeleeVfxRow(state: Fighter["state"]): number {
-  if (state === "kick") return 1;
+  if (state === "kick" || state === "kick_2" || state === "kick_3") return 1;
   if (state === "crouch_kick") return 2;
-  if (state === "jump_kick") return 3;
+  if (state === "jump_kick" || state === "air_punch") return 3;
   return 0;
 }
 
@@ -35,8 +35,13 @@ export function drawAfterimages(
   assets: RenderAssets,
 ): void {
   for (const ai of afterimages) {
-    const img = assets.ensureSprite(ai.sheetKey);
-    const meta = assets.spriteMeta[ai.sheetKey];
+    const extraImg = ai.sheet === "extra" ? assets.ensureExtraSprite(ai.sheetKey) : null;
+    const useExtra = Boolean(extraImg && isImageReady(extraImg));
+    const img = useExtra && extraImg ? extraImg : assets.ensureSprite(ai.sheetKey);
+    const meta =
+      useExtra && assets.extraSpriteMeta[ai.sheetKey]
+        ? (assets.extraSpriteMeta[ai.sheetKey] ?? assets.spriteMeta[ai.sheetKey])
+        : assets.spriteMeta[ai.sheetKey];
     if (!isImageReady(img)) continue;
     const cell = getSpriteCellSize(img, meta.cols, meta.rows);
     ctx.save();
@@ -58,8 +63,14 @@ export function drawFighterSprite(
   options?: FighterSpriteOptions,
 ): void {
   const sheetKey = getFighterSheetKey(fighter);
-  const img = assets.ensureSprite(sheetKey);
-  const meta = assets.spriteMeta[sheetKey];
+  const baseImg = assets.ensureSprite(sheetKey);
+  const baseMeta = assets.spriteMeta[sheetKey];
+  const frame = getFighterSpriteFrame(fighter, tick);
+  const extraImg = frame.sheet === "extra" ? assets.ensureExtraSprite(sheetKey) : null;
+  const useExtra = Boolean(extraImg && isImageReady(extraImg));
+  const img = useExtra && extraImg ? extraImg : baseImg;
+  const meta = useExtra ? (assets.extraSpriteMeta[sheetKey] ?? baseMeta) : baseMeta;
+  const frameIdx = useExtra ? frame.index : frame.fallbackIndex;
 
   ctx.save();
   ctx.translate(Math.round(fighter.x), Math.round(fighter.y));
@@ -141,13 +152,34 @@ export function drawFighterSprite(
     ctx.restore();
   }
 
+  if ((fighter.armorHits > 0 || fighter.armorFlash > 0) && fighter.state !== "ko") {
+    ctx.save();
+    ctx.strokeStyle = fighter.armorFlash > 0 ? "#fef08a" : "rgba(245, 158, 11, 0.82)";
+    ctx.lineWidth = fighter.armorFlash > 0 ? 5 : 3;
+    ctx.beginPath();
+    ctx.ellipse(0, -94, 58 + Math.sin(tick * 0.5) * 4, 86, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  if (fighter.state === "counter_stance" && fighter.counterWindow > 0) {
+    ctx.save();
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.9)";
+    ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(fighter.facing * 26, -104, 24, 62, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
   if (fighter.invuln > 0 && tick % 4 < 2) {
     ctx.globalAlpha = 0.68;
   }
 
   ctx.scale(fighter.facing, 1);
 
-  const frameIdx = getFighterFrameIndex(fighter, tick);
   const col = frameIdx % meta.cols;
   const row = Math.floor(frameIdx / meta.cols);
 
@@ -184,12 +216,14 @@ export function drawFighterSprite(
   }
 
   let flashAlpha = 0;
-  if (fighter.state === "hurt") {
+  if (fighter.state === "hurt" || fighter.state === "juggle") {
     offX = tick % 2 === 0 ? -4 : 4;
     offY = -4;
-    tilt = -0.08;
+    tilt = fighter.state === "juggle" ? -0.04 : -0.08;
     if (tick % 4 < 2) flashAlpha = 0.55;
-  } else if (fighter.state === "block") {
+  } else if (fighter.armorFlash > 0) {
+    flashAlpha = 0.52;
+  } else if (fighter.state === "block" || fighter.state === "counter_stance") {
     offX = -2;
     flashAlpha = 0.22;
   }
@@ -242,15 +276,8 @@ export function drawFighterSprite(
         fighter.stateTimer <= melee.activeEnd + 3));
 
   if (inSlashWindow && melee) {
-    const attackState: MeleeAttackState =
-      fighter.state === "crouch_punch" ||
-      fighter.state === "kick" ||
-      fighter.state === "crouch_kick" ||
-      fighter.state === "jump_kick"
-        ? fighter.state
-        : "punch";
     const slashRow = getMeleeVfxRow(fighter.state);
-    const anchor = getFighterVfxAnchor(fighter, attackState, options?.anchorOverride);
+    const anchor = getFighterVfxAnchor(fighter, melee.vfxAnchorKey, options?.anchorOverride);
     const hitBox = getMeleeHitbox(fighter, melee, options?.anchorOverride);
     const activeMid = (melee.activeStart + melee.activeEnd) / 2;
     const slashCol = options?.forceSlash
