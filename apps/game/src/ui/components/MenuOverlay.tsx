@@ -62,9 +62,9 @@ export function MenuOverlay(props: MenuOverlayProps) {
       }}
       classList={{ hidden: ui().phase !== "menu" }}
     >
-      <div class="relative w-full h-9 sm:h-10 flex items-center justify-between select-none shrink-0">
-        <small class="inline-flex items-center gap-1.5 font-mono uppercase tracking-widest text-slate-400">
-          <span class="w-2 h-2 bg-red-500 live-dot" />
+      <div class="relative w-full h-9 sm:h-10 flex items-center justify-between gap-2 select-none shrink-0">
+        <small class="inline-flex items-center gap-1.5 font-mono uppercase tracking-wider sm:tracking-widest text-slate-400 whitespace-nowrap text-xs sm:text-sm">
+          <span class="w-2 h-2 bg-red-500 live-dot shrink-0" />
           ARCADE EDITION
         </small>
         <Show when={!isRoot()}>
@@ -74,15 +74,17 @@ export function MenuOverlay(props: MenuOverlayProps) {
             class="hidden sm:block absolute left-1/2 -translate-x-1/2 h-7 sm:h-9 w-auto object-contain opacity-90 pointer-events-none"
           />
         </Show>
-        <div class="inline-flex items-center gap-2">
-          <small class="font-mono uppercase tracking-widest text-slate-400">v{APP_VERSION}</small>
+        <div class="inline-flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <small class="font-mono uppercase tracking-wider sm:tracking-widest text-slate-400 whitespace-nowrap text-xs sm:text-sm">
+            v{APP_VERSION}
+          </small>
           <button
             id="menuFullscreenBtn"
             type="button"
             title={ui().fullscreen ? "Sair da tela cheia" : "Tela cheia"}
             aria-label={ui().fullscreen ? "Sair da tela cheia" : "Tela cheia"}
             onClick={() => props.controller.toggleFullscreen()}
-            class="arcade-btn-frame px-2.5 py-1 text-sm gap-1.5"
+            class="arcade-btn-frame px-2 sm:px-2.5 py-1 text-xs sm:text-sm gap-1 sm:gap-1.5 whitespace-nowrap shrink-0"
             classList={{ "is-active": ui().fullscreen }}
           >
             <Show

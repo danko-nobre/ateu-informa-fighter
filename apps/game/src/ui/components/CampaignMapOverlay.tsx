@@ -38,6 +38,7 @@ interface CampaignMapOverlayProps {
   navLegend: string;
   topRightSlot?: JSX.Element;
   sidePanel?: JSX.Element;
+  sideFooter?: JSX.Element;
   defaultChapterZoom?: boolean;
   actions: readonly CampaignMapAction[];
   onInspectNode: (index: number) => void;
@@ -65,6 +66,7 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
   const [camY, setCamY] = createSignal(0);
   const [dragging, setDragging] = createSignal(false);
   const [initializedZoom, setInitializedZoom] = createSignal(false);
+  const [mobileTab, setMobileTab] = createSignal<"map" | "enemy">("map");
 
   let rafId = 0;
   let dragStartX = 0;
@@ -303,6 +305,51 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
       class="absolute inset-0 z-20 bg-[#060911] text-white overflow-hidden select-none flex flex-col md:flex-row"
       classList={{ hidden: !props.visible }}
     >
+      <Show when={props.sidePanel}>
+        <div class="md:hidden shrink-0 bg-[#070a10] border-b border-slate-800 px-2.5 pt-2 pb-1.5 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="inline-flex items-center gap-1.5 flex-wrap">
+                <small
+                  class="px-1.5 py-0.5 rounded font-black uppercase tracking-[0.14em] text-white leading-none text-xs"
+                  style={{ background: props.badgeColor }}
+                >
+                  {props.badgeText}
+                </small>
+                <span class="font-display text-sm font-black uppercase text-white truncate">
+                  {props.title}
+                </span>
+              </div>
+            </div>
+            <Show when={props.progressText}>
+              {(pt) => (
+                <small class="font-mono font-bold text-amber-300/90 uppercase text-xs shrink-0">
+                  {pt()}
+                </small>
+              )}
+            </Show>
+          </div>
+          <div class="grid grid-cols-2 border border-slate-700/90 bg-[#0c101a]">
+            <button
+              type="button"
+              onClick={() => setMobileTab("map")}
+              class="arcade-tab py-1 text-sm"
+              classList={{ "is-active": mobileTab() === "map" }}
+            >
+              MAPA
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileTab("enemy")}
+              class="arcade-tab py-1 text-sm"
+              classList={{ "is-active": mobileTab() === "enemy" }}
+            >
+              INIMIGO
+            </button>
+          </div>
+        </div>
+      </Show>
+
       <div
         ref={viewportEl}
         onWheel={onWheel}
@@ -312,6 +359,7 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
         onPointerCancel={onPointerUp}
         class="relative flex-1 min-h-0 overflow-hidden"
         classList={{
+          "hidden md:block": Boolean(props.sidePanel) && mobileTab() !== "map",
           "cursor-grab": zoom() > 1.02 && !dragging(),
           "cursor-grabbing": dragging(),
         }}
@@ -621,7 +669,13 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
           </div>
         </div>
 
-        <div class="absolute top-2.5 left-2.5 z-10 pointer-events-none flex flex-col gap-0.5 max-w-xs sm:max-w-md bg-[#070a10]/85 border border-slate-700/70 px-3 py-2 backdrop-blur-xs">
+        <div
+          class="absolute top-2.5 left-2.5 z-10 pointer-events-none flex-col gap-0.5 max-w-xs sm:max-w-md bg-[#070a10]/85 border border-slate-700/70 px-3 py-2 backdrop-blur-xs"
+          classList={{
+            "hidden md:flex": Boolean(props.sidePanel),
+            flex: !props.sidePanel,
+          }}
+        >
           <div class="inline-flex items-center gap-2 flex-wrap">
             <small
               class="px-2 py-0.5 rounded font-black uppercase tracking-[0.18em] text-white shadow leading-none"
@@ -769,8 +823,23 @@ export function CampaignMapOverlay(props: CampaignMapOverlayProps) {
       </div>
 
       <Show when={props.sidePanel}>
-        <div class="w-full md:w-[38%] lg:w-[36%] shrink-0 h-[46%] md:h-full p-2 sm:p-2.5 bg-[#070a10] border-t md:border-t-0 md:border-l border-slate-800/90 flex flex-col min-h-0">
-          {props.sidePanel}
+        <div
+          class="w-full md:w-[38%] lg:w-[36%] shrink-0 md:h-full p-2 sm:p-2.5 bg-[#070a10] md:border-l border-slate-800/90 flex-col gap-2 min-h-0"
+          classList={{
+            "hidden md:flex": mobileTab() !== "enemy",
+            "flex flex-1": mobileTab() === "enemy",
+          }}
+        >
+          <div class="flex-1 min-h-0 flex flex-col">{props.sidePanel}</div>
+          <Show when={props.sideFooter}>
+            <div class="hidden md:block shrink-0">{props.sideFooter}</div>
+          </Show>
+        </div>
+      </Show>
+
+      <Show when={props.sideFooter}>
+        <div class="md:hidden shrink-0 p-2 bg-[#070a10] border-t border-slate-800/90">
+          {props.sideFooter}
         </div>
       </Show>
     </div>

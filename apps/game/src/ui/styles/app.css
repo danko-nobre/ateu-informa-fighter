@@ -567,16 +567,30 @@ body.pseudo-fullscreen #playerWrap {
 }
 
 @media (max-height: 520px) and (orientation: landscape) {
-  body.in-fight {
+  html,
+  body {
+    width: 100vw;
+    height: 100dvh;
     padding: 0 !important;
     overflow: hidden !important;
   }
-  body.in-fight #appShell {
+  #root {
+    width: 100vw;
+    height: 100dvh;
+  }
+  #appShell {
     max-width: 100vw !important;
+    width: 100vw !important;
+    height: 100dvh !important;
     gap: 0 !important;
     display: block !important;
   }
-  body.in-fight #playerWrap {
+  #playerColumn {
+    width: 100vw !important;
+    height: 100dvh !important;
+    gap: 0 !important;
+  }
+  #playerWrap {
     container-type: size;
     height: 100dvh !important;
     width: 100vw !important;
@@ -584,13 +598,14 @@ body.pseudo-fullscreen #playerWrap {
     border: 0 !important;
     aspect-ratio: auto !important;
   }
-  body.in-fight .stage-frame {
-    width: min(100cqw, calc(100cqh * 16 / 9)) !important;
-    height: min(100cqh, calc(100cqw * 9 / 16)) !important;
+  .stage-frame {
+    width: 100vw !important;
+    height: 100dvh !important;
+    aspect-ratio: auto !important;
   }
-  body.in-fight #streamBar,
-  body.in-fight #controlsHudBar,
-  body.in-fight #chatSidebar {
+  #streamBar,
+  #controlsHudBar,
+  #chatSidebar {
     display: none !important;
   }
   body.in-fight #landscapeMenuBtn {
@@ -651,22 +666,30 @@ body.pseudo-fullscreen #playerWrap {
   }
 
   #chatSidebar {
-    flex: 0 0 116px !important;
-    height: 116px !important;
+    flex: 0 0 156px !important;
+    height: 156px !important;
   }
 
   #chatSidebar > div:first-child {
     padding: 4px 8px !important;
+    font-size: 12px !important;
   }
 
   #chatMessages {
     padding: 4px 8px !important;
-    font-size: 13px !important;
-    line-height: 1.25 !important;
+    font-size: 12px !important;
+    line-height: 1.3 !important;
   }
 
   #chatForm {
     padding: 4px 6px !important;
+  }
+
+  #pauseOverlay:not(.hidden),
+  #resultOverlay:not(.hidden) {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 60 !important;
   }
 
   body.in-fight #playerColumn {
@@ -675,20 +698,26 @@ body.pseudo-fullscreen #playerWrap {
 
   body.in-fight #playerWrap {
     flex: 0 0 auto !important;
-    aspect-ratio: 16 / 9 !important;
+    aspect-ratio: 3 / 2 !important;
     height: auto !important;
   }
 
   body.in-fight .stage-frame {
-    aspect-ratio: 16 / 9 !important;
+    aspect-ratio: 3 / 2 !important;
     height: auto !important;
+  }
+
+  body.in-fight #chatSidebar {
+    flex: 1 1 auto !important;
+    height: auto !important;
+    min-height: 132px !important;
   }
 
   body.in-fight #touchControls:not(.hidden) {
     position: relative !important;
     inset: auto !important;
-    flex: 1 1 auto !important;
-    min-height: 200px;
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
     width: 100%;
     pointer-events: auto !important;
     background: linear-gradient(180deg, #111622 0%, #090b10 100%);
@@ -696,11 +725,11 @@ body.pseudo-fullscreen #playerWrap {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 36px 18px 14px;
+    padding: 36px 14px 12px;
   }
 
   body.in-fight #touchControls .touch-top-bar {
-    top: 8px !important;
+    top: 6px !important;
     bottom: auto !important;
   }
 
@@ -711,22 +740,28 @@ body.pseudo-fullscreen #playerWrap {
   body.in-fight #touchControls .touch-stick {
     position: relative !important;
     inset: auto !important;
-    width: 116px !important;
-    height: 116px !important;
+    width: 102px !important;
+    height: 102px !important;
   }
 
   body.in-fight #touchControls .touch-actions {
     position: relative !important;
     inset: auto !important;
-    width: 152px !important;
-    height: 152px !important;
+    width: 136px !important;
+    height: 136px !important;
   }
 
   body.in-fight #touchControls [data-maction="punch"],
   body.in-fight #touchControls [data-maction="kick"],
   body.in-fight #touchControls [data-maction="special"],
   body.in-fight #touchControls [data-maction="super"] {
-    width: 48px !important;
-    height: 48px !important;
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  body.in-fight #touchControls [data-maction="taunt"] {
+    width: 32px !important;
+    height: 32px !important;
+    top: -26px !important;
   }
 }

@@ -85,7 +85,7 @@ export function TouchControls(props: TouchControlsProps) {
           id="mobileFullscreenBtn"
           type="button"
           onClick={() => props.controller.toggleFullscreen()}
-          class="arcade-btn-frame px-3 py-1 text-sm"
+          class="arcade-btn-frame px-2.5 py-1 text-xs sm:text-sm whitespace-nowrap shrink-0"
         >
           {ui().fullscreen ? "SAIR" : "TELA CHEIA"}
         </button>
@@ -93,7 +93,7 @@ export function TouchControls(props: TouchControlsProps) {
           id="landscapeMenuBtn"
           type="button"
           onClick={() => props.controller.togglePause()}
-          class="hidden arcade-btn-frame px-3 py-1 text-sm"
+          class="hidden arcade-btn-frame px-2.5 py-1 text-xs sm:text-sm whitespace-nowrap shrink-0"
         >
           PAUSA
         </button>
