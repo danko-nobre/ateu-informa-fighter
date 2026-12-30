@@ -980,7 +980,7 @@ describe("combat rules", () => {
     expect(state.p2.x).toBe(OPPONENT_START_X);
   });
 
-  it("supports directional specials (forward, back parry, down anti-air), grab + grab tech, Super Armor and Pescador Scorpion hook pull", () => {
+  it("keeps player L as clean projectile while moving, ↓+L as anti-air, disables air special, and preserves grab + Super Armor + Pescador hook", () => {
     const state = createFightState(getOpponentIndexById("stalin_vargas"));
     const holdRight: DirectionalInput = { left: false, right: true, up: false, down: false };
     const holdLeft: DirectionalInput = { left: true, right: false, up: false, down: false };
@@ -1000,16 +1000,13 @@ describe("combat rules", () => {
     state.p1.vy = 0;
     state.p1.specialCooldown = 0;
     triggerAction(state, state.p1, "special", holdLeft, FIXED_RNG);
-    expect(state.p1.state).toBe("counter_stance");
-    expect(state.p1.counterWindow).toBeGreaterThan(0);
+    expect(state.p1.state).toBe("special");
 
-    const p1HpBeforeParry = state.p1.hp;
-    const p2HpBeforeParry = state.p2.hp;
-    state.p1.x = 500;
-    state.p2.x = 590;
-    applyDamage(state, state.p2, state.p1, 14, 6, 0, true, false, NEUTRAL_INPUT, FIXED_RNG);
-    expect(state.p1.hp).toBe(p1HpBeforeParry);
-    expect(state.p2.hp).toBeLessThan(p2HpBeforeParry);
+    state.p1.state = "jump";
+    state.p1.y = GROUND_Y - 60;
+    state.p1.specialCooldown = 0;
+    triggerAction(state, state.p1, "special", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p1.state).toBe("jump");
 
     const armorState = createFightState(getOpponentIndexById("stalin_vargas"));
     triggerAction(armorState, armorState.p2, "special", NEUTRAL_INPUT, FIXED_RNG, "forward");

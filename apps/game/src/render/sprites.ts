@@ -239,6 +239,10 @@ export function drawFighterSprite(
 
   if (isImageReady(img)) {
     const cell = getSpriteCellSize(img, meta.cols, meta.rows);
+    ctx.save();
+    if (frame.flipX) {
+      ctx.scale(-1, 1);
+    }
     ctx.drawImage(
       img,
       col * cell.w,
@@ -267,6 +271,7 @@ export function drawFighterSprite(
       );
       ctx.restore();
     }
+    ctx.restore();
   }
 
   const inSlashWindow =

@@ -174,11 +174,18 @@ export function triggerSpecialAction(
 
   if (direction === "forward") {
     if (fighter.opp?.id === "pescador_mmt") {
+      const hasBobber = state.projectiles.some(
+        (pr) => pr.owner === fighter.side && pr.kind === "bobber_trap",
+      );
+      if (hasBobber) {
+        triggerSpecialAction(state, fighter, rng, "neutral");
+        return;
+      }
       fighter.state = "special";
       fighter.stateTimer = 0;
       fighter.stateDur = 26;
       fighter.hasHit = false;
-      fighter.specialCooldown = 78;
+      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
       emitSfx(state, "whiff");
       addSpeech(state, fighter.side, "TOMA ISCA DA MMT!!", "#e0f2fe", "#0369a1", 90);
       state.projectiles.push({
@@ -195,7 +202,7 @@ export function triggerSpecialAction(
         dmg: 11,
         text: "BOIA MMT!",
         kind: "bobber_trap",
-        life: 240,
+        life: 160,
       });
       return;
     }
@@ -1159,8 +1166,12 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
   }
 
   if (opp.specialType === "mmt_fishing") {
+    const hasBobber = state.projectiles.some(
+      (pr) => pr.owner === fighter.side && pr.kind === "bobber_trap",
+    );
     const roll = rng();
-    if (roll < 0.55) {
+    if (roll < 0.62 || (roll < 0.85 && hasBobber)) {
+      fighter.specialCooldown = 150;
       const fishLines = [
         "VEM CONVERSAR COMO ADULTO!!",
         "HADDAD É NEOLIBERAL!! VEM CÁ QUE EU EXPLICO!!",
@@ -1191,7 +1202,7 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
         name: "policial_bom_mmt",
         color: "#38bdf8",
       });
-    } else if (roll < 0.82) {
+    } else if (roll < 0.85) {
       fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
       addSpeech(
         state,
@@ -1216,14 +1227,14 @@ export function executePendingSpecial(state: GameState, fighter: Fighter, rng: R
         dmg: 11,
         text: "BOIA MMT!",
         kind: "bobber_trap",
-        life: 240,
+        life: 160,
       });
       emitChat(state, "🛟🎣 PESCADOR DA MMT JOGOU UMA BOIA-ARMADILHA NO CHÃO!!", {
         name: "policial_bom_mmt",
         color: "#38bdf8",
       });
     } else {
-      fighter.specialCooldown = SPECIAL_HEAVY_COOLDOWN_TICKS;
+      fighter.specialCooldown = 190;
       const shout = "SOU O ADULTO NA SALA!! VAMOS APAZIGUAR E IR PESCAR!!";
       addSpeech(
         state,

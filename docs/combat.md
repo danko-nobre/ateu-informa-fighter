@@ -8,7 +8,7 @@
 - **Dash / avanço rápido:** dois toques rápidos para frente ou para trás (`←←` / `→→`) executam o mesmo micro-pulo com afterimages (compartilhado entre Pedro Ivo e CPU via `startDash` em `physics.ts`, com invulnerabilidade inicial no backdash).
 - **Screen shake isolado da UI:** tremidas de impacto e Ultimate afetam apenas cenário, lutadores e efeitos da arena; HUD, textos flutuantes, balões de fala, cut-in de Ultimate, QTE e anunciador ficam sempre estáveis.
 - Multiplicador de HP dos oponentes por dificuldade: Fácil `0.85×`, Normal `1.0×`, Hardcore `1.18×`.
-- Taxa de reação da IA por dificuldade: Fácil `0.55×`, Normal `1.0×`, Hardcore `1.35×`.
+- Taxa de reação da IA por dificuldade: Fácil `0.45×`, Normal `0.78×`, Hardcore `1.15×`.
 
 ## Portes (`sizeClass`) e Arquétipos Satíricos
 
@@ -35,12 +35,12 @@ Os arquétipos definem o perfil da IA e são exibidos ao jogador com nomes satí
 
 ## Golpes, Barra de Ultimate, Hyper Clash e Telegraphs
 
-- **Comandos do jogador (Pedro Ivo / Pedro Evil):** Soco (`J`/`Z`: `J→J→J`, `→+J` overhead, `↓+J` baixo, `J` no ar), Chute (`K`/`X`: `K→K→K`, `→+K` empurrão, `↓+K` rasteira, `K` no ar), Agarrão (`J+K`), Especial direcional (`L`/`C` neutro, `→+L` investida ofensiva, `←+L` postura de contra-ataque, `↓+L` antiaéreo invulnerável a ataques aéreos, `L` no ar diagonal), Provocar (`T`, cooldown `180` ticks, `+15` barra ao completar), Ultimate (`Espaço`/`U`/`V` com barra em `100`).
-- **Pescador da MMT (`zoner`):** dispara o **Anzol Fisgador (`scorpion_hook`)** ligado por linha de pesca à vara que puxa o alvo atordoado para perto ao acertar (ou recua o Pescador se defendido), planta **Boia-Armadilha (`bobber_trap`)** no chão, usa **Passada de Pano** (`←+L`) e ativa a Ultimate **Maré da Pescaria** (`tideTimer`, 3 fisgadas telegrafadas em alturas diferentes, peixões saltando e Cacatua).
+- **Comandos do jogador (Pedro Ivo / Pedro Evil):** Soco (`J`/`Z`: `J→J→J`, `→+J` overhead, `↓+J` baixo, `J` no ar), Chute (`K`/`X`: `K→K→K`, `→+K` empurrão, `↓+K` rasteira, `K` no ar), Agarrão (`J+K`), Especial (`L`/`C` no chão sempre dispara o projétil principal mesmo andando; `↓+L` dispara antiaéreo invulnerável a ataques aéreos), Provocar (`T`, cooldown `180` ticks, `+15` barra ao completar), Ultimate (`Espaço`/`U`/`V` com barra em `100`).
+- **Pescador da MMT (`zoner`):** dispara o **Anzol Fisgador (`scorpion_hook`)** ligado por linha de pesca à vara que puxa o alvo atordoado para perto ao acertar (ou recua o Pescador se defendido), planta no máximo 1 **Boia-Armadilha (`bobber_trap`)** ativa no chão e ativa a Ultimate **Maré da Pescaria** (`tideTimer`, 2 fisgadas telegrafadas, 2 peixões saltando e Cacatua).
 - **Economia de barra (`MAX_METER = 100`):** hit leve `+6`, hit pesado `+9`, hit sofrido `+6`, defesa `+4`/`+2`. **Golpes de Ultimate dão `0` de barra ao atacante** e não existem multiplicadores nem regenerações ocultas.
 - **Taunt interrompível:** toda carga de barra/fúria via provocação (`Pedro +15`, `Grande Líder +28`, `Stalin-Vargas +24 + Fúria 4s`, demais `+14`) exibe barra de carregamento sobre a cabeça e só é entregue ao terminar a animação; bater durante a pose cancela o ganho (`TAUNT INTERROMPIDO!`).
 - **Super Freeze e Hyper Clash:** ativar Ultimate trava a arena durante o cut-in (`58` ticks) e concede `18` ticks de invulnerabilidade de ativação. Se o oponente com barra cheia apertar Ultimate durante o cut-in do rival, dispara **HYPER CLASH!!**: cancela a Ultimate com explosão simétrica, devolve `50%` de barra para ambos e retorna ao neutro.
-- **Especiais padronizados:** especiais de CPU têm `8` ticks de startup interrompível (`COUNTER!!`), cooldown de `76` ticks (leves) ou `108+` ticks (pesados/invocações/curas) e limite de `2` projéteis ativos por lutador.
+- **Especiais padronizados:** especiais de CPU têm `8` ticks de startup interrompível (`COUNTER!!`), cooldown de `135` ticks (leves) ou `185+` ticks (pesados/invocações/curas), e a IA não dispara novo especial enquanto já houver projétil de especial seu ativo na tela.
 - **Telegraphs obrigatórios (`state.telegraphs`):** todos os ataques aéreos, projéteis fora da tela, investidas laterais e facadas diagonais desenham primeiro uma linha pontilhada animada antes do impacto.
 - **Balões de fala nos cantos inferiores:** falas de combate aparecem nos cantos inferiores (`p1` e `p2`); cameos (`cameo`, `cockatoo`, `f50`) empilham acima do balão principal do oponente.
 - **Indicadores visuais no HUD e sprite:** pílulas abaixo das barras exibem `FÚRIA +35%`, `CONGELADO`, `INVERTIDO` e `ESCUDO PRONTO / Ns`; lutadores exibem aura tracejada quando o escudo retórico está pronto e piscam durante invulnerabilidade.

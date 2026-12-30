@@ -31,7 +31,7 @@ function makeAnchors(
     punch: { offsetX: 0, offsetY: punchY, angleDeg: 0, scaleX: 1, scaleY: 1 },
     crouch_punch: {
       offsetX: 0,
-      offsetY: Math.min(-42, Math.round((punchY + lowY) * 0.5)),
+      offsetY: Math.min(-64, Math.round(punchY * 0.78)),
       angleDeg: 0,
       scaleX: 1,
       scaleY: 1,

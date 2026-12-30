@@ -1111,18 +1111,18 @@ function dispatchSuperPayload(
       spawnParticles(state, rng, fighter.x, fighter.y - 80, "#38bdf8", 30, 8);
       spawnParticles(state, rng, fighter.x, fighter.y - 80, "#e0f2fe", 22, 7);
 
-      const hookHeights = [GROUND_Y - 52, GROUND_Y - 114, GROUND_Y - 178] as const;
-      const hookTags = ["BAIXO!", "VEM CÁ!", "PELEGÃO!"] as const;
+      const hookHeights = [GROUND_Y - 78, GROUND_Y - 148] as const;
+      const hookTags = ["VEM CÁ!", "PELEGÃO!"] as const;
       for (let h = 0; h < hookHeights.length; h++) {
         const y = hookHeights[h] ?? GROUND_Y - 110;
-        scheduleLaneTelegraph(state, 10 + h * 26, 20, fighter.facing < 0, y, "#38bdf8", {
+        scheduleLaneTelegraph(state, 12 + h * 34, 22, fighter.facing < 0, y, "#38bdf8", {
           kind: "spawn_projectile",
           sfx: "whiff",
           projectile: {
             owner: fighter.side,
             x: fighter.x + fighter.facing * 64,
             y,
-            vx: fighter.facing * 15.2,
+            vx: fighter.facing * 14.5,
             vy: 0,
             isHook: true,
             hookReturning: false,
@@ -1136,10 +1136,10 @@ function dispatchSuperPayload(
         });
       }
 
-      const fishTags = ["PELEGÃO!", "MMT!", "ADULTO!", "VOU PESCAR!"] as const;
+      const fishTags = ["PELEGÃO!", "VOU PESCAR!"] as const;
       for (let i = 0; i < fishTags.length; i++) {
-        const jumpX = state.cameraX + 140 + i * 215 + (rng() * 36 - 18);
-        scheduleAction(state, 18 + i * 22, {
+        const jumpX = state.cameraX + 240 + i * 380 + (rng() * 36 - 18);
+        scheduleAction(state, 24 + i * 32, {
           kind: "spawn_projectile",
           sfx: "jump",
           projectile: {

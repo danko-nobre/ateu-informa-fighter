@@ -1,6 +1,6 @@
 import type { Difficulty } from "./types";
 
-export const APP_VERSION = "0.46.0";
+export const APP_VERSION = "0.46.1";
 
 export const ARENA_WIDTH = 960;
 export const STAGE_WIDTH = 1260;
@@ -42,8 +42,8 @@ export const SUPER_INVULN_TICKS = 18;
 export const SUPER_CLASH_REFUND_METER = 50;
 export const SUPER_CLASH_HITSTOP_TICKS = 14;
 export const SPECIAL_STARTUP_TICKS = 8;
-export const SPECIAL_LIGHT_COOLDOWN_TICKS = 76;
-export const SPECIAL_HEAVY_COOLDOWN_TICKS = 108;
+export const SPECIAL_LIGHT_COOLDOWN_TICKS = 135;
+export const SPECIAL_HEAVY_COOLDOWN_TICKS = 185;
 export const MAX_ACTIVE_SPECIAL_PROJECTILES = 2;
 export const PLAYER_TAUNT_COOLDOWN_TICKS = 180;
 export const PASSIVE_SHIELD_COOLDOWN_TICKS = 420;
@@ -62,9 +62,9 @@ export const DIFFICULTY_HP_MULT: Record<Difficulty, number> = {
 };
 
 export const DIFFICULTY_REACT_RATE: Record<Difficulty, number> = {
-  easy: 0.55,
-  normal: 1.0,
-  hard: 1.35,
+  easy: 0.45,
+  normal: 0.78,
+  hard: 1.15,
 };
 
 export const DIFFICULTY_OPTIONS: readonly { readonly value: Difficulty; readonly label: string }[] =

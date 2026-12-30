@@ -6,6 +6,7 @@ export interface FighterSpriteFrame {
   readonly sheet: "base" | "extra";
   readonly index: number;
   readonly fallbackIndex: number;
+  readonly flipX?: boolean;
 }
 
 export function getFighterSheetKey(fighter: Readonly<Fighter>): SheetKey {
@@ -62,7 +63,12 @@ export function getFighterSpriteFrame(
     case "dash_forward":
       return { sheet: "extra", index: 8, fallbackIndex: 4 };
     case "dash_back":
-      return { sheet: "extra", index: 9, fallbackIndex: 4 };
+      return {
+        sheet: "extra",
+        index: 9,
+        fallbackIndex: 4,
+        flipX: getFighterSheetKey(fighter) === "pedro",
+      };
     case "grab_attempt":
       return { sheet: "extra", index: 10, fallbackIndex: 8 };
     case "grab_throw":

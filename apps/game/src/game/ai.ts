@@ -5,7 +5,6 @@ import {
   ARENA_MARGIN_X,
   DIFFICULTY_REACT_RATE,
   GROUND_Y,
-  MAX_ACTIVE_SPECIAL_PROJECTILES,
   MAX_METER,
   STAGE_WIDTH,
 } from "./constants";
@@ -38,161 +37,161 @@ const ARCHETYPE_PROFILES: Readonly<Record<FighterArchetype, ArchetypeProfile>> =
     preferredMin: 120,
     preferredMax: 270,
     closeMeleeBias: 0.65,
-    lowMixBias: 0.25,
+    lowMixBias: 0.22,
     jumpInBias: 0.14,
-    specialMidBias: 0.2,
-    specialFarBias: 0.3,
+    specialMidBias: 0.12,
+    specialFarBias: 0.18,
     retreatBias: 0.16,
-    guardBias: 0.3,
-    antiAirBias: 0.45,
-    whiffPunishBias: 0.35,
-    dashBias: 0.18,
-    comboCancelBias: 0.35,
-    decisionTicks: 20,
+    guardBias: 0.26,
+    antiAirBias: 0.36,
+    whiffPunishBias: 0.3,
+    dashBias: 0.16,
+    comboCancelBias: 0.3,
+    decisionTicks: 24,
   },
   rushdown: {
     preferredMin: 56,
     preferredMax: 140,
     closeMeleeBias: 0.84,
-    lowMixBias: 0.34,
-    jumpInBias: 0.26,
-    specialMidBias: 0.2,
-    specialFarBias: 0.18,
+    lowMixBias: 0.3,
+    jumpInBias: 0.24,
+    specialMidBias: 0.1,
+    specialFarBias: 0.12,
     retreatBias: 0.05,
-    guardBias: 0.2,
-    antiAirBias: 0.28,
-    whiffPunishBias: 0.3,
-    dashBias: 0.48,
-    comboCancelBias: 0.52,
-    decisionTicks: 15,
+    guardBias: 0.18,
+    antiAirBias: 0.24,
+    whiffPunishBias: 0.26,
+    dashBias: 0.42,
+    comboCancelBias: 0.46,
+    decisionTicks: 19,
   },
   pixie: {
     preferredMin: 56,
     preferredMax: 165,
     closeMeleeBias: 0.8,
-    lowMixBias: 0.42,
-    jumpInBias: 0.36,
-    specialMidBias: 0.22,
-    specialFarBias: 0.24,
-    retreatBias: 0.22,
-    guardBias: 0.16,
-    antiAirBias: 0.24,
-    whiffPunishBias: 0.36,
-    dashBias: 0.52,
-    comboCancelBias: 0.56,
-    decisionTicks: 13,
+    lowMixBias: 0.36,
+    jumpInBias: 0.32,
+    specialMidBias: 0.12,
+    specialFarBias: 0.14,
+    retreatBias: 0.2,
+    guardBias: 0.14,
+    antiAirBias: 0.2,
+    whiffPunishBias: 0.3,
+    dashBias: 0.46,
+    comboCancelBias: 0.48,
+    decisionTicks: 17,
   },
   zoner: {
-    preferredMin: 270,
-    preferredMax: 520,
-    closeMeleeBias: 0.42,
-    lowMixBias: 0.18,
+    preferredMin: 260,
+    preferredMax: 500,
+    closeMeleeBias: 0.46,
+    lowMixBias: 0.16,
     jumpInBias: 0.06,
-    specialMidBias: 0.34,
-    specialFarBias: 0.48,
-    retreatBias: 0.48,
-    guardBias: 0.38,
-    antiAirBias: 0.56,
-    whiffPunishBias: 0.28,
+    specialMidBias: 0.18,
+    specialFarBias: 0.26,
+    retreatBias: 0.42,
+    guardBias: 0.32,
+    antiAirBias: 0.44,
+    whiffPunishBias: 0.24,
     dashBias: 0.08,
-    comboCancelBias: 0.2,
-    decisionTicks: 20,
+    comboCancelBias: 0.18,
+    decisionTicks: 25,
   },
   trapper: {
     preferredMin: 210,
-    preferredMax: 430,
-    closeMeleeBias: 0.48,
-    lowMixBias: 0.22,
+    preferredMax: 420,
+    closeMeleeBias: 0.5,
+    lowMixBias: 0.2,
     jumpInBias: 0.06,
-    specialMidBias: 0.38,
-    specialFarBias: 0.44,
-    retreatBias: 0.4,
-    guardBias: 0.36,
-    antiAirBias: 0.42,
-    whiffPunishBias: 0.3,
+    specialMidBias: 0.2,
+    specialFarBias: 0.24,
+    retreatBias: 0.34,
+    guardBias: 0.3,
+    antiAirBias: 0.34,
+    whiffPunishBias: 0.26,
     dashBias: 0.06,
-    comboCancelBias: 0.22,
-    decisionTicks: 21,
+    comboCancelBias: 0.2,
+    decisionTicks: 25,
   },
   grappler: {
     preferredMin: 60,
     preferredMax: 155,
     closeMeleeBias: 0.78,
-    lowMixBias: 0.24,
+    lowMixBias: 0.22,
     jumpInBias: 0.06,
-    specialMidBias: 0.24,
-    specialFarBias: 0.26,
+    specialMidBias: 0.14,
+    specialFarBias: 0.16,
     retreatBias: 0.04,
-    guardBias: 0.46,
-    antiAirBias: 0.35,
-    whiffPunishBias: 0.34,
+    guardBias: 0.4,
+    antiAirBias: 0.3,
+    whiffPunishBias: 0.28,
     dashBias: 0.14,
-    comboCancelBias: 0.28,
-    decisionTicks: 22,
+    comboCancelBias: 0.24,
+    decisionTicks: 26,
   },
   big_body: {
     preferredMin: 95,
     preferredMax: 245,
     closeMeleeBias: 0.74,
-    lowMixBias: 0.22,
+    lowMixBias: 0.2,
     jumpInBias: 0.08,
-    specialMidBias: 0.26,
-    specialFarBias: 0.34,
+    specialMidBias: 0.14,
+    specialFarBias: 0.2,
     retreatBias: 0.1,
-    guardBias: 0.36,
-    antiAirBias: 0.38,
-    whiffPunishBias: 0.3,
+    guardBias: 0.32,
+    antiAirBias: 0.32,
+    whiffPunishBias: 0.26,
     dashBias: 0.08,
-    comboCancelBias: 0.25,
-    decisionTicks: 23,
+    comboCancelBias: 0.22,
+    decisionTicks: 27,
   },
   footsies: {
     preferredMin: 112,
     preferredMax: 245,
     closeMeleeBias: 0.7,
-    lowMixBias: 0.32,
+    lowMixBias: 0.28,
     jumpInBias: 0.14,
-    specialMidBias: 0.24,
-    specialFarBias: 0.28,
-    retreatBias: 0.26,
-    guardBias: 0.42,
-    antiAirBias: 0.52,
-    whiffPunishBias: 0.62,
-    dashBias: 0.24,
-    comboCancelBias: 0.42,
-    decisionTicks: 16,
+    specialMidBias: 0.14,
+    specialFarBias: 0.16,
+    retreatBias: 0.24,
+    guardBias: 0.36,
+    antiAirBias: 0.44,
+    whiffPunishBias: 0.5,
+    dashBias: 0.22,
+    comboCancelBias: 0.36,
+    decisionTicks: 20,
   },
   mixup: {
     preferredMin: 72,
     preferredMax: 210,
     closeMeleeBias: 0.78,
-    lowMixBias: 0.5,
-    jumpInBias: 0.34,
-    specialMidBias: 0.26,
-    specialFarBias: 0.28,
+    lowMixBias: 0.44,
+    jumpInBias: 0.3,
+    specialMidBias: 0.14,
+    specialFarBias: 0.16,
     retreatBias: 0.12,
-    guardBias: 0.24,
-    antiAirBias: 0.3,
-    whiffPunishBias: 0.34,
-    dashBias: 0.34,
-    comboCancelBias: 0.46,
-    decisionTicks: 16,
+    guardBias: 0.22,
+    antiAirBias: 0.26,
+    whiffPunishBias: 0.3,
+    dashBias: 0.3,
+    comboCancelBias: 0.4,
+    decisionTicks: 20,
   },
   bait_punish: {
     preferredMin: 125,
     preferredMax: 280,
-    closeMeleeBias: 0.58,
-    lowMixBias: 0.24,
+    closeMeleeBias: 0.6,
+    lowMixBias: 0.22,
     jumpInBias: 0.1,
-    specialMidBias: 0.24,
-    specialFarBias: 0.3,
-    retreatBias: 0.24,
-    guardBias: 0.56,
-    antiAirBias: 0.5,
-    whiffPunishBias: 0.68,
-    dashBias: 0.2,
-    comboCancelBias: 0.38,
-    decisionTicks: 18,
+    specialMidBias: 0.14,
+    specialFarBias: 0.18,
+    retreatBias: 0.22,
+    guardBias: 0.48,
+    antiAirBias: 0.42,
+    whiffPunishBias: 0.56,
+    dashBias: 0.18,
+    comboCancelBias: 0.32,
+    decisionTicks: 22,
   },
   frouxo: {
     preferredMin: 340,
@@ -226,10 +225,7 @@ function dashAi(state: GameState, ai: Fighter, dir: number, rng: Rng, cooldown =
 }
 
 function canCastSpecial(state: Readonly<GameState>, ai: Readonly<Fighter>): boolean {
-  return (
-    ai.specialCooldown <= 0 &&
-    countActiveSpecialProjectiles(state, ai.side) < MAX_ACTIVE_SPECIAL_PROJECTILES
-  );
+  return ai.specialCooldown <= 0 && countActiveSpecialProjectiles(state, ai.side) === 0;
 }
 
 export function updateAI(
@@ -261,53 +257,27 @@ export function updateAI(
       triggerAction(state, ai, "kick", playerInput, rng);
       return;
     }
-    if (canHitCancelInto(state, ai, "special") && canCastSpecial(state, ai) && dist < 220) {
-      const dirChoice =
-        ai.opp.id === "grande_lider" || ai.opp.id === "stalin_vargas" ? "forward" : "neutral";
-      triggerAction(state, ai, "special", playerInput, rng, dirChoice);
-      return;
-    }
   }
 
   if (!canAct(state, ai)) return;
 
   if (
     ai.archetype !== "frouxo" &&
-    ai.pressureHits >= 2 &&
-    dist < 175 &&
+    ai.pressureHits >= 3 &&
+    dist < 165 &&
     ai.y >= GROUND_Y &&
-    ai.specialCooldown <= 0
+    ai.specialCooldown <= 0 &&
+    (ai.sizeClass === "large" || ai.archetype === "grappler")
   ) {
-    const isHeavyOrCounter =
-      ai.sizeClass === "large" ||
-      ai.archetype === "grappler" ||
-      ai.archetype === "bait_punish" ||
-      ai.opp.id === "pescador_mmt";
-    const reversalChance = (isHeavyOrCounter ? 0.62 : 0.22) * reactRate;
+    const reversalChance = 0.32 * reactRate;
     if (rng() < reversalChance) {
       ai.pressureHits = 0;
-      const revRoll = rng();
-      if (ai.opp.id === "stalin_vargas") {
-        if (dist < 125 && revRoll < 0.45) {
-          triggerGrabAction(state, ai);
-        } else {
-          triggerAction(
-            state,
-            ai,
-            "special",
-            playerInput,
-            rng,
-            revRoll < 0.78 ? "forward" : "back",
-          );
-        }
-      } else if (ai.opp.id === "grande_lider" || ai.opp.id === "pescador_mmt") {
-        triggerAction(state, ai, "special", playerInput, rng, revRoll < 0.55 ? "back" : "forward");
-      } else if (ai.opp.id === "pavanaton") {
-        triggerAction(state, ai, "special", playerInput, rng, revRoll < 0.5 ? "forward" : "back");
+      if (ai.opp.id === "stalin_vargas" && dist < 125 && rng() < 0.5) {
+        triggerGrabAction(state, ai);
       } else {
-        triggerAction(state, ai, "special", playerInput, rng, "back");
+        triggerAction(state, ai, "special", playerInput, rng, "forward");
       }
-      ai.aiTimer = 20;
+      ai.aiTimer = 26;
       return;
     }
   }

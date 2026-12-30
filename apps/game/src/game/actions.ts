@@ -1,11 +1,4 @@
-import {
-  canAct,
-  executeGrabTech,
-  isHoldingBack,
-  isHoldingForward,
-  triggerBasicAction,
-  triggerGrabAction,
-} from "./combat";
+import { canAct, executeGrabTech, triggerBasicAction, triggerGrabAction } from "./combat";
 import { GROUND_Y, MAX_METER } from "./constants";
 import { emitSfx } from "./events";
 import { beginFightFromIntro } from "./match";
@@ -33,10 +26,7 @@ export function resolveSpecialDirection(
   input: Readonly<DirectionalInput>,
 ): SpecialDirection {
   if (!fighter.isPlayer) return "neutral";
-  if (fighter.y < GROUND_Y - 10) return "air";
-  if (input.down) return "down";
-  if (isHoldingForward(fighter, input)) return "forward";
-  if (isHoldingBack(fighter, input)) return "back";
+  if (input.down && fighter.y >= GROUND_Y - 10) return "down";
   return "neutral";
 }
 
@@ -160,6 +150,9 @@ export function triggerAction(
   if (!canAct(state, fighter) && !canHitCancelInto(state, fighter, action)) return;
 
   if (action === "special") {
+    if (fighter.isPlayer && fighter.y < GROUND_Y - 10 && !specialDirectionOverride) {
+      return;
+    }
     if (isPlayerSilencedByCrack(state, fighter)) {
       emitSfx(state, "whiff");
       addFloatingText(state, fighter.x, fighter.y - 172, "BLOQUEADO PELO RACHA!", "#ef4444", 16);
