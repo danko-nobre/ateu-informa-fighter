@@ -12,6 +12,8 @@ import { getFighterVfxAnchor, type VfxAnchor } from "../game/vfx-anchors";
 import { getSpriteCellSize, isImageReady, type RenderAssets } from "./assets-types";
 import { drawGoldenFrogFrame, drawTintedVfxCell } from "./fx";
 
+const SPRITE_GROUND_OFFSET = 11;
+
 export interface FighterSpriteOptions {
   readonly forceSlash?: boolean;
   readonly anchorOverride?: Partial<VfxAnchor>;
@@ -50,7 +52,17 @@ export function drawAfterimages(
     const drawIdx = useExtra ? ai.frameIdx : ai.fallbackIdx;
     const col = drawIdx % meta.cols;
     const row = Math.floor(drawIdx / meta.cols);
-    ctx.drawImage(img, col * cell.w, row * cell.h, cell.w, cell.h, -128, -248, 256, 256);
+    ctx.drawImage(
+      img,
+      col * cell.w,
+      row * cell.h,
+      cell.w,
+      cell.h,
+      -128,
+      -256 + SPRITE_GROUND_OFFSET,
+      256,
+      256,
+    );
     ctx.restore();
   }
 }
@@ -251,7 +263,7 @@ export function drawFighterSprite(
       cell.w,
       cell.h,
       -drawSize / 2,
-      -drawSize + 8,
+      -drawSize + SPRITE_GROUND_OFFSET,
       drawSize,
       drawSize,
     );
@@ -266,7 +278,7 @@ export function drawFighterSprite(
         cell.w,
         cell.h,
         -drawSize / 2,
-        -drawSize + 8,
+        -drawSize + SPRITE_GROUND_OFFSET,
         drawSize,
         drawSize,
       );

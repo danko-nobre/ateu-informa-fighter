@@ -30,9 +30,6 @@ export function getFighterSpriteFrame(
 
   switch (fighter.state) {
     case "idle":
-      if (hasIdle2AndFall && Math.floor(tick / 22) % 2 === 1) {
-        return { sheet: "extra", index: 6, fallbackIndex: 0 };
-      }
       return { sheet: "base", index: 0, fallbackIndex: 0 };
     case "walk": {
       if (sheetKey === "grande_lider") {
