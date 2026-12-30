@@ -11,8 +11,7 @@ export interface FighterSpriteFrame {
 }
 
 export function getFighterSheetKey(fighter: Readonly<Fighter>): SheetKey {
-  if (fighter.isPlayer || !fighter.opp) return fighter.playerId;
-  return fighter.opp.id;
+  return fighter.fighterId;
 }
 
 export function getFighterDrawSize(): number {
@@ -91,11 +90,22 @@ export function getFighterSpriteFrame(
     case "grab_throw":
       return { sheet: "extra", index: 11, fallbackIndex: 11 };
     case "counter_stance":
+      if (isV2Extra) {
+        return { sheet: "base", index: 6, fallbackIndex: 6 };
+      }
       return { sheet: "extra", index: 12, fallbackIndex: 6 };
+    case "unique":
+      if (isV2Extra) {
+        return { sheet: "extra", index: 8, fallbackIndex: 11 };
+      }
+      return { sheet: "extra", index: 12, fallbackIndex: 11 };
     case "special_forward":
+      if (isV2Extra) {
+        return { sheet: "extra", index: 8, fallbackIndex: 11 };
+      }
       return { sheet: "extra", index: 13, fallbackIndex: 11 };
     case "special":
-      if (fighter.opp?.id === "pescador_mmt") {
+      if (sheetKey === "pescador_mmt") {
         return { sheet: "extra", index: 13, fallbackIndex: 11 };
       }
       return { sheet: "base", index: 11, fallbackIndex: 11 };

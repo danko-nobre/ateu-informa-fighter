@@ -349,7 +349,7 @@ export function stepGame(
         }
       }
 
-      if (state.p2.opp?.id === "capitao_burnout") {
+      if (state.gameMode === "arcade" && state.p2.fighterId === "capitao_burnout") {
         if (state.fightElapsed % 115 === 30) {
           const line = pickRandom(BURNOUT_COCKATOO_LINES, rng);
           addSpeech(state, "cockatoo", line, "#111", "#facc15", 95);

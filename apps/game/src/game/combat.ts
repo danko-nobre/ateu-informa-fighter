@@ -5,8 +5,6 @@ import {
   BLOCK_STUN_TICKS,
   GROUND_Y,
   MAX_METER,
-  PASSIVE_SHIELD_COOLDOWN_TICKS,
-  PASSIVE_SHIELD_METER_GAIN,
   PLAYER_TAUNT_COOLDOWN_TICKS,
   STAGE_WIDTH,
   WO_HP_THRESHOLD,
@@ -15,12 +13,12 @@ import { emitChat, emitSfx, emitVoice } from "./events";
 import { getFighterMeleeSpec, SIZE_CLASS_SPECS } from "./frame-data";
 import { addGoldenFrogMeter } from "./golden-frog";
 import { triggerBurnoutWO } from "./match";
-import { PEDRO_EVIL_TAUNTS } from "./roster";
+import { getFighterProfile, PEDRO_EVIL_TAUNTS } from "./roster";
 import {
   addFloatingText,
   addSpeech,
+  getFighterBySide,
   pickRandom,
-  scheduleAction,
   spawnAfterimage,
   spawnHitBurst,
   spawnParticles,
@@ -50,63 +48,9 @@ const GRANDE_LIDER_FLEX_LINES = [
   "TREINO E TEORIA, CAMARADA!",
 ] as const;
 
-const SHOCKWAVE_DELAY_TICKS = 11;
 const GRAB_RANGE_PX = 104;
 const GRAB_TECH_WINDOW_TICKS = 9;
 const MAX_JUGGLE_HITS = 3;
-
-const PASSIVE_SHIELD_CONFIG: Readonly<
-  Partial<
-    Record<
-      string,
-      {
-        readonly label: string;
-        readonly speech: string;
-        readonly textColor: string;
-        readonly bgColor: string;
-        readonly particleColor: string;
-        readonly sfx: "block" | "thunder";
-      }
-    >
-  >
-> = {
-  brasao_armas: {
-    label: "NÃO EXISTIU! (+ULT)",
-    speech: "NÃO EXISTIU!! FONTE: CONFIA NO PAI!!",
-    textColor: "#fef9c3",
-    bgColor: "#991b1b",
-    particleColor: "#facc15",
-    sfx: "block",
-  },
-  crepe: {
-    label: "AUTOCRÍTICA PREVENTIVA!",
-    speech: "GRANDE LÍDER, SE EU ERREI, DESDE JÁ ME RETRATO!!",
-    textColor: "#fef3c7",
-    bgColor: "#92400e",
-    particleColor: "#f59e0b",
-    sfx: "block",
-  },
-  gaiofato: {
-    label: "PUREZA REVOLUCIONÁRIA!",
-    speech: "ISSO É CONCILIAÇÃO DE CLASSES!! VOCÊS SE VENDERAM!!",
-    textColor: "#111",
-    bgColor: "#facc15",
-    particleColor: "#facc15",
-    sfx: "thunder",
-  },
-  pescador_mmt: {
-    label: "ADULTO NA SALA!",
-    speech: "CALMA, VOCÊS ESTÃO MUITO EMOCIONADOS!! VAMOS TER MATURIDADE!!",
-    textColor: "#e0f2fe",
-    bgColor: "#0369a1",
-    particleColor: "#38bdf8",
-    sfx: "block",
-  },
-};
-
-export function hasPassiveShield(fighter: Readonly<Fighter>): boolean {
-  return Boolean(!fighter.isPlayer && fighter.opp && PASSIVE_SHIELD_CONFIG[fighter.opp.id]);
-}
 
 export function canAct(state: Readonly<GameState>, fighter: Readonly<Fighter>): boolean {
   return (
@@ -140,26 +84,22 @@ export function isHoldingForward(
 }
 
 function resolveHeavyArmor(fighter: Readonly<Fighter>, state: FighterStateName): number {
-  if (fighter.isPlayer) return 0;
-  const oppId = fighter.opp?.id;
-  if (oppId === "stalin_vargas") {
-    if (state === "overhead" || state === "kick" || state === "kick_3") return 1;
+  const id = fighter.fighterId;
+  if (id === "stalin_vargas") {
+    if (state === "overhead" || state === "kick_3") return 1;
     if (state === "special_forward" || state === "special_down") return 2;
-  } else if (oppId === "grande_lider") {
-    if (state === "overhead" || state === "special_forward") return 1;
-  } else if (oppId === "pavanaton") {
+  } else if (id === "grande_lider") {
+    if (state === "overhead" || state === "special_forward" || state === "special_down") return 1;
+  } else if (id === "pavanaton") {
     if (state === "overhead" || state === "kick_3" || state === "special_forward") return 1;
   }
   return 0;
 }
 
 function enterMeleeState(fighter: Fighter, attackState: FighterStateName, chainStep: number): void {
-  const isStalinKick = attackState === "kick" && fighter.opp?.id === "stalin_vargas";
   fighter.state = attackState;
   fighter.stateTimer = 0;
-  fighter.stateDur = isStalinKick
-    ? 34
-    : (getFighterMeleeSpec(fighter, attackState)?.duration ?? 18);
+  fighter.stateDur = getFighterMeleeSpec(fighter, attackState)?.duration ?? 18;
   fighter.hasHit = false;
   fighter.chainCount = chainStep;
   fighter.armorHits = resolveHeavyArmor(fighter, attackState);
@@ -246,7 +186,7 @@ export function finishGrabThrow(
   if (defender.state !== "grabbed") return;
   defender.state = "idle";
   defender.grabTechTimer = 0;
-  const isPescador = attacker.opp?.id === "pescador_mmt";
+  const isPescador = attacker.fighterId === "pescador_mmt";
   const isGrappler = attacker.archetype === "grappler";
   const dmg = isGrappler ? 17 : 13;
   const knockX = isPescador ? 14.5 : isGrappler ? 12.5 : 11.2;
@@ -314,6 +254,15 @@ export function triggerBasicAction(
     } else if (fighter.hasHit && fighter.state === "kick" && fighter.chainCount < 3) {
       attackState = "punch_2";
       nextChain = fighter.chainCount + 1;
+    } else if (
+      !fighter.hasHit &&
+      fighter.state === "kick" &&
+      !fighter.usedReverseBeat &&
+      fighter.stateTimer >= 8
+    ) {
+      attackState = "punch";
+      nextChain = 2;
+      fighter.usedReverseBeat = true;
     } else if (crouched) {
       attackState = "crouch_punch";
       nextChain = 1;
@@ -333,7 +282,7 @@ export function triggerBasicAction(
       fighter.vy = -6.2;
       spawnAfterimage(state, fighter);
     }
-    if (attackState === "overhead" && fighter.opp?.id === "pescador_mmt") {
+    if (attackState === "overhead" && fighter.fighterId === "pescador_mmt") {
       addSpeech(state, fighter.side, "PEGOU UM PELEGÃO!!", "#e0f2fe", "#0369a1", 75);
     }
     emitSfx(state, "whiff");
@@ -403,13 +352,6 @@ export function triggerBasicAction(
           3.4,
         );
       }
-      if (attackState === "kick" && fighter.opp?.id === "stalin_vargas") {
-        addSpeech(state, fighter.side, "PROJETO NACIONAL v47!!", "#facc15", "#365314", 80);
-        scheduleAction(state, SHOCKWAVE_DELAY_TICKS, {
-          kind: "stalin_vargas_shockwave",
-          owner: fighter.side,
-        });
-      }
     }
     spawnAfterimage(state, fighter);
     emitSfx(state, "whiff");
@@ -423,48 +365,48 @@ export function triggerBasicAction(
     return;
   }
 
-  const oppId = fighter.opp?.id;
+  const fighterId = fighter.fighterId;
+  const profile = getFighterProfile(fighterId);
   fighter.state = "taunt";
   fighter.stateTimer = 0;
-  fighter.stateDur = oppId === "grande_lider" || oppId === "stalin_vargas" ? 54 : 36;
+  fighter.stateDur = fighterId === "grande_lider" || fighterId === "stalin_vargas" ? 54 : 36;
   fighter.tauntCooldown = fighter.isPlayer
     ? PLAYER_TAUNT_COOLDOWN_TICKS
-    : oppId === "grande_lider"
+    : fighterId === "grande_lider"
       ? 360
-      : oppId === "stalin_vargas"
+      : fighterId === "stalin_vargas"
         ? 480
         : 280;
   fighter.tauntMeterPending = 0;
   fighter.tauntFuryPending = 0;
   fighter.armorHits = 0;
 
-  if (fighter.isPlayer) {
+  if (fighterId === "pedro_evil") {
     fighter.tauntMeterPending = 15;
-    if (fighter.playerId === "pedro_evil") {
-      const taunt = pickRandom(PEDRO_EVIL_TAUNTS, rng);
-      emitVoice(state, taunt.voice);
-      addSpeech(state, fighter.side, taunt.text, "#111", "#facc15", 115);
-      addGoldenFrogMeter(state, 15);
-      if (state.goldenFrog && state.goldenFrog.state === "idle") {
-        state.goldenFrog.state = "croak";
-        state.goldenFrog.stateTimer = 0;
-        state.goldenFrog.stateDur = 36;
-      }
-    } else {
-      emitVoice(state, "pedro_taunt");
-      addSpeech(
-        state,
-        fighter.side,
-        "SUA MÃE AQUELA VAGABUNDA DO CARALHO!",
-        "#111",
-        "#fde047",
-        105,
-      );
+    const taunt = pickRandom(PEDRO_EVIL_TAUNTS, rng);
+    emitVoice(state, taunt.voice);
+    addSpeech(state, fighter.side, taunt.text, "#111", "#facc15", 115);
+    addGoldenFrogMeter(state, 15);
+    if (
+      state.goldenFrog &&
+      state.goldenFrog.owner === fighter.side &&
+      state.goldenFrog.state === "idle"
+    ) {
+      state.goldenFrog.state = "croak";
+      state.goldenFrog.stateTimer = 0;
+      state.goldenFrog.stateDur = 36;
     }
     return;
   }
 
-  if (oppId === "grande_lider") {
+  if (fighterId === "pedro") {
+    fighter.tauntMeterPending = 15;
+    emitVoice(state, "pedro_taunt");
+    addSpeech(state, fighter.side, "SUA MÃE AQUELA VAGABUNDA DO CARALHO!", "#111", "#fde047", 105);
+    return;
+  }
+
+  if (fighterId === "grande_lider") {
     fighter.tauntMeterPending = 28;
     emitSfx(state, "flex");
     emitVoice(state, "taunt_camisa");
@@ -485,7 +427,7 @@ export function triggerBasicAction(
     return;
   }
 
-  if (oppId === "stalin_vargas") {
+  if (fighterId === "stalin_vargas") {
     fighter.tauntMeterPending = 24;
     fighter.tauntFuryPending = 240;
     emitSfx(state, "flex");
@@ -506,10 +448,8 @@ export function triggerBasicAction(
     return;
   }
 
-  if (fighter.opp) {
-    fighter.tauntMeterPending = 14;
-    addSpeech(state, fighter.side, pickRandom(fighter.opp.taunts, rng), "#fff", fighter.opp.color);
-  }
+  fighter.tauntMeterPending = 14;
+  addSpeech(state, fighter.side, pickRandom(profile.taunts, rng), "#fff", profile.color);
 }
 
 export function completeFighterTaunt(state: GameState, fighter: Fighter, rng: Rng): void {
@@ -571,10 +511,105 @@ function triggerCounterResponse(
   spawnParticles(state, rng, parryX, parryY, "#38bdf8", 18, 7);
   spawnParticles(state, rng, parryX, parryY, "#facc15", 12, 6);
 
-  const oppId = defender.opp?.id;
+  const fighterId = defender.fighterId;
   const dist = Math.abs(attacker.x - defender.x);
 
-  if (oppId === "pescador_mmt") {
+  if (fighterId === "brasao_armas") {
+    defender.meter = Math.min(MAX_METER, defender.meter + 15);
+    addSpeech(state, defender.side, "NÃO EXISTIU!! FONTE: CONFIA!!", "#fef9c3", "#991b1b", 90);
+    addFloatingText(state, defender.x, defender.y - 186, "PARRY TEMPLÁRIO!! +15%", "#facc15", 19);
+    if (!fromProjectile && dist < 195) {
+      defender.state = "punch_3";
+      defender.stateTimer = 0;
+      defender.stateDur = 20;
+      defender.hasHit = true;
+      applyDamage(
+        state,
+        defender,
+        attacker,
+        15,
+        12.5,
+        -8.5,
+        true,
+        false,
+        playerInput,
+        rng,
+        undefined,
+        { unblockable: true, wallBounce: true },
+      );
+    }
+    return;
+  }
+
+  if (fighterId === "crepe") {
+    defender.meter = Math.min(MAX_METER, defender.meter + 15);
+    addSpeech(
+      state,
+      defender.side,
+      "AUTOCRÍTICA PREVENTIVA!! TOMA PERGAMINHO!!",
+      "#fef3c7",
+      "#92400e",
+      90,
+    );
+    addFloatingText(
+      state,
+      defender.x,
+      defender.y - 186,
+      "COUNTER PREVENTIVO!! +15%",
+      "#f59e0b",
+      19,
+    );
+    if (!fromProjectile && dist < 195) {
+      defender.state = "punch_3";
+      defender.stateTimer = 0;
+      defender.stateDur = 20;
+      defender.hasHit = true;
+      applyDamage(
+        state,
+        defender,
+        attacker,
+        14,
+        9.2,
+        -11.8,
+        true,
+        false,
+        playerInput,
+        rng,
+        undefined,
+        { unblockable: true, launches: true },
+      );
+    }
+    return;
+  }
+
+  if (fighterId === "deputado_reels") {
+    defender.meter = Math.min(MAX_METER, defender.meter + 18);
+    addSpeech(
+      state,
+      defender.side,
+      "VIRALIZOU!! 10 MILHÕES DE VIEWS NO REELS!!",
+      "#fff",
+      "#be185d",
+      95,
+    );
+    addFloatingText(state, defender.x, defender.y - 186, "REELS VIRALIZOU!! +18%", "#f472b6", 19);
+    state.projectiles.push({
+      owner: defender.side,
+      x: defender.x + defender.facing * 52,
+      y: defender.y - 96,
+      vx: defender.facing * 12.6,
+      vy: 0,
+      w: 56,
+      h: 44,
+      dmg: 12,
+      text: "CENSURA!!",
+      kind: "poop",
+      life: 86,
+    });
+    return;
+  }
+
+  if (fighterId === "pescador_mmt") {
     const heal = Math.min(6, defender.maxHp - defender.hp);
     if (heal > 0) defender.hp += heal;
     attacker.vx = (defender.x < attacker.x ? 1 : -1) * 11.5;
@@ -590,7 +625,7 @@ function triggerCounterResponse(
     return;
   }
 
-  if (oppId === "grande_lider") {
+  if (fighterId === "grande_lider") {
     addSpeech(state, defender.side, "TREINO E TEORIA!! FALTA SUPINO!!", "#fef08a", "#991b1b", 90);
     addFloatingText(state, defender.x, defender.y - 186, "COUNTER DO LÍDER!!", "#facc15", 19);
     if (!fromProjectile && dist < 185) {
@@ -619,7 +654,7 @@ function triggerCounterResponse(
     return;
   }
 
-  if (oppId === "stalin_vargas") {
+  if (fighterId === "stalin_vargas") {
     addSpeech(state, defender.side, "FRENTE PATRIÓTICA INABALÁVEL!!", "#facc15", "#365314", 90);
     addFloatingText(state, defender.x, defender.y - 186, "CONTRA-EXPURGO!!", "#ef4444", 19);
     state.shockwaves.push({
@@ -637,7 +672,7 @@ function triggerCounterResponse(
     return;
   }
 
-  if (oppId === "pavanaton" && fromProjectile) {
+  if (fighterId === "pavanaton" && fromProjectile) {
     addSpeech(state, defender.side, "ESCUDO DE CAPITAL!!", "#fef9c3", "#a16207", 85);
     addFloatingText(state, defender.x, defender.y - 186, "REFLETIU OURO!!", "#facc15", 18);
     state.projectiles.push({
@@ -711,9 +746,10 @@ export function applyDamage(
   const wallBounce = Boolean(options?.wallBounce);
   const fromProjectile = Boolean(options?.fromProjectile);
 
+  const defenderMelee = getFighterMeleeSpec(defender, defender.state);
   if (
-    defender.state === "special_down" &&
-    defender.stateTimer <= 12 &&
+    defenderMelee?.antiAirInvuln &&
+    defender.stateTimer <= defenderMelee.activeEnd &&
     !fromProjectile &&
     attacker.y < GROUND_Y - 14
   ) {
@@ -793,7 +829,11 @@ export function applyDamage(
     defender.state = crouched ? "crouch_block" : "block";
     defender.stateTimer = 0;
     defender.stateDur = BLOCK_STUN_TICKS;
-    if (defender.opp?.id !== "capitao_burnout") {
+    if (!(
+      state.gameMode === "arcade" &&
+      !defender.isPlayer &&
+      defender.fighterId === "capitao_burnout"
+    )) {
       defender.meter = Math.min(MAX_METER, defender.meter + 4);
     }
     if (!fromSuper) {
@@ -811,48 +851,12 @@ export function applyDamage(
     return;
   }
 
-  const shieldCfg =
-    state.gameMode !== "training" && !defender.isPlayer && defender.opp
-      ? PASSIVE_SHIELD_CONFIG[defender.opp.id]
-      : undefined;
-  if (
-    shieldCfg &&
-    defender.passiveCooldown <= 0 &&
-    !fromSuper &&
-    !unblockable &&
-    canGuard &&
-    dmg >= 8 &&
-    defender.hp > dmg
-  ) {
-    defender.state = "block";
-    defender.stateTimer = 0;
-    defender.stateDur = BLOCK_STUN_TICKS;
-    defender.vx = (attacker.x < defender.x ? 1 : -1) * (knockX * 0.35);
-    defender.passiveCooldown = PASSIVE_SHIELD_COOLDOWN_TICKS;
-    defender.meter = Math.min(MAX_METER, defender.meter + PASSIVE_SHIELD_METER_GAIN);
-    state.hitstop = 6;
-    emitSfx(state, shieldCfg.sfx);
-    const shieldX = defender.x + defender.facing * 32;
-    const shieldY = defender.y - 112;
-    spawnHitBurst(state, shieldX, shieldY, "block", attacker.facing);
-    spawnParticles(state, rng, shieldX, shieldY, shieldCfg.particleColor, 18, 6.5);
-    addSpeech(state, defender.side, shieldCfg.speech, shieldCfg.textColor, shieldCfg.bgColor, 90);
-    addFloatingText(
-      state,
-      defender.x,
-      defender.y - 178,
-      shieldCfg.label,
-      shieldCfg.particleColor,
-      16,
-    );
-    return;
-  }
-
   const interruptedTaunt =
     defender.state === "taunt" && (defender.tauntMeterPending > 0 || defender.tauntFuryPending > 0);
   const interruptedSpecial =
     (defender.state === "special" || defender.state === "special_forward") &&
     defender.stateTimer < 8;
+  const isCounterHit = defenderMelee !== null && defender.stateTimer < defenderMelee.activeStart;
   defender.tauntMeterPending = 0;
   defender.tauntFuryPending = 0;
   defender.armorHits = 0;
@@ -860,17 +864,28 @@ export function applyDamage(
   defender.hookPullTargetX = null;
 
   if (
-    !defender.isPlayer &&
-    defender.opp?.id === "gaiofato" &&
+    defender.fighterId === "gaiofato" &&
     state.burnoutGag &&
+    state.burnoutGag.owner === defender.side &&
     !state.burnoutGag.stabbed
   ) {
     state.burnoutGag = null;
     addFloatingText(state, defender.x, defender.y - 202, "FACADA INTERROMPIDA!", "#34d399", 16);
   }
 
+  if (attacker.comboCount === 0) {
+    const isLightStarter =
+      !isHeavy &&
+      !isOverhead &&
+      !fromSuper &&
+      (attacker.state === "punch" || attacker.state === "crouch_punch" || unblockable);
+    attacker.comboProration = isCounterHit ? 1.1 : isLightStarter ? 0.8 : 1;
+  }
+
   const comboScale =
-    attacker.comboCount <= 1 ? 1 : Math.max(0.35, 1 - (attacker.comboCount - 1) * 0.1);
+    attacker.comboCount <= 1
+      ? attacker.comboProration
+      : Math.max(0.35, attacker.comboProration - (attacker.comboCount - 1) * 0.1);
   const scaledDmg = Math.max(1, Math.round(dmg * comboScale));
 
   if (state.gameMode === "training") {
@@ -913,16 +928,20 @@ export function applyDamage(
   if (!fromSuper) {
     attacker.meter = Math.min(MAX_METER, attacker.meter + (isHeavy ? 9 : 6));
   }
-  if (defender.opp?.id !== "capitao_burnout") {
+  if (!(
+    state.gameMode === "arcade" &&
+    !defender.isPlayer &&
+    defender.fighterId === "capitao_burnout"
+  )) {
     defender.meter = Math.min(MAX_METER, defender.meter + 6);
   }
   attacker.comboCount++;
   attacker.comboTimer = 76;
 
-  state.hitstop = isHeavy ? 6 : 3;
+  state.hitstop = (isHeavy ? 6 : 3) + (isCounterHit ? 4 : 0);
   state.shake = isHeavy ? 13 : 6;
   emitSfx(state, isHeavy ? "hitHeavy" : "hitLight");
-  const hitColor = attacker.isPlayer ? "#facc15" : "#ef4444";
+  const hitColor = attacker.side === "p1" ? "#facc15" : "#ef4444";
   spawnHitBurst(state, hitX, hitY, isHeavy ? "heavy" : "light", attacker.facing, attacker.side);
   spawnParticles(state, rng, hitX, hitY, hitColor, isHeavy ? 22 : 12, isHeavy ? 8 : 5);
   if (isHeavy) {
@@ -945,7 +964,7 @@ export function applyDamage(
     addFloatingText(state, defender.x, defender.y - 196, "OVERHEAD!!", "#facc15", 17);
   } else if (interruptedTaunt) {
     addFloatingText(state, defender.x, defender.y - 196, "TAUNT INTERROMPIDO!", "#34d399", 16);
-  } else if (interruptedSpecial) {
+  } else if (interruptedSpecial || isCounterHit) {
     addFloatingText(state, defender.x, defender.y - 196, "COUNTER!!", "#34d399", 17);
   }
 
@@ -955,9 +974,9 @@ export function applyDamage(
   }
 
   if (
-    state.gameMode !== "training" &&
+    state.gameMode === "arcade" &&
     !defender.isPlayer &&
-    defender.opp?.id === "capitao_burnout" &&
+    defender.fighterId === "capitao_burnout" &&
     !state.burnoutWOTriggered &&
     defender.hp <= defender.maxHp * WO_HP_THRESHOLD &&
     defender.hp > 0
@@ -977,11 +996,13 @@ export function applyDamage(
     state.announcerTimer = 95;
     state.phase = "round_end";
     state.phaseTimer = 110;
-    if (attacker.isPlayer) {
+    if (attacker.side === "p1") {
       state.p1Wins++;
       state.p1.state = "win";
       state.p1.vx = 0;
-      emitVoice(state, "ko_pedro");
+      if (attacker.fighterId === "pedro" || attacker.fighterId === "pedro_evil") {
+        emitVoice(state, "ko_pedro");
+      }
     } else {
       state.p2Wins++;
       state.p2.state = "win";
@@ -996,7 +1017,7 @@ export function handleScreenCrackQteInput(
   rng: Rng,
 ): boolean {
   const crack = state.screenCrack;
-  if (!crack || crack.resolved || crack.qteTimer <= 0) return false;
+  if (!crack || crack.resolved || crack.qteTimer <= 0 || crack.targetSide !== "p1") return false;
 
   crack.qteHits++;
   state.shake = 6;
@@ -1005,6 +1026,8 @@ export function handleScreenCrackQteInput(
     crack.resolved = true;
     crack.timer = 20;
     crack.invertedTimer = 0;
+    const owner = getFighterBySide(state, crack.owner);
+    const target = getFighterBySide(state, crack.targetSide);
     addFloatingText(
       state,
       state.cameraX + ARENA_WIDTH / 2,
@@ -1013,11 +1036,11 @@ export function handleScreenCrackQteInput(
       "#34d399",
       24,
     );
-    emitChat(state, "🔥 PEDRO REAGIU A TEMPO E ANULOU O RACHA DO PARTIDO!!", {
+    emitChat(state, "🔥 REAGIU A TEMPO E ANULOU O RACHA DO PARTIDO!!", {
       name: "mod_do_canal",
       color: "#facc15",
     });
-    applyDamage(state, state.p1, state.p2, 12, 8, -5, true, false, playerInput, rng);
+    applyDamage(state, target, owner, 12, 8, -5, true, false, playerInput, rng);
   }
   return true;
 }

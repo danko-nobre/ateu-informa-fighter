@@ -20,17 +20,21 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       "Direto do porão na Virgínia com cachimbo em brasa: negou pandemia, negou vacina, inventou feto na Pepsi e vê o Foro de São Paulo até debaixo da cama.",
     specials: [
       {
-        name: "Baforada Filosófica",
-        desc: "Solta nuvens tóxicas lentas de teorias da conspiração que drenam barra de ULT.",
+        name: "Baforada Filosófica (S)",
+        desc: "Solta nuvem lenta de fumaça de cachimbo que paira como armadilha e drena barra de ULT.",
       },
       {
-        name: "Analfabeto Funcional",
-        desc: "Onda psicológica que drena energia do Pedro enquanto o Velho recupera vida.",
+        name: "Fio Vermelho — Detonar (U)",
+        desc: "Detona remotamente a nuvem ativa na arena lançando o alvo para cima para combos (ou planta nova nuvem).",
+      },
+      {
+        name: "Feto na Pepsi (↓+S)",
+        desc: "Golpe antiaéreo vertical para punir quem pula por cima da fumaça.",
       },
     ],
     ultimate: {
       name: "A Grande Conspiração",
-      desc: "Conecta a arena com fios vermelhos e ergue tentáculos do marxismo cultural do chão.",
+      desc: "Conecta a arena com fios vermelhos e ergue 3 tentáculos telegrafados do marxismo cultural.",
     },
   },
   nando_duo: {
@@ -39,17 +43,21 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       "Dois olavistas empilhados no cavalinho tentando vender curso de rock e review de guitarra de R$ 49,90 enquanto dirigem um Mustang de fibra de vidro batido.",
     specials: [
       {
-        name: "Mustang da Shopee",
-        desc: "Atropela rasteiro em alta velocidade e se desmonta em pedaços de fibra de vidro no impacto.",
+        name: "Mustang da Shopee (S)",
+        desc: "Atropela rasteiro em alta velocidade e se desmonta em fibra de vidro no impacto.",
       },
       {
-        name: "Solo da Indignação",
-        desc: "Rajada de notas desafinadas de guitarra enquanto reclama do Super Teen apertando o saco.",
+        name: "Cavalinho Overhead / Finta (U / ↓+U)",
+        desc: "Salta por cima com golpe overhead ou desliza rasteiro para mixup alto/baixo.",
+      },
+      {
+        name: "Guitarrada Desafinada (↓+S)",
+        desc: "Antiaéreo de guitarra para cortar saltos na meia distância.",
       },
     ],
     ultimate: {
-      name: "Apocalipse do Mustang",
-      desc: "Chuva telegrafada de caixas da Shopee seguida de um Mustang em velocidade absurda.",
+      name: "Turnê do Mustang",
+      desc: "Duas passadas telegrafadas do Mustang de fibra: ida rasteira e volta aérea na rampa.",
     },
   },
   pavanaton: {
@@ -58,17 +66,21 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       "Charlatão coberto de ouro de mentira com pirâmide de argumentos e teorias absurdas sobre o início da vida no próprio útero.",
     specials: [
       {
-        name: "Moeda do Faraó",
-        desc: "Arremessa moedas douradas quicantes que ricocheteiam pelo chão da arena.",
+        name: "Moeda do Faraó (S)",
+        desc: "Arremessa moeda dourada que quica uma vez no chão, forçando leitura de trajetória.",
       },
       {
-        name: "Pirâmide de Ouro",
-        desc: "Dispara formação triangular de 3 moedas douradas em leque.",
+        name: "Pirâmide Blindada (U)",
+        desc: "Investida com Super Armor (absorve 1 hit) para esmagar quem tenta manter distância.",
+      },
+      {
+        name: "Soco do Capital (↓+S)",
+        desc: "Antiaéreo pesado com 1 hit de armadura contra voadoras.",
       },
     ],
     ultimate: {
       name: "Teoria do Útero",
-      desc: "Onda de choque dourada seguida de chuva telegrafada de moedas quicantes do Nilo.",
+      desc: "Onda de choque dourada seguida de moedas gigantes lançadas em arco pela arena.",
     },
   },
   deputado_reels: {
@@ -81,44 +93,44 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
     },
     specials: [
       {
-        name: "Jato de Bosta",
-        desc: "Arremessa projéteis de cocô fumegante etiquetados com fake news ('PIX TAXADO!', 'LAUDO DE IA!').",
+        name: "Jato de Bosta (S)",
+        desc: "Dispara projétil rápido de cocô etiquetado com fake news ('PIX TAXADO!', 'LAUDO DE IA!').",
       },
       {
-        name: "Enquete no Reels",
-        desc: "Grava story para recuperar +4 HP com engajamento enquanto lança dois arcos de bosta.",
+        name: "Gravando Reels — Parry (U)",
+        desc: "Postura ativa de parry: se o rival bater na câmera, contra-ataca viralizando na hora.",
       },
       {
-        name: "Corte de 15 Segundos",
-        desc: "Avança fora de contexto com onda de choque marrom que drena a barra de ultimate.",
+        name: "Corte de 15 Segundos (↓+S)",
+        desc: "Recua com flash de estúdio deixando onda curta para escapar de pressão.",
       },
     ],
     ultimate: {
       name: "Palanquinho da Peruca",
-      desc: "Sobe no palanquinho da Câmara usando peruca loira e ring light em 9:16, detonando chuva telegrafada de bosta pela arena.",
+      desc: "Sobe no palanquinho da Câmara usando peruca loira e dispara 3 ondas alternadas baixo/alto/baixo.",
     },
   },
   brasao_armas: {
     tagline: "Revisionista de Elmo Templário",
     satire:
       "Revisionismo histórico de YouTube vestido de cruzado medieval: diz que a ditadura não existiu, culpa africanos pela escravidão e usa 'fonte: confia no pai'.",
-    passive: {
-      name: "Não Existiu!",
-      desc: "Escudo recarregável (7s): anula 1 golpe forte em guarda alegando que o evento nunca aconteceu (+10 ULT).",
-    },
     specials: [
       {
-        name: "Samurai é Inferior",
-        desc: "Invoca um cavaleiro templário telegrafado atropelando o chão + livro de revisão.",
+        name: "Fonte: Confia no Pai (S)",
+        desc: "Lança tomo templário em arco parabólico para controlar saltos e média distância.",
       },
       {
-        name: "Fonte: Confia no Pai",
-        desc: "Despeja 3 tomos templários em arco parabólico para pressionar a meia distância.",
+        name: "Não Existiu! — Parry (U)",
+        desc: "Postura ativa de parry que anula o golpe rival alegando que o evento nunca aconteceu e revida.",
+      },
+      {
+        name: "Livrada Revisionista (↓+S)",
+        desc: "Antiaéreo ascendente com o tomo para barrar voadoras.",
       },
     ],
     ultimate: {
       name: "A História Não Contada",
-      desc: "Reescreve a arena como livro de história, invoca clones templários e chuva de tomos.",
+      desc: "Rebobina o VHS da luta recuperando +10 HP e dispara golpe pesado com wall bounce.",
     },
   },
   tijolo: {
@@ -127,17 +139,21 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       "Moleque de DCE que nunca leu Lênin, surfa no antipetismo de internet e chama a Cacatua pra 'apaziguar os ânimos' depois que só um lado apanhou.",
     specials: [
       {
-        name: "Avanço Moggado",
-        desc: "Investida rápida de rushdown com onda curta baixa para encurtar espaço.",
+        name: "Tijolada Voadora (S)",
+        desc: "Investida direta de rushdown sem projétil para fechar distância em frações de segundo.",
       },
       {
-        name: "Apoio Aéreo F-50",
-        desc: "Chama um caça F-50 telegrafado que cruza o céu soltando míssil + arremessa livro de Marx.",
+        name: "Modo Muro — Armor (U)",
+        desc: "Avanço blindado com 1 hit de Super Armor para atravessar projéteis e abrir guarda.",
+      },
+      {
+        name: "Empilhamento (↓+S)",
+        desc: "Gancho antiaéreo rápido para estender combos no ar.",
       },
     ],
     ultimate: {
       name: "Tchhhhiiiiio!! (Cacatua Gigante)",
-      desc: "Invoca a Cacatua Gigante telegrafada gritando 'Veste a camisade!' e 'Vamos apaziguar!'",
+      desc: "Invoca a Cacatua Gigante telegrafada gritando 'Veste a camisade!' atravessando a arena.",
     },
   },
   chimarrao: {
@@ -146,21 +162,21 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       "Cuia revolucionária do DCE do Sul: fecha com o Tijolo e o Caça F-50 no Twitter, chama tudo de conciliação e joga água de chimarrão fervendo na arena.",
     specials: [
       {
-        name: "Erva-Mate Fervente",
-        desc: "Jato de mate a 80°C que desacelera no ar controlando espaço e drenando ULT (-8).",
+        name: "Erva-Mate 80°C (S)",
+        desc: "Arremessa cuia em arco que vira poça fervente armada no chão da arena.",
       },
       {
-        name: "Roda de Chimarrão do DCE",
-        desc: "Onda de vapor verde-amarelo que empurra e drena barra de Ultimate (-10).",
+        name: "Sopro na Bomba / Gêiser (U)",
+        desc: "Detona a poça ativa num gêiser que lança o rival para combo, ou recua plantando nova poça.",
       },
       {
-        name: "Turma do Tijolo",
-        desc: "Invoca o Tijolo da Revolução telegrafado em investida baixa pela arena.",
+        name: "Vapor a 80 Graus (↓+S)",
+        desc: "Antiaéreo de vapor fervente para punir entradas aéreas.",
       },
     ],
     ultimate: {
-      name: "Chimarreada Revolucionária",
-      desc: "Onda fervente + chuva telegrafada de 5 jatos de mate + Tijolo + Caça F-50 no céu.",
+      name: "Chimarreada a 80°C",
+      desc: "Explosão fervente seguida de onda rasteira de mate varrendo o chão da arena.",
     },
   },
   f50: {
@@ -169,17 +185,21 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       "Passa 24 horas no X repetindo discurso do MBL de 2013 e jurando que vai fazer revolução pilotando um caça F-50 imaginário.",
     specials: [
       {
-        name: "Mísseis F-50",
-        desc: "Dispara dois mísseis horizontais rápidos em alturas diferentes para travar o espaço.",
+        name: "Míssil Based (S)",
+        desc: "Dispara míssil horizontal veloz em linha reta para dominar o neutro.",
       },
       {
-        name: "Bomba de Radar",
-        desc: "Trava o radar e solta uma bomba aérea telegrafada na posição do jogador.",
+        name: "Rasante Supersônico (U)",
+        desc: "Investida rasante de alta velocidade no chão ou mergulho diagonal no ar.",
+      },
+      {
+        name: "Decolagem Pós-Combustor (↓+S)",
+        desc: "Subida antiaérea veloz para cortar saltos.",
       },
     ],
     ultimate: {
-      name: "Bombardeio Based",
-      desc: "Inunda o chat de 'BASED' enquanto dispara uma barragem telegrafada de 5 mísseis do céu.",
+      name: "Corredor Based",
+      desc: "Voo rasante do caça seguido de 3 bombas telegrafadas em sequência pela arena.",
     },
   },
   krupskaia: {
@@ -188,17 +208,21 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       "Turma barulhenta de DCE/MES pronta pra fritar a reputação de qualquer figura da esquerda que não bajule o Grande Líder.",
     specials: [
       {
-        name: "Nota de Repúdio no Megafone",
-        desc: "Dispara duas ondas sonoras pesadas pelo megafone em sequência rápida.",
+        name: "Nota de Repúdio (S)",
+        desc: "Onda sonora larga de curto alcance no megafone ideal para footsies e pressão segura.",
       },
       {
-        name: "Panfletagem do DCE",
-        desc: "Arremessa 3 livros/panfletos em arco cobrindo pulos e avanços.",
+        name: "Exposed no Fio (U)",
+        desc: "Avanço evasivo com invulnerabilidade inicial para furar projéteis e punir.",
+      },
+      {
+        name: "Megafone Antiaéreo (↓+S)",
+        desc: "Disparo ascendente para manter o oponente no chão.",
       },
     ],
     ultimate: {
-      name: "Cancelamento em Massa",
-      desc: "Sobe thread de 99 tweets no X em chuva diagonal telegrafada pela arena inteira.",
+      name: "Thread de 99 Tweets",
+      desc: "Feixe sônico multi-hit de 3 ondas pesadas de megafone em sequência.",
     },
   },
   stalin_kawaii: {
@@ -207,17 +231,21 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       "Moleque de foto de anime que jura pegar em armas no teclado mecânico RGB, printa tudo pro Discord e acha que desinscrição em massa pauta o canal.",
     specials: [
       {
-        name: "Teclado RGB Voador",
-        desc: "Arremessa teclado gamer em trajetória senoidal difícil de prever.",
+        name: "Teclado RGB Bumerangue (S)",
+        desc: "Arremessa teclado gamer que vai e volta como bumerangue cobrindo avanço.",
       },
       {
-        name: "Spam L + Ratio + UwU",
-        desc: "Rajada rápida de 3 tags de spam horizontal para pressionar de longe.",
+        name: "Passo RGB / Divekick UwU (U)",
+        desc: "Dash evasivo no chão ou divekick diagonal no ar (1x por pulo) para rushdown imprevisível.",
+      },
+      {
+        name: "Printado pro Discord (↓+S)",
+        desc: "Salto acrobático para trás com invulnerabilidade para escapar de cantos.",
       },
     ],
     ultimate: {
-      name: "Botnet UwU + Ratio",
-      desc: "Aciona a botnet do Discord com onda dupla de teclados RGB e spam em zigue-zague.",
+      name: "Ratio + L",
+      desc: "Dash agressivo seguido de rajada curta alternada de tecladadas RGB.",
     },
   },
   capitao_burnout: {
@@ -225,122 +253,122 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
     satire:
       "Tomou facada nas costas do Grande Líder, fingiu que era o 'adulto na sala' pra não entrar em treta e largou o Pedro segurando a porrada sozinho.",
     passive: {
-      name: "Frouxo / Fuga Tática",
-      desc: "Nunca ataca: apenas recua, pula e defende enquanto a Cacatua tenta apaziguar no canto.",
+      name: "Frouxo no Arcade / Jogável no X1",
+      desc: "No Arcade, foge e defende até o evento de W.O. do Grande Líder; no X1 Franco e Testes, luta com kit cômico completo.",
     },
     specials: [
       {
-        name: "Nenhum golpe ofensivo",
-        desc: "Não possui ataques nem especiais: apenas anda para trás e defende.",
+        name: "Vamos Contextualizar (S)",
+        desc: "Nuvem lenta de cansaço que drena barra de ULT do oponente.",
+      },
+      {
+        name: "Tropeção Acidental (U)",
+        desc: "Deslize rasteiro atrapalhado que derruba sem querer.",
+      },
+      {
+        name: "Posição Fetal 1% (↓+S)",
+        desc: "Guarda abaixada com 1 hit de armadura para segurar pressão.",
       },
     ],
     ultimate: {
-      name: "Sem Ultimate (Evento Externo: W.O.)",
-      desc: "Não possui ultimate própria. Após resistir na defensiva, o Grande Líder invade a call, chama ele de sectário e o narrador anuncia a derrota por W.O.",
+      name: "W.O. Reverso (X1) / Evento W.O. (Arcade)",
+      desc: "No X1/Testes, salta para trás invocando a Cacatua apaziguadora; no Arcade, dispara o evento W.O. do Grande Líder.",
     },
   },
   crepe: {
     tagline: "O Trabalhista de Schrödinger",
     satire:
       "Ajoelha pedindo aprovação do Grande Líder, defende que a aliança do Ciro com o PL era válida, só critica o PT e gira num ouroboros mamatório com o resto da panelinha.",
-    passive: {
-      name: "Autocrítica Preventiva",
-      desc: "Escudo recarregável (7s): bloqueia 1 golpe forte em guarda pedindo perdão ao Grande Líder (+10 ULT).",
-    },
     specials: [
       {
-        name: "Benção do Grande Líder",
-        desc: "Crepe dobrável senoidal com aval do Grande Líder no balão superior.",
+        name: "Panfleto do Líder (S)",
+        desc: "Projétil em arco baixo que obriga o rival a se mover para o alcance do parry.",
       },
       {
-        name: "Passada de Pano Verde-Amarela",
-        desc: "Onda de contextualização que drena ULT do Pedro (-12) ao acertar sem defesa.",
+        name: "Autocrítica Preventiva — Parry (U)",
+        desc: "Postura ativa de parry que se retrata preventivamente e devolve o golpe com juros.",
       },
       {
-        name: "Ouroboros Mamatório",
-        desc: "Invoca Pikachu do Líder ou Pescador da MMT telegrafados pra girar bajulando o Grande Líder.",
+        name: "Recuo Diplomático (↓+S)",
+        desc: "Salto tático para trás para reiniciar a distância de footsies.",
       },
     ],
     ultimate: {
-      name: "A Grande Convergência",
-      desc: "Invoca Pikachu + Pescador + Grande Líder no ouroboros completo + chuva de crepes do Substack.",
+      name: "Ouroboros Mamatório",
+      desc: "Redemoinho de autocrítica que suga o oponente para o centro seguido de explosão dourada.",
     },
   },
   gaiofato: {
     tagline: "O Historiador do Desembarque",
     satire:
       "Fiscal da pureza revolucionária e Pikachu do Grande Líder: ataca a esquerda institucional, repete piada de cabeleireiro, grita 'errou o timing' e mete 'foda-se quem saiu da fome'.",
-    passive: {
-      name: "Pureza Revolucionária",
-      desc: "Escudo recarregável (7s): bloqueia 1 golpe forte em guarda acusando conciliação (+10 ULT).",
-    },
     specials: [
       {
-        name: "Indignação Seletiva",
-        desc: "Raio elétrico rápido em zigue-zague gritando 'Errou o timing!' e 'E o cabeleireiro?!'.",
+        name: "Indignação Seletiva (S)",
+        desc: "Raio elétrico rápido; fica gigante e reforçado se o Mini Burnout carregar o choque.",
       },
       {
-        name: "História Cabeluda",
-        desc: "Rajada de 3 livros de teoria sob aplauso do Grande Líder no balão superior.",
+        name: "Mini Burnout — Carga (U)",
+        desc: "Invoca mini Burnout (interrompível!): se completar, dá +18 ULT, fúria e carrega o próximo raio.",
       },
       {
-        name: "Desembarque & Mini Burnout",
-        desc: "Salta pra trás drenando ULT ou invoca mini Burnout (interrompível!) pra subir ego e fúria.",
+        name: "Desembarque Tático (↓+S)",
+        desc: "Salta para trás deixando descarga elétrica no chão para escapar de combos.",
       },
     ],
     ultimate: {
-      name: "Revolução Contra a Revolução",
-      desc: "Expurga todos os conciliadores com chuva telegrafada de 5 raios elétricos do céu.",
+      name: "Volt Tackle do Purismo",
+      desc: "Investida elétrica seguida de 3 descargas telegrafadas alternando altura.",
     },
   },
   pescador_mmt: {
     tagline: "O Policial Bom da MMT • 'Melhor Economista do YouTube'",
     satire:
       "Formado em história que largou tudo pelo carguinho: paga de adulto na sala, diz que entre Haddad e Tarcísio prefere ir pescar e corre gravar vídeo na sequência passando pano pra cada atrocidade do Grande Líder.",
-    passive: {
-      name: "Autoridade Moral Inabalável",
-      desc: "Escudo recarregável (7s): cruza os braços bloqueando 1 golpe forte em guarda (+10 ULT).",
-    },
     specials: [
       {
-        name: "Isca da MMT",
-        desc: "Lança anzol e boia ondulante gritando 'Haddad é neoliberal!' e 'Eu vou pescar!'.",
+        name: "Anzol Fisgador (S)",
+        desc: "Lança anzol com linha de pesca que puxa o rival atordoado para perto ao acertar.",
       },
       {
-        name: "Vídeo na Sequência",
-        desc: "Passa pano pro Grande Líder com megafone MMT (+6 HP e drena -10 ULT do Pedro).",
+        name: "Boia-Armadilha MMT (U)",
+        desc: "Planta no máximo 1 boia armada no chão que lança o oponente para cima ao pisar.",
       },
       {
-        name: "Turma do Apaziguamento",
-        desc: "Chama a Cacatua de apoio telegrafada pra fazer meio de campo na arena.",
+        name: "Vara Antiaérea (↓+S)",
+        desc: "Golpe ascendente com a vara para impedir pulos sobre o anzol.",
       },
     ],
     ultimate: {
-      name: "Abstenção Consciente",
-      desc: "Onda gigante de pescaria + chuva telegrafada de 5 iscas da MMT + Cacatua sob aplauso do Grande Líder.",
+      name: "Maré da Pescaria",
+      desc: "Inunda o piso com onda + 2 fisgadas telegrafadas em alturas diferentes e peixões saltando.",
     },
   },
   grande_lider: {
     tagline: "Caudilho Oportunista & Rei do Racha",
     satire:
       "Formou seita na internet surfando no antipetismo, faz entrismo pra implodir partidos num projeto pessoal de poder e acusa todo mundo de sectarismo sem camisa.",
+    passive: {
+      name: "Shape & Teoria (Taunt)",
+      desc: "Tira a camisa para carregar +28% de Ultimate — interrompível se levar golpe durante a pose.",
+    },
     specials: [
       {
-        name: "Avanço Rache Já!",
-        desc: "Investida rushdown agressiva com onda vermelha curta para pressionar de perto.",
+        name: "Onda Sectária (S)",
+        desc: "Projétil pesado de acusações ideológicas com forte empurrão.",
       },
       {
-        name: "Onda Sectária",
-        desc: "Dispara projéteis pesados de 'NEOLIBERAL!', 'CARL SCHMITT!' e 'RACHE IMEDIATAMENTE!'.",
+        name: "Rache Imediatamente! (U)",
+        desc: "Investida agressiva com Super Armor (1 hit) para esmagar projeções e fechar espaço.",
       },
       {
-        name: "Shape & Teoria (Taunt)",
-        desc: "Tira a camisa para carregar +28% de Ultimate — interrompível se você bater durante a pose!",
+        name: "Falta Supino (↓+S)",
+        desc: "Antiaéreo blindado (1 hit de armor) contra voadoras.",
       },
     ],
     ultimate: {
-      name: "Rachar Tudo!! / Jogar o Gado!!",
-      desc: "Racha a tela em duas metades invertendo controles e silenciando Xingar/ULT — ou solta a manada.",
+      name: "Rachar Tudo!!",
+      desc: "Parte a tela em duas metades, inverte controles e abre QTE de 4 toques sob pressão.",
     },
   },
   stalin_vargas: {
@@ -349,25 +377,25 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       "Amálgama impossível de stalinismo estético, trabalhismo getulista, cirismo messiânico e passada de pano pra integralista sob o pretexto de 'frente patriótica'.",
     passive: {
       name: "Fúria Nacional-Popular (Taunt)",
-      desc: "Ao completar o taunt sem ser interrompido, ganha +24% ULT e +35% de dano por 4 segundos.",
+      desc: "Completar a provocação concede +24% ULT e +35% de dano por 4 segundos (interrompível).",
     },
     specials: [
       {
-        name: "Expurgo Ideológico (Agarrão)",
-        desc: "Agarrão de comando a curta distância que quebra qualquer defesa (indefensável!).",
+        name: "Vento da Sibéria (S)",
+        desc: "Raio gélido que destrói projéteis normais e congela o rival por 0,8s sem defesa.",
       },
       {
-        name: "Frente Ampla Antiliberal",
-        desc: "Vórtice + Crepe e Pescador da MMT juntos no ouroboros do oportunismo em nome do BNDES.",
+        name: "Expurgo Ideológico / Ombrada (U)",
+        desc: "De perto, agarrão de comando indefensável (17 dano); de longe, ombrada com Super Armor.",
       },
       {
-        name: "Burocratização no DIP",
-        desc: "Projétil que congela o Pedro por 0,8s em papelada estatal se acertar sem defesa.",
+        name: "Pisão do BNDES (↓+S)",
+        desc: "Pisão blindado (2 hits de armor) com onda de choque baixa no chão.",
       },
     ],
     ultimate: {
       name: "A Grande Conciliação",
-      desc: "Tanques do BNDES, manada nazbol completa e chuva diagonal telegrafada de mísseis.",
+      desc: "Onda de choque nacional-popular seguida de 2 tanques telegrafados do BNDES.",
     },
   },
 };

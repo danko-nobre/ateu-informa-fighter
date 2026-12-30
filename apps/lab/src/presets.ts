@@ -65,6 +65,7 @@ export const STATE_GROUPS: readonly StateGroup[] = [
     states: [
       "grab_attempt",
       "grab_throw",
+      "unique",
       "special",
       "special_forward",
       "special_down",

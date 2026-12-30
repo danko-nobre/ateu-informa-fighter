@@ -14,7 +14,7 @@ import {
 import { BRAWLER_STAGE_COUNT } from "../game/brawler/stages";
 import type { BrawlerPerkId, BrawlerState } from "../game/brawler/types";
 import { applyDamage, handleScreenCrackQteInput } from "../game/combat";
-import { INITIAL_CAMERA_X, MAX_METER } from "../game/constants";
+import { EX_METER_COST, INITIAL_CAMERA_X, MAX_METER } from "../game/constants";
 import { drainEvents } from "../game/events";
 import { openTower, resetTrainingPositions, returnToMenu, startMatch } from "../game/match";
 import {
@@ -30,6 +30,7 @@ import type {
   ChatAuthor,
   Difficulty,
   DirectionalInput,
+  FighterId,
   GameMode,
   GameState,
   InputDeviceMode,
@@ -143,7 +144,10 @@ export interface GameController {
   selectOpponent(index: number): void;
   setDifficulty(difficulty: Difficulty): void;
   setSelectedPlayer(playerId: PlayerId): boolean;
+  setP1Fighter(fighterId: FighterId): boolean;
   setTrainingPlayer(playerId: PlayerId): void;
+  setTrainingFighter(fighterId: FighterId): void;
+  performGrabAction(): void;
   setTrainingDummyMode(mode: TrainingDummyMode): void;
   cycleTrainingDummyMode(delta: -1 | 1): void;
   resetTraining(): void;
@@ -219,6 +223,7 @@ export function createGameController(): GameController {
   let arcadeSave: ArcadeSaveData = loadArcadeSave();
   state.difficulty = arcadeSave.difficulty;
   state.playerId = arcadeSave.selectedPlayer;
+  state.p1FighterId = arcadeSave.selectedPlayer;
   brawler.playerId = arcadeSave.selectedPlayer;
   brawler.player.id = arcadeSave.selectedPlayer;
   const keycastLog = createKeycastLog();
@@ -337,6 +342,10 @@ export function createGameController(): GameController {
         ? brawler.unlocks >= 2 && brawler.player.energy >= 32 && brawler.player.banCd <= 0
         : state.p1.meter >= MAX_METER;
     if (ui.superReady !== ready) setUi("superReady", ready);
+
+    const exReady =
+      state.phase !== "brawler" && state.p1.meter >= EX_METER_COST && state.p1.meter < MAX_METER;
+    if (ui.exReady !== exReady) setUi("exReady", exReady);
 
     if (ui.brawlerPhase !== brawler.phase) setUi("brawlerPhase", brawler.phase);
     if (ui.brawlerStageIndex !== brawler.stageIndex) setUi("brawlerStageIndex", brawler.stageIndex);
@@ -802,13 +811,15 @@ export function createGameController(): GameController {
     }
     const screen = uiStore.ui.menuScreen;
     if (screen === "quick" || screen === "training") {
-      if (
-        screen === "training" &&
-        state.playerId === "pedro_evil" &&
-        !arcadeSave.evilPedroUnlocked
-      ) {
-        state.playerId = arcadeSave.selectedPlayer;
-        uiStore.setUi("selectedPlayer", arcadeSave.selectedPlayer);
+      if (screen === "training" && !arcadeSave.evilPedroUnlocked) {
+        if (state.playerId === "pedro_evil") {
+          state.playerId = arcadeSave.selectedPlayer;
+          uiStore.setUi("selectedPlayer", arcadeSave.selectedPlayer);
+        }
+        if (state.p1FighterId === "pedro_evil") {
+          state.p1FighterId = arcadeSave.selectedPlayer;
+          uiStore.setUi("selectedFighter", arcadeSave.selectedPlayer);
+        }
       }
       setMenuScreen("play");
       return;
@@ -1043,6 +1054,8 @@ export function createGameController(): GameController {
       return false;
     }
     state.playerId = playerId;
+    state.p1FighterId = playerId;
+    uiStore.setUi("selectedFighter", playerId);
     brawler.playerId = playerId;
     brawler.player.id = playerId;
     applyArcadeSave({ ...arcadeSave, selectedPlayer: playerId });
@@ -1054,14 +1067,59 @@ export function createGameController(): GameController {
     return true;
   }
 
+  function setP1Fighter(fighterId: FighterId): boolean {
+    if (fighterId === "pedro_evil" && !arcadeSave.evilPedroUnlocked) {
+      audio.playSfx("block");
+      return false;
+    }
+    state.p1FighterId = fighterId;
+    uiStore.setUi("selectedFighter", fighterId);
+    if (fighterId === "pedro" || fighterId === "pedro_evil") {
+      state.playerId = fighterId;
+      brawler.playerId = fighterId;
+      brawler.player.id = fighterId;
+      applyArcadeSave({ ...arcadeSave, selectedPlayer: fighterId });
+    }
+    if (fighterId === "pedro_evil") {
+      audio.playVoice("pedro_dourado_clareza");
+    } else {
+      audio.playSfx("towerStep");
+    }
+    return true;
+  }
+
   function setTrainingPlayer(playerId: PlayerId): void {
     state.playerId = playerId;
+    state.p1FighterId = playerId;
     uiStore.setUi("selectedPlayer", playerId);
+    uiStore.setUi("selectedFighter", playerId);
     if (playerId === "pedro_evil") {
       audio.playVoice("pedro_dourado_clareza");
     } else {
       audio.playSfx("towerStep");
     }
+  }
+
+  function setTrainingFighter(fighterId: FighterId): void {
+    state.p1FighterId = fighterId;
+    uiStore.setUi("selectedFighter", fighterId);
+    if (fighterId === "pedro" || fighterId === "pedro_evil") {
+      state.playerId = fighterId;
+      uiStore.setUi("selectedPlayer", fighterId);
+    }
+    if (fighterId === "pedro_evil") {
+      audio.playVoice("pedro_dourado_clareza");
+    } else {
+      audio.playSfx("towerStep");
+    }
+  }
+
+  function performGrabAction(): void {
+    if (state.phase === "brawler") return;
+    const input = getCombinedInput();
+    triggerAction(state, state.p1, "punch", input, rng);
+    triggerAction(state, state.p1, "kick", input, rng);
+    flushEvents();
   }
 
   function setTrainingDummyMode(mode: TrainingDummyMode): void {
@@ -1095,9 +1153,15 @@ export function createGameController(): GameController {
     uiStore.setUi("paused", false);
     uiStore.setUi("pauseScreen", "root");
     clearDirectionalInputs();
-    if (state.playerId === "pedro_evil" && !arcadeSave.evilPedroUnlocked) {
-      state.playerId = arcadeSave.selectedPlayer;
-      uiStore.setUi("selectedPlayer", arcadeSave.selectedPlayer);
+    if (!arcadeSave.evilPedroUnlocked) {
+      if (state.playerId === "pedro_evil") {
+        state.playerId = arcadeSave.selectedPlayer;
+        uiStore.setUi("selectedPlayer", arcadeSave.selectedPlayer);
+      }
+      if (state.p1FighterId === "pedro_evil") {
+        state.p1FighterId = arcadeSave.selectedPlayer;
+        uiStore.setUi("selectedFighter", arcadeSave.selectedPlayer);
+      }
     }
     returnToMenu(state);
     setMenuScreen("training");
@@ -1207,9 +1271,18 @@ export function createGameController(): GameController {
     uiStore.setUi("paused", false);
     uiStore.setUi("pauseScreen", "root");
     clearDirectionalInputs();
-    if (mode !== "training" && state.playerId === "pedro_evil" && !arcadeSave.evilPedroUnlocked) {
-      state.playerId = "pedro";
-      uiStore.setUi("selectedPlayer", "pedro");
+    if (mode === "arcade") {
+      if (state.playerId === "pedro_evil" && !arcadeSave.evilPedroUnlocked) {
+        state.playerId = "pedro";
+        uiStore.setUi("selectedPlayer", "pedro");
+      }
+      state.p1FighterId = state.playerId;
+      uiStore.setUi("selectedFighter", state.playerId);
+    } else if (mode === "quick") {
+      if (state.p1FighterId === "pedro_evil" && !arcadeSave.evilPedroUnlocked) {
+        state.p1FighterId = "pedro";
+        uiStore.setUi("selectedFighter", "pedro");
+      }
     }
     if (mode === "training") {
       state.difficulty = "normal";
@@ -1238,9 +1311,15 @@ export function createGameController(): GameController {
     uiStore.setUi("paused", false);
     uiStore.setUi("pauseScreen", "root");
     clearDirectionalInputs();
-    if (state.playerId === "pedro_evil" && !arcadeSave.evilPedroUnlocked) {
-      state.playerId = arcadeSave.selectedPlayer;
-      uiStore.setUi("selectedPlayer", arcadeSave.selectedPlayer);
+    if (!arcadeSave.evilPedroUnlocked) {
+      if (state.playerId === "pedro_evil") {
+        state.playerId = arcadeSave.selectedPlayer;
+        uiStore.setUi("selectedPlayer", arcadeSave.selectedPlayer);
+      }
+      if (state.p1FighterId === "pedro_evil") {
+        state.p1FighterId = arcadeSave.selectedPlayer;
+        uiStore.setUi("selectedFighter", arcadeSave.selectedPlayer);
+      }
     }
     returnToMenu(state);
     uiStore.setUi("menuScreen", "root");
@@ -1347,6 +1426,8 @@ export function createGameController(): GameController {
   function debugSetEvilPedroUnlocked(unlocked: boolean): void {
     const nextPlayer: PlayerId = unlocked ? "pedro_evil" : "pedro";
     state.playerId = nextPlayer;
+    state.p1FighterId = nextPlayer;
+    uiStore.setUi("selectedFighter", nextPlayer);
     brawler.playerId = nextPlayer;
     brawler.player.id = nextPlayer;
     applyArcadeSave({
@@ -1539,7 +1620,10 @@ export function createGameController(): GameController {
     selectOpponent,
     setDifficulty,
     setSelectedPlayer,
+    setP1Fighter,
     setTrainingPlayer,
+    setTrainingFighter,
+    performGrabAction,
     setTrainingDummyMode,
     cycleTrainingDummyMode,
     resetTraining,

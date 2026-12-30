@@ -4,6 +4,7 @@ import type {
   ChatAuthor,
   ChatMessage,
   Difficulty,
+  FighterId,
   GameMode,
   GamePhase,
   InputDeviceMode,
@@ -46,6 +47,7 @@ export interface UiStoreState {
   currentOppIndex: number;
   previousOppIndex: number;
   selectedPlayer: PlayerId;
+  selectedFighter: FighterId;
   evilPedroUnlocked: boolean;
   arcadeHasSave: boolean;
   arcadeSavedOppIndex: number;
@@ -61,6 +63,7 @@ export interface UiStoreState {
   keycastChips: readonly KeycastChip[];
   isShortViewport: boolean;
   superReady: boolean;
+  exReady: boolean;
   lastResult: MatchResultSummary | null;
   brawlerPhase: BrawlerPhase;
   brawlerStageIndex: number;
@@ -140,6 +143,7 @@ export function createUiStore(
     currentOppIndex: initialArcade.hasActiveRun ? initialArcade.savedOppIndex : 0,
     previousOppIndex: initialArcade.hasActiveRun ? initialArcade.savedOppIndex : 0,
     selectedPlayer: initialArcade.selectedPlayer,
+    selectedFighter: initialArcade.selectedPlayer,
     evilPedroUnlocked: initialArcade.evilPedroUnlocked,
     arcadeHasSave: initialArcade.hasActiveRun,
     arcadeSavedOppIndex: initialArcade.savedOppIndex,
@@ -155,6 +159,7 @@ export function createUiStore(
     keycastChips: [],
     isShortViewport: typeof window !== "undefined" ? window.innerHeight < 520 : false,
     superReady: false,
+    exReady: false,
     lastResult: null,
     brawlerPhase: "intro",
     brawlerStageIndex: 0,

@@ -35,7 +35,9 @@ export interface ArcadeChapter {
 
 export type PlayerId = "pedro" | "pedro_evil";
 
-export type SheetKey = PlayerId | OpponentId;
+export type FighterId = PlayerId | OpponentId;
+
+export type SheetKey = FighterId;
 
 export type StageId = "olavismo" | "nile" | "esquerdismo" | "covardismo" | "kremlin" | "training";
 export type StagePreference = "auto" | StageId;
@@ -93,6 +95,7 @@ export type FighterStateName =
   | "grab_throw"
   | "grabbed"
   | "counter_stance"
+  | "unique"
   | "special"
   | "special_forward"
   | "special_down"
@@ -104,7 +107,7 @@ export type FighterStateName =
   | "ko"
   | "win";
 
-export type ActionType = "punch" | "kick" | "special" | "super" | "taunt";
+export type ActionType = "punch" | "kick" | "special" | "unique" | "ex" | "super" | "taunt";
 
 export type SpecialDirection = "neutral" | "forward" | "back" | "down" | "air";
 
@@ -144,7 +147,6 @@ export type ProjectileKind =
   | "templar_tome"
   | "crepe_scroll"
   | "shock_bolt"
-  | "fishing_hook"
   | "scorpion_hook"
   | "bobber_trap"
   | "pelegao_fish"
@@ -306,6 +308,7 @@ export interface PedroRant {
 export interface Fighter {
   readonly side: FighterSide;
   readonly isPlayer: boolean;
+  readonly fighterId: FighterId;
   readonly playerId: PlayerId;
   readonly opp: OpponentDefinition | null;
   readonly name: string;
@@ -327,12 +330,13 @@ export interface Fighter {
   stateDur: number;
   hasHit: boolean;
   specialCooldown: number;
+  uniqueCooldown: number;
   tauntCooldown: number;
-  passiveCooldown: number;
   tauntMeterPending: number;
   tauntFuryPending: number;
   comboCount: number;
   comboTimer: number;
+  comboProration: number;
   invuln: number;
   aiTimer: number;
   frozenTimer: number;
@@ -345,17 +349,24 @@ export interface Fighter {
   prevRight: boolean;
   armorHits: number;
   armorFlash: number;
+  exFlash: number;
   counterWindow: number;
   counterTriggered: boolean;
   juggleCount: number;
   chainCount: number;
+  usedReverseBeat: boolean;
+  airDashUsed: boolean;
+  shockCharged: boolean;
   recentPunchTick: number;
   recentKickTick: number;
+  recentSpecialTick: number;
+  recentUniqueTick: number;
   pressureHits: number;
   pressureTimer: number;
   grabTechTimer: number;
   hardKnockdownPending: boolean;
   hookPullTargetX: number | null;
+  landingSquash: number;
 }
 
 export interface Projectile {
@@ -380,6 +391,12 @@ export interface Projectile {
   hookReturning?: boolean;
   trapGround?: boolean;
   trapArmed?: boolean;
+  smokeTrap?: boolean;
+  matePuddle?: boolean;
+  boomerang?: boolean;
+  boomerangReturned?: boolean;
+  destroyProjectiles?: boolean;
+  exBoost?: boolean;
   w: number;
   h: number;
   dmg: number;
@@ -415,6 +432,8 @@ export interface Afterimage {
   sheetKey: SheetKey;
   sheet?: "base" | "extra";
   frameIdx: number;
+  fallbackIdx: number;
+  flipX?: boolean;
   x: number;
   y: number;
   facing: 1 | -1;
@@ -462,6 +481,7 @@ export interface TelegraphLine {
 }
 
 export interface BurnoutGagEntity {
+  owner: FighterSide;
   x: number;
   y: number;
   facing: 1 | -1;
@@ -493,6 +513,7 @@ export type SuperCutinPayload =
   | { kind: "crepe_super" }
   | { kind: "gaiofato_super" }
   | { kind: "pescador_super" }
+  | { kind: "capitao_burnout_super" }
   | { kind: "lider_stampede" }
   | { kind: "lider_crack" }
   | { kind: "stalin_vargas_plan" }
@@ -532,6 +553,8 @@ export interface StampedeEntity {
 }
 
 export interface ScreenCrack {
+  owner: FighterSide;
+  targetSide: FighterSide;
   timer: number;
   qteTimer: number;
   qteHits: number;
@@ -607,6 +630,7 @@ export type GoldenFrogStateName =
   | "croak";
 
 export interface GoldenFrogEntity {
+  owner: FighterSide;
   x: number;
   y: number;
   vx: number;
@@ -634,6 +658,7 @@ export interface RagingFrogHitFlash {
 }
 
 export interface RagingFrogEntity {
+  owner: FighterSide;
   phase: RagingFrogPhase;
   timer: number;
   maxTimer: number;
@@ -694,6 +719,8 @@ export interface GameState {
   trainingIdleTicks: number;
   difficulty: Difficulty;
   playerId: PlayerId;
+  p1FighterId: FighterId;
+  p2FighterId: FighterId;
   stagePreference: StagePreference;
   selectedOppIndex: number;
   currentOppIndex: number;

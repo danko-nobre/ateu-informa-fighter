@@ -3,13 +3,13 @@ import { triggerAction } from "./actions";
 import { applyDamage, handleScreenCrackQteInput } from "./combat";
 import {
   ARENA_MARGIN_X,
+  EX_METER_COST,
   GROUND_Y,
   INITIAL_CAMERA_X,
   MAX_CAMERA_X,
   MAX_FIGHTER_SEPARATION,
   MAX_METER,
   OPPONENT_START_X,
-  PASSIVE_SHIELD_COOLDOWN_TICKS,
   PLAYER_START_X,
   PLAYER_WALK_SPEED,
   QTE_INVERTED_TICKS,
@@ -135,8 +135,12 @@ describe("combat rules", () => {
     expect(state.p1.vx).toBe(0);
   });
 
-  it("triggers Capitao Burnout W.O. cutscene when dropping below 65% HP", () => {
-    const state = createFightState(getOpponentIndexById("capitao_burnout"));
+  it("triggers Capitao Burnout W.O. cutscene in Arcade when dropping below 65% HP", () => {
+    const state = createGameState();
+    startMatch(state, "arcade", getOpponentIndexById("capitao_burnout"));
+    state.phase = "fight";
+    state.p1.state = "idle";
+    state.p2.state = "idle";
     const thresholdDamage = Math.ceil(state.p2.maxHp * 0.4);
     applyDamage(
       state,
@@ -159,6 +163,8 @@ describe("combat rules", () => {
     const liderIdx = getOpponentIndexById("grande_lider");
     const successState = createFightState(liderIdx);
     successState.screenCrack = {
+      owner: "p2",
+      targetSide: "p1",
       timer: 300,
       qteTimer: 95,
       qteHits: 0,
@@ -170,11 +176,13 @@ describe("combat rules", () => {
     for (let i = 0; i < 4; i++) {
       expect(handleScreenCrackQteInput(successState, NEUTRAL_INPUT, FIXED_RNG)).toBe(true);
     }
-    expect(successState.screenCrack.resolved).toBe(true);
+    expect(successState.screenCrack?.resolved).toBe(true);
     expect(successState.p2.hp).toBeLessThan(oppHpBefore);
 
     const failState = createFightState(liderIdx);
     failState.screenCrack = {
+      owner: "p2",
+      targetSide: "p1",
       timer: 300,
       qteTimer: 1,
       qteHits: 0,
@@ -201,22 +209,22 @@ describe("combat rules", () => {
     expect(state.projectiles.some((pr) => pr.kind === "ban")).toBe(true);
   });
 
-  it("triggers Velho Fascista Morto smoke trap, shockwave special, and conspiracy web ultimate", () => {
+  it("triggers Velho Fascista Morto smoke trap, U detonation, and conspiracy web ultimate", () => {
     const state = createFightState(getOpponentIndexById("velho_fascista"));
-    expect(state.p2.opp?.id).toBe("velho_fascista");
-    triggerAction(state, state.p2, "special", NEUTRAL_INPUT, () => 0.2);
-    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(state, NEUTRAL_INPUT, () => 0.2);
-    expect(state.projectiles.some((pr) => pr.kind === "pipe_smoke")).toBe(true);
+    expect(state.p2.fighterId).toBe("velho_fascista");
+    triggerAction(state, state.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.projectiles.some((pr) => pr.kind === "pipe_smoke" && pr.smokeTrap)).toBe(true);
 
-    state.projectiles.length = 0;
+    const smoke = state.projectiles.find((pr) => pr.smokeTrap);
+    if (smoke) state.p1.x = smoke.x + 20;
+    const hpBefore = state.p1.hp;
     state.p2.state = "idle";
-    state.p2.specialCooldown = 0;
-    state.p2.hp = 60;
-    triggerAction(state, state.p2, "special", NEUTRAL_INPUT, () => 0.9);
-    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(state, NEUTRAL_INPUT, () => 0.9);
-    expect(state.shockwaves.length).toBeGreaterThan(0);
-    expect(state.p2.hp).toBeGreaterThan(60);
+    state.p2.uniqueCooldown = 0;
+    triggerAction(state, state.p2, "unique", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p1.hp).toBeLessThan(hpBefore);
 
+    state.hitstop = 0;
     state.projectiles.length = 0;
     state.p2.state = "idle";
     state.p2.meter = MAX_METER;
@@ -227,74 +235,71 @@ describe("combat rules", () => {
     }
     expect(state.superCutin).toBeNull();
     expect(state.conspiracyWeb).not.toBeNull();
-    expect(state.conspiracyWeb?.tendrils.length).toBe(4);
+    expect(state.conspiracyWeb?.tendrils.length).toBe(3);
   });
 
-  it("triggers Nando & Teen mustang special, guitar riff special, and Shopee unboxing ultimate", () => {
+  it("triggers Nando & Teen mustang special, U overhead hop, and double-pass Mustang ultimate", () => {
     const state = createFightState(getOpponentIndexById("nando_duo"));
-    expect(state.p2.opp?.id).toBe("nando_duo");
-    triggerAction(state, state.p2, "special", NEUTRAL_INPUT, () => 0.2);
-    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(state, NEUTRAL_INPUT, () => 0.2);
+    expect(state.p2.fighterId).toBe("nando_duo");
+    triggerAction(state, state.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
     expect(state.projectiles.some((pr) => pr.kind === "fake_mustang")).toBe(true);
 
     state.projectiles.length = 0;
     state.p2.state = "idle";
-    state.p2.specialCooldown = 0;
-    triggerAction(state, state.p2, "special", NEUTRAL_INPUT, () => 0.8);
-    for (let i = 0; i < SPECIAL_STARTUP_TICKS + 12; i++) {
-      stepGame(state, NEUTRAL_INPUT, () => 0.8);
-    }
-    expect(state.projectiles.some((pr) => pr.kind === "guitar_note")).toBe(true);
+    state.p2.uniqueCooldown = 0;
+    triggerAction(state, state.p2, "unique", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p2.state).toBe("overhead");
+    expect(state.p2.vy).toBeLessThan(0);
 
     state.projectiles.length = 0;
     state.scheduled.length = 0;
     state.p2.state = "idle";
+    state.p2.y = GROUND_Y;
+    state.p2.vy = 0;
     state.p2.meter = MAX_METER;
     triggerAction(state, state.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
     expect(state.superCutin?.payload.kind).toBe("nando_duo_super");
-    let sawShopeeBox = false;
     let sawMustang = false;
-    for (let i = 0; i < 120; i++) {
+    for (let i = 0; i < 110; i++) {
       stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
-      if (state.projectiles.some((pr) => pr.kind === "shopee_box")) sawShopeeBox = true;
       if (state.projectiles.some((pr) => pr.kind === "fake_mustang")) sawMustang = true;
     }
     expect(state.superCutin).toBeNull();
-    expect(sawShopeeBox).toBe(true);
     expect(sawMustang).toBe(true);
   });
 
-  it("differentiates Krupskaia, Stalin Kawaii, and Pavanaton specials and ultimates", () => {
+  it("differentiates all non-spam kits, active parries (U), and unique ultimates", () => {
     const krupskaia = createFightState(getOpponentIndexById("krupskaia"));
-    triggerAction(krupskaia, krupskaia.p2, "special", NEUTRAL_INPUT, () => 0.2);
-    for (let i = 0; i < SPECIAL_STARTUP_TICKS + 12; i++)
-      stepGame(krupskaia, NEUTRAL_INPUT, () => 0.2);
+    triggerAction(krupskaia, krupskaia.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS + 4; i++)
+      stepGame(krupskaia, NEUTRAL_INPUT, FIXED_RNG);
     expect(krupskaia.projectiles.some((pr) => pr.kind === "mega_wave")).toBe(true);
-
     krupskaia.projectiles.length = 0;
     krupskaia.p2.state = "idle";
     krupskaia.p2.meter = MAX_METER;
     triggerAction(krupskaia, krupskaia.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
     expect(krupskaia.superCutin?.payload.kind).toBe("cancel_thread");
-    let sawTweet = false;
-    for (let i = 0; i < 95; i++) {
+    let sawMegaBeam = false;
+    for (let i = 0; i < 85; i++) {
       stepGame(krupskaia, NEUTRAL_INPUT, FIXED_RNG);
-      if (krupskaia.projectiles.some((pr) => pr.kind === "cancel_tweet")) sawTweet = true;
+      if (krupskaia.projectiles.some((pr) => pr.kind === "mega_wave" && pr.isSuper))
+        sawMegaBeam = true;
     }
-    expect(sawTweet).toBe(true);
+    expect(sawMegaBeam).toBe(true);
 
     const stalin = createFightState(getOpponentIndexById("stalin_kawaii"));
-    triggerAction(stalin, stalin.p2, "special", NEUTRAL_INPUT, () => 0.2);
-    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(stalin, NEUTRAL_INPUT, () => 0.2);
-    expect(stalin.projectiles.some((pr) => pr.kind === "rgb_keyboard")).toBe(true);
+    triggerAction(stalin, stalin.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(stalin, NEUTRAL_INPUT, FIXED_RNG);
+    expect(stalin.projectiles.some((pr) => pr.kind === "rgb_keyboard" && pr.boomerang)).toBe(true);
     stalin.p2.state = "idle";
     stalin.p2.meter = MAX_METER;
     triggerAction(stalin, stalin.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
     expect(stalin.superCutin?.payload.kind).toBe("stalin_kawaii_super");
 
     const pav = createFightState(getOpponentIndexById("pavanaton"));
-    triggerAction(pav, pav.p2, "special", NEUTRAL_INPUT, () => 0.2);
-    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(pav, NEUTRAL_INPUT, () => 0.2);
+    triggerAction(pav, pav.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(pav, NEUTRAL_INPUT, FIXED_RNG);
     expect(
       pav.projectiles.some((pr) => pr.kind === "golden_coin" && (pr.bouncesLeft ?? 0) > 0),
     ).toBe(true);
@@ -305,8 +310,8 @@ describe("combat rules", () => {
     expect(pav.shockwaves.length).toBeGreaterThan(0);
 
     const reels = createFightState(getOpponentIndexById("deputado_reels"));
-    triggerAction(reels, reels.p2, "special", NEUTRAL_INPUT, () => 0.2);
-    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(reels, NEUTRAL_INPUT, () => 0.2);
+    triggerAction(reels, reels.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(reels, NEUTRAL_INPUT, FIXED_RNG);
     expect(reels.projectiles.some((pr) => pr.kind === "poop")).toBe(true);
     reels.p2.state = "idle";
     reels.p2.meter = MAX_METER;
@@ -314,47 +319,47 @@ describe("combat rules", () => {
     expect(reels.superCutin?.payload.kind).toBe("deputado_reels_super");
     for (let i = 0; i < 65; i++) stepGame(reels, NEUTRAL_INPUT, FIXED_RNG);
     expect(reels.podiumRant).not.toBeNull();
-    expect(reels.shockwaves.length).toBeGreaterThan(0);
+    expect(reels.telegraphs.length + reels.projectiles.length).toBeGreaterThan(0);
 
     const brasao = createFightState(getOpponentIndexById("brasao_armas"));
     const hpBefore = brasao.p2.hp;
+    brasao.p2.uniqueCooldown = 0;
+    triggerAction(brasao, brasao.p2, "unique", NEUTRAL_INPUT, FIXED_RNG);
+    expect(brasao.p2.state).toBe("counter_stance");
     applyDamage(brasao, brasao.p1, brasao.p2, 12, 6, 0, true, false, NEUTRAL_INPUT, FIXED_RNG);
     expect(brasao.p2.hp).toBe(hpBefore);
-    expect(brasao.p2.passiveCooldown).toBe(PASSIVE_SHIELD_COOLDOWN_TICKS);
-    expect(brasao.p2.meter).toBeGreaterThan(0);
+    expect(brasao.p2.counterTriggered).toBe(true);
 
     brasao.hitstop = 0;
     brasao.p2.state = "idle";
-    triggerAction(brasao, brasao.p2, "special", NEUTRAL_INPUT, () => 0.2);
-    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(brasao, NEUTRAL_INPUT, () => 0.2);
-    expect(brasao.telegraphs.length).toBeGreaterThan(0);
+    brasao.p2.specialCooldown = 0;
+    triggerAction(brasao, brasao.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(brasao, NEUTRAL_INPUT, FIXED_RNG);
     expect(brasao.projectiles.some((pr) => pr.kind === "templar_tome")).toBe(true);
-    for (let i = 0; i < 22; i++) stepGame(brasao, NEUTRAL_INPUT, FIXED_RNG);
-    expect(brasao.stampede.some((s) => s.sheetKey === "brasao_armas")).toBe(true);
 
     brasao.p2.state = "idle";
+    brasao.p2.hp = 60;
     brasao.p2.meter = MAX_METER;
     triggerAction(brasao, brasao.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
     expect(brasao.superCutin?.payload.kind).toBe("brasao_history");
     for (let i = 0; i < 65; i++) stepGame(brasao, NEUTRAL_INPUT, FIXED_RNG);
     expect(brasao.historyRewrite).not.toBeNull();
+    expect(brasao.p2.hp).toBeGreaterThan(60);
 
     const crepe = createFightState(getOpponentIndexById("crepe"));
-    triggerAction(crepe, crepe.p2, "special", NEUTRAL_INPUT, () => 0.2);
-    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(crepe, NEUTRAL_INPUT, () => 0.2);
+    triggerAction(crepe, crepe.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(crepe, NEUTRAL_INPUT, FIXED_RNG);
     expect(crepe.projectiles.some((pr) => pr.kind === "crepe_scroll")).toBe(true);
     crepe.p2.state = "idle";
     crepe.p2.meter = MAX_METER;
     triggerAction(crepe, crepe.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
     expect(crepe.superCutin?.payload.kind).toBe("crepe_super");
-    for (let i = 0; i < 85; i++) stepGame(crepe, NEUTRAL_INPUT, FIXED_RNG);
-    expect(
-      crepe.telegraphs.length + crepe.projectiles.length + crepe.stampede.length,
-    ).toBeGreaterThan(0);
+    for (let i = 0; i < 65; i++) stepGame(crepe, NEUTRAL_INPUT, FIXED_RNG);
+    expect(crepe.vortex).not.toBeNull();
 
     const gaiofato = createFightState(getOpponentIndexById("gaiofato"));
-    triggerAction(gaiofato, gaiofato.p2, "special", NEUTRAL_INPUT, () => 0.2);
-    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(gaiofato, NEUTRAL_INPUT, () => 0.2);
+    triggerAction(gaiofato, gaiofato.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(gaiofato, NEUTRAL_INPUT, FIXED_RNG);
     expect(gaiofato.projectiles.some((pr) => pr.kind === "shock_bolt")).toBe(true);
     gaiofato.p2.state = "idle";
     gaiofato.p2.meter = MAX_METER;
@@ -364,31 +369,32 @@ describe("combat rules", () => {
     expect(gaiofato.telegraphs.length + gaiofato.projectiles.length).toBeGreaterThan(0);
 
     const pescador = createFightState(getOpponentIndexById("pescador_mmt"));
-    triggerAction(pescador, pescador.p2, "special", NEUTRAL_INPUT, () => 0.2);
-    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(pescador, NEUTRAL_INPUT, () => 0.2);
+    triggerAction(pescador, pescador.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(pescador, NEUTRAL_INPUT, FIXED_RNG);
     expect(pescador.projectiles.some((pr) => pr.kind === "scorpion_hook")).toBe(true);
+    pescador.p2.state = "idle";
+    pescador.p2.uniqueCooldown = 0;
+    triggerAction(pescador, pescador.p2, "unique", NEUTRAL_INPUT, FIXED_RNG);
+    expect(pescador.projectiles.some((pr) => pr.kind === "bobber_trap")).toBe(true);
     pescador.p2.state = "idle";
     pescador.p2.meter = MAX_METER;
     triggerAction(pescador, pescador.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
     expect(pescador.superCutin?.payload.kind).toBe("pescador_super");
     for (let i = 0; i < 85; i++) stepGame(pescador, NEUTRAL_INPUT, FIXED_RNG);
     expect(pescador.tideTimer).toBeGreaterThan(0);
-    expect(
-      pescador.telegraphs.length + pescador.projectiles.length + pescador.cockatoos.length,
-    ).toBeGreaterThan(0);
 
     const chimarrao = createFightState(getOpponentIndexById("chimarrao"));
-    triggerAction(chimarrao, chimarrao.p2, "special", NEUTRAL_INPUT, () => 0.2);
-    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(chimarrao, NEUTRAL_INPUT, () => 0.2);
-    expect(chimarrao.projectiles.some((pr) => pr.kind === "mate_splash")).toBe(true);
+    triggerAction(chimarrao, chimarrao.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(chimarrao, NEUTRAL_INPUT, FIXED_RNG);
+    expect(chimarrao.projectiles.some((pr) => pr.kind === "mate_splash" && pr.matePuddle)).toBe(
+      true,
+    );
     chimarrao.p2.state = "idle";
     chimarrao.p2.meter = MAX_METER;
     triggerAction(chimarrao, chimarrao.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
     expect(chimarrao.superCutin?.payload.kind).toBe("chimarrao_super");
     for (let i = 0; i < 85; i++) stepGame(chimarrao, NEUTRAL_INPUT, FIXED_RNG);
-    expect(
-      chimarrao.telegraphs.length + chimarrao.projectiles.length + chimarrao.stampede.length,
-    ).toBeGreaterThan(0);
+    expect(chimarrao.shockwaves.length + chimarrao.projectiles.length).toBeGreaterThan(0);
   });
 
   it("blocks Pedro special and ultimate immediately while Grande Lider screen crack is active", () => {
@@ -586,8 +592,7 @@ describe("combat rules", () => {
     triggerAction(tijolo, tijolo.p2, "special", NEUTRAL_INPUT, FIXED_RNG);
     for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(tijolo, NEUTRAL_INPUT, FIXED_RNG);
     expect(tijolo.speechBubbles.some((b) => b.target === "p2")).toBe(true);
-    expect(tijolo.speechBubbles.some((b) => b.target === "f50")).toBe(true);
-    expect(tijolo.telegraphs.length).toBeGreaterThan(0);
+    expect(tijolo.p2.state).toBe("special_forward");
     tijolo.p2.state = "idle";
     tijolo.p2.meter = MAX_METER;
     triggerAction(tijolo, tijolo.p2, "super", NEUTRAL_INPUT, FIXED_RNG);
@@ -742,10 +747,10 @@ describe("combat rules", () => {
     sv.p2.x = 500;
     const holdBack: DirectionalInput = { left: true, right: false, up: false, down: true };
     sv.p1.state = "crouch";
+    sv.p2.uniqueCooldown = 0;
     const p1Hp = sv.p1.hp;
-    triggerAction(sv, sv.p2, "special", holdBack, FIXED_RNG);
-    for (let i = 0; i < SPECIAL_STARTUP_TICKS; i++) stepGame(sv, holdBack, FIXED_RNG);
-    expect(sv.p1.hp).toBe(p1Hp - 16);
+    triggerAction(sv, sv.p2, "unique", holdBack, FIXED_RNG);
+    expect(sv.p1.hp).toBe(p1Hp - 17);
   });
 
   it("advances deterministically by tick in stepGame", () => {
@@ -762,6 +767,7 @@ describe("combat rules", () => {
   it("executes Pedro Evil Dourado kit (clarity_bolt, golden_frog, voices) and unlocks on Hardcore final clear", () => {
     const state = createGameState();
     state.playerId = "pedro_evil";
+    state.p1FighterId = "pedro_evil";
     startMatch(state, "quick", 0);
     state.phase = "fight";
     state.p1.state = "idle";
@@ -805,9 +811,10 @@ describe("combat rules", () => {
     expect(hardClear.lastResult?.unlockedEvilPedro).toBe(true);
   });
 
-  it("runs Golden Frog autonomous tongue attack and triggers full-screen Shun Goku Sapo KO at 100% frog meter", () => {
+  it("runs Golden Frog autonomous tongue attack and triggers medium-range Shun Goku Sapo KO at 100% frog meter", () => {
     const state = createGameState();
     state.playerId = "pedro_evil";
+    state.p1FighterId = "pedro_evil";
     startMatch(state, "quick", 0);
     state.phase = "fight";
     state.p1.state = "idle";
@@ -829,6 +836,9 @@ describe("combat rules", () => {
     expect(state.p2.hp).toBeLessThan(p2HpBefore);
     expect(state.goldenFrog.meter).toBeGreaterThan(frogMeterBefore + 20);
 
+    state.p1.x = 500;
+    state.p2.x = 760;
+    state.p2.y = GROUND_Y;
     state.p1.state = "idle";
     state.p1.meter = MAX_METER;
     state.goldenFrog.meter = MAX_METER;
@@ -911,9 +921,9 @@ describe("combat rules", () => {
     );
   });
 
-  it("holds round 1 intro until player moves or attacks, plays lutem, and keeps Cap. Burnout meter at zero", () => {
+  it("holds round 1 intro until player moves or attacks, plays lutem, and keeps Arcade Cap. Burnout meter at zero", () => {
     const state = createGameState();
-    startMatch(state, "quick", getOpponentIndexById("capitao_burnout"));
+    startMatch(state, "arcade", getOpponentIndexById("capitao_burnout"));
     expect(state.phase).toBe("intro");
     expect(state.introWaitingForPlayer).toBe(true);
     expect(state.roundFade).toBeGreaterThan(0);
@@ -1106,5 +1116,66 @@ describe("combat rules", () => {
     resetTrainingPositions(state);
     expect(state.p1.x).toBeLessThan(state.p2.x);
     expect(state.p1.meter).toBe(MAX_METER);
+  });
+
+  it("supports Unique (U), EX 50%, Reverse Beat K->P, Counter-Hit proration, and all 18 fighters as P1", () => {
+    const exState = createFightState(getOpponentIndexById("pavanaton"));
+    exState.p1.meter = EX_METER_COST;
+    triggerAction(exState, exState.p1, "ex", NEUTRAL_INPUT, FIXED_RNG);
+    expect(exState.p1.state).toBe("unique");
+    expect(exState.p1.meter).toBe(0);
+    expect(exState.p1.exFlash).toBeGreaterThan(0);
+
+    const chordState = createFightState(getOpponentIndexById("pavanaton"));
+    chordState.p1.meter = EX_METER_COST;
+    triggerAction(chordState, chordState.p1, "special", NEUTRAL_INPUT, FIXED_RNG);
+    triggerAction(chordState, chordState.p1, "unique", NEUTRAL_INPUT, FIXED_RNG);
+    expect(chordState.p1.meter).toBe(0);
+    expect(chordState.p1.exFlash).toBeGreaterThan(0);
+
+    const rbState = createFightState(0);
+    rbState.p1.state = "kick";
+    rbState.p1.stateTimer = 9;
+    rbState.p1.hasHit = false;
+    rbState.p1.usedReverseBeat = false;
+    triggerAction(rbState, rbState.p1, "punch", NEUTRAL_INPUT, FIXED_RNG);
+    expect(rbState.p1.state).toBe("punch");
+    expect(rbState.p1.usedReverseBeat).toBe(true);
+
+    const chState = createFightState(0);
+    chState.p2.state = "punch";
+    chState.p2.stateTimer = 2;
+    const beforeHp = chState.p2.hp;
+    applyDamage(chState, chState.p1, chState.p2, 10, 4, 0, false, false, NEUTRAL_INPUT, FIXED_RNG);
+    expect(chState.p2.hp).toBe(beforeHp - 11);
+    expect(chState.p1.comboProration).toBe(1.1);
+    expect(chState.hitstop).toBe(7);
+    expect(chState.floatingTexts.some((ft) => ft.text === "COUNTER!!")).toBe(true);
+
+    const liderP1 = createGameState();
+    liderP1.p1FighterId = "grande_lider";
+    startMatch(liderP1, "quick", getOpponentIndexById("velho_fascista"));
+    liderP1.phase = "fight";
+    liderP1.p1.state = "idle";
+    liderP1.p2.state = "idle";
+    expect(liderP1.p1.fighterId).toBe("grande_lider");
+    liderP1.p1.meter = MAX_METER;
+    triggerAction(liderP1, liderP1.p1, "super", NEUTRAL_INPUT, FIXED_RNG);
+    expect(liderP1.superCutin?.payload.kind).toBe("lider_crack");
+    for (let i = 0; i < 62; i++) stepGame(liderP1, NEUTRAL_INPUT, FIXED_RNG);
+    expect(liderP1.screenCrack?.owner).toBe("p1");
+    expect(liderP1.screenCrack?.targetSide).toBe("p2");
+
+    const gaioP1 = createGameState();
+    gaioP1.p1FighterId = "gaiofato";
+    startMatch(gaioP1, "quick", getOpponentIndexById("velho_fascista"));
+    gaioP1.phase = "fight";
+    gaioP1.p1.state = "idle";
+    gaioP1.p2.state = "idle";
+    gaioP1.p1.uniqueCooldown = 0;
+    triggerAction(gaioP1, gaioP1.p1, "unique", NEUTRAL_INPUT, FIXED_RNG);
+    expect(gaioP1.burnoutGag?.owner).toBe("p1");
+    for (let i = 0; i < 80; i++) stepGame(gaioP1, NEUTRAL_INPUT, FIXED_RNG);
+    expect(gaioP1.p1.shockCharged).toBe(true);
   });
 });

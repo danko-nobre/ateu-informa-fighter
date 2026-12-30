@@ -1,6 +1,6 @@
 import type { Difficulty } from "./types";
 
-export const APP_VERSION = "0.46.1";
+export const APP_VERSION = "0.47.0";
 
 export const ARENA_WIDTH = 960;
 export const STAGE_WIDTH = 1260;
@@ -20,12 +20,12 @@ export const PUSH_VERTICAL_THRESHOLD = 92;
 
 export const PLAYER_START_X = INITIAL_CAMERA_X + 250;
 export const OPPONENT_START_X = INITIAL_CAMERA_X + 710;
-export const PLAYER_MAX_HP = 115;
 export const PLAYER_WALK_SPEED = 4.9;
 export const PLAYER_JUMP_VELOCITY = -16.5;
 export const AI_JUMP_VELOCITY = -15.5;
 
 export const MAX_METER = 100;
+export const EX_METER_COST = 50;
 export const ROUNDS_TO_WIN = 2;
 export const INITIAL_ROUND_TIME = 99;
 export const INTRO_DURATION_TICKS = 74;
@@ -46,8 +46,6 @@ export const SPECIAL_LIGHT_COOLDOWN_TICKS = 135;
 export const SPECIAL_HEAVY_COOLDOWN_TICKS = 185;
 export const MAX_ACTIVE_SPECIAL_PROJECTILES = 2;
 export const PLAYER_TAUNT_COOLDOWN_TICKS = 180;
-export const PASSIVE_SHIELD_COOLDOWN_TICKS = 420;
-export const PASSIVE_SHIELD_METER_GAIN = 10;
 export const FREEZE_DURATION_TICKS = 48;
 
 export const QTE_TOTAL_TICKS = 300;

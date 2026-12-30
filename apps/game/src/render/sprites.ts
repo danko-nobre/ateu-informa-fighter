@@ -1,5 +1,4 @@
 import { getFighterDrawSize, getFighterSheetKey, getFighterSpriteFrame } from "../game/animation";
-import { hasPassiveShield } from "../game/combat";
 import { GROUND_Y, MAX_METER, STAGE_WIDTH } from "../game/constants";
 import { getFighterMeleeSpec, getMeleeHitbox } from "../game/frame-data";
 import type {
@@ -47,9 +46,10 @@ export function drawAfterimages(
     ctx.save();
     ctx.globalAlpha = (ai.life / ai.maxLife) * 0.32;
     ctx.translate(Math.round(ai.x), Math.round(ai.y));
-    ctx.scale(ai.facing, 1);
-    const col = ai.frameIdx % meta.cols;
-    const row = Math.floor(ai.frameIdx / meta.cols);
+    ctx.scale(ai.flipX ? -ai.facing : ai.facing, 1);
+    const drawIdx = useExtra ? ai.frameIdx : ai.fallbackIdx;
+    const col = drawIdx % meta.cols;
+    const row = Math.floor(drawIdx / meta.cols);
     ctx.drawImage(img, col * cell.w, row * cell.h, cell.w, cell.h, -128, -248, 256, 256);
     ctx.restore();
   }
@@ -86,8 +86,10 @@ export function drawFighterSprite(
     fighter.meter >= MAX_METER ||
     fighter.state === "super" ||
     fighter.furyTimer > 0 ||
-    (fighter.opp?.id === "grande_lider" && fighter.state === "taunt");
-  const auraColor = getFighterVfxColor(fighter);
+    fighter.exFlash > 0 ||
+    fighter.shockCharged ||
+    (fighter.fighterId === "grande_lider" && fighter.state === "taunt");
+  const auraColor = fighter.exFlash > 0 ? "#fde047" : getFighterVfxColor(fighter);
   const auraFrame = Math.floor(tick / 5) % 4;
 
   if (hasAura) {
@@ -141,17 +143,6 @@ export function drawFighterSprite(
     ctx.restore();
   }
 
-  if (hasPassiveShield(fighter) && fighter.passiveCooldown <= 0 && fighter.state !== "ko") {
-    ctx.save();
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash([7, 5]);
-    ctx.beginPath();
-    ctx.ellipse(0, -90, 52 + Math.sin(tick * 0.2) * 3, 76, 0, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-
   if ((fighter.armorHits > 0 || fighter.armorFlash > 0) && fighter.state !== "ko") {
     ctx.save();
     ctx.strokeStyle = fighter.armorFlash > 0 ? "#fef08a" : "rgba(245, 158, 11, 0.82)";
@@ -189,12 +180,16 @@ export function drawFighterSprite(
   let offY = 0;
   let tilt = 0;
   const melee = getFighterMeleeSpec(fighter, fighter.state);
+  const inWindup = melee !== null && fighter.stateTimer < melee.activeStart && melee.isHeavy;
   const inActiveSwing =
     melee !== null &&
     fighter.stateTimer >= melee.activeStart &&
     fighter.stateTimer <= melee.activeEnd;
 
-  if (fighter.state === "idle") {
+  if (fighter.landingSquash > 0 && fighter.y >= GROUND_Y) {
+    scaleX = 1.1;
+    scaleY = 0.9;
+  } else if (fighter.state === "idle") {
     const breath = Math.sin(tick * 0.16 + (fighter.isPlayer ? 0 : 1.5));
     scaleY = 1 + breath * 0.022;
     scaleX = 1 - breath * 0.012;
@@ -204,9 +199,15 @@ export function drawFighterSprite(
   } else if (fighter.state === "crouch" || fighter.state === "crouch_block") {
     scaleX = 1.03;
     scaleY = 0.97;
+  } else if (inWindup) {
+    scaleX = 0.93;
+    scaleY = 1.05;
+    offX = -5;
+    tilt = -0.04;
   } else if (inActiveSwing) {
     scaleX = melee.isHeavy ? 1.08 : 1.05;
     scaleY = melee.isHeavy ? 0.94 : 0.97;
+    offX = melee.isHeavy ? 7 : 3;
     tilt = melee.isHeavy ? 0.06 : 0.035;
   } else if (fighter.state === "jump") {
     tilt = Math.max(-0.12, Math.min(0.12, fighter.vy * 0.008));
@@ -221,7 +222,7 @@ export function drawFighterSprite(
     offY = -4;
     tilt = fighter.state === "juggle" ? -0.04 : -0.08;
     if (tick % 4 < 2) flashAlpha = 0.55;
-  } else if (fighter.armorFlash > 0) {
+  } else if (fighter.armorFlash > 0 || fighter.exFlash > 8) {
     flashAlpha = 0.52;
   } else if (fighter.state === "block" || fighter.state === "counter_stance") {
     offX = -2;

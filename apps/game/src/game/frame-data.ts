@@ -13,6 +13,7 @@ export type MeleeAttackState =
   | "kick_3"
   | "crouch_kick"
   | "jump_kick"
+  | "unique"
   | "special_forward"
   | "special_down";
 
@@ -205,7 +206,7 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     duration: 24,
     activeStart: 6,
     activeEnd: 15,
-    reach: 132,
+    reach: 124,
     verticalTolerance: 115,
     damage: 10,
     knockX: 11.2,
@@ -219,7 +220,7 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     duration: 27,
     activeStart: 7,
     activeEnd: 16,
-    reach: 126,
+    reach: 134,
     verticalTolerance: 120,
     damage: 13,
     knockX: 13.0,
@@ -258,6 +259,20 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     isLow: false,
     isOverhead: true,
     vfxAnchorKey: "jump_kick",
+  },
+  unique: {
+    duration: 22,
+    activeStart: 5,
+    activeEnd: 14,
+    reach: 118,
+    verticalTolerance: 120,
+    damage: 10,
+    knockX: 6.8,
+    knockY: -3.4,
+    isHeavy: true,
+    isLow: false,
+    isOverhead: false,
+    vfxAnchorKey: "punch",
   },
   special_forward: {
     duration: 28,

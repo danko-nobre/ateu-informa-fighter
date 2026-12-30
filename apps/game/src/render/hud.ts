@@ -1,5 +1,11 @@
-import { hasPassiveShield } from "../game/combat";
-import { ARENA_HEIGHT, ARENA_WIDTH, MAX_METER, TICKS_PER_SECOND } from "../game/constants";
+import {
+  ARENA_HEIGHT,
+  ARENA_WIDTH,
+  EX_METER_COST,
+  MAX_METER,
+  TICKS_PER_SECOND,
+} from "../game/constants";
+import { getFighterProfile } from "../game/roster";
 import type {
   Fighter,
   FloatingText,
@@ -40,24 +46,42 @@ export function drawHUD(
   assets: RenderAssets,
 ): void {
   const { p1, p2 } = state;
-  const opp = p2.opp;
-  const p2Accent = opp?.color ?? "#ef4444";
-
-  const p1IsEvil = p1.playerId === "pedro_evil";
-  const p1Accent = p1IsEvil ? "#facc15" : "#22d3ee";
+  const p1Profile = getFighterProfile(p1.fighterId);
+  const p2Profile = getFighterProfile(p2.fighterId);
+  const p2Accent = p2Profile.color;
+  const p1Accent = p1Profile.color;
 
   ctx.save();
   traceChamferRect(ctx, 14, 12, 66, 66, 10);
-  ctx.fillStyle = p1IsEvil ? "#a16207" : "#0e7490";
+  ctx.fillStyle = p1Accent;
   ctx.fill();
   ctx.save();
   traceChamferRect(ctx, 16, 14, 62, 62, 8);
   ctx.clip();
   ctx.imageSmoothingEnabled = true;
-  if (p1IsEvil && isImageReady(assets.pedroEvilPortrait)) {
+  if (p1.fighterId === "pedro_evil" && isImageReady(assets.pedroEvilPortrait)) {
     ctx.drawImage(assets.pedroEvilPortrait, 16, 14, 62, 62);
-  } else if (isImageReady(assets.portraits)) {
-    ctx.drawImage(assets.portraits, 0, 0, PORTRAIT_CELL, PORTRAIT_CELL, 16, 14, 62, 62);
+  } else if (p1.fighterId === "deputado_reels" && isImageReady(assets.deputadoReelsPortrait)) {
+    ctx.drawImage(assets.deputadoReelsPortrait, 16, 14, 62, 62);
+  } else if (
+    p1.fighterId !== "pedro_evil" &&
+    p1.fighterId !== "deputado_reels" &&
+    isImageReady(assets.portraits)
+  ) {
+    const pIdx = PORTRAIT_INDEX[p1.fighterId];
+    const pCol = pIdx % PORTRAIT_COLS;
+    const pRow = Math.floor(pIdx / PORTRAIT_COLS);
+    ctx.drawImage(
+      assets.portraits,
+      pCol * PORTRAIT_CELL,
+      pRow * PORTRAIT_CELL,
+      PORTRAIT_CELL,
+      PORTRAIT_CELL,
+      16,
+      14,
+      62,
+      62,
+    );
   } else if (isImageReady(assets.pedroPortrait)) {
     ctx.drawImage(assets.pedroPortrait, 16, 14, 62, 62);
   }
@@ -75,7 +99,16 @@ export function drawHUD(
   traceChamferRect(ctx, ARENA_WIDTH - 80, 12, 66, 66, 10);
   ctx.fillStyle = p2Accent;
   ctx.fill();
-  if (opp?.id === "deputado_reels" && isImageReady(assets.deputadoReelsPortrait)) {
+  if (p2.fighterId === "pedro_evil" && isImageReady(assets.pedroEvilPortrait)) {
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    traceChamferRect(ctx, ARENA_WIDTH - 78, 14, 62, 62, 8);
+    ctx.clip();
+    ctx.translate(ARENA_WIDTH - 16, 14);
+    ctx.scale(-1, 1);
+    ctx.drawImage(assets.pedroEvilPortrait, 0, 0, 62, 62);
+    ctx.restore();
+  } else if (p2.fighterId === "deputado_reels" && isImageReady(assets.deputadoReelsPortrait)) {
     ctx.save();
     ctx.imageSmoothingEnabled = true;
     traceChamferRect(ctx, ARENA_WIDTH - 78, 14, 62, 62, 8);
@@ -84,8 +117,12 @@ export function drawHUD(
     ctx.scale(-1, 1);
     ctx.drawImage(assets.deputadoReelsPortrait, 0, 0, 62, 62);
     ctx.restore();
-  } else if (opp && opp.id !== "deputado_reels" && isImageReady(assets.portraits)) {
-    const pIdx = PORTRAIT_INDEX[opp.id];
+  } else if (
+    p2.fighterId !== "deputado_reels" &&
+    p2.fighterId !== "pedro_evil" &&
+    isImageReady(assets.portraits)
+  ) {
+    const pIdx = PORTRAIT_INDEX[p2.fighterId];
     const pCol = pIdx % PORTRAIT_COLS;
     const pRow = Math.floor(pIdx / PORTRAIT_COLS);
     ctx.save();
@@ -107,7 +144,7 @@ export function drawHUD(
     );
     ctx.restore();
   } else {
-    const oppImg = opp ? assets.sprites[opp.id] : undefined;
+    const oppImg = assets.sprites[p2.fighterId];
     if (isImageReady(oppImg)) {
       ctx.save();
       ctx.imageSmoothingEnabled = true;
@@ -177,6 +214,11 @@ export function drawHUD(
     tag: "ULT",
   });
 
+  ctx.save();
+  ctx.fillStyle = "rgba(250, 204, 21, 0.72)";
+  ctx.fillRect(114 + 101, 62, 1.5, 13);
+  ctx.restore();
+
   if (p1.meter >= MAX_METER) {
     const isGold = state.tick % 16 < 8;
     const kx = 322;
@@ -200,6 +242,25 @@ export function drawHUD(
     ctx.textBaseline = "middle";
     ctx.fillStyle = isGold ? "#090b10" : "#fef08a";
     ctx.fillText("ESPAÇO", kx + kw / 2, ky + (kh - 1.5) / 2 + 0.5);
+    ctx.restore();
+  } else if (p1.meter >= EX_METER_COST) {
+    const kx = 322;
+    const ky = 60;
+    const kw = 46;
+    const kh = 15;
+    ctx.save();
+    ctx.fillStyle = "#0f172a";
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(kx, ky, kw, kh, 3);
+    ctx.fill();
+    ctx.stroke();
+    ctx.font = "900 9.5px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fde047";
+    ctx.fillText("EX · O", kx + kw / 2, ky + kh / 2 + 0.5);
     ctx.restore();
   }
 
@@ -406,17 +467,15 @@ function drawFighterStatusPills(
   if (fighter.frozenTimer > 0) {
     pills.push({ label: "CONGELADO", color: "#e0f2fe", bg: "#0369a1" });
   }
-  if (fighter.isPlayer && (state.screenCrack?.invertedTimer ?? 0) > 0) {
-    const secs = Math.ceil((state.screenCrack?.invertedTimer ?? 0) / TICKS_PER_SECOND);
-    pills.push({ label: `INVERTIDO (${secs}s)`, color: "#f5d0fe", bg: "#6b21a8" });
+  if (fighter.shockCharged) {
+    pills.push({ label: "CHOQUE CARREGADO", color: "#111", bg: "#facc15" });
   }
-  if (hasPassiveShield(fighter)) {
-    if (fighter.passiveCooldown <= 0) {
-      pills.push({ label: "ESCUDO PRONTO", color: "#090b10", bg: "#38bdf8" });
-    } else {
-      const secs = Math.ceil(fighter.passiveCooldown / TICKS_PER_SECOND);
-      pills.push({ label: `ESCUDO ${secs}s`, color: "#94a3b8", bg: "#1e293b" });
-    }
+  if (
+    state.screenCrack?.targetSide === fighter.side &&
+    (state.screenCrack.invertedTimer ?? 0) > 0
+  ) {
+    const secs = Math.ceil(state.screenCrack.invertedTimer / TICKS_PER_SECOND);
+    pills.push({ label: `INVERTIDO (${secs}s)`, color: "#f5d0fe", bg: "#6b21a8" });
   }
 
   if (pills.length === 0) return;
@@ -458,9 +517,9 @@ function resolveSpeechSpeaker(
 ): SpeechSpeakerInfo {
   if (bubble.target === "p1") {
     return {
-      sheetKey: state.p1.playerId,
+      sheetKey: state.p1.fighterId,
       name: state.p1.name,
-      accent: "#facc15",
+      accent: getFighterProfile(state.p1.fighterId).color,
       alignRight: false,
     };
   }
@@ -488,11 +547,10 @@ function resolveSpeechSpeaker(
       alignRight: true,
     };
   }
-  const opp = state.p2.opp;
   return {
-    sheetKey: opp?.id ?? "tijolo",
+    sheetKey: state.p2.fighterId,
     name: state.p2.name,
-    accent: opp?.color ?? "#ef4444",
+    accent: getFighterProfile(state.p2.fighterId).color,
     alignRight: true,
   };
 }

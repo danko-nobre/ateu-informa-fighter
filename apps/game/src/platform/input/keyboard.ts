@@ -98,7 +98,9 @@ export function bindKeyboardInput(
     if (k === "j" || k === "z") callbacks.onQteOrAction("punch");
     else if (k === "k" || k === "x") callbacks.onFightAction("kick");
     else if (k === "l" || k === "c") callbacks.onFightAction("special");
-    else if (k === "u" || k === "v" || k === " ") callbacks.onQteOrAction("super");
+    else if (k === "i" || k === "v") callbacks.onFightAction("unique");
+    else if (k === "o") callbacks.onFightAction("ex");
+    else if (k === "u" || k === " ") callbacks.onQteOrAction("super");
     else if (k === "t" || (phase === "brawler" && k === "q")) callbacks.onFightAction("taunt");
   }
 

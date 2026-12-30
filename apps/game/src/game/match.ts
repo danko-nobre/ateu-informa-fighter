@@ -11,12 +11,7 @@ import {
 } from "./constants";
 import { emitChat, emitMatchResult, emitSfx, emitVoice, emitVoiceStop } from "./events";
 import { createGoldenFrog } from "./golden-frog";
-import {
-  getChapterForOpponent,
-  getOpponentByIndex,
-  getPlayerDefinition,
-  OPPONENTS,
-} from "./roster";
+import { getChapterForOpponent, getFighterProfile, getOpponentByIndex, OPPONENTS } from "./roster";
 import { addSpeech, createFighter, scheduleAction } from "./state";
 import type { GameMode, GameState, MatchResultSummary, OpponentId, VoiceId } from "./types";
 
@@ -109,7 +104,10 @@ export function startMatch(state: GameState, mode: GameMode, oppIdx: number): vo
   state.lastWinWasWO = false;
   state.lastResult = null;
   const opp = getOpponentByIndex(oppIdx);
-  const playerDef = getPlayerDefinition(state.playerId);
+  const p1Id = mode === "arcade" ? state.playerId : state.p1FighterId;
+  state.p1FighterId = p1Id;
+  state.p2FighterId = opp.id;
+  const p1Profile = getFighterProfile(p1Id);
   const chapter = getChapterForOpponent(opp.id);
   const prefix =
     mode === "arcade"
@@ -120,8 +118,8 @@ export function startMatch(state: GameState, mode: GameMode, oppIdx: number): vo
   emitChat(
     state,
     mode === "training"
-      ? `🧪 ${prefix}${playerDef.name} treinando combos contra ${opp.name}!`
-      : `🔥 ${prefix}COMEÇOU: ${playerDef.name} vs ${opp.name}!`,
+      ? `🧪 ${prefix}${p1Profile.name} treinando combos contra ${opp.name}!`
+      : `🔥 ${prefix}COMEÇOU: ${p1Profile.name} vs ${opp.name}!`,
     {
       name: "SISTEMA",
       color: "#facc15",
@@ -132,8 +130,9 @@ export function startMatch(state: GameState, mode: GameMode, oppIdx: number): vo
 
 export function startRound(state: GameState): void {
   const opp = getOpponentByIndex(state.currentOppIndex);
-  state.p1 = createFighter(true, state.difficulty, null, state.playerId);
-  state.p2 = createFighter(false, state.difficulty, opp);
+  const p1Id = state.gameMode === "arcade" ? state.playerId : state.p1FighterId;
+  state.p1 = createFighter(true, state.difficulty, null, p1Id);
+  state.p2 = createFighter(false, state.difficulty, opp, opp.id);
   state.projectiles = [];
   state.particles = [];
   state.hitBursts = [];
@@ -144,7 +143,12 @@ export function startRound(state: GameState): void {
   state.scheduled = [];
   state.cameoLider = null;
   state.burnoutGag = null;
-  state.goldenFrog = state.playerId === "pedro_evil" ? createGoldenFrog(state.p1.x) : null;
+  state.goldenFrog =
+    state.p1.fighterId === "pedro_evil"
+      ? createGoldenFrog(state.p1.x, "p1")
+      : state.p2.fighterId === "pedro_evil"
+        ? createGoldenFrog(state.p2.x, "p2")
+        : null;
   state.ragingFrog = null;
   state.telegraphs = [];
   state.burnoutWOTriggered = false;
@@ -290,8 +294,8 @@ export function triggerBurnoutWO(state: GameState): void {
 export function finishMatch(state: GameState, playerWon: boolean): void {
   state.phase = "match_end";
   const opp = getOpponentByIndex(state.currentOppIndex);
-  const playerDef = getPlayerDefinition(state.playerId);
-  const isEvil = state.playerId === "pedro_evil";
+  const p1Profile = getFighterProfile(state.p1.fighterId);
+  const isEvil = state.p1.fighterId === "pedro_evil";
   const isFinalArcade =
     state.gameMode === "arcade" && state.currentOppIndex >= OPPONENTS.length - 1;
   const unlockedEvilPedro = playerWon && isFinalArcade && state.difficulty === "hard";
@@ -320,11 +324,13 @@ export function finishMatch(state: GameState, playerWon: boolean): void {
         ? "STALIN-VARGAS DERROTADO!"
         : state.lastWinWasWO
           ? "TODO MUNDO PERDEU!!"
-          : `${playerDef.shortName} VENCEU!`,
-      speaker: playerDef.name,
+          : `${p1Profile.shortName} VENCEU!`,
+      speaker: p1Profile.name,
       quote: isEvil
         ? '"Tem que ter clareza!! Como isso pode ser racional, porra?! O Magnânimo Sapo Dourado não perdoa!"'
-        : `"${opp.pedroWinQuote}"`,
+        : state.p1.fighterId === "pedro"
+          ? `"${opp.pedroWinQuote}"`
+          : `"${p1Profile.winQuote}"`,
       canAdvanceTower: state.gameMode === "arcade" && state.currentOppIndex < OPPONENTS.length - 1,
       unlockedEvilPedro,
     };

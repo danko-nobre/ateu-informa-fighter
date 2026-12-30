@@ -1,12 +1,34 @@
 import type {
   ArcadeChapter,
   ChatAuthor,
+  FighterArchetype,
+  FighterId,
   OpponentDefinition,
   OpponentId,
   PedroRant,
   PlayerDefinition,
   PlayerId,
+  SizeClass,
+  StageId,
 } from "./types";
+
+export interface FighterProfile {
+  readonly id: FighterId;
+  readonly name: string;
+  readonly shortName: string;
+  readonly color: string;
+  readonly stage: StageId;
+  readonly playableHp: number;
+  readonly speed: number;
+  readonly aggr: number;
+  readonly sizeClass: SizeClass;
+  readonly archetype: FighterArchetype;
+  readonly specialName: string;
+  readonly uniqueName: string;
+  readonly ultimateName: string;
+  readonly taunts: readonly string[];
+  readonly winQuote: string;
+}
 
 export const PLAYER_ROSTER: readonly PlayerDefinition[] = [
   {
@@ -844,4 +866,140 @@ export function getOpponentByIndex(index: number): OpponentDefinition {
     throw new RangeError(`Opponent index out of range: ${index}`);
   }
   return opp;
+}
+
+export function getOpponentById(id: OpponentId): OpponentDefinition {
+  const found = OPPONENTS.find((opp) => opp.id === id) ?? OPPONENTS[0];
+  if (!found) {
+    throw new RangeError(`Opponent not found: ${id}`);
+  }
+  return found;
+}
+
+export const ALL_FIGHTER_IDS: readonly FighterId[] = [
+  "pedro",
+  "pedro_evil",
+  ...OPPONENTS.map((opp) => opp.id),
+];
+
+const UNIQUE_NAMES_BY_FIGHTER: Readonly<Record<FighterId, string>> = {
+  pedro: "CORTE DE LIVE",
+  pedro_evil: "COMANDO DO SAPO",
+  velho_fascista: "DETONAR CONSPIRAÇÃO",
+  nando_duo: "ARREMESSO DO SUPER TEEN",
+  brasao_armas: "POSTURA NÃO EXISTIU!",
+  pavanaton: "PIRÂMIDE BLINDADA",
+  deputado_reels: "GRAVAR REELS",
+  tijolo: "MODO MURO",
+  chimarrao: "SOPRO NA BOMBA",
+  f50: "RASANTE SUPERSÔNICO",
+  krupskaia: "PASSO EXPOSED!",
+  stalin_kawaii: "DIVEKICK / PASSO RGB",
+  capitao_burnout: "TROPEÇO DO PÂNICO",
+  crepe: "AUTOCRÍTICA PREVENTIVA",
+  gaiofato: "MINI BURNOUT",
+  pescador_mmt: "BOIA-ARMADILHA",
+  grande_lider: "RACHE IMEDIATAMENTE!",
+  stalin_vargas: "EXPURGO IDEOLÓGICO",
+};
+
+const ULTIMATE_NAMES_BY_FIGHTER: Readonly<Record<FighterId, string>> = {
+  pedro: "MARTELO DO BAN!!",
+  pedro_evil: "SHUN GOKU SAPO!!",
+  velho_fascista: "A GRANDE CONSPIRAÇÃO!!",
+  nando_duo: "TURNÊ DO MUSTANG!!",
+  brasao_armas: "A HISTÓRIA NÃO CONTADA!!",
+  pavanaton: "TEORIA DO ÚTERO!!",
+  deputado_reels: "PALANQUINHO DA PERUCA!!",
+  tijolo: "TCHHHHIIIIIO!!",
+  chimarrao: "CHIMARREADA A 80°C!!",
+  f50: "CORREDOR BASED!!",
+  krupskaia: "THREAD DE 99 TWEETS!!",
+  stalin_kawaii: "RATIO + L!!",
+  capitao_burnout: "W.O. REVERSO!!",
+  crepe: "OUROBOROS MAMATÓRIO!!",
+  gaiofato: "VOLT TACKLE DO PURISMO!!",
+  pescador_mmt: "MARÉ DA PESCARIA!!",
+  grande_lider: "RACHAR TUDO!!",
+  stalin_vargas: "A GRANDE CONCILIAÇÃO!!",
+};
+
+const PLAYABLE_HP_BY_FIGHTER: Readonly<Record<FighterId, number>> = {
+  pedro: 115,
+  pedro_evil: 110,
+  velho_fascista: 104,
+  nando_duo: 108,
+  brasao_armas: 114,
+  pavanaton: 130,
+  deputado_reels: 108,
+  tijolo: 104,
+  chimarrao: 104,
+  f50: 106,
+  krupskaia: 100,
+  stalin_kawaii: 94,
+  capitao_burnout: 120,
+  crepe: 118,
+  gaiofato: 106,
+  pescador_mmt: 118,
+  grande_lider: 128,
+  stalin_vargas: 138,
+};
+
+export function getFighterProfile(id: FighterId): FighterProfile {
+  if (id === "pedro") {
+    return {
+      id: "pedro",
+      name: "PEDRO IVO",
+      shortName: "PEDRO IVO",
+      color: "#22d3ee",
+      stage: "kremlin",
+      playableHp: PLAYABLE_HP_BY_FIGHTER.pedro,
+      speed: 4.9,
+      aggr: 0.65,
+      sizeClass: "medium",
+      archetype: "shoto",
+      specialName: "XINGAR",
+      uniqueName: UNIQUE_NAMES_BY_FIGHTER.pedro,
+      ultimateName: ULTIMATE_NAMES_BY_FIGHTER.pedro,
+      taunts: ["LÁ VEM ESSE MOLEQUE DE NOVO!!", "QUE COISA CHATA, BICHO!!"],
+      winQuote: "Mais uma live encerrada com o chat refutado e banido!",
+    };
+  }
+  if (id === "pedro_evil") {
+    return {
+      id: "pedro_evil",
+      name: "PEDRO EVIL DOURADO",
+      shortName: "PEDRO EVIL",
+      color: "#facc15",
+      stage: "nile",
+      playableHp: PLAYABLE_HP_BY_FIGHTER.pedro_evil,
+      speed: 5.0,
+      aggr: 0.72,
+      sizeClass: "medium",
+      archetype: "shoto",
+      specialName: "RAIO DA CLAREZA!!",
+      uniqueName: UNIQUE_NAMES_BY_FIGHTER.pedro_evil,
+      ultimateName: ULTIMATE_NAMES_BY_FIGHTER.pedro_evil,
+      taunts: ["TEM QUE TER CLAREZA!!", "CONTEMPLE O MAGNÂNIMO SAPO DOURADO!!"],
+      winQuote: "Faltou clareza, faltou argumento e sobrou Sapo Dourado!",
+    };
+  }
+  const opp = getOpponentById(id);
+  return {
+    id: opp.id,
+    name: opp.name,
+    shortName: opp.shortName,
+    color: opp.color,
+    stage: opp.stage,
+    playableHp: PLAYABLE_HP_BY_FIGHTER[opp.id],
+    speed: opp.speed,
+    aggr: opp.aggr,
+    sizeClass: opp.sizeClass,
+    archetype: opp.archetype,
+    specialName: opp.specialName,
+    uniqueName: UNIQUE_NAMES_BY_FIGHTER[opp.id],
+    ultimateName: ULTIMATE_NAMES_BY_FIGHTER[opp.id],
+    taunts: opp.taunts,
+    winQuote: opp.winQuote,
+  };
 }

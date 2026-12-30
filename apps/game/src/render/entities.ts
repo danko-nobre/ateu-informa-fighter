@@ -279,19 +279,6 @@ export function drawProjectiles(
       }
       ctx.restore();
       drawProjectileLabel(ctx, pr.text, -42, "#bae6fd", 11);
-    } else if (pr.kind === "fishing_hook") {
-      const tilt = Math.atan2(pr.vy, Math.max(1, Math.abs(pr.vx))) * 0.35;
-      ctx.save();
-      ctx.scale(dir, 1);
-      ctx.rotate(tilt);
-      if (!drawPowerCell(ctx, assets, 1, 1, 88)) {
-        ctx.fillStyle = "#ef4444";
-        ctx.beginPath();
-        ctx.arc(0, 0, 12, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.restore();
-      drawProjectileLabel(ctx, pr.text, -40, "#7dd3fc", 11);
     } else if (pr.kind === "mate_splash") {
       const pulse = 1 + Math.sin(tick * 0.45) * 0.08;
       ctx.save();

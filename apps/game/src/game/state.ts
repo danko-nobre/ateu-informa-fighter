@@ -6,15 +6,15 @@ import {
   INITIAL_CAMERA_X,
   INITIAL_ROUND_TIME,
   OPPONENT_START_X,
-  PLAYER_MAX_HP,
   PLAYER_START_X,
   STAGE_WIDTH,
 } from "./constants";
 import { SIZE_CLASS_SPECS } from "./frame-data";
-import { getOpponentByIndex, getPlayerDefinition } from "./roster";
+import { getFighterProfile, getOpponentByIndex } from "./roster";
 import type {
   Difficulty,
   Fighter,
+  FighterId,
   FighterSide,
   GameState,
   HitBurstKind,
@@ -32,20 +32,24 @@ export function createFighter(
   isPlayer: boolean,
   difficulty: Difficulty,
   oppData: OpponentDefinition | null = null,
-  playerId: PlayerId = "pedro",
+  fighterIdOverride: FighterId = "pedro",
 ): Fighter {
+  const fighterId: FighterId = isPlayer ? fighterIdOverride : (oppData?.id ?? fighterIdOverride);
+  const profile = getFighterProfile(fighterId);
   const hpMult = isPlayer ? 1 : DIFFICULTY_HP_MULT[difficulty];
-  const maxHp = isPlayer ? PLAYER_MAX_HP : Math.round((oppData?.hp ?? 100) * hpMult);
-  const sizeClass = isPlayer ? "medium" : (oppData?.sizeClass ?? "medium");
-  const archetype = isPlayer ? "shoto" : (oppData?.archetype ?? "shoto");
+  const baseHp = isPlayer ? profile.playableHp : (oppData?.hp ?? profile.playableHp);
+  const maxHp = Math.round(baseHp * hpMult);
+  const sizeClass = profile.sizeClass;
+  const archetype = profile.archetype;
   const sizeSpec = SIZE_CLASS_SPECS[sizeClass];
-  const playerDef = getPlayerDefinition(playerId);
+  const playerId: PlayerId = fighterId === "pedro_evil" ? "pedro_evil" : "pedro";
   return {
     side: isPlayer ? "p1" : "p2",
     isPlayer,
+    fighterId,
     playerId,
     opp: oppData,
-    name: isPlayer ? playerDef.shortName : (oppData?.shortName ?? "OPONENTE"),
+    name: profile.shortName,
     x: isPlayer ? PLAYER_START_X : OPPONENT_START_X,
     y: GROUND_Y,
     vx: 0,
@@ -64,12 +68,13 @@ export function createFighter(
     stateDur: 0,
     hasHit: false,
     specialCooldown: 0,
+    uniqueCooldown: 0,
     tauntCooldown: 90,
-    passiveCooldown: 0,
     tauntMeterPending: 0,
     tauntFuryPending: 0,
     comboCount: 0,
     comboTimer: 0,
+    comboProration: 1,
     invuln: 0,
     aiTimer: 22,
     frozenTimer: 0,
@@ -82,17 +87,24 @@ export function createFighter(
     prevRight: false,
     armorHits: 0,
     armorFlash: 0,
+    exFlash: 0,
     counterWindow: 0,
     counterTriggered: false,
     juggleCount: 0,
     chainCount: 0,
+    usedReverseBeat: false,
+    airDashUsed: false,
+    shockCharged: false,
     recentPunchTick: -20,
     recentKickTick: -20,
+    recentSpecialTick: -20,
+    recentUniqueTick: -20,
     pressureHits: 0,
     pressureTimer: 0,
     grabTechTimer: 0,
     hardKnockdownPending: false,
     hookPullTargetX: null,
+    landingSquash: 0,
   };
 }
 
@@ -104,6 +116,8 @@ export function createGameState(): GameState {
     trainingIdleTicks: 0,
     difficulty: "normal",
     playerId: "pedro",
+    p1FighterId: "pedro",
+    p2FighterId: firstOpp.id,
     stagePreference: "auto",
     selectedOppIndex: 0,
     currentOppIndex: 0,
@@ -239,6 +253,8 @@ export function spawnAfterimage(state: GameState, fighter: Readonly<Fighter>): v
     sheetKey: getFighterSheetKey(fighter),
     sheet: frame.sheet,
     frameIdx: frame.index,
+    fallbackIdx: frame.fallbackIndex,
+    flipX: frame.flipX,
     x: fighter.x,
     y: fighter.y,
     facing: fighter.facing,

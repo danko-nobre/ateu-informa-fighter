@@ -119,16 +119,18 @@ export function updateEntities(
     gag.timer--;
     if (!gag.stabbed && gag.timer <= 52) {
       gag.stabbed = true;
+      const owner = getFighterBySide(state, gag.owner);
       emitSfx(state, "hitHeavy");
       state.shake = 8;
       spawnHitBurst(state, gag.x, gag.y - 54, "heavy", gag.facing);
       spawnParticles(state, rng, gag.x, gag.y - 54, "#ef4444", 16, 6);
       addFloatingText(state, gag.x, gag.y - 108, "PERDÃO!!", "#fca5a5", 15);
-      state.p2.meter = Math.min(MAX_METER, state.p2.meter + 18);
-      state.p2.hp = Math.min(state.p2.maxHp, state.p2.hp + 8);
-      state.p2.furyTimer = Math.max(state.p2.furyTimer, 150);
-      spawnParticles(state, rng, state.p2.x, state.p2.y - 84, "#facc15", 18, 6.5);
-      addFloatingText(state, state.p2.x, state.p2.y - 184, "+EGO INFLADO!!", "#facc15", 18);
+      owner.meter = Math.min(MAX_METER, owner.meter + 18);
+      owner.hp = Math.min(owner.maxHp, owner.hp + 8);
+      owner.furyTimer = Math.max(owner.furyTimer, 150);
+      owner.shockCharged = true;
+      spawnParticles(state, rng, owner.x, owner.y - 84, "#facc15", 18, 6.5);
+      addFloatingText(state, owner.x, owner.y - 184, "+EGO CARREGADO!!", "#facc15", 18);
     }
     if (gag.timer <= 0) {
       state.burnoutGag = null;
@@ -155,7 +157,8 @@ export function updateEntities(
     if (!jet) continue;
     jet.x += jet.vx;
     spawnParticles(state, rng, jet.x - Math.sign(jet.vx) * 40, jet.y + 6, "#f97316", 1, 2);
-    if (!jet.dropped && Math.abs(jet.x - state.p1.x) < 60) {
+    const target = getOpponentFighter(state, jet.owner);
+    if (!jet.dropped && Math.abs(jet.x - target.x) < 60) {
       jet.dropped = true;
       scheduleTelegraphedProjectile(
         state,
@@ -369,19 +372,26 @@ export function updateEntities(
       if (sc.qteTimer === 0) {
         sc.resolved = true;
         sc.invertedTimer = QTE_INVERTED_TICKS;
-        applyDamage(state, state.p2, state.p1, 14, 6, -5, true, false, playerInput, rng);
-        addFloatingText(
-          state,
-          state.cameraX + ARENA_WIDTH / 2,
-          195,
-          "PARTIDO RACHADO! CONTROLES INVERTIDOS!",
-          "#ef4444",
-          22,
-        );
-        emitChat(state, "💀 PEDRO NÃO REAGIU AO RACHA E PERDEU O CONTROLE!!", {
-          name: "viewer_das_3h",
-          color: "#34d399",
-        });
+        const owner = getFighterBySide(state, sc.owner);
+        const target = getFighterBySide(state, sc.targetSide);
+        applyDamage(state, owner, target, 14, 6, -5, true, false, playerInput, rng);
+        if (!target.isPlayer) {
+          target.frozenTimer = Math.max(target.frozenTimer, 110);
+          addFloatingText(state, target.x, target.y - 196, "CPU RACHADA!!", "#ef4444", 22);
+        } else {
+          addFloatingText(
+            state,
+            state.cameraX + ARENA_WIDTH / 2,
+            195,
+            "PARTIDO RACHADO! CONTROLES INVERTIDOS!",
+            "#ef4444",
+            22,
+          );
+          emitChat(state, "💀 NÃO REAGIU AO RACHA E PERDEU O CONTROLE!!", {
+            name: "viewer_das_3h",
+            color: "#34d399",
+          });
+        }
       }
     }
     if (sc.invertedTimer > 0) sc.invertedTimer--;
@@ -473,9 +483,13 @@ export function updateEntities(
         ) {
           const midX = (pa.x + pb.x) / 2;
           const midY = (pa.y + pb.y) / 2;
-          if (pa.isSuper && !pb.isSuper) {
+          if ((pa.isSuper || pa.destroyProjectiles) && !pb.isSuper && !pb.destroyProjectiles) {
             clashRemove.add(b);
-          } else if (pb.isSuper && !pa.isSuper) {
+          } else if (
+            (pb.isSuper || pb.destroyProjectiles) &&
+            !pa.isSuper &&
+            !pa.destroyProjectiles
+          ) {
             clashRemove.add(a);
           } else {
             clashRemove.add(a);
@@ -519,6 +533,11 @@ export function updateEntities(
       }
     }
 
+    if (pr.boomerang && !pr.boomerangReturned && pr.life <= 28) {
+      pr.boomerangReturned = true;
+      pr.vx = -pr.vx;
+    }
+
     pr.x += pr.vx;
     if (pr.drag) {
       pr.vx *= pr.drag;
@@ -531,6 +550,13 @@ export function updateEntities(
       pr.y += pr.vy;
     }
     if (pr.gravity) pr.vy += pr.gravity;
+    if (pr.matePuddle && pr.y >= GROUND_Y - 14) {
+      pr.y = GROUND_Y - 14;
+      pr.vx = 0;
+      pr.vy = 0;
+      pr.gravity = 0;
+      pr.trapArmed = true;
+    }
     pr.life--;
 
     const projBox = {

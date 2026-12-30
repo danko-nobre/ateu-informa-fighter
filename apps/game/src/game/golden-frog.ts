@@ -1,8 +1,22 @@
 import { applyDamage } from "./combat";
 import { ARENA_WIDTH, GRAVITY, GROUND_Y, MAX_METER, STAGE_WIDTH } from "./constants";
 import { emitChat, emitSfx, emitVoice } from "./events";
-import { addFloatingText, spawnHitBurst, spawnParticles } from "./state";
-import type { DirectionalInput, GameState, GoldenFrogEntity, RagingFrogEntity, Rng } from "./types";
+import {
+  addFloatingText,
+  getFighterBySide,
+  getOpponentFighter,
+  spawnHitBurst,
+  spawnParticles,
+} from "./state";
+import type {
+  DirectionalInput,
+  Fighter,
+  FighterSide,
+  GameState,
+  GoldenFrogEntity,
+  RagingFrogEntity,
+  Rng,
+} from "./types";
 
 const FROG_FOLLOW_OFFSET_X = 96;
 const FROG_LEASH_DEADZONE = 152;
@@ -33,13 +47,14 @@ const RAGING_KANJIS = [
   "滅",
 ] as const;
 
-export function createGoldenFrog(playerX: number): GoldenFrogEntity {
+export function createGoldenFrog(playerX: number, owner: FighterSide = "p1"): GoldenFrogEntity {
   return {
+    owner,
     x: Math.max(58, playerX - FROG_FOLLOW_OFFSET_X),
     y: GROUND_Y,
     vx: 0,
     vy: 0,
-    facing: 1,
+    facing: owner === "p1" ? 1 : -1,
     state: "idle",
     stateTimer: 0,
     stateDur: 0,
@@ -51,6 +66,39 @@ export function createGoldenFrog(playerX: number): GoldenFrogEntity {
     tongueTargetY: GROUND_Y - 76,
     hasHit: false,
   };
+}
+
+export function commandGoldenFrog(
+  state: GameState,
+  ownerFighter: Fighter,
+  slamDown: boolean,
+  rng: Rng,
+): boolean {
+  const frog = state.goldenFrog;
+  if (!frog || frog.owner !== ownerFighter.side) return false;
+  if (frog.state !== "idle" && frog.state !== "land") return false;
+  const target = getOpponentFighter(state, ownerFighter.side);
+  frog.facing = target.x >= frog.x ? 1 : -1;
+  if (slamDown) {
+    const dx = target.x - frog.x;
+    frog.vx = Math.max(-10.5, Math.min(10.5, dx / 18));
+    frog.vy = -12.6;
+    frog.state = "hop";
+    frog.stateTimer = 0;
+    frog.stateDur = 36;
+    frog.tongueCooldown = 48;
+    emitSfx(state, "jump");
+    spawnParticles(state, rng, frog.x, GROUND_Y - 6, "#facc15", 10, 4.5);
+    addFloatingText(state, frog.x, frog.y - 84, "SALTO DO SAPO!!", "#facc15", 15);
+    return true;
+  }
+  frog.state = "tongue_windup";
+  frog.stateTimer = 0;
+  frog.stateDur = 10;
+  frog.tongueCooldown = 95;
+  emitSfx(state, "squawk");
+  addFloatingText(state, frog.x, frog.y - 84, "LINGUADA!!", "#fde047", 15);
+  return true;
 }
 
 export function addGoldenFrogMeter(state: GameState, amount: number): void {
@@ -69,27 +117,29 @@ export function addGoldenFrogMeter(state: GameState, amount: number): void {
   }
 }
 
-export function startRagingFrog(state: GameState): void {
-  const facing: 1 | -1 = state.p2.x >= state.p1.x ? 1 : -1;
-  state.projectiles = state.projectiles.filter((pr) => pr.owner === "p1");
-  state.p1.facing = facing;
-  state.p1.invuln = RAGING_DASH_TICKS + RAGING_BLACKOUT_TICKS + RAGING_FINISH_TICKS;
-  state.p1.vx = 0;
-  state.p1.vy = 0;
-  state.p2.vx = 0;
+export function startRagingFrog(state: GameState, ownerSide: FighterSide = "p1"): void {
+  const owner = getFighterBySide(state, ownerSide);
+  const target = getOpponentFighter(state, ownerSide);
+  const facing: 1 | -1 = target.x >= owner.x ? 1 : -1;
+  state.projectiles = state.projectiles.filter((pr) => pr.owner === ownerSide);
+  owner.facing = facing;
+  owner.invuln = RAGING_DASH_TICKS + RAGING_BLACKOUT_TICKS + RAGING_FINISH_TICKS;
+  owner.vx = 0;
+  owner.vy = 0;
   const raging: RagingFrogEntity = {
+    owner: ownerSide,
     phase: "dash",
     timer: RAGING_DASH_TICKS,
     maxTimer: RAGING_DASH_TICKS,
-    startX: state.p1.x,
-    x: state.p1.x,
+    startX: owner.x,
+    x: owner.x,
     y: GROUND_Y,
     facing,
     hitFlashes: [],
   };
   state.ragingFrog = raging;
   emitSfx(state, "thunder");
-  emitChat(state, "明晰 🐸 SHUN GOKU SAPO!! O REI DA MONTARIA ATIVOU A FINALIZAÇÃO INSTANTÂNEA!!", {
+  emitChat(state, "明晰 🐸 SHUN GOKU SAPO!! O REI DA MONTARIA AVANÇOU PARA A FINALIZAÇÃO!!", {
     name: "sapo_dourado_oficial",
     color: "#facc15",
   });
@@ -99,20 +149,36 @@ export function updateRagingFrog(state: GameState, rng: Rng): boolean {
   const rf = state.ragingFrog;
   if (!rf) return false;
 
+  const owner = getFighterBySide(state, rf.owner);
+  const target = getOpponentFighter(state, rf.owner);
   rf.timer--;
 
   if (rf.phase === "dash") {
     const progress = 1 - rf.timer / rf.maxTimer;
     const eased = 1 - (1 - progress) * (1 - progress);
-    const targetX = Math.max(76, Math.min(STAGE_WIDTH - 76, state.p2.x - rf.facing * 42));
-    rf.x = rf.startX + (targetX - rf.startX) * eased;
-    state.p1.x = rf.x;
-    state.p1.y = GROUND_Y;
+    const maxDashDist = 420;
+    const rawTargetX = Math.max(76, Math.min(STAGE_WIDTH - 76, target.x - rf.facing * 42));
+    const delta = rawTargetX - rf.startX;
+    const clampedTargetX =
+      Math.abs(delta) > maxDashDist ? rf.startX + Math.sign(delta) * maxDashDist : rawTargetX;
+    rf.x = rf.startX + (clampedTargetX - rf.startX) * eased;
+    owner.x = rf.x;
+    owner.y = GROUND_Y;
     if (rf.timer % 4 === 0) {
       spawnParticles(state, rng, rf.x - rf.facing * 24, GROUND_Y - 56, "#facc15", 5, 4.5);
     }
 
     if (rf.timer <= 0) {
+      const grabbed =
+        Math.abs(target.x - owner.x) <= 135 && target.y >= GROUND_Y - 72 && target.state !== "ko";
+      if (!grabbed) {
+        state.ragingFrog = null;
+        owner.invuln = 0;
+        owner.state = "idle";
+        addFloatingText(state, owner.x, owner.y - 180, "SHUN GOKU DESVIADO!", "#38bdf8", 18);
+        return true;
+      }
+      target.vx = 0;
       rf.phase = "blackout";
       rf.timer = RAGING_BLACKOUT_TICKS;
       rf.maxTimer = RAGING_BLACKOUT_TICKS;
@@ -127,7 +193,7 @@ export function updateRagingFrog(state: GameState, rng: Rng): boolean {
     const elapsed = rf.maxTimer - rf.timer;
     if (elapsed > 0 && elapsed % 6 === 0 && rf.hitFlashes.length < RAGING_KANJIS.length) {
       const idx = rf.hitFlashes.length;
-      const fx = state.p2.x - state.cameraX + (rng() - 0.5) * 260;
+      const fx = target.x - state.cameraX + (rng() - 0.5) * 260;
       const fy = GROUND_Y - 120 + (rng() - 0.5) * 190;
       rf.hitFlashes.push({
         x: Math.max(120, Math.min(ARENA_WIDTH - 120, fx)),
@@ -148,12 +214,17 @@ export function updateRagingFrog(state: GameState, rng: Rng): boolean {
       state.shake = 22;
       emitSfx(state, "ko");
       emitVoice(state, "pedro_dourado_clareza");
-      state.p2.hp = 0;
-      state.p2.displayHp = 0;
-      state.p2.state = "ko";
-      state.p2.vx = rf.facing * 9.5;
-      state.p2.vy = -10;
-      if (state.goldenFrog) {
+      if (state.gameMode === "training") {
+        target.hp = 1;
+        target.state = "hurt";
+      } else {
+        target.hp = 0;
+        target.displayHp = 0;
+        target.state = "ko";
+      }
+      target.vx = rf.facing * 9.5;
+      target.vy = -10;
+      if (state.goldenFrog && state.goldenFrog.owner === rf.owner) {
         state.goldenFrog.x = Math.max(76, Math.min(STAGE_WIDTH - 76, rf.x - rf.facing * 56));
         state.goldenFrog.y = GROUND_Y;
         state.goldenFrog.state = "croak";
@@ -164,9 +235,17 @@ export function updateRagingFrog(state: GameState, rng: Rng): boolean {
 
   if (rf.timer <= 0) {
     state.ragingFrog = null;
-    state.p1Wins++;
-    state.p1.state = "win";
-    state.p1.vx = 0;
+    if (state.gameMode === "training") {
+      owner.state = "idle";
+      return true;
+    }
+    if (rf.owner === "p1") {
+      state.p1Wins++;
+    } else {
+      state.p2Wins++;
+    }
+    owner.state = "win";
+    owner.vx = 0;
     state.announcerText = "明晰 • K.O.!!";
     state.announcerTimer = 95;
     state.phase = "round_end";
@@ -181,12 +260,15 @@ export function updateGoldenFrog(
   rng: Rng,
 ): void {
   const frog = state.goldenFrog;
-  if (!frog || state.p1.playerId !== "pedro_evil") return;
+  if (!frog) return;
+  const owner = getFighterBySide(state, frog.owner);
+  const target = getOpponentFighter(state, frog.owner);
+  if (owner.fighterId !== "pedro_evil") return;
   if (state.ragingFrog) return;
   if (state.projectiles.some((pr) => pr.kind === "golden_frog")) return;
 
   if (state.phase === "round_end") {
-    frog.state = state.p1.state === "win" ? "croak" : "idle";
+    frog.state = owner.state === "win" ? "croak" : "idle";
     frog.y = GROUND_Y;
     frog.tongueLength = 0;
     return;
@@ -203,7 +285,7 @@ export function updateGoldenFrog(
     if (frog.stateTimer >= frog.stateDur) {
       const preferredX = Math.max(
         56,
-        Math.min(STAGE_WIDTH - 56, state.p1.x - state.p1.facing * FROG_FOLLOW_OFFSET_X),
+        Math.min(STAGE_WIDTH - 56, owner.x - owner.facing * FROG_FOLLOW_OFFSET_X),
       );
       const dx = preferredX - frog.x;
       frog.facing = dx >= 0 ? 1 : -1;
@@ -228,7 +310,24 @@ export function updateGoldenFrog(
       frog.state = "land";
       frog.stateTimer = 0;
       frog.stateDur = 10;
-      spawnParticles(state, rng, frog.x, GROUND_Y - 4, "#facc15", 5, 2.8);
+      spawnParticles(state, rng, frog.x, GROUND_Y - 4, "#facc15", 8, 3.6);
+      if (Math.abs(frog.x - target.x) <= 78 && target.y >= GROUND_Y - 56 && target.state !== "ko") {
+        applyDamage(
+          state,
+          owner,
+          target,
+          8,
+          6.4,
+          -7.5,
+          true,
+          false,
+          playerInput,
+          rng,
+          { x: frog.x, y: GROUND_Y - 24 },
+          { launches: true },
+        );
+        addGoldenFrogMeter(state, 16);
+      }
     }
     return;
   }
@@ -242,17 +341,17 @@ export function updateGoldenFrog(
   }
 
   if (frog.state === "tongue_windup") {
-    frog.facing = state.p2.x >= frog.x ? 1 : -1;
+    frog.facing = target.x >= frog.x ? 1 : -1;
     if (frog.stateTimer % 6 === 0) {
       spawnParticles(state, rng, frog.x + frog.facing * 24, frog.y - 36, "#facc15", 3, 2.6);
     }
     if (frog.stateTimer >= frog.stateDur) {
-      const dist = Math.abs(state.p2.x - frog.x);
+      const dist = Math.abs(target.x - frog.x);
       frog.state = "tongue_strike";
       frog.stateTimer = 0;
       frog.stateDur = FROG_TONGUE_STRIKE_TICKS;
       frog.tongueMaxLength = Math.min(FROG_TONGUE_RANGE + 18, Math.max(75, dist + 14));
-      frog.tongueTargetY = Math.max(GROUND_Y - 120, Math.min(GROUND_Y - 38, state.p2.y - 68));
+      frog.tongueTargetY = Math.max(GROUND_Y - 120, Math.min(GROUND_Y - 38, target.y - 68));
       frog.tongueLength = 0;
       frog.hasHit = false;
       emitSfx(state, "whiff");
@@ -274,17 +373,17 @@ export function updateGoldenFrog(
     if (!frog.hasHit && t >= 5 && t <= 14) {
       const tipX = frog.x + frog.facing * (28 + frog.tongueLength);
       const tipY = frog.tongueTargetY;
-      const inX = Math.abs(tipX - state.p2.x) < state.p2.w / 2 + 22;
-      const inY = tipY <= state.p2.y && tipY >= state.p2.y - state.p2.h;
-      if (inX && inY && state.p2.state !== "ko") {
+      const inX = Math.abs(tipX - target.x) < target.w / 2 + 22;
+      const inY = tipY <= target.y && tipY >= target.y - target.h;
+      if (inX && inY && target.state !== "ko") {
         frog.hasHit = true;
         spawnHitBurst(state, tipX, tipY, "light", frog.facing);
         spawnParticles(state, rng, tipX, tipY, "#f472b6", 10, 4.5);
         spawnParticles(state, rng, tipX, tipY, "#facc15", 8, 4);
         applyDamage(
           state,
-          state.p1,
-          state.p2,
+          owner,
+          target,
           FROG_TONGUE_DAMAGE,
           5.5,
           -2.5,
@@ -317,14 +416,14 @@ export function updateGoldenFrog(
   }
 
   frog.tongueLength = 0;
-  frog.facing = state.p2.x >= frog.x ? 1 : -1;
+  frog.facing = target.x >= frog.x ? 1 : -1;
 
-  const distToEnemy = Math.abs(state.p2.x - frog.x);
+  const distToEnemy = Math.abs(target.x - frog.x);
   if (
     frog.tongueCooldown <= 0 &&
-    state.p2.state !== "ko" &&
+    target.state !== "ko" &&
     distToEnemy <= FROG_TONGUE_RANGE &&
-    state.p2.y >= GROUND_Y - 125
+    target.y >= GROUND_Y - 125
   ) {
     frog.state = "tongue_windup";
     frog.stateTimer = 0;
@@ -335,7 +434,7 @@ export function updateGoldenFrog(
 
   const preferredX = Math.max(
     56,
-    Math.min(STAGE_WIDTH - 56, state.p1.x - state.p1.facing * FROG_FOLLOW_OFFSET_X),
+    Math.min(STAGE_WIDTH - 56, owner.x - owner.facing * FROG_FOLLOW_OFFSET_X),
   );
   if (Math.abs(preferredX - frog.x) > FROG_LEASH_DEADZONE) {
     frog.state = "hop_windup";

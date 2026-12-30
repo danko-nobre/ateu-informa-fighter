@@ -211,11 +211,15 @@ export function createGamepadReader(): GamepadReader {
       const punchPress = justPressed(2);
       const kickPress = justPressed(1);
       const specPress = justPressed(3);
-      const superPress = justPressed(5) || justPressed(7);
-      const tauntPress = justPressed(4) || justPressed(6);
+      const uniquePress = justPressed(4);
+      const superPress = justPressed(5);
+      const exPress = justPressed(7);
+      const tauntPress = justPressed(6);
 
       let fightAction: ActionType | null = null;
       if (superPress) fightAction = "super";
+      else if (exPress) fightAction = "ex";
+      else if (uniquePress) fightAction = "unique";
       else if (specPress) fightAction = "special";
       else if (kickPress) fightAction = "kick";
       else if (punchPress) fightAction = "punch";

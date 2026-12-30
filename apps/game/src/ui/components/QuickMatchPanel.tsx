@@ -3,12 +3,13 @@ import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
 import { DIFFICULTY_OPTIONS } from "../../game/constants";
 import {
+  ALL_FIGHTER_IDS,
   getChapterForOpponent,
+  getFighterProfile,
   getOpponentByIndex,
   OPPONENTS,
-  PLAYER_ROSTER,
 } from "../../game/roster";
-import type { PlayerId } from "../../game/types";
+import type { FighterId } from "../../game/types";
 import { getPortraitBgStyle } from "../../platform/assets";
 import { FighterDossierCard } from "./FighterDossierCard";
 
@@ -21,18 +22,25 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
   const effectiveMode = () => getEffectiveInputMode(ui());
   const [unlockNotice, setUnlockNotice] = createSignal(false);
   const [mobileView, setMobileView] = createSignal<"roster" | "dossier">("roster");
+  const [gridTarget, setGridTarget] = createSignal<"opponent" | "player">("opponent");
 
   const selectedOpp = createMemo(() => getOpponentByIndex(ui().selectedOppIndex));
   const selectedChapter = createMemo(() => getChapterForOpponent(selectedOpp().id));
+  const selectedP1 = createMemo(() => getFighterProfile(ui().selectedFighter));
 
   const prevKey = () => (effectiveMode() === "gamepad" ? "L1" : "Q");
   const nextKey = () => (effectiveMode() === "gamepad" ? "R1" : "E");
   const confirmKey = () => (effectiveMode() === "gamepad" ? "A" : "ENTER");
   const backKey = () => (effectiveMode() === "gamepad" ? "B" : "ESC");
 
-  function handleSelectPlayer(id: PlayerId): void {
-    const ok = props.controller.setSelectedPlayer(id);
+  function handleSelectFighter(id: FighterId): void {
+    const ok = props.controller.setP1Fighter(id);
     setUnlockNotice(!ok);
+  }
+
+  function openP1Picker(): void {
+    setGridTarget("player");
+    setMobileView("roster");
   }
 
   return (
@@ -46,7 +54,7 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
             X1 FRANCO
           </small>
           <span class="font-display text-sm sm:text-base font-black uppercase text-white truncate">
-            ESCOLHA O ADVERSÁRIO
+            {selectedP1().shortName} VS {selectedOpp().shortName}
           </span>
         </div>
         <button
@@ -71,7 +79,7 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
           class="arcade-tab py-1 text-xs"
           classList={{ "is-active": mobileView() === "roster" }}
         >
-          ADVERSÁRIOS
+          ELENCO
         </button>
         <button
           type="button"
@@ -85,54 +93,131 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
 
       <div class="flex-1 min-h-0 flex flex-col sm:grid sm:grid-cols-12 gap-2 sm:gap-2.5 short-landscape:gap-1.5 overflow-hidden">
         <div
-          class="flex-1 sm:col-span-7 short-landscape:col-span-7 subtle-scroll overflow-y-auto grid grid-cols-3 lg:grid-cols-4 short-landscape:grid-cols-4 gap-1.5 pr-1 content-start min-h-0"
-          classList={{ "hidden sm:grid": mobileView() !== "roster" }}
+          class="flex-1 sm:col-span-7 short-landscape:col-span-7 flex flex-col gap-1.5 min-h-0"
+          classList={{ "hidden sm:flex": mobileView() !== "roster" }}
         >
-          <For each={OPPONENTS}>
-            {(opp, idx) => {
-              const selected = () => ui().selectedOppIndex === idx();
-              const ch = getChapterForOpponent(opp.id);
-              return (
-                <button
-                  type="button"
-                  ref={(el) => {
-                    createEffect(() => {
-                      if (selected()) {
-                        el.scrollIntoView({ block: "nearest" });
-                      }
-                    });
+          <div class="grid grid-cols-2 border border-slate-700/90 bg-[#0c101a] shrink-0">
+            <button
+              type="button"
+              onClick={() => setGridTarget("opponent")}
+              class="arcade-tab py-1 text-xs sm:text-sm truncate px-2"
+              classList={{ "is-active": gridTarget() === "opponent" }}
+            >
+              ADVERSÁRIO · {selectedOpp().shortName}
+            </button>
+            <button
+              type="button"
+              onClick={() => setGridTarget("player")}
+              class="arcade-tab py-1 text-xs sm:text-sm truncate px-2"
+              classList={{ "is-active": gridTarget() === "player" }}
+            >
+              SEU LUTADOR (18) · {selectedP1().shortName}
+            </button>
+          </div>
+
+          <Show
+            when={gridTarget() === "player"}
+            fallback={
+              <div class="flex-1 subtle-scroll overflow-y-auto grid grid-cols-3 lg:grid-cols-4 short-landscape:grid-cols-4 gap-1.5 pr-1 content-start min-h-0">
+                <For each={OPPONENTS}>
+                  {(opp, idx) => {
+                    const selected = () => ui().selectedOppIndex === idx();
+                    const ch = getChapterForOpponent(opp.id);
+                    return (
+                      <button
+                        type="button"
+                        ref={(el) => {
+                          createEffect(() => {
+                            if (selected()) {
+                              el.scrollIntoView({ block: "nearest" });
+                            }
+                          });
+                        }}
+                        onClick={() => props.controller.selectOpponent(idx())}
+                        class="p-1.5 short-landscape:p-1 border text-left transition-colors cursor-pointer bg-[#0b0e16]"
+                        classList={{
+                          "border-amber-400 bg-amber-400/15": selected(),
+                          "border-slate-700/90 hover:border-slate-400": !selected(),
+                        }}
+                      >
+                        <div
+                          class="w-full aspect-square border mb-1 short-landscape:mb-0.5"
+                          classList={{
+                            "border-amber-400": selected(),
+                            "border-slate-700": !selected(),
+                          }}
+                          style={getPortraitBgStyle(opp.id)}
+                        />
+                        <div
+                          class="font-display text-xs sm:text-base short-landscape:text-xs font-black uppercase truncate leading-tight"
+                          classList={{
+                            "text-amber-300": selected(),
+                            "text-slate-100": !selected(),
+                          }}
+                        >
+                          {opp.shortName}
+                        </div>
+                        <small class="block font-mono text-slate-400 truncate text-xs short-landscape:text-[10px]">
+                          CAP.{ch.number}
+                        </small>
+                      </button>
+                    );
                   }}
-                  onClick={() => props.controller.selectOpponent(idx())}
-                  class="p-1.5 short-landscape:p-1 border text-left transition-colors cursor-pointer bg-[#0b0e16]"
-                  classList={{
-                    "border-amber-400 bg-amber-400/15": selected(),
-                    "border-slate-700/90 hover:border-slate-400": !selected(),
-                  }}
-                >
-                  <div
-                    class="w-full aspect-square border mb-1 short-landscape:mb-0.5"
-                    classList={{
-                      "border-amber-400": selected(),
-                      "border-slate-700": !selected(),
-                    }}
-                    style={getPortraitBgStyle(opp.id)}
-                  />
-                  <div
-                    class="font-display text-xs sm:text-base short-landscape:text-xs font-black uppercase truncate leading-tight"
-                    classList={{
-                      "text-amber-300": selected(),
-                      "text-slate-100": !selected(),
-                    }}
-                  >
-                    {opp.shortName}
-                  </div>
-                  <small class="block font-mono text-slate-400 truncate text-xs short-landscape:text-[10px]">
-                    CAP.{ch.number}
-                  </small>
-                </button>
-              );
-            }}
-          </For>
+                </For>
+              </div>
+            }
+          >
+            <div class="flex-1 subtle-scroll overflow-y-auto grid grid-cols-3 lg:grid-cols-4 short-landscape:grid-cols-4 gap-1.5 pr-1 content-start min-h-0">
+              <For each={ALL_FIGHTER_IDS}>
+                {(fighterId) => {
+                  const profile = getFighterProfile(fighterId);
+                  const locked = () => fighterId === "pedro_evil" && !ui().evilPedroUnlocked;
+                  const selected = () => ui().selectedFighter === fighterId;
+                  return (
+                    <button
+                      type="button"
+                      ref={(el) => {
+                        createEffect(() => {
+                          if (selected()) {
+                            el.scrollIntoView({ block: "nearest" });
+                          }
+                        });
+                      }}
+                      onClick={() => handleSelectFighter(fighterId)}
+                      class="p-1.5 short-landscape:p-1 border text-left transition-colors cursor-pointer bg-[#0b0e16]"
+                      classList={{
+                        "border-cyan-400 bg-cyan-400/15": selected() && !locked(),
+                        "border-slate-700/90 hover:border-slate-400": !selected() && !locked(),
+                        "border-slate-800 opacity-65": locked(),
+                      }}
+                    >
+                      <div
+                        class="w-full aspect-square border mb-1 short-landscape:mb-0.5"
+                        classList={{
+                          "border-cyan-400": selected() && !locked(),
+                          "border-slate-700": !selected() || locked(),
+                          grayscale: locked(),
+                        }}
+                        style={getPortraitBgStyle(fighterId)}
+                      />
+                      <div
+                        class="font-display text-xs sm:text-base short-landscape:text-xs font-black uppercase truncate leading-tight"
+                        classList={{
+                          "text-cyan-300": selected() && !locked(),
+                          "text-slate-100": !selected() || locked(),
+                        }}
+                      >
+                        {locked() ? "🔒 EVIL" : profile.shortName}
+                      </div>
+                      <small class="block font-mono text-slate-400 truncate text-xs short-landscape:text-[10px]">
+                        {profile.playableHp} HP
+                      </small>
+                    </button>
+                  );
+                }}
+              </For>
+            </div>
+          </Show>
         </div>
 
         <div
@@ -176,39 +261,30 @@ export function QuickMatchPanel(props: QuickMatchPanelProps) {
           </div>
 
           <div class="bg-[#090b10] border border-slate-700/90 p-1.5 space-y-1.5 short-landscape:space-y-1 shrink-0">
-            <div class="grid grid-cols-2 gap-1">
-              <For each={PLAYER_ROSTER}>
-                {(fighter) => {
-                  const locked = () => fighter.id === "pedro_evil" && !ui().evilPedroUnlocked;
-                  const selected = () => ui().selectedPlayer === fighter.id;
-                  return (
-                    <button
-                      type="button"
-                      title={locked() ? (fighter.unlockHint ?? "") : fighter.title}
-                      onClick={() => handleSelectPlayer(fighter.id)}
-                      class="flex items-center gap-1.5 p-1 border text-left transition-colors cursor-pointer min-w-0"
-                      classList={{
-                        "bg-amber-400/15 border-amber-400":
-                          selected() && fighter.id === "pedro_evil",
-                        "bg-cyan-400/15 border-cyan-400": selected() && fighter.id === "pedro",
-                        "bg-[#0d111a] border-slate-700 hover:border-slate-500":
-                          !selected() && !locked(),
-                        "bg-[#0b0e16] border-slate-800 opacity-70": locked(),
-                      }}
-                    >
-                      <div
-                        class="w-6 h-6 border border-slate-600 shrink-0"
-                        classList={{ grayscale: locked() }}
-                        style={getPortraitBgStyle(fighter.id)}
-                      />
-                      <span class="font-display text-xs sm:text-sm font-black uppercase truncate text-slate-100">
-                        {locked() ? "🔒 EVIL" : fighter.shortName}
-                      </span>
-                    </button>
-                  );
+            <button
+              type="button"
+              onClick={openP1Picker}
+              class="w-full flex items-center gap-2 p-1.5 border bg-[#0d111a] border-cyan-500/60 hover:border-cyan-300 text-left transition-colors cursor-pointer min-w-0"
+            >
+              <div
+                class="w-8 h-8 border-2 shrink-0"
+                style={{
+                  ...getPortraitBgStyle(selectedP1().id),
+                  "border-color": selectedP1().color,
                 }}
-              </For>
-            </div>
+              />
+              <div class="min-w-0 flex-1">
+                <div class="font-display text-xs sm:text-sm font-black uppercase text-cyan-300 truncate leading-tight">
+                  P1: {selectedP1().shortName} ({selectedP1().playableHp} HP)
+                </div>
+                <small class="block font-mono text-slate-300 truncate text-[11px] leading-tight">
+                  U: {selectedP1().uniqueName}
+                </small>
+              </div>
+              <small class="px-1.5 py-0.5 bg-cyan-500/20 border border-cyan-400/70 font-mono text-cyan-200 uppercase text-[11px] shrink-0">
+                TROCAR
+              </small>
+            </button>
 
             <div class="flex items-center justify-between gap-1 bg-[#0d111a] border border-slate-700/80 px-1 py-0.5">
               <Show when={effectiveMode() !== "mobile" && !ui().isShortViewport}>

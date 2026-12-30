@@ -862,6 +862,20 @@ body.pseudo-fullscreen #appShell {
     right: -4px !important;
   }
 
+  body.in-fight #touchControls [data-maction="unique"] {
+    width: 40px !important;
+    height: 40px !important;
+    left: -46px !important;
+    bottom: 6px !important;
+  }
+
+  body.in-fight #touchControls [data-maction="grab"] {
+    width: 38px !important;
+    height: 38px !important;
+    left: -44px !important;
+    top: 6px !important;
+  }
+
   #appShell:fullscreen #touchControls:not(.hidden),
   #appShell:-webkit-full-screen #touchControls:not(.hidden),
   body.pseudo-fullscreen #touchControls:not(.hidden) {

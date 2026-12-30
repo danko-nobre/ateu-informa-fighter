@@ -2,6 +2,7 @@ import { createMemo, createSignal, For, onCleanup, onMount, Show } from "solid-j
 import {
   getFighterDrawSize,
   getFighterFrameIndex,
+  getFighterSpriteFrame,
 } from "@ateu-informa-fighter/game/game/animation";
 import {
   ARENA_HEIGHT,
@@ -141,8 +142,12 @@ export function App() {
 
   const baseFighter = createMemo<Fighter>(() => {
     const entry = charEntry();
-    const playerId = entry?.id === "pedro_evil" ? "pedro_evil" : "pedro";
-    const fighter = createFighter(entry?.isPlayer ?? true, "normal", entry?.opp ?? null, playerId);
+    const fighter = createFighter(
+      entry?.isPlayer ?? true,
+      "normal",
+      entry?.opp ?? null,
+      entry?.id ?? "pedro",
+    );
     fighter.x = ARENA_WIDTH / 2;
     return fighter;
   });
@@ -239,9 +244,13 @@ export function App() {
 
           if (afterimagesOn() && nextTick % 4 === 0) {
             const snap = syncFighter();
+            const frame = getFighterSpriteFrame(snap, nextTick);
             afterimages.push({
               sheetKey: selectedChar(),
-              frameIdx: getFighterFrameIndex(snap, nextTick),
+              frameIdx: frame.index,
+              fallbackIdx: frame.fallbackIndex,
+              sheet: frame.sheet,
+              flipX: frame.flipX,
               x: snap.x - snap.facing * 26,
               y: snap.y,
               facing: snap.facing,

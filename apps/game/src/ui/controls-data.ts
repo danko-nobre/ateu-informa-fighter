@@ -19,9 +19,11 @@ const KEYBOARD_CONTROLS: ControlHintGroups = {
     { keys: ["J+K"], label: "Agarrão" },
   ],
   actions: [
-    { keys: ["J"], label: "Soco (J·J·J / →J)" },
-    { keys: ["K"], label: "Chute (K·K·K / ↓K)" },
-    { keys: ["L"], label: "Especial (←/→/↓+L)" },
+    { keys: ["J"], label: "Soco (→J)" },
+    { keys: ["K"], label: "Chute (↓K)" },
+    { keys: ["L"], label: "Especial (↓L)" },
+    { keys: ["I"], label: "Único (U)" },
+    { keys: ["O", "L+I"], label: "EX 50%" },
     { keys: ["Espaço"], label: "Ultimate", isSuper: true },
     { keys: ["T"], label: "Rir" },
   ],
@@ -35,11 +37,13 @@ const GAMEPAD_CONTROLS: ControlHintGroups = {
     { keys: ["X+B"], label: "Agarrão" },
   ],
   actions: [
-    { keys: ["X"], label: "Soco / Combos" },
-    { keys: ["B"], label: "Chute / Rasteira" },
-    { keys: ["Y"], label: "Especial (←/→/↓+Y)" },
-    { keys: ["R1", "R2"], label: "Ultimate", isSuper: true },
-    { keys: ["L1"], label: "Rir" },
+    { keys: ["X"], label: "Soco" },
+    { keys: ["B"], label: "Chute" },
+    { keys: ["Y"], label: "Especial" },
+    { keys: ["L1"], label: "Único (U)" },
+    { keys: ["R2"], label: "EX 50%" },
+    { keys: ["R1"], label: "Ultimate", isSuper: true },
+    { keys: ["L2"], label: "Rir" },
   ],
 };
 
@@ -47,14 +51,15 @@ const TOUCH_CONTROLS: ControlHintGroups = {
   move: [
     { keys: ["Analógico"], label: "Mover / Pular / Abaixar" },
     { keys: ["←←", "→→"], label: "Dash" },
-    { keys: ["Verde+Azul"], label: "Agarrão" },
+    { keys: ["Agarrar"], label: "Agarrão" },
   ],
   actions: [
-    { keys: ["Verde"], label: "Soco / Combos" },
-    { keys: ["Azul"], label: "Chute / Rasteira" },
-    { keys: ["Amarelo"], label: "Especial (←/→/↓)" },
-    { keys: ["Vermelho"], label: "Ultimate", isSuper: true },
-    { keys: ["Roxo"], label: "Rir / Provocar" },
+    { keys: ["Verde"], label: "Soco" },
+    { keys: ["Azul"], label: "Chute" },
+    { keys: ["Amarelo"], label: "Especial" },
+    { keys: ["Ciano"], label: "Único (U)" },
+    { keys: ["Vermelho"], label: "EX 50% / Ultimate", isSuper: true },
+    { keys: ["Roxo"], label: "Rir" },
   ],
 };
 
