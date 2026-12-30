@@ -1,11 +1,19 @@
 import { For, Match, Show, Switch } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
+import type { TrainingDummyMode } from "../../game/types";
 import { SettingsPanel } from "./SettingsPanel";
 
 interface PauseOverlayProps {
   controller: GameController;
 }
+
+const DUMMY_MODE_LABELS: Readonly<Record<TrainingDummyMode, string>> = {
+  stand: "PARADO",
+  guard: "DEFESA EM PÉ",
+  crouch_guard: "DEFESA BAIXA",
+  jump: "PULANDO",
+};
 
 export function PauseOverlay(props: PauseOverlayProps) {
   const ui = () => props.controller.uiStore.ui;
@@ -16,28 +24,64 @@ export function PauseOverlay(props: PauseOverlayProps) {
       ? "D-Pad Navegar • A Confirmar • B/Start Continuar • L1/R1 Abas"
       : "↑↓ Navegar • Enter Confirmar • Esc Continuar • Q/E Abas";
 
-  const items = () => [
-    {
-      id: "pauseResumeBtn",
-      label: "CONTINUAR",
-      onClick: () => props.controller.resumeFromPause(),
-    },
-    {
-      id: "pauseRestartBtn",
-      label: ui().phase === "brawler" ? "REINICIAR ZONA" : "REINICIAR LUTA",
-      onClick: () => props.controller.restartFromPause(),
-    },
-    {
-      id: "pauseSettingsBtn",
-      label: "CONFIGURAR",
-      onClick: () => props.controller.openPauseSettings(),
-    },
-    {
-      id: "pauseMenuBtn",
-      label: "VOLTAR AO MENU",
-      onClick: () => props.controller.goMenu(),
-    },
-  ];
+  const items = () => {
+    if (ui().gameMode === "training") {
+      return [
+        {
+          id: "pauseResumeBtn",
+          label: "CONTINUAR",
+          onClick: () => props.controller.resumeFromPause(),
+        },
+        {
+          id: "pauseTrainingDummyBtn",
+          label: `ESPANTALHO: ${DUMMY_MODE_LABELS[ui().trainingDummyMode]}`,
+          onClick: () => props.controller.cycleTrainingDummyMode(1),
+        },
+        {
+          id: "pauseTrainingResetBtn",
+          label: "REINICIAR POSIÇÃO",
+          onClick: () => props.controller.resetTraining(),
+        },
+        {
+          id: "pauseTrainingChangeBtn",
+          label: "TROCAR PERSONAGEM",
+          onClick: () => props.controller.openTrainingSelect(),
+        },
+        {
+          id: "pauseSettingsBtn",
+          label: "CONFIGURAR",
+          onClick: () => props.controller.openPauseSettings(),
+        },
+        {
+          id: "pauseMenuBtn",
+          label: "VOLTAR AO MENU",
+          onClick: () => props.controller.goMenu(),
+        },
+      ];
+    }
+    return [
+      {
+        id: "pauseResumeBtn",
+        label: "CONTINUAR",
+        onClick: () => props.controller.resumeFromPause(),
+      },
+      {
+        id: "pauseRestartBtn",
+        label: ui().phase === "brawler" ? "REINICIAR ZONA" : "REINICIAR LUTA",
+        onClick: () => props.controller.restartFromPause(),
+      },
+      {
+        id: "pauseSettingsBtn",
+        label: "CONFIGURAR",
+        onClick: () => props.controller.openPauseSettings(),
+      },
+      {
+        id: "pauseMenuBtn",
+        label: "VOLTAR AO MENU",
+        onClick: () => props.controller.goMenu(),
+      },
+    ];
+  };
 
   return (
     <div

@@ -62,3 +62,9 @@ Os arquétipos definem o perfil da IA e são exibidos ao jogador com nomes satí
 - **Progressão, mapa e pausa:** o Modo Luta e a Briga de Rua compartilham o componente de mapa animado (`CampaignMapOverlay`) com o retrato do Pedro Ivo caminhando entre os nós, zoom no cursor e botão de centralização (`Z`). `Esc` (teclado) ou `Start` (controle) abre o menu de pausa sem encerrar a partida. Todos os menus e abas são navegáveis por teclado (`Q`/`E`, `Tab`, setas, `Enter`, `Esc`), controle (`L1`/`R1`, D-Pad/Stick, `A`/`B`) e touch.
 - **Aprimoramentos e checkpoint:** após cada uma das 3 primeiras zonas, o jogador escolhe um de dois aprimoramentos (dano físico `+15%`, vida máxima `+30`, recarga `-20%` ou dano especial `+25%`), recuperando parte do HP e salvando checkpoint local (`platform/brawler-checkpoint.ts`).
 - **Telegraph de chefes:** inimigos e chefes (`Grande Líder` na Zona 3 e `Pavanaton` na Zona 4) exibem zonas de aviso no chão antes de ataques em área e faixas de aviso antes de projéteis.
+
+## Modo Testes (Sala Branca)
+
+- **Acesso e seleção:** acessível como 4º modo na tela `JOGAR`, com painel próprio (`TrainingPanel`) para escolher o lutador jogável (`Pedro Ivo` ou `Pedro Evil Dourado`, ambos livres na sala de testes), o oponente usado como espantalho e a postura inicial (`Parado`, `Defesa`, `Abaixado` ou `Pulando`).
+- **Regras da sala:** fixa o cenário `training` (Sala Branca), inicia direto em `fight` sem introdução, mantém relógio infinito (`∞` no HUD), desativa K.O., W.O. do Capitão Burnout, escudos retóricos passivos e interferências do Grande Líder, e regenera automaticamente HP e barra de Ultimate (`MAX_METER`) após `75` ticks de pausa entre combos.
+- **Pausa de treino:** o menu de pausa inclui atalhos para alternar a postura do espantalho, reiniciar posições (`resetTrainingPositions`) e trocar personagem sem voltar ao menu principal.

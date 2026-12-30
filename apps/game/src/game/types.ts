@@ -40,7 +40,8 @@ export type SheetKey = PlayerId | OpponentId;
 export type StageId = "olavismo" | "nile" | "esquerdismo" | "covardismo" | "kremlin" | "training";
 export type StagePreference = "auto" | StageId;
 export type Difficulty = "easy" | "normal" | "hard";
-export type GameMode = "arcade" | "quick" | "brawler";
+export type GameMode = "arcade" | "quick" | "brawler" | "training";
+export type TrainingDummyMode = "stand" | "guard" | "crouch_guard" | "jump";
 export type InputDeviceMode = "desktop" | "mobile" | "gamepad";
 export type SizeClass = "small" | "medium" | "large";
 export type FighterArchetype =
@@ -689,6 +690,8 @@ export type GameEvent =
 
 export interface GameState {
   gameMode: GameMode;
+  trainingDummyMode: TrainingDummyMode;
+  trainingIdleTicks: number;
   difficulty: Difficulty;
   playerId: PlayerId;
   stagePreference: StagePreference;

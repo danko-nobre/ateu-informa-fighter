@@ -745,10 +745,17 @@ export function applyDamage(
     return;
   }
 
-  const holdingBack = isHoldingBack(defender, playerInput);
+  const trainingDummyGuard =
+    state.gameMode === "training" &&
+    !defender.isPlayer &&
+    (state.trainingDummyMode === "guard" || state.trainingDummyMode === "crouch_guard");
+  const holdingBack = trainingDummyGuard || isHoldingBack(defender, playerInput);
   const crouched =
     defender.state === "crouch" ||
     defender.state === "crouch_block" ||
+    (state.gameMode === "training" &&
+      !defender.isPlayer &&
+      state.trainingDummyMode === "crouch_guard") ||
     (defender.isPlayer && playerInput.down && defender.y >= GROUND_Y);
   const canGuard = GUARDABLE_STATES.includes(defender.state) && defender.y >= GROUND_Y;
   const blocked =
@@ -776,6 +783,9 @@ export function applyDamage(
   }
 
   if (blocked) {
+    if (state.gameMode === "training") {
+      state.trainingIdleTicks = 0;
+    }
     const chipRatio = SIZE_CLASS_SPECS[attacker.sizeClass].chipRatio;
     const chip = Math.max(1, Math.round(dmg * chipRatio));
     defender.hp = Math.max(1, defender.hp - chip);
@@ -802,7 +812,9 @@ export function applyDamage(
   }
 
   const shieldCfg =
-    !defender.isPlayer && defender.opp ? PASSIVE_SHIELD_CONFIG[defender.opp.id] : undefined;
+    state.gameMode !== "training" && !defender.isPlayer && defender.opp
+      ? PASSIVE_SHIELD_CONFIG[defender.opp.id]
+      : undefined;
   if (
     shieldCfg &&
     defender.passiveCooldown <= 0 &&
@@ -861,7 +873,12 @@ export function applyDamage(
     attacker.comboCount <= 1 ? 1 : Math.max(0.35, 1 - (attacker.comboCount - 1) * 0.1);
   const scaledDmg = Math.max(1, Math.round(dmg * comboScale));
 
-  defender.hp = Math.max(0, defender.hp - scaledDmg);
+  if (state.gameMode === "training") {
+    state.trainingIdleTicks = 0;
+    defender.hp = Math.max(1, defender.hp - scaledDmg);
+  } else {
+    defender.hp = Math.max(0, defender.hp - scaledDmg);
+  }
   const pushSign = attacker.x < defender.x ? 1 : -1;
   defender.vx = pushSign * knockX;
   if (knockY) defender.vy = knockY;
@@ -938,6 +955,7 @@ export function applyDamage(
   }
 
   if (
+    state.gameMode !== "training" &&
     !defender.isPlayer &&
     defender.opp?.id === "capitao_burnout" &&
     !state.burnoutWOTriggered &&

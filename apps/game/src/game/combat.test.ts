@@ -24,7 +24,7 @@ import {
   getMeleeHitbox,
   SIZE_CLASS_SPECS,
 } from "./frame-data";
-import { finishMatch, startMatch, startRound } from "./match";
+import { finishMatch, resetTrainingPositions, startMatch, startRound } from "./match";
 import { startDash } from "./physics";
 import { ARCADE_CHAPTERS, getOpponentIndexById, OPPONENTS } from "./roster";
 import { createGameState } from "./state";
@@ -1053,5 +1053,61 @@ describe("combat rules", () => {
     triggerAction(hookState, hookState.p2, "special", NEUTRAL_INPUT, () => 0.1, "neutral");
     for (let i = 0; i < 65; i++) stepGame(hookState, NEUTRAL_INPUT, () => 0.1);
     expect(hookState.p1.x).toBeGreaterThan(600);
+  });
+
+  it("supports Training mode with infinite time, immortal dummy, guard stances, and auto recovery", () => {
+    const state = createGameState();
+    startMatch(state, "training", getOpponentIndexById("capitao_burnout"));
+    expect(state.phase).toBe("fight");
+    expect(state.p1.meter).toBe(MAX_METER);
+    expect(state.introWaitingForPlayer).toBe(false);
+
+    const startTime = state.roundTime;
+    for (let i = 0; i < 70; i++) stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.roundTime).toBe(startTime);
+
+    applyDamage(state, state.p1, state.p2, 999, 6, 0, true, false, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p2.hp).toBe(1);
+    expect(state.phase).toBe("fight");
+    expect(state.burnoutWOTriggered).toBe(false);
+
+    state.p1.meter = 0;
+    for (let i = 0; i < 210; i++) stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p2.hp).toBe(state.p2.maxHp);
+    expect(state.p1.meter).toBe(MAX_METER);
+
+    state.trainingDummyMode = "crouch_guard";
+    stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p2.state).toBe("crouch");
+    const hpBeforeLow = state.p2.hp;
+    applyDamage(state, state.p1, state.p2, 12, 6, 0, false, true, NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p2.state).toBe("crouch_block");
+    expect(state.p2.hp).toBeGreaterThan(hpBeforeLow - 6);
+
+    state.hitstop = 0;
+    state.p2.state = "crouch";
+    applyDamage(
+      state,
+      state.p1,
+      state.p2,
+      12,
+      6,
+      0,
+      true,
+      false,
+      NEUTRAL_INPUT,
+      FIXED_RNG,
+      undefined,
+      {
+        isOverhead: true,
+      },
+    );
+    expect(state.p2.state).toBe("hurt");
+
+    state.p1.x = 200;
+    state.p2.x = 1000;
+    resetTrainingPositions(state);
+    expect(state.p1.x).toBeLessThan(state.p2.x);
+    expect(state.p1.meter).toBe(MAX_METER);
   });
 });

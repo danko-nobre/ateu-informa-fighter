@@ -8,6 +8,7 @@ const STAGE_GROUND_LIFT: Readonly<Partial<Record<StageId, number>>> = {
 };
 
 export function resolveStage(state: Readonly<GameState>): StageId {
+  if (state.gameMode === "training") return "training";
   if (state.stagePreference !== "auto") return state.stagePreference;
   return state.p2.opp?.stage ?? "kremlin";
 }

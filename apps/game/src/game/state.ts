@@ -100,6 +100,8 @@ export function createGameState(): GameState {
   const firstOpp = getOpponentByIndex(0);
   return {
     gameMode: "arcade",
+    trainingDummyMode: "stand",
+    trainingIdleTicks: 0,
     difficulty: "normal",
     playerId: "pedro",
     stagePreference: "auto",

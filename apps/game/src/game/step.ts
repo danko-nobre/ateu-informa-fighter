@@ -1,5 +1,6 @@
 import { updateAI } from "./ai";
 import {
+  AI_JUMP_VELOCITY,
   ARENA_WIDTH,
   GROUND_Y,
   MAX_METER,
@@ -144,6 +145,54 @@ function maybeTriggerChapterCameo(state: GameState, rng: Rng): void {
   }
 }
 
+function updateTrainingDummy(state: GameState): void {
+  const dummy = state.p2;
+  const player = state.p1;
+  const isNeutral = dummy.state === "idle" || dummy.state === "walk" || dummy.state === "crouch";
+
+  if (isNeutral && dummy.y >= GROUND_Y) {
+    dummy.facing = player.x >= dummy.x ? 1 : -1;
+    dummy.vx = 0;
+    if (state.trainingDummyMode === "crouch_guard") {
+      dummy.state = "crouch";
+    } else if (state.trainingDummyMode === "jump") {
+      if (state.tick % 50 === 0) {
+        dummy.state = "jump";
+        dummy.vy = AI_JUMP_VELOCITY;
+        dummy.stateTimer = 0;
+      } else if (dummy.state !== "idle") {
+        dummy.state = "idle";
+      }
+    } else if (dummy.state !== "idle") {
+      dummy.state = "idle";
+    }
+  }
+
+  const idleForRecovery =
+    (dummy.state === "idle" || dummy.state === "crouch" || dummy.state === "jump") &&
+    player.comboCount === 0 &&
+    state.projectiles.length === 0;
+
+  if (idleForRecovery) {
+    state.trainingIdleTicks++;
+    if (state.trainingIdleTicks >= 75) {
+      if (dummy.hp < dummy.maxHp) {
+        dummy.hp = Math.min(dummy.maxHp, dummy.hp + 4);
+      }
+      if (player.hp < player.maxHp) {
+        player.hp = Math.min(player.maxHp, player.hp + 4);
+      }
+      player.meter = MAX_METER;
+      if (state.goldenFrog) {
+        state.goldenFrog.meter = MAX_METER;
+      }
+    }
+  } else {
+    state.trainingIdleTicks = 0;
+  }
+  dummy.meter = 0;
+}
+
 export function stepGame(
   state: GameState,
   playerInput: Readonly<DirectionalInput>,
@@ -278,39 +327,41 @@ export function stepGame(
     }
   } else if (state.phase === "fight") {
     state.fightElapsed++;
-    state.roundTimeAcc++;
-    if (state.roundTimeAcc >= TICKS_PER_SECOND) {
-      state.roundTimeAcc = 0;
-      state.roundTime--;
-      if (state.roundTime <= 0) {
-        state.phase = "round_end";
-        state.phaseTimer = 100;
-        state.announcerText = "TIME OVER!";
-        state.announcerTimer = 90;
-        if (state.p1.hp >= state.p2.hp) {
-          state.p1Wins++;
-          state.p1.state = "win";
-          state.p1.vx = 0;
-        } else {
-          state.p2Wins++;
-          state.p2.state = "win";
-          state.p2.vx = 0;
+    if (state.gameMode !== "training") {
+      state.roundTimeAcc++;
+      if (state.roundTimeAcc >= TICKS_PER_SECOND) {
+        state.roundTimeAcc = 0;
+        state.roundTime--;
+        if (state.roundTime <= 0) {
+          state.phase = "round_end";
+          state.phaseTimer = 100;
+          state.announcerText = "TIME OVER!";
+          state.announcerTimer = 90;
+          if (state.p1.hp >= state.p2.hp) {
+            state.p1Wins++;
+            state.p1.state = "win";
+            state.p1.vx = 0;
+          } else {
+            state.p2Wins++;
+            state.p2.state = "win";
+            state.p2.vx = 0;
+          }
         }
       }
-    }
 
-    if (state.p2.opp?.id === "capitao_burnout") {
-      if (state.fightElapsed % 115 === 30) {
-        const line = pickRandom(BURNOUT_COCKATOO_LINES, rng);
-        addSpeech(state, "cockatoo", line, "#111", "#facc15", 95);
-        emitChat(state, `🦜 CACATUA: "${line}"`, {
-          name: "cacatua_do_tio",
-          color: "#facc15",
-        });
-      }
-      if (!state.burnoutWOTriggered && state.fightElapsed >= WO_TRIGGER_ELAPSED_TICKS) {
-        triggerBurnoutWO(state);
-        return;
+      if (state.p2.opp?.id === "capitao_burnout") {
+        if (state.fightElapsed % 115 === 30) {
+          const line = pickRandom(BURNOUT_COCKATOO_LINES, rng);
+          addSpeech(state, "cockatoo", line, "#111", "#facc15", 95);
+          emitChat(state, `🦜 CACATUA: "${line}"`, {
+            name: "cacatua_do_tio",
+            color: "#facc15",
+          });
+        }
+        if (!state.burnoutWOTriggered && state.fightElapsed >= WO_TRIGGER_ELAPSED_TICKS) {
+          triggerBurnoutWO(state);
+          return;
+        }
       }
     }
 
@@ -322,9 +373,12 @@ export function stepGame(
         state.telegraphs.splice(i, 1);
       }
     }
-    maybeTriggerChapterCameo(state, rng);
-
-    updateAI(state, state.p2, state.p1, playerInput, rng);
+    if (state.gameMode === "training") {
+      updateTrainingDummy(state);
+    } else {
+      maybeTriggerChapterCameo(state, rng);
+      updateAI(state, state.p2, state.p1, playerInput, rng);
+    }
     if (state.superCutin) return;
     updateFighter(state, state.p1, state.p2, playerInput, rng);
     updateFighter(state, state.p2, state.p1, playerInput, rng);

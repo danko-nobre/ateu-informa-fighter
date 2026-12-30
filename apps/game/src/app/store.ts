@@ -10,13 +10,14 @@ import type {
   MatchResultSummary,
   PlayerId,
   StagePreference,
+  TrainingDummyMode,
   VoiceId,
 } from "../game/types";
 import type { MusicTrack } from "../platform/audio/music";
 import type { AudioSettings, ControlPreference } from "../platform/settings";
 import type { KeycastChip } from "./keycast";
 
-export type MenuScreen = "root" | "play" | "quick" | "gallery" | "settings";
+export type MenuScreen = "root" | "play" | "quick" | "training" | "gallery" | "settings";
 type PauseScreen = "root" | "settings";
 export type SettingsTab = "sound" | "music" | "controls" | "other";
 export type GalleryTab = "voices" | "music" | "fighters" | "stages" | "props";
@@ -25,6 +26,7 @@ export type ArcadePromptMode = "closed" | "choose" | "confirm_reset" | "pick_dif
 export interface UiStoreState {
   phase: GamePhase;
   gameMode: GameMode;
+  trainingDummyMode: TrainingDummyMode;
   paused: boolean;
   pauseScreen: PauseScreen;
   pauseFocusIndex: number;
@@ -118,6 +120,7 @@ export function createUiStore(
   const [ui, setUi] = createStore<UiStoreState>({
     phase: "menu",
     gameMode: "arcade",
+    trainingDummyMode: "stand",
     paused: false,
     pauseScreen: "root",
     pauseFocusIndex: 0,

@@ -16,7 +16,7 @@ import type { BrawlerPerkId, BrawlerState } from "../game/brawler/types";
 import { applyDamage, handleScreenCrackQteInput } from "../game/combat";
 import { INITIAL_CAMERA_X, MAX_METER } from "../game/constants";
 import { drainEvents } from "../game/events";
-import { openTower, returnToMenu, startMatch } from "../game/match";
+import { openTower, resetTrainingPositions, returnToMenu, startMatch } from "../game/match";
 import {
   ALLY_CHAT_LINES,
   ALLY_CHAT_NICKS,
@@ -37,6 +37,7 @@ import type {
   Rng,
   StageId,
   StagePreference,
+  TrainingDummyMode,
   VoiceId,
 } from "../game/types";
 import { drawStage } from "../render/stage";
@@ -79,6 +80,12 @@ import {
 const SETTINGS_TABS: readonly SettingsTab[] = ["sound", "music", "controls", "other"];
 const GALLERY_TABS: readonly GalleryTab[] = ["voices", "music", "fighters", "stages", "props"];
 const DIFFICULTIES: readonly Difficulty[] = ["easy", "normal", "hard"];
+const TRAINING_DUMMY_MODES: readonly TrainingDummyMode[] = [
+  "stand",
+  "guard",
+  "crouch_guard",
+  "jump",
+];
 const STAGES: readonly StagePreference[] = [
   "auto",
   "olavismo",
@@ -136,6 +143,12 @@ export interface GameController {
   selectOpponent(index: number): void;
   setDifficulty(difficulty: Difficulty): void;
   setSelectedPlayer(playerId: PlayerId): boolean;
+  setTrainingPlayer(playerId: PlayerId): void;
+  setTrainingDummyMode(mode: TrainingDummyMode): void;
+  cycleTrainingDummyMode(delta: -1 | 1): void;
+  resetTraining(): void;
+  openTrainingSelect(): void;
+  startTrainingMode(oppIdx?: number): void;
   continueArcadeSave(): void;
   resetArcadeSave(): void;
   setStagePreference(stage: StagePreference): void;
@@ -632,13 +645,13 @@ export function createGameController(): GameController {
       }
       const step = dx !== 0 ? dx : dy;
       if (step !== 0) {
-        const next = (uiStore.ui.menuFocusIndex + step + 3) % 3;
+        const next = (uiStore.ui.menuFocusIndex + step + 4) % 4;
         uiStore.setUi("menuFocusIndex", next);
       }
       return;
     }
 
-    if (screen === "quick") {
+    if (screen === "quick" || screen === "training") {
       const count = OPPONENTS.length;
       const cur = uiStore.ui.selectedOppIndex;
       if (dx !== 0) {
@@ -701,6 +714,10 @@ export function createGameController(): GameController {
       setQuickDifficulty(stepList(DIFFICULTIES, uiStore.ui.quickDifficulty, delta));
       return;
     }
+    if (!uiStore.ui.paused && state.phase === "menu" && uiStore.ui.menuScreen === "training") {
+      cycleTrainingDummyMode(delta);
+      return;
+    }
     if (
       !uiStore.ui.paused &&
       state.phase === "menu" &&
@@ -755,12 +772,18 @@ export function createGameController(): GameController {
       }
       if (idx === 0) triggerArcadeMode();
       else if (idx === 1) setMenuScreen("quick");
-      else openBrawlerMode();
+      else if (idx === 2) openBrawlerMode();
+      else setMenuScreen("training");
       return;
     }
 
     if (screen === "quick") {
       startMatchMode("quick", uiStore.ui.selectedOppIndex);
+      return;
+    }
+
+    if (screen === "training") {
+      startMatchMode("training", uiStore.ui.selectedOppIndex);
       return;
     }
 
@@ -778,7 +801,15 @@ export function createGameController(): GameController {
       return;
     }
     const screen = uiStore.ui.menuScreen;
-    if (screen === "quick") {
+    if (screen === "quick" || screen === "training") {
+      if (
+        screen === "training" &&
+        state.playerId === "pedro_evil" &&
+        !arcadeSave.evilPedroUnlocked
+      ) {
+        state.playerId = arcadeSave.selectedPlayer;
+        uiStore.setUi("selectedPlayer", arcadeSave.selectedPlayer);
+      }
       setMenuScreen("play");
       return;
     }
@@ -811,8 +842,14 @@ export function createGameController(): GameController {
         }
         return;
       }
+      const pauseCount = state.gameMode === "training" ? 6 : 4;
       if (dy !== 0) {
-        uiStore.setUi("pauseFocusIndex", (uiStore.ui.pauseFocusIndex + dy + 4) % 4);
+        uiStore.setUi(
+          "pauseFocusIndex",
+          (uiStore.ui.pauseFocusIndex + dy + pauseCount) % pauseCount,
+        );
+      } else if (dx !== 0 && state.gameMode === "training" && uiStore.ui.pauseFocusIndex === 1) {
+        cycleTrainingDummyMode(dx);
       }
       return;
     }
@@ -897,6 +934,15 @@ export function createGameController(): GameController {
         return;
       }
       const pIdx = uiStore.ui.pauseFocusIndex;
+      if (state.gameMode === "training") {
+        if (pIdx === 0) resumeFromPause();
+        else if (pIdx === 1) cycleTrainingDummyMode(1);
+        else if (pIdx === 2) resetTraining();
+        else if (pIdx === 3) openTrainingSelect();
+        else if (pIdx === 4) openPauseSettings();
+        else goMenu();
+        return;
+      }
       if (pIdx === 0) resumeFromPause();
       else if (pIdx === 1) restartFromPause();
       else if (pIdx === 2) openPauseSettings();
@@ -1008,6 +1054,56 @@ export function createGameController(): GameController {
     return true;
   }
 
+  function setTrainingPlayer(playerId: PlayerId): void {
+    state.playerId = playerId;
+    uiStore.setUi("selectedPlayer", playerId);
+    if (playerId === "pedro_evil") {
+      audio.playVoice("pedro_dourado_clareza");
+    } else {
+      audio.playSfx("towerStep");
+    }
+  }
+
+  function setTrainingDummyMode(mode: TrainingDummyMode): void {
+    state.trainingDummyMode = mode;
+    uiStore.setUi("trainingDummyMode", mode);
+    if (state.gameMode === "training" && state.phase === "fight") {
+      if (mode === "crouch_guard" && state.p2.state === "idle") {
+        state.p2.state = "crouch";
+      } else if (mode !== "crouch_guard" && state.p2.state === "crouch") {
+        state.p2.state = "idle";
+      }
+    }
+  }
+
+  function cycleTrainingDummyMode(delta: -1 | 1): void {
+    setTrainingDummyMode(stepList(TRAINING_DUMMY_MODES, uiStore.ui.trainingDummyMode, delta));
+    audio.playSfx("towerStep");
+  }
+
+  function resetTraining(): void {
+    resetTrainingPositions(state);
+    uiStore.setUi("paused", false);
+    uiStore.setUi("pauseScreen", "root");
+    clearDirectionalInputs();
+    audio.playSfx("roundStart");
+    flushEvents();
+  }
+
+  function openTrainingSelect(): void {
+    audio.music.setTrack("classic");
+    uiStore.setUi("paused", false);
+    uiStore.setUi("pauseScreen", "root");
+    clearDirectionalInputs();
+    if (state.playerId === "pedro_evil" && !arcadeSave.evilPedroUnlocked) {
+      state.playerId = arcadeSave.selectedPlayer;
+      uiStore.setUi("selectedPlayer", arcadeSave.selectedPlayer);
+    }
+    returnToMenu(state);
+    setMenuScreen("training");
+    flushEvents();
+  }
+
   function continueArcadeSave(): void {
     if (!arcadeSave.hasActiveRun || arcadeSave.currentOppIndex <= 0) {
       openArcadeTower(0, 0);
@@ -1107,11 +1203,17 @@ export function createGameController(): GameController {
 
   function startMatchMode(mode: GameMode, oppIdx: number): void {
     const opponent = OPPONENTS[oppIdx] ?? OPPONENTS[0];
-    audio.music.setTrack(musicTrackForOpponent(opponent?.id));
+    audio.music.setTrack(mode === "training" ? "classic" : musicTrackForOpponent(opponent?.id));
     uiStore.setUi("paused", false);
     uiStore.setUi("pauseScreen", "root");
     clearDirectionalInputs();
-    if (mode === "quick") {
+    if (mode !== "training" && state.playerId === "pedro_evil" && !arcadeSave.evilPedroUnlocked) {
+      state.playerId = "pedro";
+      uiStore.setUi("selectedPlayer", "pedro");
+    }
+    if (mode === "training") {
+      state.difficulty = "normal";
+    } else if (mode === "quick") {
       state.difficulty = uiStore.ui.quickDifficulty;
     } else if (mode === "arcade") {
       state.difficulty = uiStore.ui.difficulty;
@@ -1136,6 +1238,10 @@ export function createGameController(): GameController {
     uiStore.setUi("paused", false);
     uiStore.setUi("pauseScreen", "root");
     clearDirectionalInputs();
+    if (state.playerId === "pedro_evil" && !arcadeSave.evilPedroUnlocked) {
+      state.playerId = arcadeSave.selectedPlayer;
+      uiStore.setUi("selectedPlayer", arcadeSave.selectedPlayer);
+    }
     returnToMenu(state);
     uiStore.setUi("menuScreen", "root");
     uiStore.setUi("menuFocusIndex", 0);
@@ -1433,6 +1539,13 @@ export function createGameController(): GameController {
     selectOpponent,
     setDifficulty,
     setSelectedPlayer,
+    setTrainingPlayer,
+    setTrainingDummyMode,
+    cycleTrainingDummyMode,
+    resetTraining,
+    openTrainingSelect,
+    startTrainingMode: (oppIdx?: number) =>
+      startMatchMode("training", oppIdx !== undefined ? oppIdx : state.selectedOppIndex),
     continueArcadeSave,
     resetArcadeSave,
     setStagePreference,

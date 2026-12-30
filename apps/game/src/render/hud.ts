@@ -272,8 +272,11 @@ export function drawHUD(
     ctx.restore();
   }
 
-  drawRoundPips(ctx, 424, 65, state.p1Wins, 2, -1);
-  drawRoundPips(ctx, ARENA_WIDTH - 424, 65, state.p2Wins, 2, 1);
+  const isTraining = state.gameMode === "training";
+  if (!isTraining) {
+    drawRoundPips(ctx, 424, 65, state.p1Wins, 2, -1);
+    drawRoundPips(ctx, ARENA_WIDTH - 424, 65, state.p2Wins, 2, 1);
+  }
 
   drawCenterShield(
     ctx,
@@ -282,17 +285,21 @@ export function drawHUD(
     104,
     78,
     66,
-    state.roundTime <= 15 ? "#ef4444" : "#facc15",
+    !isTraining && state.roundTime <= 15 ? "#ef4444" : "#facc15",
   );
-  const roundLabel = state.roundNum >= 3 ? "FINAL" : `ROUND ${state.roundNum}`;
+  const roundLabel = isTraining
+    ? "TESTES"
+    : state.roundNum >= 3
+      ? "FINAL"
+      : `ROUND ${state.roundNum}`;
   drawHudText(ctx, roundLabel, ARENA_WIDTH / 2, 23, 11, "#f97316", "center", true);
   drawHudText(
     ctx,
-    String(state.roundTime).padStart(2, "0"),
+    isTraining ? "∞" : String(state.roundTime).padStart(2, "0"),
     ARENA_WIDTH / 2,
     50,
     36,
-    state.roundTime <= 15 ? "#ef4444" : "#facc15",
+    !isTraining && state.roundTime <= 15 ? "#ef4444" : "#facc15",
     "center",
     false,
   );

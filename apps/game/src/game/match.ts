@@ -4,6 +4,9 @@ import {
   INITIAL_CAMERA_X,
   INITIAL_ROUND_TIME,
   INTRO_DURATION_TICKS,
+  MAX_METER,
+  OPPONENT_START_X,
+  PLAYER_START_X,
   WO_CUTSCENE_TICKS,
 } from "./constants";
 import { emitChat, emitMatchResult, emitSfx, emitVoice, emitVoiceStop } from "./events";
@@ -109,11 +112,21 @@ export function startMatch(state: GameState, mode: GameMode, oppIdx: number): vo
   const playerDef = getPlayerDefinition(state.playerId);
   const chapter = getChapterForOpponent(opp.id);
   const prefix =
-    mode === "arcade" ? `CAP. ${chapter.number} (${chapter.title.toUpperCase()}) • ` : "";
-  emitChat(state, `🔥 ${prefix}COMEÇOU: ${playerDef.name} vs ${opp.name}!`, {
-    name: "SISTEMA",
-    color: "#facc15",
-  });
+    mode === "arcade"
+      ? `CAP. ${chapter.number} (${chapter.title.toUpperCase()}) • `
+      : mode === "training"
+        ? "SALA DE TESTES • "
+        : "";
+  emitChat(
+    state,
+    mode === "training"
+      ? `🧪 ${prefix}${playerDef.name} treinando combos contra ${opp.name}!`
+      : `🔥 ${prefix}COMEÇOU: ${playerDef.name} vs ${opp.name}!`,
+    {
+      name: "SISTEMA",
+      color: "#facc15",
+    },
+  );
   startRound(state);
 }
 
@@ -156,6 +169,24 @@ export function startRound(state: GameState): void {
   state.phaseTimer = INTRO_DURATION_TICKS;
   state.roundFade = 20;
   state.tideTimer = 0;
+  state.trainingIdleTicks = 0;
+
+  if (state.gameMode === "training") {
+    state.p1.meter = MAX_METER;
+    if (state.goldenFrog) {
+      state.goldenFrog.meter = MAX_METER;
+    }
+    state.phase = "fight";
+    state.phaseTimer = 0;
+    state.roundFade = 12;
+    state.announcerText = "SALA DE TESTES";
+    state.announcerSubtitle = "";
+    state.announcerTimer = 48;
+    state.introWaitingForPlayer = false;
+    emitSfx(state, "roundStart");
+    return;
+  }
+
   state.announcerText = `ROUND ${state.roundNum}`;
   state.announcerSubtitle = "";
   state.announcerTimer = INTRO_DURATION_TICKS;
@@ -174,6 +205,53 @@ export function startRound(state: GameState): void {
     emitVoice(state, introVoice);
     addSpeech(state, "p2", opp.taunts[0] ?? opp.specialName, "#fff", opp.color);
     scheduleAction(state, PEDRO_INTRO_REPLY_DELAY_TICKS, { kind: "pedro_intro_reply" }, false);
+  }
+}
+
+export function resetTrainingPositions(state: GameState): void {
+  if (state.gameMode !== "training") return;
+  state.p1.x = PLAYER_START_X;
+  state.p1.y = GROUND_Y;
+  state.p1.vx = 0;
+  state.p1.vy = 0;
+  state.p1.facing = 1;
+  state.p1.state = "idle";
+  state.p1.stateTimer = 0;
+  state.p1.hp = state.p1.maxHp;
+  state.p1.displayHp = state.p1.maxHp;
+  state.p1.meter = MAX_METER;
+  state.p1.comboCount = 0;
+  state.p1.comboTimer = 0;
+  state.p1.juggleCount = 0;
+  state.p1.invuln = 0;
+  state.p1.frozenTimer = 0;
+  state.p1.hookPullTargetX = null;
+
+  state.p2.x = OPPONENT_START_X;
+  state.p2.y = GROUND_Y;
+  state.p2.vx = 0;
+  state.p2.vy = 0;
+  state.p2.facing = -1;
+  state.p2.state = state.trainingDummyMode === "crouch_guard" ? "crouch" : "idle";
+  state.p2.stateTimer = 0;
+  state.p2.hp = state.p2.maxHp;
+  state.p2.displayHp = state.p2.maxHp;
+  state.p2.meter = 0;
+  state.p2.comboCount = 0;
+  state.p2.comboTimer = 0;
+  state.p2.juggleCount = 0;
+  state.p2.invuln = 0;
+  state.p2.frozenTimer = 0;
+  state.p2.hookPullTargetX = null;
+
+  state.projectiles = [];
+  state.telegraphs = [];
+  state.scheduled = [];
+  state.cameraX = INITIAL_CAMERA_X;
+  state.trainingIdleTicks = 0;
+  if (state.goldenFrog) {
+    state.goldenFrog.x = state.p1.x - 74;
+    state.goldenFrog.meter = MAX_METER;
   }
 }
 

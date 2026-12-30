@@ -10,6 +10,7 @@ import { GalleryPanel } from "./GalleryPanel";
 import { ControlHintPill } from "./Keycap";
 import { QuickMatchPanel } from "./QuickMatchPanel";
 import { SettingsPanel } from "./SettingsPanel";
+import { TrainingPanel } from "./TrainingPanel";
 
 interface MenuOverlayProps {
   controller: GameController;
@@ -47,7 +48,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
         : "Experiência padrão • Dificuldade travada durante a campanha";
 
   function stepCarousel(delta: -1 | 1): void {
-    const next = (ui().menuFocusIndex + delta + 3) % 3;
+    const next = (ui().menuFocusIndex + delta + 4) % 4;
     props.controller.setMenuFocusIndex(next);
   }
 
@@ -196,7 +197,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                   </button>
                 </Show>
 
-                <div class="w-full grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 short-landscape:gap-2">
+                <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 short-landscape:gap-2">
                   <div
                     onMouseEnter={() => props.controller.setMenuFocusIndex(0)}
                     onClick={() => props.controller.triggerArcadeMode()}
@@ -446,6 +447,89 @@ export function MenuOverlay(props: MenuOverlayProps) {
                       </button>
                     </div>
                   </div>
+
+                  <div
+                    onMouseEnter={() => props.controller.setMenuFocusIndex(3)}
+                    onClick={() => props.controller.setMenuScreen("training")}
+                    class="mode-carousel-card border-2 bg-[#0b0f18] flex flex-col justify-between p-2.5 sm:p-3.5 short-landscape:p-2 min-h-[156px] sm:min-h-[278px] short-landscape:min-h-[196px] cursor-pointer"
+                    classList={{
+                      "is-active border-amber-400 shadow-[0_0_24px_rgba(250,204,21,0.22)] scale-[1.01]":
+                        ui().menuFocusIndex === 3,
+                      "border-slate-700/80 opacity-80 hover:opacity-100": ui().menuFocusIndex !== 3,
+                    }}
+                  >
+                    <div
+                      class="mode-card-bg absolute inset-0 opacity-35 pointer-events-none"
+                      style={{
+                        "background-color": "#e2e8f0",
+                        "background-image":
+                          "linear-gradient(to right, rgba(15,23,42,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.18) 1px, transparent 1px)",
+                        "background-size": "24px 24px",
+                      }}
+                    />
+                    <div
+                      class="absolute inset-0 pointer-events-none"
+                      style={{
+                        background:
+                          "linear-gradient(180deg, rgba(9,11,16,0.26) 0%, rgba(9,11,16,0.78) 54%, rgba(9,11,16,0.97) 100%)",
+                      }}
+                    />
+
+                    <div class="relative z-10 flex items-center justify-between gap-1 flex-wrap">
+                      <small class="px-1.5 py-0.5 bg-slate-100 text-slate-950 font-display font-black uppercase tracking-wider leading-none text-xs short-landscape:text-[11px]">
+                        SALA BRANCA • COMBOS
+                      </small>
+                    </div>
+
+                    <div class="relative z-10 flex items-center justify-center gap-2 my-1">
+                      <div
+                        class="w-10 h-10 sm:w-12 sm:h-12 short-landscape:w-9 short-landscape:h-9 border-2 border-cyan-400 shadow-lg"
+                        style={getPortraitBgStyle(ui().selectedPlayer)}
+                      />
+                      <span class="font-display text-base sm:text-xl short-landscape:text-base font-black italic text-amber-400">
+                        VS
+                      </span>
+                      <div
+                        class="w-10 h-10 sm:w-12 sm:h-12 short-landscape:w-9 short-landscape:h-9 border-2 border-slate-300 shadow-lg"
+                        style={getPortraitBgStyle("velho_fascista")}
+                      />
+                    </div>
+
+                    <div class="relative z-10 space-y-1.5 short-landscape:space-y-1">
+                      <div>
+                        <h3 class="font-display text-base sm:text-lg short-landscape:text-sm font-black italic uppercase tracking-wide text-white leading-tight">
+                          TESTES
+                        </h3>
+                        <small class="hidden md:block short-landscape:hidden text-slate-300 leading-snug mt-0.5">
+                          Treine combos em um espantalho na sala branca com tempo infinito e barra
+                          cheia.
+                        </small>
+                      </div>
+                      <button
+                        id="startTrainingBtn"
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          props.controller.setMenuScreen("training");
+                        }}
+                        class="arcade-btn-frame w-full py-1.5 short-landscape:py-1 px-2.5 text-sm sm:text-base short-landscape:text-xs justify-between"
+                        classList={{ "is-focused": ui().menuFocusIndex === 3 }}
+                      >
+                        <span class="truncate">{ui().menuFocusIndex === 3 ? "▶ " : ""}TREINAR</span>
+                        <Show
+                          when={
+                            effectiveMode() !== "mobile" &&
+                            !ui().isShortViewport &&
+                            ui().menuFocusIndex === 3
+                          }
+                        >
+                          <small class="px-1.5 bg-black/30 border border-black/40 font-mono leading-tight">
+                            {confirmKey()}
+                          </small>
+                        </Show>
+                      </button>
+                    </div>
+                  </div>
                 </div>
 
                 <Show when={effectiveMode() !== "mobile" && !ui().isShortViewport}>
@@ -462,7 +546,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
 
               <Show when={effectiveMode() !== "mobile" && !ui().isShortViewport}>
                 <div class="flex items-center justify-center gap-2">
-                  <For each={[0, 1, 2]}>
+                  <For each={[0, 1, 2, 3]}>
                     {(idx) => (
                       <button
                         type="button"
@@ -661,6 +745,12 @@ export function MenuOverlay(props: MenuOverlayProps) {
             </div>
           </Match>
 
+          <Match when={ui().menuScreen === "training"}>
+            <div class="w-full flex-1 min-h-0 flex flex-col items-center justify-center overflow-hidden">
+              <TrainingPanel controller={props.controller} />
+            </div>
+          </Match>
+
           <Match when={ui().menuScreen === "gallery"}>
             <div class="w-full flex-1 min-h-0 flex flex-col items-center justify-center overflow-hidden">
               <GalleryPanel controller={props.controller} />
@@ -684,7 +774,8 @@ export function MenuOverlay(props: MenuOverlayProps) {
             ui().isShortViewport ||
             ui().menuScreen === "settings" ||
             ui().menuScreen === "gallery" ||
-            ui().menuScreen === "quick",
+            ui().menuScreen === "quick" ||
+            ui().menuScreen === "training",
         }}
       >
         <For each={hints().move}>{(item) => <ControlHintPill item={item} compact />}</For>
