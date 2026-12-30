@@ -27,6 +27,24 @@ test("arcade mode: menu -> play -> tower -> fight -> ESC pauses and resumes -> m
 }) => {
   await page.goto("/");
   await page.click("#menuPlayBtn");
+
+  const vpBox = await page.locator("#modeCarouselViewport").boundingBox();
+  const activeBox = await page.locator('[data-carousel-role="active"]').boundingBox();
+  const prevBox = await page.locator('[data-carousel-role="prev"]').boundingBox();
+  const nextBox = await page.locator('[data-carousel-role="next"]').boundingBox();
+  const prevArrow = await page.locator("#carouselPrevBtn").boundingBox();
+  const nextArrow = await page.locator("#carouselNextBtn").boundingBox();
+  expect(vpBox && activeBox && prevBox && nextBox && prevArrow && nextArrow).not.toBeNull();
+  if (vpBox && activeBox && prevBox && nextBox && prevArrow && nextArrow) {
+    const vpCenter = vpBox.x + vpBox.width / 2;
+    const activeCenter = activeBox.x + activeBox.width / 2;
+    expect(Math.abs(activeCenter - vpCenter)).toBeLessThanOrEqual(4);
+    expect(prevBox.x + prevBox.width).toBeLessThan(activeBox.x);
+    expect(nextBox.x).toBeGreaterThan(activeBox.x + activeBox.width);
+    expect(prevArrow.x + prevArrow.width).toBeLessThanOrEqual(vpBox.x + 2);
+    expect(nextArrow.x).toBeGreaterThanOrEqual(vpBox.x + vpBox.width - 2);
+  }
+
   await page.click("#startArcadeBtn");
   await page.click("#confirmStartArcadeBtn");
   await expect(page.locator("#towerOverlay")).toBeVisible();
