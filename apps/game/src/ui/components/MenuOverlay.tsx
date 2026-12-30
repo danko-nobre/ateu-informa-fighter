@@ -52,6 +52,102 @@ export function MenuOverlay(props: MenuOverlayProps) {
     props.controller.setMenuFocusIndex(next);
   }
 
+  let touchStartX = 0;
+
+  function handleCarouselTouchStart(e: TouchEvent): void {
+    touchStartX = e.touches[0]?.clientX ?? 0;
+  }
+
+  function handleCarouselTouchEnd(e: TouchEvent): void {
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX;
+    const dx = endX - touchStartX;
+    if (Math.abs(dx) >= 42) {
+      stepCarousel(dx < 0 ? 1 : -1);
+    }
+  }
+
+  const modeCards = () =>
+    [
+      {
+        index: 0,
+        btnId: "startArcadeBtn",
+        badge: "CAMPANHA • 6 CAP.",
+        badgeClass: "bg-red-600 text-white",
+        extraBadge: hasArcadeSave()
+          ? `${ui().arcadeSavedOppIndex}/${OPPONENTS.length} • ${savedDiffLabel()}`
+          : null,
+        extraBadgeClass: "bg-amber-400 text-black",
+        bgUrl: ARCADE_BG_URL,
+        bgGrid: false,
+        rivalId: hasArcadeSave() ? savedOpp().id : ("grande_lider" as const),
+        rivalBorder: "border-red-500",
+        title: "MODO ARCADE",
+        desc: "16 lutas pelo mapa com dificuldade fixa. Zere no Hardcore para liberar Pedro Evil.",
+        cta: hasArcadeSave() ? "CONTINUAR / NOVO" : "INICIAR",
+        onLaunch: () => props.controller.triggerArcadeMode(),
+      },
+      {
+        index: 1,
+        btnId: "startQuickModeBtn",
+        badge: `1v1 LIVRE • ${OPPONENTS.length} LUTADORES`,
+        badgeClass: "bg-cyan-600 text-white",
+        extraBadge: null,
+        extraBadgeClass: "",
+        bgUrl: QUICK_BG_URL,
+        bgGrid: false,
+        rivalId: "brasao_armas" as const,
+        rivalBorder: "border-cyan-400",
+        title: "X1 FRANCO",
+        desc: "Escolha qualquer oponente e troque a dificuldade livremente a qualquer momento.",
+        cta: "ESCOLHER",
+        onLaunch: () => props.controller.setMenuScreen("quick"),
+      },
+      {
+        index: 2,
+        btnId: "startBrawlerBtn",
+        badge: "BEAT 'EM UP • 4 ZONAS",
+        badgeClass: "bg-amber-600 text-white",
+        extraBadge: ui().brawlerHasCheckpoint ? "CHECKPOINT" : null,
+        extraBadgeClass: "bg-emerald-400 text-black",
+        bgUrl: BRAWLER_BG_URL,
+        bgGrid: false,
+        rivalId: "pavanaton" as const,
+        rivalBorder: "border-amber-400",
+        title: "BRIGA DE RUA",
+        desc: "Vale do Nilo estilo Streets of Rage com ondas de inimigos e upgrades.",
+        cta: "VALE DO NILO",
+        onLaunch: () => props.controller.openBrawlerMode(),
+      },
+      {
+        index: 3,
+        btnId: "startTrainingBtn",
+        badge: "SALA BRANCA • COMBOS",
+        badgeClass: "bg-slate-100 text-slate-950",
+        extraBadge: null,
+        extraBadgeClass: "",
+        bgUrl: null,
+        bgGrid: true,
+        rivalId: "velho_fascista" as const,
+        rivalBorder: "border-slate-300",
+        title: "TESTES",
+        desc: "Treine combos em um espantalho na sala branca com tempo infinito e barra cheia.",
+        cta: "TREINAR",
+        onLaunch: () => props.controller.setMenuScreen("training"),
+      },
+    ] as const;
+
+  const carouselSlots = () => {
+    const cards = modeCards();
+    const active = ((ui().menuFocusIndex % 4) + 4) % 4;
+    const prev = (active + 3) % 4;
+    const next = (active + 1) % 4;
+    return [
+      { role: "prev" as const, card: cards[prev] ?? cards[0] },
+      { role: "active" as const, card: cards[active] ?? cards[0] },
+      { role: "next" as const, card: cards[next] ?? cards[0] },
+    ];
+  };
+
   return (
     <div
       id="menuOverlay"
@@ -166,7 +262,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
           </Match>
 
           <Match when={ui().menuScreen === "play"}>
-            <div class="menu-screen-enter w-full max-w-5xl max-h-full overflow-y-auto subtle-scroll flex flex-col gap-2 sm:gap-3 short-landscape:gap-1.5 px-1 sm:px-11 short-landscape:px-1">
+            <div class="menu-screen-enter w-full max-w-5xl max-h-full overflow-hidden flex flex-col gap-2 sm:gap-3 short-landscape:gap-1.5 px-1 sm:px-4">
               <div class="flex items-center justify-between gap-2 shrink-0">
                 <div class="font-display text-sm sm:text-base font-black uppercase tracking-[0.16em] text-amber-400 truncate">
                   SELECIONE O MODO DE JOGO
@@ -185,383 +281,178 @@ export function MenuOverlay(props: MenuOverlayProps) {
                 </button>
               </div>
 
-              <div class="relative">
-                <Show when={effectiveMode() !== "mobile" && !ui().isShortViewport}>
-                  <button
-                    type="button"
-                    aria-label="Modo anterior"
-                    onClick={() => stepCarousel(-1)}
-                    class="hidden sm:inline-flex absolute -left-10 top-1/2 -translate-y-1/2 w-8 h-16 items-center justify-center bg-[#121722]/90 hover:bg-amber-400 hover:text-black border border-slate-600 text-xl font-black text-amber-300 cursor-pointer transition-colors"
-                  >
-                    ‹
-                  </button>
-                </Show>
+              <div
+                class="relative w-full overflow-hidden py-1"
+                onTouchStart={handleCarouselTouchStart}
+                onTouchEnd={handleCarouselTouchEnd}
+              >
+                <button
+                  id="carouselPrevBtn"
+                  type="button"
+                  aria-label="Modo anterior"
+                  onClick={() => stepCarousel(-1)}
+                  class="inline-flex absolute left-1 sm:left-2 top-1/2 -translate-y-1/2 z-30 w-9 h-14 sm:w-10 sm:h-16 items-center justify-center bg-[#121722]/90 hover:bg-amber-400 hover:text-black border border-slate-500 text-2xl font-black text-amber-300 cursor-pointer transition-colors shadow-lg"
+                >
+                  ‹
+                </button>
 
-                <div class="w-full grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5 short-landscape:gap-2">
-                  <div
-                    onMouseEnter={() => props.controller.setMenuFocusIndex(0)}
-                    onClick={() => props.controller.triggerArcadeMode()}
-                    class="mode-carousel-card border-2 bg-[#0b0f18] flex flex-col justify-between p-2.5 sm:p-3.5 short-landscape:p-2 min-h-[156px] sm:min-h-[278px] short-landscape:min-h-[196px] cursor-pointer"
-                    classList={{
-                      "is-active border-amber-400 shadow-[0_0_24px_rgba(250,204,21,0.22)] scale-[1.01]":
-                        ui().menuFocusIndex === 0,
-                      "border-slate-700/80 opacity-80 hover:opacity-100": ui().menuFocusIndex !== 0,
-                    }}
-                  >
-                    <div
-                      class="mode-card-bg absolute inset-0 bg-cover bg-center opacity-50 pointer-events-none"
-                      style={{ "background-image": `url('${ARCADE_BG_URL}')` }}
-                    />
-                    <div
-                      class="absolute inset-0 pointer-events-none"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, rgba(9,11,16,0.35) 0%, rgba(9,11,16,0.74) 52%, rgba(9,11,16,0.97) 100%)",
-                      }}
-                    />
-
-                    <div class="relative z-10 flex items-center justify-between gap-1 flex-wrap">
-                      <small class="px-1.5 py-0.5 bg-red-600 text-white font-display font-black uppercase tracking-wider leading-none text-xs short-landscape:text-[11px]">
-                        CAMPANHA • 6 CAP.
-                      </small>
-                      <Show when={hasArcadeSave()}>
-                        <small class="px-1.5 py-0.5 bg-amber-400 text-black font-mono font-black uppercase leading-none text-xs short-landscape:text-[11px]">
-                          {ui().arcadeSavedOppIndex}/{OPPONENTS.length} • {savedDiffLabel()}
-                        </small>
-                      </Show>
-                    </div>
-
-                    <div class="relative z-10 flex items-center justify-center gap-2 my-1">
-                      <div
-                        class="w-10 h-10 sm:w-12 sm:h-12 short-landscape:w-9 short-landscape:h-9 border-2 border-cyan-400 shadow-lg"
-                        style={getPortraitBgStyle(ui().selectedPlayer)}
-                      />
-                      <span class="font-display text-base sm:text-xl short-landscape:text-base font-black italic text-amber-400">
-                        VS
-                      </span>
-                      <div
-                        class="w-10 h-10 sm:w-12 sm:h-12 short-landscape:w-9 short-landscape:h-9 border-2 border-red-500 shadow-lg"
-                        style={getPortraitBgStyle(hasArcadeSave() ? savedOpp().id : "grande_lider")}
-                      />
-                    </div>
-
-                    <div class="relative z-10 space-y-1.5 short-landscape:space-y-1">
-                      <div>
-                        <h3 class="font-display text-base sm:text-lg short-landscape:text-sm font-black italic uppercase tracking-wide text-white leading-tight">
-                          MODO ARCADE
-                        </h3>
-                        <small class="hidden md:block short-landscape:hidden text-slate-300 leading-snug mt-0.5">
-                          16 lutas pelo mapa com dificuldade fixa. Zere no Hardcore para liberar
-                          Pedro Evil.
-                        </small>
-                      </div>
-                      <button
-                        id="startArcadeBtn"
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          props.controller.triggerArcadeMode();
-                        }}
-                        class="arcade-btn-frame w-full py-1.5 short-landscape:py-1 px-2.5 text-sm sm:text-base short-landscape:text-xs justify-between"
-                        classList={{ "is-focused": ui().menuFocusIndex === 0 }}
-                      >
-                        <span class="truncate">
-                          {ui().menuFocusIndex === 0 ? "▶ " : ""}
-                          {hasArcadeSave() ? "CONTINUAR / NOVO" : "INICIAR"}
-                        </span>
-                        <Show
-                          when={
-                            effectiveMode() !== "mobile" &&
-                            !ui().isShortViewport &&
-                            ui().menuFocusIndex === 0
-                          }
+                <div class="relative w-full min-h-[252px] sm:min-h-[304px] short-landscape:min-h-[196px] flex items-center justify-center">
+                  <For each={carouselSlots()}>
+                    {(slot) => {
+                      const isActive = () => slot.role === "active";
+                      const isPrev = () => slot.role === "prev";
+                      const card = () => slot.card;
+                      return (
+                        <div
+                          onClick={() => {
+                            if (isActive()) {
+                              card().onLaunch();
+                            } else {
+                              props.controller.setMenuFocusIndex(card().index);
+                            }
+                          }}
+                          class="mode-carousel-card absolute top-1/2 -translate-y-1/2 border-2 bg-[#0b0f18] flex flex-col justify-between p-3.5 sm:p-5 short-landscape:p-2.5 min-h-[244px] sm:min-h-[296px] short-landscape:min-h-[190px] w-[72%] sm:w-[54%] max-w-[490px] cursor-pointer transition-all duration-200"
+                          classList={{
+                            "is-active left-1/2 -translate-x-1/2 z-20 border-amber-400 shadow-[0_0_28px_rgba(250,204,21,0.26)] opacity-100 scale-100":
+                              isActive(),
+                            "left-0 -translate-x-[52%] sm:-translate-x-[46%] z-10 border-slate-700/80 opacity-45 hover:opacity-75 scale-[0.88]":
+                              isPrev(),
+                            "right-0 translate-x-[52%] sm:translate-x-[46%] z-10 border-slate-700/80 opacity-45 hover:opacity-75 scale-[0.88]":
+                              !isActive() && !isPrev(),
+                          }}
                         >
-                          <small class="px-1.5 bg-black/30 border border-black/40 font-mono leading-tight">
-                            {confirmKey()}
-                          </small>
-                        </Show>
-                      </button>
-                    </div>
-                  </div>
+                          <Show
+                            when={!card().bgGrid}
+                            fallback={
+                              <div
+                                class="mode-card-bg absolute inset-0 opacity-35 pointer-events-none"
+                                style={{
+                                  "background-color": "#e2e8f0",
+                                  "background-image":
+                                    "linear-gradient(to right, rgba(15,23,42,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.18) 1px, transparent 1px)",
+                                  "background-size": "24px 24px",
+                                }}
+                              />
+                            }
+                          >
+                            <div
+                              class="mode-card-bg absolute inset-0 bg-cover bg-center opacity-55 pointer-events-none"
+                              style={{ "background-image": `url('${card().bgUrl ?? ""}')` }}
+                            />
+                          </Show>
 
-                  <div
-                    onMouseEnter={() => props.controller.setMenuFocusIndex(1)}
-                    onClick={() => props.controller.setMenuScreen("quick")}
-                    class="mode-carousel-card border-2 bg-[#0b0f18] flex flex-col justify-between p-2.5 sm:p-3.5 short-landscape:p-2 min-h-[156px] sm:min-h-[278px] short-landscape:min-h-[196px] cursor-pointer"
-                    classList={{
-                      "is-active border-amber-400 shadow-[0_0_24px_rgba(250,204,21,0.22)] scale-[1.01]":
-                        ui().menuFocusIndex === 1,
-                      "border-slate-700/80 opacity-80 hover:opacity-100": ui().menuFocusIndex !== 1,
+                          <div
+                            class="absolute inset-0 pointer-events-none"
+                            style={{
+                              background:
+                                "linear-gradient(180deg, rgba(9,11,16,0.3) 0%, rgba(9,11,16,0.72) 52%, rgba(9,11,16,0.97) 100%)",
+                            }}
+                          />
+
+                          <div class="relative z-10 flex items-center justify-between gap-1.5 flex-wrap">
+                            <small
+                              class={`px-2 py-0.5 font-display font-black uppercase tracking-wider leading-none text-xs sm:text-sm short-landscape:text-[11px] ${card().badgeClass}`}
+                            >
+                              {card().badge}
+                            </small>
+                            <Show when={card().extraBadge}>
+                              <small
+                                class={`px-2 py-0.5 font-mono font-black uppercase leading-none text-xs short-landscape:text-[11px] ${card().extraBadgeClass}`}
+                              >
+                                {card().extraBadge}
+                              </small>
+                            </Show>
+                          </div>
+
+                          <div class="relative z-10 flex items-center justify-center gap-3 sm:gap-4 my-2 short-landscape:my-1">
+                            <div
+                              class="w-12 h-12 sm:w-16 sm:h-16 short-landscape:w-11 short-landscape:h-11 border-2 border-cyan-400 shadow-lg"
+                              style={getPortraitBgStyle(ui().selectedPlayer)}
+                            />
+                            <span class="font-display text-lg sm:text-2xl short-landscape:text-base font-black italic text-amber-400">
+                              VS
+                            </span>
+                            <div
+                              class={`w-12 h-12 sm:w-16 sm:h-16 short-landscape:w-11 short-landscape:h-11 border-2 shadow-lg ${card().rivalBorder}`}
+                              style={getPortraitBgStyle(card().rivalId)}
+                            />
+                          </div>
+
+                          <div class="relative z-10 space-y-2 short-landscape:space-y-1">
+                            <div>
+                              <h3 class="font-display text-lg sm:text-2xl short-landscape:text-base font-black italic uppercase tracking-wide text-white leading-tight">
+                                {card().title}
+                              </h3>
+                              <small class="block short-landscape:hidden text-slate-300 leading-snug mt-0.5 text-xs sm:text-sm">
+                                {card().desc}
+                              </small>
+                            </div>
+                            <button
+                              id={isActive() ? card().btnId : undefined}
+                              type="button"
+                              tabIndex={isActive() ? 0 : -1}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (isActive()) {
+                                  card().onLaunch();
+                                } else {
+                                  props.controller.setMenuFocusIndex(card().index);
+                                }
+                              }}
+                              class="arcade-btn-frame w-full py-2 short-landscape:py-1 px-3 text-sm sm:text-base short-landscape:text-xs justify-between"
+                              classList={{ "is-focused": isActive() }}
+                            >
+                              <span class="truncate">
+                                {isActive() ? "▶ " : ""}
+                                {card().cta}
+                              </span>
+                              <Show
+                                when={
+                                  effectiveMode() !== "mobile" &&
+                                  !ui().isShortViewport &&
+                                  isActive()
+                                }
+                              >
+                                <small class="px-1.5 bg-black/30 border border-black/40 font-mono leading-tight">
+                                  {confirmKey()}
+                                </small>
+                              </Show>
+                            </button>
+                          </div>
+                        </div>
+                      );
                     }}
-                  >
-                    <div
-                      class="mode-card-bg absolute inset-0 bg-cover bg-center opacity-50 pointer-events-none"
-                      style={{ "background-image": `url('${QUICK_BG_URL}')` }}
-                    />
-                    <div
-                      class="absolute inset-0 pointer-events-none"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, rgba(9,11,16,0.32) 0%, rgba(9,11,16,0.74) 52%, rgba(9,11,16,0.97) 100%)",
-                      }}
-                    />
-
-                    <div class="relative z-10 flex items-center justify-between gap-1 flex-wrap">
-                      <small class="px-1.5 py-0.5 bg-cyan-600 text-white font-display font-black uppercase tracking-wider leading-none text-xs short-landscape:text-[11px]">
-                        1v1 LIVRE • {OPPONENTS.length} LUTADORES
-                      </small>
-                    </div>
-
-                    <div class="relative z-10 flex items-center justify-center gap-2 my-1">
-                      <div
-                        class="w-10 h-10 sm:w-12 sm:h-12 short-landscape:w-9 short-landscape:h-9 border-2 border-cyan-400 shadow-lg"
-                        style={getPortraitBgStyle(ui().selectedPlayer)}
-                      />
-                      <span class="font-display text-base sm:text-xl short-landscape:text-base font-black italic text-amber-400">
-                        VS
-                      </span>
-                      <div
-                        class="w-10 h-10 sm:w-12 sm:h-12 short-landscape:w-9 short-landscape:h-9 border-2 border-cyan-400 shadow-lg"
-                        style={getPortraitBgStyle("brasao_armas")}
-                      />
-                    </div>
-
-                    <div class="relative z-10 space-y-1.5 short-landscape:space-y-1">
-                      <div>
-                        <h3 class="font-display text-base sm:text-lg short-landscape:text-sm font-black italic uppercase tracking-wide text-white leading-tight">
-                          X1 FRANCO
-                        </h3>
-                        <small class="hidden md:block short-landscape:hidden text-slate-300 leading-snug mt-0.5">
-                          Escolha qualquer oponente e troque a dificuldade livremente a qualquer
-                          momento.
-                        </small>
-                      </div>
-                      <button
-                        id="startQuickModeBtn"
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          props.controller.setMenuScreen("quick");
-                        }}
-                        class="arcade-btn-frame w-full py-1.5 short-landscape:py-1 px-2.5 text-sm sm:text-base short-landscape:text-xs justify-between"
-                        classList={{ "is-focused": ui().menuFocusIndex === 1 }}
-                      >
-                        <span class="truncate">
-                          {ui().menuFocusIndex === 1 ? "▶ " : ""}ESCOLHER
-                        </span>
-                        <Show
-                          when={
-                            effectiveMode() !== "mobile" &&
-                            !ui().isShortViewport &&
-                            ui().menuFocusIndex === 1
-                          }
-                        >
-                          <small class="px-1.5 bg-black/30 border border-black/40 font-mono leading-tight">
-                            {confirmKey()}
-                          </small>
-                        </Show>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div
-                    onMouseEnter={() => props.controller.setMenuFocusIndex(2)}
-                    onClick={() => props.controller.openBrawlerMode()}
-                    class="mode-carousel-card border-2 bg-[#0b0f18] flex flex-col justify-between p-2.5 sm:p-3.5 short-landscape:p-2 min-h-[156px] sm:min-h-[278px] short-landscape:min-h-[196px] cursor-pointer"
-                    classList={{
-                      "is-active border-amber-400 shadow-[0_0_24px_rgba(250,204,21,0.22)] scale-[1.01]":
-                        ui().menuFocusIndex === 2,
-                      "border-slate-700/80 opacity-80 hover:opacity-100": ui().menuFocusIndex !== 2,
-                    }}
-                  >
-                    <div
-                      class="mode-card-bg absolute inset-0 bg-cover bg-center opacity-55 pointer-events-none"
-                      style={{ "background-image": `url('${BRAWLER_BG_URL}')` }}
-                    />
-                    <div
-                      class="absolute inset-0 pointer-events-none"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, rgba(9,11,16,0.3) 0%, rgba(9,11,16,0.74) 52%, rgba(9,11,16,0.97) 100%)",
-                      }}
-                    />
-
-                    <div class="relative z-10 flex items-center justify-between gap-1 flex-wrap">
-                      <small class="px-1.5 py-0.5 bg-amber-600 text-white font-display font-black uppercase tracking-wider leading-none text-xs short-landscape:text-[11px]">
-                        BEAT &apos;EM UP • 4 ZONAS
-                      </small>
-                      <Show when={ui().brawlerHasCheckpoint}>
-                        <small class="px-1.5 py-0.5 bg-emerald-400 text-black font-mono font-black uppercase leading-none text-xs short-landscape:text-[11px]">
-                          CHECKPOINT
-                        </small>
-                      </Show>
-                    </div>
-
-                    <div class="relative z-10 flex items-center justify-center gap-2 my-1">
-                      <div
-                        class="w-10 h-10 sm:w-12 sm:h-12 short-landscape:w-9 short-landscape:h-9 border-2 border-cyan-400 shadow-lg"
-                        style={getPortraitBgStyle(ui().selectedPlayer)}
-                      />
-                      <span class="font-display text-base sm:text-xl short-landscape:text-base font-black italic text-amber-400">
-                        VS
-                      </span>
-                      <div
-                        class="w-10 h-10 sm:w-12 sm:h-12 short-landscape:w-9 short-landscape:h-9 border-2 border-amber-400 shadow-lg"
-                        style={getPortraitBgStyle("pavanaton")}
-                      />
-                    </div>
-
-                    <div class="relative z-10 space-y-1.5 short-landscape:space-y-1">
-                      <div>
-                        <h3 class="font-display text-base sm:text-lg short-landscape:text-sm font-black italic uppercase tracking-wide text-white leading-tight">
-                          BRIGA DE RUA
-                        </h3>
-                        <small class="hidden md:block short-landscape:hidden text-slate-300 leading-snug mt-0.5">
-                          Vale do Nilo estilo Streets of Rage com ondas de inimigos e upgrades.
-                        </small>
-                      </div>
-                      <button
-                        id="startBrawlerBtn"
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          props.controller.openBrawlerMode();
-                        }}
-                        class="arcade-btn-frame w-full py-1.5 short-landscape:py-1 px-2.5 text-sm sm:text-base short-landscape:text-xs justify-between"
-                        classList={{ "is-focused": ui().menuFocusIndex === 2 }}
-                      >
-                        <span class="truncate">
-                          {ui().menuFocusIndex === 2 ? "▶ " : ""}VALE DO NILO
-                        </span>
-                        <Show
-                          when={
-                            effectiveMode() !== "mobile" &&
-                            !ui().isShortViewport &&
-                            ui().menuFocusIndex === 2
-                          }
-                        >
-                          <small class="px-1.5 bg-black/30 border border-black/40 font-mono leading-tight">
-                            {confirmKey()}
-                          </small>
-                        </Show>
-                      </button>
-                    </div>
-                  </div>
-
-                  <div
-                    onMouseEnter={() => props.controller.setMenuFocusIndex(3)}
-                    onClick={() => props.controller.setMenuScreen("training")}
-                    class="mode-carousel-card border-2 bg-[#0b0f18] flex flex-col justify-between p-2.5 sm:p-3.5 short-landscape:p-2 min-h-[156px] sm:min-h-[278px] short-landscape:min-h-[196px] cursor-pointer"
-                    classList={{
-                      "is-active border-amber-400 shadow-[0_0_24px_rgba(250,204,21,0.22)] scale-[1.01]":
-                        ui().menuFocusIndex === 3,
-                      "border-slate-700/80 opacity-80 hover:opacity-100": ui().menuFocusIndex !== 3,
-                    }}
-                  >
-                    <div
-                      class="mode-card-bg absolute inset-0 opacity-35 pointer-events-none"
-                      style={{
-                        "background-color": "#e2e8f0",
-                        "background-image":
-                          "linear-gradient(to right, rgba(15,23,42,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.18) 1px, transparent 1px)",
-                        "background-size": "24px 24px",
-                      }}
-                    />
-                    <div
-                      class="absolute inset-0 pointer-events-none"
-                      style={{
-                        background:
-                          "linear-gradient(180deg, rgba(9,11,16,0.26) 0%, rgba(9,11,16,0.78) 54%, rgba(9,11,16,0.97) 100%)",
-                      }}
-                    />
-
-                    <div class="relative z-10 flex items-center justify-between gap-1 flex-wrap">
-                      <small class="px-1.5 py-0.5 bg-slate-100 text-slate-950 font-display font-black uppercase tracking-wider leading-none text-xs short-landscape:text-[11px]">
-                        SALA BRANCA • COMBOS
-                      </small>
-                    </div>
-
-                    <div class="relative z-10 flex items-center justify-center gap-2 my-1">
-                      <div
-                        class="w-10 h-10 sm:w-12 sm:h-12 short-landscape:w-9 short-landscape:h-9 border-2 border-cyan-400 shadow-lg"
-                        style={getPortraitBgStyle(ui().selectedPlayer)}
-                      />
-                      <span class="font-display text-base sm:text-xl short-landscape:text-base font-black italic text-amber-400">
-                        VS
-                      </span>
-                      <div
-                        class="w-10 h-10 sm:w-12 sm:h-12 short-landscape:w-9 short-landscape:h-9 border-2 border-slate-300 shadow-lg"
-                        style={getPortraitBgStyle("velho_fascista")}
-                      />
-                    </div>
-
-                    <div class="relative z-10 space-y-1.5 short-landscape:space-y-1">
-                      <div>
-                        <h3 class="font-display text-base sm:text-lg short-landscape:text-sm font-black italic uppercase tracking-wide text-white leading-tight">
-                          TESTES
-                        </h3>
-                        <small class="hidden md:block short-landscape:hidden text-slate-300 leading-snug mt-0.5">
-                          Treine combos em um espantalho na sala branca com tempo infinito e barra
-                          cheia.
-                        </small>
-                      </div>
-                      <button
-                        id="startTrainingBtn"
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          props.controller.setMenuScreen("training");
-                        }}
-                        class="arcade-btn-frame w-full py-1.5 short-landscape:py-1 px-2.5 text-sm sm:text-base short-landscape:text-xs justify-between"
-                        classList={{ "is-focused": ui().menuFocusIndex === 3 }}
-                      >
-                        <span class="truncate">{ui().menuFocusIndex === 3 ? "▶ " : ""}TREINAR</span>
-                        <Show
-                          when={
-                            effectiveMode() !== "mobile" &&
-                            !ui().isShortViewport &&
-                            ui().menuFocusIndex === 3
-                          }
-                        >
-                          <small class="px-1.5 bg-black/30 border border-black/40 font-mono leading-tight">
-                            {confirmKey()}
-                          </small>
-                        </Show>
-                      </button>
-                    </div>
-                  </div>
-                </div>
-
-                <Show when={effectiveMode() !== "mobile" && !ui().isShortViewport}>
-                  <button
-                    type="button"
-                    aria-label="Próximo modo"
-                    onClick={() => stepCarousel(1)}
-                    class="hidden sm:inline-flex absolute -right-10 top-1/2 -translate-y-1/2 w-8 h-16 items-center justify-center bg-[#121722]/90 hover:bg-amber-400 hover:text-black border border-slate-600 text-xl font-black text-amber-300 cursor-pointer transition-colors"
-                  >
-                    ›
-                  </button>
-                </Show>
-              </div>
-
-              <Show when={effectiveMode() !== "mobile" && !ui().isShortViewport}>
-                <div class="flex items-center justify-center gap-2">
-                  <For each={[0, 1, 2, 3]}>
-                    {(idx) => (
-                      <button
-                        type="button"
-                        aria-label={`Modo ${idx + 1}`}
-                        onClick={() => props.controller.setMenuFocusIndex(idx)}
-                        class="h-1.5 transition-all cursor-pointer"
-                        classList={{
-                          "w-7 bg-amber-400": ui().menuFocusIndex === idx,
-                          "w-2.5 bg-slate-600 hover:bg-slate-400": ui().menuFocusIndex !== idx,
-                        }}
-                      />
-                    )}
                   </For>
                 </div>
-              </Show>
+
+                <button
+                  id="carouselNextBtn"
+                  type="button"
+                  aria-label="Próximo modo"
+                  onClick={() => stepCarousel(1)}
+                  class="inline-flex absolute right-1 sm:right-2 top-1/2 -translate-y-1/2 z-30 w-9 h-14 sm:w-10 sm:h-16 items-center justify-center bg-[#121722]/90 hover:bg-amber-400 hover:text-black border border-slate-500 text-2xl font-black text-amber-300 cursor-pointer transition-colors shadow-lg"
+                >
+                  ›
+                </button>
+              </div>
+
+              <div class="flex items-center justify-center gap-2 shrink-0">
+                <For each={[0, 1, 2, 3]}>
+                  {(idx) => (
+                    <button
+                      id={`carouselDot_${idx}`}
+                      type="button"
+                      aria-label={`Modo ${idx + 1}`}
+                      onClick={() => props.controller.setMenuFocusIndex(idx)}
+                      class="h-2 transition-all cursor-pointer"
+                      classList={{
+                        "w-8 bg-amber-400": ui().menuFocusIndex === idx,
+                        "w-2.5 bg-slate-600 hover:bg-slate-400": ui().menuFocusIndex !== idx,
+                      }}
+                    />
+                  )}
+                </For>
+              </div>
             </div>
 
             <Show when={ui().arcadePromptMode !== "closed"}>

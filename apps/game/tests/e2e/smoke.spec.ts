@@ -72,6 +72,7 @@ test.describe("on a phone in landscape", () => {
   }) => {
     await page.goto("/");
     await page.tap("#menuPlayBtn");
+    await page.tap("#carouselDot_1");
     await page.tap("#startQuickModeBtn");
     await page.tap("#startQuickBtn");
     await expect(page.locator("#touchControls")).toBeVisible();
@@ -104,6 +105,7 @@ test.describe("on a phone in landscape", () => {
   }) => {
     await page.goto("/");
     await page.tap("#menuPlayBtn");
+    await page.tap("#carouselDot_2");
     await page.tap("#startBrawlerBtn");
     await expect(page.locator("#brawlerMapOverlay")).toBeVisible();
 
@@ -129,6 +131,7 @@ test.describe("on a phone in portrait", () => {
     expect(menuBox?.height ?? 0).toBeGreaterThan(450);
 
     await page.tap("#menuPlayBtn");
+    await page.tap("#carouselDot_2");
     await page.tap("#startBrawlerBtn");
     await expect(page.locator("#brawlerMapOverlay")).toBeVisible();
     const brawlerMapBox = await page.locator("#brawlerMapOverlay").boundingBox();
@@ -136,6 +139,7 @@ test.describe("on a phone in portrait", () => {
     await page.locator("#brawlerMapOverlay button:has-text('MENU') >> visible=true").tap();
 
     await page.tap("#menuPlayBtn");
+    await page.tap("#carouselDot_1");
     await page.tap("#startQuickModeBtn");
     await page.tap("#startQuickBtn");
     await expect(page.locator("#touchControls")).toBeVisible();

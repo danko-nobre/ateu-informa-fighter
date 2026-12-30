@@ -334,7 +334,7 @@ export function updateAI(
   }
 
   if (ai.y < GROUND_Y - 22 && dist < 135 && ai.state === "jump" && rng() < 0.38) {
-    triggerAction(state, ai, "kick", playerInput, rng);
+    triggerAction(state, ai, rng() < 0.5 ? "punch" : "kick", playerInput, rng);
     ai.aiTimer = 14;
     return;
   }

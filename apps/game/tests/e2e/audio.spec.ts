@@ -169,6 +169,7 @@ test("Pedro's rant plays to the end during a fight", async ({ page }) => {
     };
   });
   await page.click("#menuPlayBtn");
+  await page.click("#carouselDot_1");
   await page.click("#startQuickModeBtn");
   await page.click("#startQuickBtn");
   await expect

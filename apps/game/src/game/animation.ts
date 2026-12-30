@@ -1,6 +1,7 @@
 import type { Fighter, SheetKey } from "./types";
 
 const DEFAULT_DRAW_SIZE = 256;
+const V2_EXTRA_SHEETS: ReadonlySet<SheetKey> = new Set(["pedro", "pedro_evil"]);
 
 export interface FighterSpriteFrame {
   readonly sheet: "base" | "extra";
@@ -22,15 +23,28 @@ export function getFighterSpriteFrame(
   fighter: Readonly<Fighter>,
   tick: number,
 ): FighterSpriteFrame {
+  const sheetKey = getFighterSheetKey(fighter);
+  const isV2Extra = V2_EXTRA_SHEETS.has(sheetKey);
+
   switch (fighter.state) {
     case "idle":
+      if (isV2Extra && Math.floor(tick / 22) % 2 === 1) {
+        return { sheet: "extra", index: 6, fallbackIndex: 0 };
+      }
       return { sheet: "base", index: 0, fallbackIndex: 0 };
     case "walk": {
+      if (sheetKey === "grande_lider") {
+        const idx = Math.floor(tick / 8) % 2 === 0 ? 1 : 2;
+        return { sheet: "base", index: idx, fallbackIndex: idx };
+      }
       const seq = [1, 2, 3, 2] as const;
       const idx = seq[Math.floor(tick / 6) % 4] ?? 0;
       return { sheet: "base", index: idx, fallbackIndex: idx };
     }
     case "jump":
+      if (isV2Extra && fighter.vy > 1.5) {
+        return { sheet: "extra", index: 13, fallbackIndex: 4 };
+      }
       return { sheet: "base", index: 4, fallbackIndex: 4 };
     case "jump_kick":
       return { sheet: "base", index: 5, fallbackIndex: 5 };
@@ -57,6 +71,9 @@ export function getFighterSpriteFrame(
     case "crouch_punch":
       return { sheet: "extra", index: 5, fallbackIndex: 10 };
     case "crouch_kick":
+      if (isV2Extra) {
+        return { sheet: "base", index: 10, fallbackIndex: 10 };
+      }
       return { sheet: "extra", index: 6, fallbackIndex: 10 };
     case "air_punch":
       return { sheet: "extra", index: 7, fallbackIndex: 5 };
@@ -67,7 +84,7 @@ export function getFighterSpriteFrame(
         sheet: "extra",
         index: 9,
         fallbackIndex: 4,
-        flipX: getFighterSheetKey(fighter) === "pedro",
+        flipX: sheetKey === "pescador_mmt",
       };
     case "grab_attempt":
       return { sheet: "extra", index: 10, fallbackIndex: 8 };
@@ -93,8 +110,12 @@ export function getFighterSpriteFrame(
       return { sheet: "extra", index: 15, fallbackIndex: 7 };
     case "ko":
       return { sheet: "base", index: 14, fallbackIndex: 14 };
-    case "win":
     case "taunt":
+      if (isV2Extra || sheetKey === "pescador_mmt") {
+        return { sheet: "extra", index: 12, fallbackIndex: 15 };
+      }
+      return { sheet: "base", index: 15, fallbackIndex: 15 };
+    case "win":
       return { sheet: "base", index: 15, fallbackIndex: 15 };
   }
 }
