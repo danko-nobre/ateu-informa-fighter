@@ -2,6 +2,7 @@ import type { Fighter, SheetKey } from "./types";
 
 const DEFAULT_DRAW_SIZE = 256;
 const V2_EXTRA_SHEETS: ReadonlySet<SheetKey> = new Set(["pedro", "pedro_evil"]);
+const V3_EXTRA_SHEETS: ReadonlySet<SheetKey> = new Set(["deputado_reels"]);
 
 export interface FighterSpriteFrame {
   readonly sheet: "base" | "extra";
@@ -24,10 +25,12 @@ export function getFighterSpriteFrame(
 ): FighterSpriteFrame {
   const sheetKey = getFighterSheetKey(fighter);
   const isV2Extra = V2_EXTRA_SHEETS.has(sheetKey);
+  const isV3Extra = V3_EXTRA_SHEETS.has(sheetKey);
+  const hasIdle2AndFall = isV2Extra || isV3Extra;
 
   switch (fighter.state) {
     case "idle":
-      if (isV2Extra && Math.floor(tick / 22) % 2 === 1) {
+      if (hasIdle2AndFall && Math.floor(tick / 22) % 2 === 1) {
         return { sheet: "extra", index: 6, fallbackIndex: 0 };
       }
       return { sheet: "base", index: 0, fallbackIndex: 0 };
@@ -41,7 +44,7 @@ export function getFighterSpriteFrame(
       return { sheet: "base", index: idx, fallbackIndex: idx };
     }
     case "jump":
-      if (isV2Extra && fighter.vy > 1.5) {
+      if (hasIdle2AndFall && fighter.vy > 1.5) {
         return { sheet: "extra", index: 13, fallbackIndex: 4 };
       }
       return { sheet: "base", index: 4, fallbackIndex: 4 };
@@ -70,7 +73,7 @@ export function getFighterSpriteFrame(
     case "crouch_punch":
       return { sheet: "extra", index: 5, fallbackIndex: 10 };
     case "crouch_kick":
-      if (isV2Extra) {
+      if (hasIdle2AndFall) {
         return { sheet: "base", index: 10, fallbackIndex: 10 };
       }
       return { sheet: "extra", index: 6, fallbackIndex: 10 };
@@ -100,7 +103,7 @@ export function getFighterSpriteFrame(
       }
       return { sheet: "extra", index: 12, fallbackIndex: 11 };
     case "special_forward":
-      if (isV2Extra) {
+      if (hasIdle2AndFall) {
         return { sheet: "extra", index: 8, fallbackIndex: 11 };
       }
       return { sheet: "extra", index: 13, fallbackIndex: 11 };

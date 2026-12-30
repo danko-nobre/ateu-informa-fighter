@@ -89,7 +89,7 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     rows: 4,
   },
   deputado_reels: {
-    url: optimizedSpriteUrl("/sprites/fighters/deputado_reels.png?v=1"),
+    url: optimizedSpriteUrl("/sprites/fighters/deputado_reels.png?v=2"),
     cols: 4,
     rows: 4,
   },
@@ -129,6 +129,11 @@ const EXTRA_SPRITE_META: Partial<Record<SheetKey, SpriteMeta>> = {
   pedro: { url: optimizedSpriteUrl("/sprites/fighters/pedro_extra.png?v=1"), cols: 4, rows: 4 },
   pedro_evil: {
     url: optimizedSpriteUrl("/sprites/fighters/pedro_evil_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+  },
+  deputado_reels: {
+    url: optimizedSpriteUrl("/sprites/fighters/deputado_reels_extra.png?v=1"),
     cols: 4,
     rows: 4,
   },
