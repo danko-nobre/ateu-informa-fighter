@@ -52,6 +52,7 @@ export function drawAfterimages(
     const drawIdx = useExtra ? ai.frameIdx : ai.fallbackIdx;
     const col = drawIdx % meta.cols;
     const row = Math.floor(drawIdx / meta.cols);
+    const metaOffsetY = meta.offsetY ?? 0;
     ctx.drawImage(
       img,
       col * cell.w,
@@ -59,7 +60,7 @@ export function drawAfterimages(
       cell.w,
       cell.h,
       -128,
-      -256 + SPRITE_GROUND_OFFSET,
+      -256 + SPRITE_GROUND_OFFSET + metaOffsetY,
       256,
       256,
     );
@@ -252,6 +253,7 @@ export function drawFighterSprite(
 
   if (isImageReady(img)) {
     const cell = getSpriteCellSize(img, meta.cols, meta.rows);
+    const metaOffsetY = meta.offsetY ?? 0;
     ctx.save();
     if (frame.flipX) {
       ctx.scale(-1, 1);
@@ -263,7 +265,7 @@ export function drawFighterSprite(
       cell.w,
       cell.h,
       -drawSize / 2,
-      -drawSize + SPRITE_GROUND_OFFSET,
+      -drawSize + SPRITE_GROUND_OFFSET + metaOffsetY,
       drawSize,
       drawSize,
     );
@@ -278,7 +280,7 @@ export function drawFighterSprite(
         cell.w,
         cell.h,
         -drawSize / 2,
-        -drawSize + SPRITE_GROUND_OFFSET,
+        -drawSize + SPRITE_GROUND_OFFSET + metaOffsetY,
         drawSize,
         drawSize,
       );

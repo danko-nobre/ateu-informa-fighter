@@ -61,7 +61,7 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
   },
   tijolo: { url: optimizedSpriteUrl("/sprites/fighters/tijolo.png?v=12"), cols: 4, rows: 4 },
   chimarrao: { url: optimizedSpriteUrl("/sprites/fighters/chimarrao.png?v=2"), cols: 4, rows: 4 },
-  f50: { url: optimizedSpriteUrl("/sprites/fighters/f50.png?v=12"), cols: 4, rows: 4 },
+  f50: { url: optimizedSpriteUrl("/sprites/fighters/f50.png?v=13"), cols: 4, rows: 4 },
   krupskaia: { url: optimizedSpriteUrl("/sprites/fighters/krupskaia.png?v=24"), cols: 4, rows: 4 },
   stalin_kawaii: {
     url: optimizedSpriteUrl("/sprites/fighters/stalin_kawaii.png?v=12"),
@@ -141,6 +141,12 @@ const EXTRA_SPRITE_META: Partial<Record<SheetKey, SpriteMeta>> = {
     url: optimizedSpriteUrl("/sprites/fighters/pikachu_extra.png?v=1"),
     cols: 4,
     rows: 4,
+  },
+  f50: {
+    url: optimizedSpriteUrl("/sprites/fighters/f50_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+    offsetY: 8,
   },
   pescador_mmt: {
     url: optimizedSpriteUrl("/sprites/fighters/pescador_mmt_extra.png?v=1"),

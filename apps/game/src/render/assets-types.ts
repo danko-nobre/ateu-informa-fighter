@@ -29,6 +29,7 @@ export interface SpriteMeta {
   readonly url: string;
   readonly cols: number;
   readonly rows: number;
+  readonly offsetY?: number;
 }
 
 export interface SpriteCellSize {

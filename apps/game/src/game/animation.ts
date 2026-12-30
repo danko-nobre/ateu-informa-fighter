@@ -2,7 +2,7 @@ import type { Fighter, SheetKey } from "./types";
 
 const DEFAULT_DRAW_SIZE = 256;
 const V2_EXTRA_SHEETS: ReadonlySet<SheetKey> = new Set(["pedro", "pedro_evil"]);
-const V3_EXTRA_SHEETS: ReadonlySet<SheetKey> = new Set(["deputado_reels", "gaiofato"]);
+const V3_EXTRA_SHEETS: ReadonlySet<SheetKey> = new Set(["deputado_reels", "gaiofato", "f50"]);
 
 export interface FighterSpriteFrame {
   readonly sheet: "base" | "extra";
@@ -100,6 +100,9 @@ export function getFighterSpriteFrame(
       }
       return { sheet: "extra", index: 12, fallbackIndex: 11 };
     case "special_forward":
+      if (sheetKey === "f50") {
+        return { sheet: "extra", index: 12, fallbackIndex: 11 };
+      }
       if (hasIdle2AndFall) {
         return { sheet: "extra", index: 8, fallbackIndex: 11 };
       }
