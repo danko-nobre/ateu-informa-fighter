@@ -2,7 +2,13 @@ import type { Fighter, SheetKey } from "./types";
 
 const DEFAULT_DRAW_SIZE = 256;
 const V2_EXTRA_SHEETS: ReadonlySet<SheetKey> = new Set(["pedro", "pedro_evil"]);
-const V3_EXTRA_SHEETS: ReadonlySet<SheetKey> = new Set(["deputado_reels", "gaiofato", "f50"]);
+const V3_EXTRA_SHEETS: ReadonlySet<SheetKey> = new Set([
+  "deputado_reels",
+  "gaiofato",
+  "f50",
+  "pavanaton",
+]);
+const CROUCH_BLOCK_EXTRA_SHEETS: ReadonlySet<SheetKey> = new Set(["pavanaton"]);
 
 export interface FighterSpriteFrame {
   readonly sheet: "base" | "extra";
@@ -50,7 +56,11 @@ export function getFighterSpriteFrame(
     case "block":
       return { sheet: "base", index: 6, fallbackIndex: 6 };
     case "crouch":
+      return { sheet: "base", index: 7, fallbackIndex: 7 };
     case "crouch_block":
+      if (CROUCH_BLOCK_EXTRA_SHEETS.has(sheetKey)) {
+        return { sheet: "extra", index: 6, fallbackIndex: 7 };
+      }
       return { sheet: "base", index: 7, fallbackIndex: 7 };
     case "punch":
       return { sheet: "base", index: 8, fallbackIndex: 8 };
@@ -100,7 +110,7 @@ export function getFighterSpriteFrame(
       }
       return { sheet: "extra", index: 12, fallbackIndex: 11 };
     case "special_forward":
-      if (sheetKey === "f50") {
+      if (sheetKey === "f50" || sheetKey === "pavanaton") {
         return { sheet: "extra", index: 12, fallbackIndex: 11 };
       }
       if (hasIdle2AndFall) {

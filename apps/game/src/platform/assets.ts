@@ -84,7 +84,7 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     rows: 4,
   },
   pavanaton: {
-    url: optimizedSpriteUrl("/sprites/fighters/pavanaton.png?v=4"),
+    url: optimizedSpriteUrl("/sprites/fighters/pavanaton.png?v=5"),
     cols: 4,
     rows: 4,
   },
@@ -147,6 +147,12 @@ const EXTRA_SPRITE_META: Partial<Record<SheetKey, SpriteMeta>> = {
     cols: 4,
     rows: 4,
     offsetY: 8,
+  },
+  pavanaton: {
+    url: optimizedSpriteUrl("/sprites/fighters/pavanaton_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+    offsetY: 3,
   },
   pescador_mmt: {
     url: optimizedSpriteUrl("/sprites/fighters/pescador_mmt_extra.png?v=1"),
