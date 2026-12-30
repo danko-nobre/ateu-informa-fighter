@@ -354,7 +354,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     id: "crepe",
     name: "CREPE",
     shortName: "CREPE",
-    handle: "@fred_crepe",
+    handle: "@o_crepe_oficial",
     stage: "kremlin",
     color: "#d97706",
     hp: 148,
@@ -364,7 +364,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     archetype: "bait_punish",
     specialName: "BENÇÃO DO GRANDE LÍDER!!",
     specialType: "crepe_tactic",
-    projText: "JONES ME NOTA!",
+    projText: "LÍDER ME NOTA!",
     taunts: [
       "GRANDE LÍDER, VOCÊ É A CONSCIÊNCIA CRÍTICA DO NOSSO TEMPO!!",
       "GRANDE LÍDER, SE EU ERREI, DESDE JÁ ME RETRATO!!",
@@ -383,7 +383,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     id: "gaiofato",
     name: "PIKACHU DO GRANDE LÍDER",
     shortName: "PIKACHU DO LÍDER",
-    handle: "@historia_cabeluda",
+    handle: "@pikachu_do_lider",
     stage: "kremlin",
     color: "#eab308",
     hp: 138,
@@ -403,7 +403,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
       "ATÉ A DIREITA TÁ ENTENDENDO O PROBLEMA!!",
     ],
     winQuote:
-      "Não existe esquerda sem ruptura! Já desembarquei do governo, gravei vídeo de 4 horas no História Cabeluda e agora só sobrou eu, o Grande Líder e um microfone!",
+      "Não existe esquerda sem ruptura! Já desembarquei do governo, gravei vídeo de 4 horas de purismo revolucionário e agora só sobrou eu, o Grande Líder e um microfone!",
     pedroWinQuote:
       "O Pikachu do Grande Líder! Passa o dia atacando a esquerda institucional, repete piadinha de cabeleireiro contra a Erika Hilton, desembarca gritando 'errou o timing' e ainda mete 'foda-se quem saiu da fome'!",
   },

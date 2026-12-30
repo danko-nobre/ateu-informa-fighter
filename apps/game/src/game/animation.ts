@@ -2,7 +2,7 @@ import type { Fighter, SheetKey } from "./types";
 
 const DEFAULT_DRAW_SIZE = 256;
 const V2_EXTRA_SHEETS: ReadonlySet<SheetKey> = new Set(["pedro", "pedro_evil"]);
-const V3_EXTRA_SHEETS: ReadonlySet<SheetKey> = new Set(["deputado_reels"]);
+const V3_EXTRA_SHEETS: ReadonlySet<SheetKey> = new Set(["deputado_reels", "gaiofato"]);
 
 export interface FighterSpriteFrame {
   readonly sheet: "base" | "extra";

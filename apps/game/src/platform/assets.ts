@@ -104,7 +104,7 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     rows: 4,
   },
   gaiofato: {
-    url: optimizedSpriteUrl("/sprites/fighters/gaiofato.png?v=3"),
+    url: optimizedSpriteUrl("/sprites/fighters/pikachu.png?v=1"),
     cols: 4,
     rows: 4,
   },
@@ -134,6 +134,11 @@ const EXTRA_SPRITE_META: Partial<Record<SheetKey, SpriteMeta>> = {
   },
   deputado_reels: {
     url: optimizedSpriteUrl("/sprites/fighters/deputado_reels_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+  },
+  gaiofato: {
+    url: optimizedSpriteUrl("/sprites/fighters/pikachu_extra.png?v=1"),
     cols: 4,
     rows: 4,
   },

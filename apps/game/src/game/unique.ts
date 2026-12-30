@@ -486,7 +486,7 @@ export function triggerUniqueAction(
         95,
       );
       emitChat(state, "🔪⚡ PIKACHU CHAMOU MINI BURNOUT! BATA NELE PARA INTERROMPER!", {
-        name: "historia_cabeluda",
+        name: "pikachu_do_lider",
         color: "#facc15",
       });
       return true;
