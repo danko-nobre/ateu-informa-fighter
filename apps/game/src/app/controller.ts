@@ -137,6 +137,9 @@ export interface GameController {
   togglePause(): void;
   resumeFromPause(): void;
   openPauseSettings(): void;
+  openPauseMoveList(): void;
+  toggleMoveList(): void;
+  closeMoveList(): void;
   restartFromPause(): void;
   navigateActiveOverlay(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void;
   confirmActiveOverlay(): void;
@@ -547,7 +550,7 @@ export function createGameController(): GameController {
   }
 
   function isOverlayActive(): boolean {
-    if (uiStore.ui.paused) return true;
+    if (uiStore.ui.paused || uiStore.ui.moveListOpen) return true;
     if (state.phase === "menu" || state.phase === "tower" || state.phase === "match_end") {
       return true;
     }
@@ -575,6 +578,44 @@ export function createGameController(): GameController {
   function openPauseSettings(): void {
     uiStore.setUi("pauseScreen", "settings");
     uiStore.setUi("menuFocusIndex", 0);
+  }
+
+  function openPauseMoveList(): void {
+    uiStore.setUi("pauseScreen", "moves");
+  }
+
+  function closeMoveList(): void {
+    if (uiStore.ui.paused && uiStore.ui.pauseScreen === "moves") {
+      uiStore.setUi("pauseScreen", "root");
+      return;
+    }
+    if (state.phase === "menu" && uiStore.ui.menuScreen === "moves") {
+      setMenuScreen("root");
+      return;
+    }
+    uiStore.setUi("moveListOpen", false);
+  }
+
+  function toggleMoveList(): void {
+    if (uiStore.ui.moveListOpen) {
+      uiStore.setUi("moveListOpen", false);
+      return;
+    }
+    if (uiStore.ui.paused && uiStore.ui.pauseScreen === "moves") {
+      resumeFromPause();
+      return;
+    }
+    if (state.phase === "menu" && uiStore.ui.menuScreen === "moves") {
+      setMenuScreen("root");
+      return;
+    }
+    if (isPausable()) {
+      clearDirectionalInputs();
+      uiStore.setUi("paused", true);
+      uiStore.setUi("pauseScreen", "moves");
+      return;
+    }
+    uiStore.setUi("moveListOpen", true);
   }
 
   function restartFromPause(): void {
@@ -636,7 +677,7 @@ export function createGameController(): GameController {
 
     if (screen === "root") {
       if (dy !== 0) {
-        const next = (uiStore.ui.menuFocusIndex + dy + 3) % 3;
+        const next = (uiStore.ui.menuFocusIndex + dy + 4) % 4;
         uiStore.setUi("menuFocusIndex", next);
       }
       return;
@@ -794,7 +835,8 @@ export function createGameController(): GameController {
 
     if (screen === "root") {
       if (idx === 0) setMenuScreen("play");
-      else if (idx === 1) setMenuScreen("gallery");
+      else if (idx === 1) setMenuScreen("moves");
+      else if (idx === 2) setMenuScreen("gallery");
       else setMenuScreen("settings");
       return;
     }
@@ -860,7 +902,14 @@ export function createGameController(): GameController {
   }
 
   function backMenu(): void {
-    if (uiStore.ui.paused && uiStore.ui.pauseScreen === "settings") {
+    if (uiStore.ui.moveListOpen) {
+      uiStore.setUi("moveListOpen", false);
+      return;
+    }
+    if (
+      uiStore.ui.paused &&
+      (uiStore.ui.pauseScreen === "settings" || uiStore.ui.pauseScreen === "moves")
+    ) {
       uiStore.setUi("pauseScreen", "root");
       return;
     }
@@ -901,13 +950,15 @@ export function createGameController(): GameController {
         return;
       }
     }
-    if (screen === "play" || screen === "gallery" || screen === "settings") {
+    if (screen === "play" || screen === "moves" || screen === "gallery" || screen === "settings") {
       setMenuScreen("root");
     }
   }
 
   function navigateActiveOverlay(dx: -1 | 0 | 1, dy: -1 | 0 | 1): void {
+    if (uiStore.ui.moveListOpen) return;
     if (uiStore.ui.paused) {
+      if (uiStore.ui.pauseScreen === "moves") return;
       if (uiStore.ui.pauseScreen === "settings") {
         const count = settingsItemCount(uiStore.ui.settingsTab);
         if (dy !== 0) {
@@ -917,13 +968,13 @@ export function createGameController(): GameController {
         }
         return;
       }
-      const pauseCount = state.gameMode === "training" ? 6 : 4;
+      const pauseCount = state.gameMode === "training" ? 7 : 5;
       if (dy !== 0) {
         uiStore.setUi(
           "pauseFocusIndex",
           (uiStore.ui.pauseFocusIndex + dy + pauseCount) % pauseCount,
         );
-      } else if (dx !== 0 && state.gameMode === "training" && uiStore.ui.pauseFocusIndex === 1) {
+      } else if (dx !== 0 && state.gameMode === "training" && uiStore.ui.pauseFocusIndex === 2) {
         cycleTrainingDummyMode(dx);
       }
       return;
@@ -995,7 +1046,9 @@ export function createGameController(): GameController {
   }
 
   function confirmActiveOverlay(): void {
+    if (uiStore.ui.moveListOpen) return;
     if (uiStore.ui.paused) {
+      if (uiStore.ui.pauseScreen === "moves") return;
       if (uiStore.ui.pauseScreen === "settings") {
         const tab = uiStore.ui.settingsTab;
         const idx = uiStore.ui.menuFocusIndex;
@@ -1011,16 +1064,18 @@ export function createGameController(): GameController {
       const pIdx = uiStore.ui.pauseFocusIndex;
       if (state.gameMode === "training") {
         if (pIdx === 0) resumeFromPause();
-        else if (pIdx === 1) cycleTrainingDummyMode(1);
-        else if (pIdx === 2) resetTraining();
-        else if (pIdx === 3) openTrainingSelect();
-        else if (pIdx === 4) openPauseSettings();
+        else if (pIdx === 1) openPauseMoveList();
+        else if (pIdx === 2) cycleTrainingDummyMode(1);
+        else if (pIdx === 3) resetTraining();
+        else if (pIdx === 4) openTrainingSelect();
+        else if (pIdx === 5) openPauseSettings();
         else goMenu();
         return;
       }
       if (pIdx === 0) resumeFromPause();
-      else if (pIdx === 1) restartFromPause();
-      else if (pIdx === 2) openPauseSettings();
+      else if (pIdx === 1) openPauseMoveList();
+      else if (pIdx === 2) restartFromPause();
+      else if (pIdx === 3) openPauseSettings();
       else goMenu();
       return;
     }
@@ -1079,8 +1134,12 @@ export function createGameController(): GameController {
   }
 
   function backActiveOverlay(): void {
+    if (uiStore.ui.moveListOpen) {
+      uiStore.setUi("moveListOpen", false);
+      return;
+    }
     if (uiStore.ui.paused) {
-      if (uiStore.ui.pauseScreen === "settings") {
+      if (uiStore.ui.pauseScreen === "settings" || uiStore.ui.pauseScreen === "moves") {
         uiStore.setUi("pauseScreen", "root");
       } else {
         resumeFromPause();
@@ -1679,6 +1738,9 @@ export function createGameController(): GameController {
     togglePause,
     resumeFromPause,
     openPauseSettings,
+    openPauseMoveList,
+    toggleMoveList,
+    closeMoveList,
     restartFromPause,
     navigateActiveOverlay,
     confirmActiveOverlay,

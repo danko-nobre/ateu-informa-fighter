@@ -7,7 +7,7 @@ interface KeycapProps {
   compact?: boolean;
 }
 
-function Keycap(props: KeycapProps) {
+export function Keycap(props: KeycapProps) {
   return (
     <kbd
       class="keycap inline-flex items-center justify-center font-mono text-sm font-bold leading-none whitespace-nowrap select-none"

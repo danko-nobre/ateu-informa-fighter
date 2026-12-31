@@ -18,8 +18,8 @@ import type { MusicTrack } from "../platform/audio/music";
 import type { AudioSettings, ControlPreference } from "../platform/settings";
 import type { KeycastChip } from "./keycast";
 
-export type MenuScreen = "root" | "play" | "quick" | "training" | "gallery" | "settings";
-type PauseScreen = "root" | "settings";
+export type MenuScreen = "root" | "play" | "quick" | "training" | "moves" | "gallery" | "settings";
+type PauseScreen = "root" | "settings" | "moves";
 export type SettingsTab = "sound" | "music" | "controls" | "other";
 export type GalleryTab = "voices" | "music" | "fighters" | "stages" | "props";
 export type ArcadePromptMode = "closed" | "choose" | "confirm_reset" | "pick_difficulty";
@@ -32,6 +32,7 @@ export interface UiStoreState {
   paused: boolean;
   pauseScreen: PauseScreen;
   pauseFocusIndex: number;
+  moveListOpen: boolean;
   menuScreen: MenuScreen;
   settingsTab: SettingsTab;
   galleryTab: GalleryTab;
@@ -83,7 +84,7 @@ export interface UiStoreState {
 const MAX_CHAT_MESSAGES = 50;
 const MIN_VIEWER_COUNT = 1200;
 
-export function isInMatchPhase(phase: GamePhase): boolean {
+function isInMatchPhase(phase: GamePhase): boolean {
   return (
     phase === "fight" ||
     phase === "intro" ||
@@ -130,6 +131,7 @@ export function createUiStore(
     paused: false,
     pauseScreen: "root",
     pauseFocusIndex: 0,
+    moveListOpen: false,
     menuScreen: "root",
     settingsTab: "sound",
     galleryTab: "voices",

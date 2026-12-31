@@ -35,6 +35,22 @@ export function ChannelBar(props: ChannelBarProps) {
 
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
         <button
+          id="barMovesBtn"
+          type="button"
+          title="Lista de movimentos do lutador atual"
+          onClick={() => props.controller.toggleMoveList()}
+          class="arcade-btn-frame px-2.5 py-1 text-sm sm:text-base gap-1.5 whitespace-nowrap"
+          classList={{
+            "is-active":
+              ui().moveListOpen ||
+              (ui().paused && ui().pauseScreen === "moves") ||
+              (ui().phase === "menu" && ui().menuScreen === "moves"),
+          }}
+        >
+          <span>MOVIMENTOS</span>
+        </button>
+
+        <button
           id="barMusicBtn"
           type="button"
           title={

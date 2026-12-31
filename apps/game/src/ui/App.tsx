@@ -1,13 +1,13 @@
-import { onCleanup, onMount } from "solid-js";
+import { onCleanup, onMount, Show } from "solid-js";
 import type { GameController } from "../app/controller";
 import { startGameLoop } from "../app/loop";
 import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
 import { BrawlerOverlay } from "./components/BrawlerOverlay";
 import { ChannelBar } from "./components/ChannelBar";
-import { ControlsHudBar } from "./components/ControlsHudBar";
 import { KeycastOverlay } from "./components/KeycastOverlay";
 import { LiveChat } from "./components/LiveChat";
 import { MenuOverlay } from "./components/MenuOverlay";
+import { MoveListPanel } from "./components/MoveListPanel";
 import { PauseOverlay } from "./components/PauseOverlay";
 import { PerfProfilerOverlay } from "./components/PerfProfilerOverlay";
 import { ResultOverlay } from "./components/ResultOverlay";
@@ -59,11 +59,18 @@ export function App(props: AppProps) {
             <BrawlerOverlay controller={props.controller} />
             <ResultOverlay controller={props.controller} />
             <PauseOverlay controller={props.controller} />
+            <Show when={props.controller.uiStore.ui.moveListOpen}>
+              <div class="absolute inset-0 z-40 bg-[#07090f]/[0.92] flex flex-col items-center justify-center p-2 sm:p-4 short-landscape:p-1.5 text-white overflow-hidden">
+                <MoveListPanel
+                  controller={props.controller}
+                  onClose={() => props.controller.closeMoveList()}
+                />
+              </div>
+            </Show>
             <PerfProfilerOverlay controller={props.controller} />
           </div>
         </div>
 
-        <ControlsHudBar controller={props.controller} />
         <ChannelBar controller={props.controller} />
       </div>
 

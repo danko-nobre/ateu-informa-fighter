@@ -5,9 +5,8 @@ import { APP_VERSION, DIFFICULTY_OPTIONS } from "../../game/constants";
 import { getChapterForOpponent, getOpponentByIndex, OPPONENTS } from "../../game/roster";
 import { assetUrl } from "../../platform/asset-url";
 import { getPortraitBgStyle, STAGE_URLS } from "../../platform/assets";
-import { getControlHints } from "../controls-data";
 import { GalleryPanel } from "./GalleryPanel";
-import { ControlHintPill } from "./Keycap";
+import { MoveListPanel } from "./MoveListPanel";
 import { QuickMatchPanel } from "./QuickMatchPanel";
 import { SettingsPanel } from "./SettingsPanel";
 import { TrainingPanel } from "./TrainingPanel";
@@ -24,7 +23,6 @@ const LOGO_URL = assetUrl("/logo.png?v=7");
 export function MenuOverlay(props: MenuOverlayProps) {
   const ui = () => props.controller.uiStore.ui;
   const effectiveMode = () => getEffectiveInputMode(ui());
-  const hints = () => getControlHints(effectiveMode());
 
   const backKey = () => (effectiveMode() === "gamepad" ? "B" : "ESC");
   const confirmKey = () => (effectiveMode() === "gamepad" ? "A" : "ENTER");
@@ -264,25 +262,36 @@ export function MenuOverlay(props: MenuOverlayProps) {
                 </button>
 
                 <button
-                  id="menuGalleryBtn"
+                  id="menuMovesBtn"
                   type="button"
                   onMouseEnter={() => props.controller.setMenuFocusIndex(1)}
-                  onClick={() => props.controller.setMenuScreen("gallery")}
+                  onClick={() => props.controller.setMenuScreen("moves")}
                   class="arcade-btn-frame w-full py-2.5 short-landscape:py-1.5 px-4 sm:px-5 justify-center text-base sm:text-lg"
                   classList={{ "is-focused": ui().menuFocusIndex === 1 }}
                 >
-                  <span>{ui().menuFocusIndex === 1 ? "▶ " : ""}ACERVO</span>
+                  <span>{ui().menuFocusIndex === 1 ? "▶ " : ""}MOVIMENTOS</span>
+                </button>
+
+                <button
+                  id="menuGalleryBtn"
+                  type="button"
+                  onMouseEnter={() => props.controller.setMenuFocusIndex(2)}
+                  onClick={() => props.controller.setMenuScreen("gallery")}
+                  class="arcade-btn-frame w-full py-2.5 short-landscape:py-1.5 px-4 sm:px-5 justify-center text-base sm:text-lg"
+                  classList={{ "is-focused": ui().menuFocusIndex === 2 }}
+                >
+                  <span>{ui().menuFocusIndex === 2 ? "▶ " : ""}ACERVO</span>
                 </button>
 
                 <button
                   id="menuSettingsBtn"
                   type="button"
-                  onMouseEnter={() => props.controller.setMenuFocusIndex(2)}
+                  onMouseEnter={() => props.controller.setMenuFocusIndex(3)}
                   onClick={() => props.controller.setMenuScreen("settings")}
                   class="arcade-btn-frame w-full py-2.5 short-landscape:py-1.5 px-4 sm:px-5 justify-center text-base sm:text-lg"
-                  classList={{ "is-focused": ui().menuFocusIndex === 2 }}
+                  classList={{ "is-focused": ui().menuFocusIndex === 3 }}
                 >
-                  <span>{ui().menuFocusIndex === 2 ? "▶ " : ""}CONFIGURAR</span>
+                  <span>{ui().menuFocusIndex === 3 ? "▶ " : ""}CONFIGURAR</span>
                 </button>
               </div>
             </div>
@@ -691,6 +700,15 @@ export function MenuOverlay(props: MenuOverlayProps) {
             </div>
           </Match>
 
+          <Match when={ui().menuScreen === "moves"}>
+            <div class="w-full flex-1 min-h-0 flex flex-col items-center justify-center overflow-hidden">
+              <MoveListPanel
+                controller={props.controller}
+                onClose={() => props.controller.closeMoveList()}
+              />
+            </div>
+          </Match>
+
           <Match when={ui().menuScreen === "gallery"}>
             <div class="w-full flex-1 min-h-0 flex flex-col items-center justify-center overflow-hidden">
               <GalleryPanel controller={props.controller} />
@@ -703,26 +721,6 @@ export function MenuOverlay(props: MenuOverlayProps) {
             </div>
           </Match>
         </Switch>
-      </div>
-
-      <div
-        id="kbGuideRow"
-        class="hidden sm:flex short-landscape:hidden w-full items-center justify-center gap-x-2.5 gap-y-1 flex-wrap px-1 pt-1 shrink-0"
-        classList={{
-          "!hidden":
-            effectiveMode() === "mobile" ||
-            ui().isShortViewport ||
-            ui().menuScreen === "settings" ||
-            ui().menuScreen === "gallery" ||
-            ui().menuScreen === "quick" ||
-            ui().menuScreen === "training",
-        }}
-      >
-        <For each={hints().move}>{(item) => <ControlHintPill item={item} compact />}</For>
-        <span class="text-slate-600">|</span>
-        <For each={hints().actions}>
-          {(item) => <ControlHintPill item={item} highlight={Boolean(item.isSuper)} compact />}
-        </For>
       </div>
     </div>
   );

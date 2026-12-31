@@ -1,7 +1,7 @@
-import { For, Match, Show, Switch } from "solid-js";
+import { For, Match, Switch } from "solid-js";
 import type { GameController } from "../../app/controller";
-import { getEffectiveInputMode } from "../../app/store";
 import type { TrainingDummyMode } from "../../game/types";
+import { MoveListPanel } from "./MoveListPanel";
 import { SettingsPanel } from "./SettingsPanel";
 
 interface PauseOverlayProps {
@@ -17,12 +17,6 @@ const DUMMY_MODE_LABELS: Readonly<Record<TrainingDummyMode, string>> = {
 
 export function PauseOverlay(props: PauseOverlayProps) {
   const ui = () => props.controller.uiStore.ui;
-  const effectiveMode = () => getEffectiveInputMode(ui());
-
-  const navLegend = () =>
-    effectiveMode() === "gamepad"
-      ? "D-Pad Navegar • A Confirmar • B/Start Continuar • L1/R1 Abas"
-      : "↑↓ Navegar • Enter Confirmar • Esc Continuar • Q/E Abas";
 
   const items = () => {
     if (ui().gameMode === "training") {
@@ -31,6 +25,11 @@ export function PauseOverlay(props: PauseOverlayProps) {
           id: "pauseResumeBtn",
           label: "CONTINUAR",
           onClick: () => props.controller.resumeFromPause(),
+        },
+        {
+          id: "pauseMovesBtn",
+          label: "LISTA DE MOVIMENTOS",
+          onClick: () => props.controller.openPauseMoveList(),
         },
         {
           id: "pauseTrainingDummyBtn",
@@ -64,6 +63,11 @@ export function PauseOverlay(props: PauseOverlayProps) {
         id: "pauseResumeBtn",
         label: "CONTINUAR",
         onClick: () => props.controller.resumeFromPause(),
+      },
+      {
+        id: "pauseMovesBtn",
+        label: "LISTA DE MOVIMENTOS",
+        onClick: () => props.controller.openPauseMoveList(),
       },
       {
         id: "pauseRestartBtn",
@@ -118,19 +122,21 @@ export function PauseOverlay(props: PauseOverlayProps) {
                 )}
               </For>
             </div>
+          </div>
+        </Match>
 
-            <Show when={effectiveMode() !== "mobile" && !ui().isShortViewport}>
-              <small class="hidden sm:block font-mono text-slate-400 pt-1">{navLegend()}</small>
-            </Show>
+        <Match when={ui().pauseScreen === "moves"}>
+          <div class="w-full h-full max-h-full min-h-0 flex flex-col items-center justify-center">
+            <MoveListPanel
+              controller={props.controller}
+              onClose={() => props.controller.closeMoveList()}
+            />
           </div>
         </Match>
 
         <Match when={ui().pauseScreen === "settings"}>
-          <div class="w-full h-full max-h-full min-h-0 flex flex-col items-center justify-center gap-2">
+          <div class="w-full h-full max-h-full min-h-0 flex flex-col items-center justify-center">
             <SettingsPanel controller={props.controller} />
-            <Show when={effectiveMode() !== "mobile" && !ui().isShortViewport}>
-              <small class="font-mono text-slate-400">{navLegend()}</small>
-            </Show>
           </div>
         </Match>
       </Switch>

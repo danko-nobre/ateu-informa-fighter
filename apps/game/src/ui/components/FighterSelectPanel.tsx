@@ -226,50 +226,9 @@ export function FighterSelectPanel(props: FighterSelectPanelProps) {
         </div>
 
         <div
-          class="sm:col-span-6 flex-1 min-h-0 flex flex-col gap-1.5 overflow-hidden"
+          class="sm:col-span-6 flex-1 min-h-0 flex flex-col gap-2 overflow-hidden"
           classList={{ "hidden sm:flex": mobileTab() !== "roster" }}
         >
-          <div class="flex items-center justify-between gap-2 px-1 shrink-0">
-            <div class="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setStep("p1")}
-                class="px-2 py-0.5 border font-display text-xs font-black uppercase cursor-pointer transition-colors"
-                classList={{
-                  "bg-cyan-400 text-black border-cyan-200": step() === "p1",
-                  "bg-[#0d111a] text-cyan-300 border-cyan-700/70": step() !== "p1",
-                }}
-              >
-                1P · AZUL
-              </button>
-              <button
-                type="button"
-                onClick={() => setStep("p2")}
-                class="px-2 py-0.5 border font-display text-xs font-black uppercase cursor-pointer transition-colors"
-                classList={{
-                  "bg-red-500 text-white border-red-300": step() === "p2",
-                  "bg-[#0d111a] text-red-300 border-red-700/70": step() !== "p2",
-                }}
-              >
-                2P · VERMELHO
-              </button>
-            </div>
-
-            <button
-              id="fighterSelectAdvanceBtn"
-              type="button"
-              onClick={() => setStep("options")}
-              class="px-2 py-0.5 border font-display text-xs font-black uppercase cursor-pointer transition-colors"
-              classList={{
-                "bg-amber-400 text-black border-amber-200": step() === "options",
-                "bg-[#0d111a] text-amber-300 border-amber-600/70 hover:border-amber-400":
-                  step() !== "options",
-              }}
-            >
-              ▶ AVANÇAR
-            </button>
-          </div>
-
           <div class="flex-1 subtle-scroll overflow-y-auto grid grid-cols-3 sm:grid-cols-6 gap-1.5 p-1 bg-[#080b12]/90 border border-slate-700/80 content-start min-h-0">
             <For each={ALL_FIGHTER_IDS}>
               {(fighterId) => {
@@ -335,6 +294,66 @@ export function FighterSelectPanel(props: FighterSelectPanelProps) {
               🔒 Zere o Modo Arcade no Hardcore para liberar Pedro Evil Dourado
             </small>
           </Show>
+
+          <div class="border border-slate-700/85 bg-[#090d16] p-1.5 sm:p-2 flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setStep("p1")}
+              class="flex-1 min-w-0 p-1 border-2 flex items-center gap-1.5 text-left cursor-pointer transition-colors bg-[#0c111d]"
+              classList={{
+                "border-cyan-400 bg-cyan-400/15 shadow-[0_0_12px_rgba(34,211,238,0.28)]":
+                  step() === "p1",
+                "border-cyan-800/70 hover:border-cyan-400/80": step() !== "p1",
+              }}
+            >
+              <div
+                class="w-8 h-8 sm:w-9 sm:h-9 border border-cyan-400 shrink-0"
+                style={getPortraitBgStyle(selectedP1().id)}
+              />
+              <div class="min-w-0 flex-1">
+                <span class="inline-block px-1 bg-cyan-400 text-black font-display text-[10px] font-black uppercase leading-tight">
+                  P1
+                </span>
+                <div class="font-display text-xs font-black uppercase text-white truncate leading-tight mt-0.5">
+                  {selectedP1().shortName}
+                </div>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setStep("p2")}
+              class="flex-1 min-w-0 p-1 border-2 flex items-center gap-1.5 text-left cursor-pointer transition-colors bg-[#130c10]"
+              classList={{
+                "border-red-500 bg-red-500/15 shadow-[0_0_12px_rgba(239,68,68,0.28)]":
+                  step() === "p2",
+                "border-red-900/70 hover:border-red-400/80": step() !== "p2",
+              }}
+            >
+              <div
+                class="w-8 h-8 sm:w-9 sm:h-9 border border-red-500 shrink-0"
+                style={getPortraitBgStyle(selectedOpp().id)}
+              />
+              <div class="min-w-0 flex-1">
+                <span class="inline-block px-1 bg-red-500 text-white font-display text-[10px] font-black uppercase leading-tight">
+                  P2
+                </span>
+                <div class="font-display text-xs font-black uppercase text-white truncate leading-tight mt-0.5">
+                  {selectedOpp().shortName}
+                </div>
+              </div>
+            </button>
+
+            <button
+              id="fighterSelectAdvanceBtn"
+              type="button"
+              onClick={() => setStep("options")}
+              class="arcade-btn-frame arcade-btn-primary px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-black uppercase shrink-0 whitespace-nowrap"
+              classList={{ "is-focused": step() === "options" }}
+            >
+              {isTraining() ? "▶ TESTAR" : "▶ LUTAR"}
+            </button>
+          </div>
         </div>
 
         <div
