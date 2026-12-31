@@ -92,6 +92,7 @@ test.describe("on a phone in landscape", () => {
     await page.tap("#menuPlayBtn");
     await page.tap("#carouselDot_1");
     await page.tap("#startQuickModeBtn");
+    await page.tap("#fighterSelectAdvanceBtn");
     await page.tap("#startQuickBtn");
     await expect(page.locator("#touchControls")).toBeVisible();
     await expect(page.locator("#stickBase")).toBeVisible();
@@ -159,6 +160,7 @@ test.describe("on a phone in portrait", () => {
     await page.tap("#menuPlayBtn");
     await page.tap("#carouselDot_1");
     await page.tap("#startQuickModeBtn");
+    await page.tap("#fighterSelectAdvanceBtn");
     await page.tap("#startQuickBtn");
     await expect(page.locator("#touchControls")).toBeVisible();
 

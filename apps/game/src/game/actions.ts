@@ -1,4 +1,12 @@
-import { canAct, executeGrabTech, triggerBasicAction, triggerGrabAction } from "./combat";
+import {
+  canAct,
+  canAirThrow,
+  executeGrabTech,
+  resolveClinchFollowup,
+  triggerBasicAction,
+  triggerComboBreaker,
+  triggerGrabAction,
+} from "./combat";
 import { EX_METER_COST, GROUND_Y, MAX_METER } from "./constants";
 import { emitSfx } from "./events";
 import { beginFightFromIntro } from "./match";
@@ -132,6 +140,15 @@ export function triggerAction(
   if (action === "special") fighter.recentSpecialTick = state.tick;
   if (action === "unique") fighter.recentUniqueTick = state.tick;
 
+  if (
+    fighter.state === "clinch_hold" &&
+    (action === "punch" || action === "kick" || action === "special")
+  ) {
+    const other = getOpponentFighter(state, fighter.side);
+    resolveClinchFollowup(state, fighter, other, action, playerInput, rng);
+    return;
+  }
+
   const isGrabChord =
     action === "grab" ||
     (action === "punch" && state.tick - fighter.recentKickTick <= CHORD_WINDOW_TICKS) ||
@@ -145,16 +162,18 @@ export function triggerAction(
 
   if (
     isGrabChord &&
-    fighter.y >= GROUND_Y - 4 &&
+    (fighter.y >= GROUND_Y - 4 || canAirThrow(fighter.fighterId)) &&
     (canAct(state, fighter) ||
       ((fighter.state === "punch" ||
         fighter.state === "kick" ||
         fighter.state === "overhead" ||
-        fighter.state === "kick_2") &&
+        fighter.state === "kick_2" ||
+        fighter.state === "air_punch" ||
+        fighter.state === "jump_kick") &&
         fighter.stateTimer <= CHORD_WINDOW_TICKS &&
         !fighter.hasHit))
   ) {
-    triggerGrabAction(state, fighter);
+    triggerGrabAction(state, fighter, playerInput);
     return;
   }
 
@@ -163,6 +182,21 @@ export function triggerAction(
   const isExChord =
     (action === "special" && state.tick - fighter.recentUniqueTick <= CHORD_WINDOW_TICKS) ||
     (action === "unique" && state.tick - fighter.recentSpecialTick <= CHORD_WINDOW_TICKS);
+
+  if (
+    (action === "ex" || isExChord) &&
+    (fighter.state === "hurt" || fighter.state === "juggle") &&
+    fighter.meter >= EX_METER_COST
+  ) {
+    if (isSilencedByCrack(state, fighter)) {
+      emitSfx(state, "whiff");
+      addFloatingText(state, fighter.x, fighter.y - 172, "BLOQUEADO PELO RACHA!", "#ef4444", 16);
+      return;
+    }
+    const other = getOpponentFighter(state, fighter.side);
+    triggerComboBreaker(state, fighter, other, rng);
+    return;
+  }
 
   if (isExChord && fighter.meter >= EX_METER_COST) {
     if (isSilencedByCrack(state, fighter)) {

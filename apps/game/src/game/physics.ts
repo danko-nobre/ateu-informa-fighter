@@ -3,7 +3,9 @@ import {
   canAct,
   completeFighterTaunt,
   finishGrabThrow,
+  resolveClinchFollowup,
   tryResolveGrabAttempt,
+  updateGrabAnimation,
 } from "./combat";
 import {
   ARENA_MARGIN_X,
@@ -26,8 +28,26 @@ import {
   SIZE_CLASS_SPECS,
 } from "./frame-data";
 import { getFighterProfile } from "./roster";
-import { spawnAfterimage, spawnParticles } from "./state";
-import type { DirectionalInput, Fighter, FighterStateName, GameState, Rng } from "./types";
+import { addFloatingText, spawnAfterimage, spawnParticles } from "./state";
+import type {
+  DirectionalInput,
+  Fighter,
+  FighterId,
+  FighterStateName,
+  GameState,
+  Rng,
+} from "./types";
+
+const DOUBLE_JUMP_FIGHTERS: ReadonlySet<FighterId> = new Set(["stalin_kawaii", "f50", "gaiofato"]);
+const ROLL_FIGHTERS: ReadonlySet<FighterId> = new Set(["krupskaia", "crepe", "capitao_burnout"]);
+
+export function canDoubleJump(fighterId: FighterId): boolean {
+  return DOUBLE_JUMP_FIGHTERS.has(fighterId);
+}
+
+export function canRoll(fighterId: FighterId): boolean {
+  return ROLL_FIGHTERS.has(fighterId);
+}
 
 const TIMED_STATES: readonly FighterStateName[] = [
   "punch",
@@ -45,7 +65,9 @@ const TIMED_STATES: readonly FighterStateName[] = [
   "jump_kick",
   "grab_attempt",
   "grab_throw",
+  "clinch_hold",
   "grabbed",
+  "roll",
   "counter_stance",
   "counter_punish",
   "unique",
@@ -97,6 +119,21 @@ export function startDash(
   cooldownOverride?: number,
 ): void {
   const isForward = dir === fighter.facing;
+  if (isForward && canRoll(fighter.fighterId)) {
+    fighter.vx = dir * 10.8;
+    fighter.vy = 0;
+    fighter.dashTimer = 18;
+    fighter.dashCooldown = cooldownOverride ?? 30;
+    fighter.state = "roll";
+    fighter.stateTimer = 0;
+    fighter.stateDur = 18;
+    fighter.invuln = Math.max(fighter.invuln, 13);
+    fighter.renderAngle = 0;
+    emitSfx(state, "jump");
+    spawnAfterimage(state, fighter);
+    spawnParticles(state, rng, fighter.x - dir * 14, GROUND_Y - 6, "#38bdf8", 10, 4.5);
+    return;
+  }
   const sizeSpeedFactor =
     fighter.sizeClass === "small" ? 1.06 : fighter.sizeClass === "large" ? 0.88 : 1;
   fighter.vx = dir * (isForward ? 11.2 : 10.6) * sizeSpeedFactor;
@@ -189,8 +226,10 @@ export function updateFighter(
     const jumpMult = SIZE_CLASS_SPECS[fighter.sizeClass].jumpMult;
     const leftEdge = goLeft && !fighter.prevLeft;
     const rightEdge = goRight && !fighter.prevRight;
+    const upEdge = playerInput.up && !fighter.prevUp;
     fighter.prevLeft = goLeft;
     fighter.prevRight = goRight;
+    fighter.prevUp = playerInput.up;
 
     const tapDir: -1 | 0 | 1 = leftEdge ? -1 : rightEdge ? 1 : 0;
     if (tapDir !== 0 && fighter.y >= GROUND_Y && !playerInput.down) {
@@ -228,12 +267,24 @@ export function updateFighter(
       fighter.state = "jump";
       fighter.dashTimer = 0;
       fighter.landingSquash = 4;
+      fighter.airJumpsLeft = canDoubleJump(fighter.fighterId) ? 1 : 0;
       emitSfx(state, "jump");
       spawnParticles(state, rng, fighter.x, GROUND_Y, "#d6d3d1", 7, 3.2);
+    } else if (upEdge && fighter.y < GROUND_Y - 12 && fighter.airJumpsLeft > 0) {
+      fighter.airJumpsLeft--;
+      fighter.vy = PLAYER_JUMP_VELOCITY * jumpMult * 0.88;
+      if (goLeft) fighter.vx = -walkSpeed * 1.15;
+      else if (goRight) fighter.vx = walkSpeed * 1.15;
+      fighter.state = "jump";
+      emitSfx(state, "jump");
+      spawnAfterimage(state, fighter);
+      spawnParticles(state, rng, fighter.x, fighter.y - 10, "#38bdf8", 10, 4.5);
+      addFloatingText(state, fighter.x, fighter.y - 156, "PULO DUPLO!", "#38bdf8", 14);
     }
   } else if (fighter.isPlayer) {
     fighter.prevLeft = isCrackTarget ? playerInput.right : playerInput.left;
     fighter.prevRight = isCrackTarget ? playerInput.left : playerInput.right;
+    fighter.prevUp = playerInput.up;
   } else if (state.phase === "round_end" && fighter.y >= GROUND_Y && fighter.state !== "ko") {
     fighter.vx *= 0.6;
     if (Math.abs(fighter.vx) < VELOCITY_STOP_EPSILON) fighter.vx = 0;
@@ -257,9 +308,14 @@ export function updateFighter(
       fighter.state !== "block" &&
       fighter.state !== "crouch_block" &&
       fighter.state !== "special_forward" &&
-      fighter.state !== "unique"
+      fighter.state !== "unique" &&
+      fighter.state !== "roll"
     ) {
       fighter.vx *= 0.84;
+    } else if (fighter.state === "roll") {
+      fighter.vx *= 0.96;
+      fighter.renderAngle =
+        fighter.facing * (fighter.stateTimer / Math.max(1, fighter.stateDur)) * Math.PI * 2;
     } else if (fighter.state === "special_forward" || fighter.state === "unique") {
       fighter.vx *= 0.93;
     }
@@ -280,8 +336,22 @@ export function updateFighter(
 
     if (fighter.state === "grab_attempt") {
       tryResolveGrabAttempt(state, fighter, other, rng);
-    } else if (fighter.state === "grab_throw" && fighter.stateTimer === 11) {
-      finishGrabThrow(state, fighter, other, playerInput, rng);
+    } else if (fighter.state === "grab_throw") {
+      const releaseTick = fighter.throwKind === "air" ? 10 : 11;
+      if (fighter.stateTimer < releaseTick) {
+        updateGrabAnimation(fighter, other);
+      } else if (fighter.stateTimer === releaseTick) {
+        finishGrabThrow(state, fighter, other, playerInput, rng);
+      }
+    } else if (fighter.state === "clinch_hold") {
+      updateGrabAnimation(fighter, other);
+      if (!fighter.isPlayer && fighter.stateTimer === 16) {
+        const roll = rng();
+        const choice = roll < 0.4 ? "punch" : roll < 0.72 ? "kick" : "special";
+        resolveClinchFollowup(state, fighter, other, choice, playerInput, rng);
+      } else if (fighter.stateTimer >= fighter.stateDur) {
+        finishGrabThrow(state, fighter, other, playerInput, rng);
+      }
     }
 
     const melee = getFighterMeleeSpec(fighter, fighter.state);
@@ -327,6 +397,7 @@ export function updateFighter(
       fighter.counterTriggered = false;
       fighter.chainCount = 0;
       fighter.usedReverseBeat = false;
+      fighter.renderAngle = 0;
       if (fighter.state === "hurt" && fighter.hardKnockdownPending && fighter.y >= GROUND_Y) {
         fighter.hardKnockdownPending = false;
         fighter.state = "wakeup";
@@ -352,32 +423,54 @@ export function updateFighter(
       fighter.state === "juggle" ? 1 + Math.min(3, fighter.juggleCount) * 0.15 : 1;
     fighter.vy += GRAVITY * juggleGravityBoost;
   } else {
-    if (fighter.vy > 3 && fighter.state !== "ko") {
-      fighter.landingSquash = 4;
-      spawnParticles(state, rng, fighter.x, GROUND_Y, "#d6d3d1", 7, 3);
-    }
-    fighter.y = GROUND_Y;
-    fighter.vy = 0;
-    fighter.airDashUsed = false;
-    if (fighter.state === "juggle") {
-      fighter.juggleCount = 0;
-      fighter.hardKnockdownPending = false;
-      fighter.state = "wakeup";
+    if (fighter.groundBouncePending && !fighter.groundBounceUsed && fighter.state !== "ko") {
+      fighter.groundBouncePending = false;
+      fighter.groundBounceUsed = true;
+      fighter.y = GROUND_Y - 2;
+      fighter.vy = -11.4;
+      fighter.vx *= 0.45;
+      fighter.state = "juggle";
       fighter.stateTimer = 0;
-      fighter.stateDur = 14;
-      fighter.invuln = Math.max(fighter.invuln, 12);
-      fighter.vx *= 0.35;
-    } else if (
-      fighter.state === "jump" ||
-      fighter.state === "jump_kick" ||
-      fighter.state === "air_punch" ||
-      fighter.state === "dash_forward" ||
-      fighter.state === "dash_back"
-    ) {
-      fighter.state = "idle";
+      fighter.stateDur = 38;
+      fighter.renderAngle = 0;
+      state.shake = Math.max(state.shake, 11);
+      emitSfx(state, "hitHeavy");
+      spawnParticles(state, rng, fighter.x, GROUND_Y - 4, "#facc15", 16, 6.5);
+      addFloatingText(state, fighter.x, GROUND_Y - 172, "GROUND BOUNCE!!", "#facc15", 18);
+    } else {
+      if (fighter.vy > 3 && fighter.state !== "ko") {
+        fighter.landingSquash = 4;
+        spawnParticles(state, rng, fighter.x, GROUND_Y, "#d6d3d1", 7, 3);
+      }
+      fighter.y = GROUND_Y;
+      fighter.vy = 0;
+      fighter.airDashUsed = false;
+      fighter.airJumpsLeft = canDoubleJump(fighter.fighterId) ? 1 : 0;
+      fighter.groundBouncePending = false;
+      fighter.groundBounceUsed = false;
+      if (fighter.state !== "roll" && fighter.state !== "grabbed") {
+        fighter.renderAngle = 0;
+      }
+      if (fighter.state === "juggle") {
+        fighter.juggleCount = 0;
+        fighter.hardKnockdownPending = false;
+        fighter.state = "wakeup";
+        fighter.stateTimer = 0;
+        fighter.stateDur = 14;
+        fighter.invuln = Math.max(fighter.invuln, 12);
+        fighter.vx *= 0.35;
+      } else if (
+        fighter.state === "jump" ||
+        fighter.state === "jump_kick" ||
+        fighter.state === "air_punch" ||
+        fighter.state === "dash_forward" ||
+        fighter.state === "dash_back"
+      ) {
+        fighter.state = "idle";
+      }
+      if (fighter.state === "ko") fighter.vx *= 0.85;
+      if (fighter.state === "win") fighter.vx = 0;
     }
-    if (fighter.state === "ko") fighter.vx *= 0.85;
-    if (fighter.state === "win") fighter.vx = 0;
   }
 
   fighter.x = Math.max(ARENA_MARGIN_X, Math.min(STAGE_WIDTH - ARENA_MARGIN_X, fighter.x));
@@ -387,6 +480,14 @@ export function updateFighter(
 }
 
 export function separateFighters(state: GameState): void {
+  if (
+    state.p1.state === "roll" ||
+    state.p2.state === "roll" ||
+    state.p1.state === "grabbed" ||
+    state.p2.state === "grabbed"
+  ) {
+    return;
+  }
   const dx = state.p2.x - state.p1.x;
   const minDist = Math.max(48, Math.round((state.p1.w + state.p2.w) * 0.48));
   if (Math.abs(dx) < minDist && Math.abs(state.p2.y - state.p1.y) < PUSH_VERTICAL_THRESHOLD) {

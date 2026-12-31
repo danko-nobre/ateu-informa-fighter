@@ -18,6 +18,7 @@ import { EX_METER_COST, INITIAL_CAMERA_X, MAX_METER } from "../game/constants";
 import { drainEvents } from "../game/events";
 import { openTower, resetTrainingPositions, returnToMenu, startMatch } from "../game/match";
 import {
+  ALL_FIGHTER_IDS,
   ALLY_CHAT_LINES,
   ALLY_CHAT_NICKS,
   OPPONENTS,
@@ -72,6 +73,7 @@ import {
   createUiStore,
   isActiveCombatPhase,
   type ArcadePromptMode,
+  type FighterSelectStep,
   type GalleryTab,
   type MenuScreen,
   type SettingsTab,
@@ -141,6 +143,7 @@ export interface GameController {
   backActiveOverlay(): void;
   cycleSettingsTab(delta: -1 | 1): void;
   backMenu(): void;
+  setFighterSelectStep(step: FighterSelectStep): void;
   selectOpponent(index: number): void;
   setDifficulty(difficulty: Difficulty): void;
   setSelectedPlayer(playerId: PlayerId): boolean;
@@ -450,8 +453,15 @@ export function createGameController(): GameController {
     }
     uiStore.setUi("arcadePromptMode", "closed");
     uiStore.setUi("arcadePromptFocus", 0);
+    if (screen === "quick" || screen === "training") {
+      uiStore.setUi("fighterSelectStep", "p1");
+    }
     uiStore.setUi("menuScreen", screen);
     uiStore.setUi("menuFocusIndex", 0);
+  }
+
+  function setFighterSelectStep(step: FighterSelectStep): void {
+    uiStore.setUi("fighterSelectStep", step);
   }
 
   function setSettingsTab(tab: SettingsTab): void {
@@ -667,30 +677,65 @@ export function createGameController(): GameController {
     }
 
     if (screen === "quick" || screen === "training") {
-      const count = OPPONENTS.length;
-      const cur = uiStore.ui.selectedOppIndex;
-      if (dx !== 0) {
-        selectOpponent((cur + dx + count) % count);
-      } else if (dy !== 0) {
-        const cols = window.matchMedia("(min-width: 1024px)").matches
-          ? 4
-          : window.matchMedia("(min-width: 640px)").matches
-            ? 3
-            : 2;
+      const step = uiStore.ui.fighterSelectStep;
+      if (step === "options") {
+        if (dx !== 0) {
+          if (screen === "quick") {
+            setQuickDifficulty(stepList(DIFFICULTIES, uiStore.ui.quickDifficulty, dx));
+          } else {
+            cycleTrainingDummyMode(dx);
+          }
+        }
+        return;
+      }
+
+      const total = ALL_FIGHTER_IDS.length;
+      const cols = window.matchMedia("(min-width: 640px)").matches ? 6 : 3;
+      const stepGrid = (cur: number): number => {
+        if (dx !== 0) return (cur + dx + total) % total;
         const col = cur % cols;
         if (dy > 0) {
           const next = cur + cols;
-          selectOpponent(next < count ? next : col);
-        } else {
-          const prev = cur - cols;
-          if (prev >= 0) {
-            selectOpponent(prev);
+          return next < total ? next : col;
+        }
+        const prev = cur - cols;
+        if (prev >= 0) return prev;
+        const lastRowStart = Math.floor((total - 1) / cols) * cols;
+        const bottomSameCol = lastRowStart + col;
+        return bottomSameCol < total ? bottomSameCol : bottomSameCol - cols;
+      };
+
+      if (step === "p1") {
+        const curIdx = Math.max(0, ALL_FIGHTER_IDS.indexOf(uiStore.ui.selectedFighter));
+        let nextIdx = stepGrid(curIdx);
+        if (
+          screen === "quick" &&
+          !arcadeSave.evilPedroUnlocked &&
+          ALL_FIGHTER_IDS[nextIdx] === "pedro_evil"
+        ) {
+          nextIdx = stepGrid(nextIdx);
+        }
+        const nextId = ALL_FIGHTER_IDS[nextIdx];
+        if (nextId) {
+          if (screen === "training") {
+            setTrainingFighter(nextId);
           } else {
-            const lastRowStart = Math.floor((count - 1) / cols) * cols;
-            const bottomSameCol = lastRowStart + col;
-            selectOpponent(bottomSameCol < count ? bottomSameCol : bottomSameCol - cols);
+            setP1Fighter(nextId);
           }
         }
+        return;
+      }
+
+      const oppCount = OPPONENTS.length;
+      if (dx !== 0) {
+        selectOpponent((uiStore.ui.selectedOppIndex + dx + oppCount) % oppCount);
+      } else if (dy !== 0) {
+        const p2Offset = total - oppCount;
+        let nextVisual = stepGrid(uiStore.ui.selectedOppIndex + p2Offset);
+        if (nextVisual < p2Offset) {
+          nextVisual = stepGrid(nextVisual);
+        }
+        selectOpponent(Math.max(0, Math.min(oppCount - 1, nextVisual - p2Offset)));
       }
       return;
     }
@@ -792,13 +837,17 @@ export function createGameController(): GameController {
       return;
     }
 
-    if (screen === "quick") {
-      startMatchMode("quick", uiStore.ui.selectedOppIndex);
-      return;
-    }
-
-    if (screen === "training") {
-      startMatchMode("training", uiStore.ui.selectedOppIndex);
+    if (screen === "quick" || screen === "training") {
+      const step = uiStore.ui.fighterSelectStep;
+      if (step === "p1") {
+        setFighterSelectStep("p2");
+        return;
+      }
+      if (step === "p2") {
+        setFighterSelectStep("options");
+        return;
+      }
+      startMatchMode(screen, uiStore.ui.selectedOppIndex);
       return;
     }
 
@@ -817,6 +866,15 @@ export function createGameController(): GameController {
     }
     const screen = uiStore.ui.menuScreen;
     if (screen === "quick" || screen === "training") {
+      const step = uiStore.ui.fighterSelectStep;
+      if (step === "options") {
+        setFighterSelectStep("p2");
+        return;
+      }
+      if (step === "p2") {
+        setFighterSelectStep("p1");
+        return;
+      }
       if (screen === "training" && !arcadeSave.evilPedroUnlocked) {
         if (state.playerId === "pedro_evil") {
           state.playerId = arcadeSave.selectedPlayer;
@@ -1627,6 +1685,7 @@ export function createGameController(): GameController {
     backActiveOverlay,
     cycleSettingsTab,
     backMenu,
+    setFighterSelectStep,
     selectOpponent,
     setDifficulty,
     setSelectedPlayer,

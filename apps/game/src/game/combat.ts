@@ -3,6 +3,7 @@ import {
   BLOCK_HITSTOP_TICKS,
   BLOCK_KNOCKBACK_RATIO,
   BLOCK_STUN_TICKS,
+  EX_METER_COST,
   GROUND_Y,
   MAX_METER,
   PLAYER_TAUNT_COOLDOWN_TICKS,
@@ -23,7 +24,14 @@ import {
   spawnHitBurst,
   spawnParticles,
 } from "./state";
-import type { DirectionalInput, Fighter, FighterStateName, GameState, Rng } from "./types";
+import type {
+  DirectionalInput,
+  Fighter,
+  FighterId,
+  FighterStateName,
+  GameState,
+  Rng,
+} from "./types";
 
 const ACTABLE_STATES: readonly FighterStateName[] = ["idle", "walk", "crouch", "jump"];
 const GUARDABLE_STATES: readonly FighterStateName[] = [
@@ -49,8 +57,34 @@ const GRANDE_LIDER_FLEX_LINES = [
 ] as const;
 
 const GRAB_RANGE_PX = 104;
+const AIR_GRAB_RANGE_X = 116;
+const AIR_GRAB_RANGE_Y = 96;
 const GRAB_TECH_WINDOW_TICKS = 9;
+const CLINCH_DURATION_TICKS = 36;
+const BURST_PUSH_RANGE_PX = 225;
 const MAX_JUGGLE_HITS = 3;
+
+const AIR_THROW_FIGHTERS: ReadonlySet<FighterId> = new Set([
+  "pedro",
+  "pedro_evil",
+  "f50",
+  "tijolo",
+  "nando_duo",
+]);
+
+const CLINCH_FIGHTERS: ReadonlySet<FighterId> = new Set([
+  "stalin_vargas",
+  "grande_lider",
+  "pavanaton",
+]);
+
+export function canAirThrow(fighterId: FighterId): boolean {
+  return AIR_THROW_FIGHTERS.has(fighterId);
+}
+
+export function isClinchFighter(fighterId: FighterId): boolean {
+  return CLINCH_FIGHTERS.has(fighterId);
+}
 
 export function canAct(state: Readonly<GameState>, fighter: Readonly<Fighter>): boolean {
   return (
@@ -105,16 +139,71 @@ function enterMeleeState(fighter: Fighter, attackState: FighterStateName, chainS
   fighter.armorHits = resolveHeavyArmor(fighter, attackState);
 }
 
-export function triggerGrabAction(state: GameState, fighter: Fighter): void {
-  if (fighter.y < GROUND_Y - 4) return;
+export function triggerGrabAction(
+  state: GameState,
+  fighter: Fighter,
+  input?: Readonly<DirectionalInput>,
+): void {
+  const airborne = fighter.y < GROUND_Y - 14;
+  if (airborne && !canAirThrow(fighter.fighterId)) return;
+
   fighter.state = "grab_attempt";
   fighter.stateTimer = 0;
-  fighter.stateDur = 18;
+  fighter.stateDur = airborne ? 14 : 18;
   fighter.hasHit = false;
   fighter.chainCount = 0;
   fighter.armorHits = 0;
-  fighter.vx = fighter.facing * 3.4;
+  if (airborne) {
+    fighter.throwKind = "air";
+  } else if (input && isHoldingBack(fighter, input)) {
+    fighter.throwKind = "back";
+    fighter.vx = fighter.facing * 2.4;
+  } else {
+    fighter.throwKind = isClinchFighter(fighter.fighterId) ? "clinch" : "forward";
+    fighter.vx = fighter.facing * 3.4;
+  }
   emitSfx(state, "whiff");
+}
+
+export function startClinchHold(
+  state: GameState,
+  attacker: Fighter,
+  defender: Fighter,
+  rng: Rng,
+  techable: boolean,
+): void {
+  attacker.hasHit = true;
+  attacker.facing = defender.x >= attacker.x ? 1 : -1;
+  defender.facing = -attacker.facing as 1 | -1;
+  attacker.throwKind = "clinch";
+  attacker.state = "clinch_hold";
+  attacker.stateTimer = 0;
+  attacker.stateDur = CLINCH_DURATION_TICKS;
+  attacker.vx = 0;
+  attacker.vy = 0;
+
+  defender.state = "grabbed";
+  defender.stateTimer = 0;
+  defender.stateDur = CLINCH_DURATION_TICKS;
+  defender.grabTechTimer = techable ? GRAB_TECH_WINDOW_TICKS : 0;
+  defender.vx = 0;
+  defender.vy = 0;
+  defender.y = GROUND_Y;
+  defender.x = Math.max(58, Math.min(STAGE_WIDTH - 58, attacker.x + attacker.facing * 46));
+  defender.renderAngle = 0;
+  defender.tauntMeterPending = 0;
+  defender.tauntFuryPending = 0;
+
+  emitSfx(state, "block");
+  spawnParticles(state, rng, (attacker.x + defender.x) * 0.5, GROUND_Y - 110, "#f97316", 14, 5.2);
+  addFloatingText(
+    state,
+    attacker.x,
+    attacker.y - 196,
+    attacker.isPlayer ? "CLINCH! J:PORRADA K:ALTO L:SLAM" : "CLINCH PESADO!!",
+    "#f97316",
+    16,
+  );
 }
 
 export function tryResolveGrabAttempt(
@@ -126,32 +215,226 @@ export function tryResolveGrabAttempt(
   if (attacker.hasHit || attacker.state !== "grab_attempt") return;
   if (attacker.stateTimer < 4 || attacker.stateTimer > 8) return;
   if (defender.invuln > 0 || defender.state === "ko" || defender.state === "wakeup") return;
+
+  if (attacker.throwKind === "air") {
+    if (defender.y >= GROUND_Y - 14) return;
+    if (
+      Math.abs(defender.x - attacker.x) > AIR_GRAB_RANGE_X ||
+      Math.abs(defender.y - attacker.y) > AIR_GRAB_RANGE_Y
+    ) {
+      return;
+    }
+    attacker.hasHit = true;
+    attacker.facing = defender.x >= attacker.x ? 1 : -1;
+    defender.facing = -attacker.facing as 1 | -1;
+    attacker.state = "grab_throw";
+    attacker.stateTimer = 0;
+    attacker.stateDur = 18;
+    attacker.vx = 0;
+    attacker.vy = Math.min(attacker.vy, -1.5);
+
+    defender.state = "grabbed";
+    defender.stateTimer = 0;
+    defender.stateDur = 18;
+    defender.grabTechTimer = 0;
+    defender.vx = 0;
+    defender.vy = 0;
+    defender.x = Math.max(58, Math.min(STAGE_WIDTH - 58, attacker.x + attacker.facing * 42));
+    defender.y = attacker.y - 14;
+    defender.tauntMeterPending = 0;
+    defender.tauntFuryPending = 0;
+
+    emitSfx(state, "block");
+    spawnParticles(
+      state,
+      rng,
+      (attacker.x + defender.x) * 0.5,
+      defender.y - 84,
+      "#38bdf8",
+      14,
+      5.5,
+    );
+    return;
+  }
+
   if (defender.y < GROUND_Y - 14) return;
 
   const dist = Math.abs(defender.x - attacker.x);
   if (dist > GRAB_RANGE_PX + Math.round((attacker.w + defender.w) * 0.12)) return;
+
+  if (attacker.throwKind === "clinch") {
+    startClinchHold(state, attacker, defender, rng, true);
+    return;
+  }
 
   attacker.hasHit = true;
   attacker.facing = defender.x >= attacker.x ? 1 : -1;
   defender.facing = -attacker.facing as 1 | -1;
   attacker.state = "grab_throw";
   attacker.stateTimer = 0;
-  attacker.stateDur = 24;
+  attacker.stateDur = 22;
   attacker.vx = 0;
 
   defender.state = "grabbed";
   defender.stateTimer = 0;
-  defender.stateDur = 24;
+  defender.stateDur = 22;
   defender.grabTechTimer = GRAB_TECH_WINDOW_TICKS;
   defender.vx = 0;
   defender.vy = 0;
   defender.y = GROUND_Y;
-  defender.x = Math.max(58, Math.min(STAGE_WIDTH - 58, attacker.x + attacker.facing * 68));
+  defender.x = Math.max(58, Math.min(STAGE_WIDTH - 58, attacker.x + attacker.facing * 56));
+  defender.renderAngle = 0;
   defender.tauntMeterPending = 0;
   defender.tauntFuryPending = 0;
 
   emitSfx(state, "block");
   spawnParticles(state, rng, (attacker.x + defender.x) * 0.5, GROUND_Y - 110, "#f97316", 10, 4.5);
+}
+
+export function updateGrabAnimation(attacker: Fighter, defender: Fighter): void {
+  if (defender.state !== "grabbed") return;
+
+  if (attacker.state === "clinch_hold") {
+    const jitter = Math.sin(attacker.stateTimer * 0.7) * 3;
+    defender.x = Math.max(
+      58,
+      Math.min(STAGE_WIDTH - 58, attacker.x + attacker.facing * (44 + jitter)),
+    );
+    defender.y = GROUND_Y - 8;
+    defender.vx = 0;
+    defender.vy = 0;
+    defender.renderAngle = -attacker.facing * 0.12;
+    return;
+  }
+
+  if (attacker.state !== "grab_throw") return;
+
+  if (attacker.throwKind === "air") {
+    const t = Math.min(1, attacker.stateTimer / 10);
+    const angle = t * Math.PI * 1.15;
+    const radius = 52;
+    defender.x = Math.max(
+      58,
+      Math.min(STAGE_WIDTH - 58, attacker.x + attacker.facing * Math.cos(angle) * radius),
+    );
+    defender.y = Math.min(GROUND_Y, attacker.y - 30 + Math.sin(angle) * 46);
+    defender.vx = 0;
+    defender.vy = 0;
+    defender.renderAngle = attacker.facing * t * Math.PI * 0.9;
+    return;
+  }
+
+  const t = Math.min(1, attacker.stateTimer / 11);
+  if (attacker.throwKind === "back") {
+    const arc = t * Math.PI;
+    const offsetX = Math.cos(arc) * 64;
+    const liftY = Math.sin(arc) * 116;
+    defender.x = Math.max(58, Math.min(STAGE_WIDTH - 58, attacker.x + attacker.facing * offsetX));
+    defender.y = GROUND_Y - liftY;
+    defender.vx = 0;
+    defender.vy = 0;
+    defender.renderAngle = -attacker.facing * arc;
+    return;
+  }
+
+  if (t < 0.45) {
+    const p = t / 0.45;
+    defender.x = Math.max(
+      58,
+      Math.min(STAGE_WIDTH - 58, attacker.x + attacker.facing * (58 - p * 28)),
+    );
+    defender.y = GROUND_Y - p * 54;
+    defender.renderAngle = -attacker.facing * p * 0.48;
+  } else {
+    const p = (t - 0.45) / 0.55;
+    defender.x = Math.max(
+      58,
+      Math.min(STAGE_WIDTH - 58, attacker.x + attacker.facing * (30 + p * 58)),
+    );
+    defender.y = GROUND_Y - (54 - p * 28);
+    defender.renderAngle = attacker.facing * (-0.48 + p * 1.32);
+  }
+  defender.vx = 0;
+  defender.vy = 0;
+}
+
+export function resolveClinchFollowup(
+  state: GameState,
+  attacker: Fighter,
+  defender: Fighter,
+  followup: "punch" | "kick" | "special",
+  playerInput: Readonly<DirectionalInput>,
+  rng: Rng,
+): void {
+  if (attacker.state !== "clinch_hold" || defender.state !== "grabbed") return;
+  defender.state = "idle";
+  defender.grabTechTimer = 0;
+  defender.renderAngle = 0;
+  attacker.grabTechTimer = 0;
+
+  if (followup === "punch") {
+    attacker.state = "overhead";
+    attacker.stateTimer = 0;
+    attacker.stateDur = 18;
+    attacker.hasHit = true;
+    addFloatingText(state, defender.x, defender.y - 208, "CLINCH PORRADÃO!!", "#f97316", 19);
+    applyDamage(
+      state,
+      attacker,
+      defender,
+      18,
+      14.5,
+      -7.8,
+      true,
+      false,
+      playerInput,
+      rng,
+      undefined,
+      {
+        unblockable: true,
+        wallBounce: true,
+        hardKnockdown: true,
+      },
+    );
+    return;
+  }
+
+  if (followup === "kick") {
+    attacker.state = "punch_3";
+    attacker.stateTimer = 0;
+    attacker.stateDur = 18;
+    attacker.hasHit = true;
+    addFloatingText(state, defender.x, defender.y - 208, "CLINCH LAUNCHER!!", "#38bdf8", 19);
+    applyDamage(
+      state,
+      attacker,
+      defender,
+      13,
+      4.2,
+      -13.8,
+      true,
+      false,
+      playerInput,
+      rng,
+      undefined,
+      {
+        unblockable: true,
+        launches: true,
+      },
+    );
+    return;
+  }
+
+  attacker.state = "grab_throw";
+  attacker.stateTimer = 11;
+  attacker.stateDur = 22;
+  attacker.hasHit = true;
+  defender.y = GROUND_Y - 72;
+  addFloatingText(state, defender.x, defender.y - 180, "CLINCH SLAM!!", "#facc15", 19);
+  applyDamage(state, attacker, defender, 17, 6.2, 13.5, true, false, playerInput, rng, undefined, {
+    unblockable: true,
+    groundBounce: true,
+  });
 }
 
 export function executeGrabTech(state: GameState, a: Fighter, b: Fighter, rng: Rng): void {
@@ -165,6 +448,7 @@ export function executeGrabTech(state: GameState, a: Fighter, b: Fighter, rng: R
     fighter.stateTimer = 0;
     fighter.stateDur = 0;
     fighter.grabTechTimer = 0;
+    fighter.renderAngle = 0;
     fighter.vx = pushDir * 8.4;
     fighter.invuln = Math.max(fighter.invuln, 10);
   }
@@ -186,11 +470,61 @@ export function finishGrabThrow(
   if (defender.state !== "grabbed") return;
   defender.state = "idle";
   defender.grabTechTimer = 0;
+  defender.renderAngle = 0;
+
+  if (attacker.throwKind === "air") {
+    addFloatingText(state, defender.x, defender.y - 160, "AIR THROW!!", "#38bdf8", 19);
+    applyDamage(
+      state,
+      attacker,
+      defender,
+      14,
+      5.4,
+      15.0,
+      true,
+      false,
+      playerInput,
+      rng,
+      undefined,
+      {
+        unblockable: true,
+        groundBounce: true,
+      },
+    );
+    return;
+  }
+
+  if (attacker.throwKind === "back") {
+    attacker.facing = -attacker.facing as 1 | -1;
+    defender.facing = -attacker.facing as 1 | -1;
+    defender.x = Math.max(58, Math.min(STAGE_WIDTH - 58, attacker.x + attacker.facing * 72));
+    defender.y = GROUND_Y - 28;
+    addFloatingText(state, defender.x, defender.y - 188, "BACK THROW!!", "#f97316", 18);
+    applyDamage(
+      state,
+      attacker,
+      defender,
+      13,
+      11.4,
+      -8.4,
+      true,
+      false,
+      playerInput,
+      rng,
+      undefined,
+      {
+        unblockable: true,
+        hardKnockdown: true,
+      },
+    );
+    return;
+  }
+
   const isPescador = attacker.fighterId === "pescador_mmt";
   const isGrappler = attacker.archetype === "grappler";
   const dmg = isGrappler ? 17 : 13;
-  const knockX = isPescador ? 14.5 : isGrappler ? 12.5 : 11.2;
-  const knockY = isGrappler ? -9.5 : -7.6;
+  const knockX = isPescador ? 14.5 : isGrappler ? 12.8 : 11.6;
+  const knockY = isGrappler ? -9.5 : -8.2;
   if (isPescador) {
     addSpeech(
       state,
@@ -218,6 +552,51 @@ export function finishGrabThrow(
       hardKnockdown: true,
     },
   );
+}
+
+export function triggerComboBreaker(
+  state: GameState,
+  fighter: Fighter,
+  other: Fighter,
+  rng: Rng,
+): boolean {
+  if (fighter.state !== "hurt" && fighter.state !== "juggle") return false;
+  if (fighter.meter < EX_METER_COST) return false;
+
+  fighter.meter = Math.max(0, fighter.meter - EX_METER_COST);
+  fighter.state = fighter.y < GROUND_Y - 8 ? "jump" : "idle";
+  fighter.stateTimer = 0;
+  fighter.stateDur = 0;
+  fighter.vx = 0;
+  fighter.vy = fighter.y < GROUND_Y - 8 ? -4.5 : 0;
+  fighter.invuln = Math.max(fighter.invuln, 18);
+  fighter.exFlash = 22;
+  fighter.juggleCount = 0;
+  fighter.hardKnockdownPending = false;
+  fighter.groundBouncePending = false;
+  fighter.renderAngle = 0;
+
+  const dist = Math.abs(other.x - fighter.x);
+  if (dist <= BURST_PUSH_RANGE_PX && other.state !== "ko") {
+    const pushDir = other.x >= fighter.x ? 1 : -1;
+    other.vx = pushDir * 13.5;
+    other.vy = -6.5;
+    other.state = "hurt";
+    other.stateTimer = 0;
+    other.stateDur = 14;
+    other.comboCount = 0;
+    other.comboTimer = 0;
+  }
+
+  state.hitstop = 8;
+  state.shake = 16;
+  state.superFlash = Math.max(state.superFlash, 10);
+  emitSfx(state, "superFlash");
+  spawnHitBurst(state, fighter.x, fighter.y - 104, "heavy", fighter.facing, fighter.side);
+  spawnParticles(state, rng, fighter.x, fighter.y - 104, "#38bdf8", 24, 8.5);
+  spawnParticles(state, rng, fighter.x, fighter.y - 104, "#fde047", 14, 7.0);
+  addFloatingText(state, fighter.x, fighter.y - 196, "COMBO BREAKER!! (-50%)", "#38bdf8", 19);
+  return true;
 }
 
 export function triggerBasicAction(
@@ -508,6 +887,7 @@ export interface DamageOptions {
   readonly launches?: boolean;
   readonly hardKnockdown?: boolean;
   readonly wallBounce?: boolean;
+  readonly groundBounce?: boolean;
   readonly fromProjectile?: boolean;
 }
 
@@ -766,6 +1146,7 @@ export function applyDamage(
   const launches = Boolean(options?.launches);
   const hardKnockdown = Boolean(options?.hardKnockdown);
   const wallBounce = Boolean(options?.wallBounce);
+  const groundBounce = Boolean(options?.groundBounce);
   const fromProjectile = Boolean(options?.fromProjectile);
 
   const defenderMelee = getFighterMeleeSpec(defender, defender.state);
@@ -939,7 +1320,17 @@ export function applyDamage(
   if (knockY) defender.vy = knockY;
 
   const isAirborneHit = defender.y < GROUND_Y - 14 || defender.state === "juggle";
-  if (launches || isAirborneHit) {
+  if (groundBounce && !defender.groundBounceUsed) {
+    defender.state = "juggle";
+    defender.stateTimer = 0;
+    defender.stateDur = 45;
+    defender.juggleCount++;
+    defender.vy = Math.max(knockY || 12, 11);
+    defender.groundBouncePending = true;
+    if (defender.y >= GROUND_Y - 4) {
+      defender.y = GROUND_Y - 14;
+    }
+  } else if (launches || isAirborneHit) {
     defender.state = "juggle";
     defender.stateTimer = 0;
     defender.stateDur = 45;

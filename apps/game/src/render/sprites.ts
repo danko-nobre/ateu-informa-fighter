@@ -267,6 +267,10 @@ export function drawFighterSprite(
     scaleY = melee.isHeavy ? 0.94 : 0.97;
     offX = melee.isHeavy ? 7 : 3;
     tilt = melee.isHeavy ? 0.06 : 0.035;
+  } else if (fighter.state === "roll") {
+    scaleX = 1.08;
+    scaleY = 0.78;
+    offY = 12;
   } else if (fighter.state === "jump") {
     tilt = Math.max(-0.12, Math.min(0.12, fighter.vy * 0.008));
     const stretch = Math.min(0.05, Math.abs(fighter.vy) * 0.003);
@@ -288,10 +292,11 @@ export function drawFighterSprite(
   }
 
   const drawSize = getFighterDrawSize();
+  const totalAngle = tilt + fighter.renderAngle * fighter.facing;
   ctx.translate(offX, offY);
-  if (tilt !== 0) {
+  if (totalAngle !== 0) {
     ctx.translate(0, -drawSize * 0.5);
-    ctx.rotate(tilt);
+    ctx.rotate(totalAngle);
     ctx.translate(0, drawSize * 0.5);
   }
   ctx.scale(scaleX, scaleY);

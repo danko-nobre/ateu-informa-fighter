@@ -769,7 +769,11 @@ describe("combat rules", () => {
     sv.p2.uniqueCooldown = 0;
     const p1Hp = sv.p1.hp;
     triggerAction(sv, sv.p2, "unique", holdBack, FIXED_RNG);
-    expect(sv.p1.hp).toBe(p1Hp - 17);
+    expect(sv.p2.state).toBe("clinch_hold");
+    expect(sv.p1.state).toBe("grabbed");
+    expect(sv.p1.grabTechTimer).toBe(0);
+    for (let i = 0; i < 20; i++) stepGame(sv, holdBack, FIXED_RNG);
+    expect(sv.p1.hp).toBeLessThan(p1Hp);
   });
 
   it("advances deterministically by tick in stepGame", () => {
@@ -1200,5 +1204,97 @@ describe("combat rules", () => {
     expect(gaioP1.burnoutGag?.owner).toBe("p1");
     for (let i = 0; i < 80; i++) stepGame(gaioP1, NEUTRAL_INPUT, FIXED_RNG);
     expect(gaioP1.p1.shockCharged).toBe(true);
+  });
+
+  it("supports Back Throw side swap, Air Throw Ground Bounce, and Grappler Clinch follow-ups", () => {
+    const backState = createFightState(0);
+    backState.p1.x = 500;
+    backState.p2.x = 570;
+    backState.p1.facing = 1;
+    backState.p2.facing = -1;
+    const holdBack: DirectionalInput = { left: true, right: false, up: false, down: false };
+    triggerAction(backState, backState.p1, "grab", holdBack, FIXED_RNG);
+    expect(backState.p1.throwKind).toBe("back");
+    for (let i = 0; i < 20; i++) stepGame(backState, NEUTRAL_INPUT, FIXED_RNG);
+    expect(backState.p2.x).toBeLessThan(backState.p1.x);
+    expect(backState.floatingTexts.some((ft) => ft.text === "BACK THROW!!")).toBe(true);
+
+    const airState = createFightState(0);
+    airState.p1.x = 460;
+    airState.p2.x = 520;
+    airState.p1.y = GROUND_Y - 120;
+    airState.p2.y = GROUND_Y - 120;
+    airState.p1.state = "jump";
+    airState.p2.state = "jump";
+    triggerAction(airState, airState.p1, "grab", NEUTRAL_INPUT, FIXED_RNG);
+    expect(airState.p1.throwKind).toBe("air");
+    let sawGroundBounce = false;
+    for (let i = 0; i < 45; i++) {
+      stepGame(airState, NEUTRAL_INPUT, FIXED_RNG);
+      if (airState.floatingTexts.some((ft) => ft.text === "GROUND BOUNCE!!")) {
+        sawGroundBounce = true;
+        break;
+      }
+    }
+    expect(sawGroundBounce).toBe(true);
+
+    const clinchState = createGameState();
+    clinchState.p1FighterId = "stalin_vargas";
+    startMatch(clinchState, "quick", 0);
+    clinchState.phase = "fight";
+    clinchState.p1.state = "idle";
+    clinchState.p2.state = "idle";
+    clinchState.p1.x = 500;
+    clinchState.p2.x = 560;
+    triggerAction(clinchState, clinchState.p1, "grab", NEUTRAL_INPUT, FIXED_RNG);
+    for (let i = 0; i < 7; i++) stepGame(clinchState, NEUTRAL_INPUT, FIXED_RNG);
+    expect(clinchState.p1.state).toBe("clinch_hold");
+    expect(clinchState.p2.state).toBe("grabbed");
+    triggerAction(clinchState, clinchState.p1, "kick", NEUTRAL_INPUT, FIXED_RNG);
+    expect(clinchState.p2.state).toBe("juggle");
+    expect(clinchState.p2.vy).toBeLessThan(-10);
+    expect(clinchState.floatingTexts.some((ft) => ft.text === "CLINCH LAUNCHER!!")).toBe(true);
+  });
+
+  it("supports Double Jump, Evasive Roll cross-up, and Combo Breaker burst", () => {
+    const djState = createGameState();
+    djState.p1FighterId = "f50";
+    startMatch(djState, "quick", 0);
+    djState.phase = "fight";
+    djState.p1.state = "idle";
+    djState.p2.state = "idle";
+    const holdUp: DirectionalInput = { left: false, right: false, up: true, down: false };
+    stepGame(djState, holdUp, FIXED_RNG);
+    expect(djState.p1.airJumpsLeft).toBe(1);
+    for (let i = 0; i < 6; i++) stepGame(djState, NEUTRAL_INPUT, FIXED_RNG);
+    stepGame(djState, holdUp, FIXED_RNG);
+    expect(djState.p1.airJumpsLeft).toBe(0);
+    expect(djState.floatingTexts.some((ft) => ft.text === "PULO DUPLO!")).toBe(true);
+
+    const rollState = createGameState();
+    rollState.p1FighterId = "krupskaia";
+    startMatch(rollState, "quick", 0);
+    rollState.phase = "fight";
+    rollState.p1.state = "idle";
+    rollState.p2.state = "idle";
+    rollState.p1.x = 500;
+    rollState.p2.x = 560;
+    startDash(rollState, rollState.p1, 1, FIXED_RNG);
+    expect(rollState.p1.state).toBe("roll");
+    for (let i = 0; i < 16; i++) stepGame(rollState, NEUTRAL_INPUT, FIXED_RNG);
+    expect(rollState.p1.x).toBeGreaterThan(rollState.p2.x);
+
+    const burstState = createFightState(0);
+    burstState.p1.x = 500;
+    burstState.p2.x = 580;
+    burstState.p1.state = "hurt";
+    burstState.p1.stateDur = 20;
+    burstState.p1.meter = EX_METER_COST;
+    triggerAction(burstState, burstState.p1, "ex", NEUTRAL_INPUT, FIXED_RNG);
+    expect(burstState.p1.meter).toBe(0);
+    expect(burstState.p1.state).toBe("idle");
+    expect(burstState.p1.invuln).toBeGreaterThan(0);
+    expect(burstState.p2.state).toBe("hurt");
+    expect(burstState.floatingTexts.some((ft) => ft.text.includes("COMBO BREAKER"))).toBe(true);
   });
 });

@@ -1,4 +1,4 @@
-import { applyDamage } from "./combat";
+import { applyDamage, startClinchHold } from "./combat";
 import { EX_METER_COST, GROUND_Y, STAGE_WIDTH } from "./constants";
 import { emitChat, emitSfx } from "./events";
 import { getFighterMeleeSpec } from "./frame-data";
@@ -601,12 +601,7 @@ export function triggerUniqueAction(
         95,
       );
       if (target.y >= GROUND_Y - 40 && target.invuln <= 0) {
-        emitSfx(state, "crack");
-        spawnParticles(state, rng, target.x, target.y - 88, "#f97316", 22, 7.5);
-        applyDamage(state, fighter, target, 17, 11.5, -7.4, true, false, input, rng, undefined, {
-          unblockable: true,
-          hardKnockdown: true,
-        });
+        startClinchHold(state, fighter, target, rng, false);
       } else {
         emitSfx(state, "whiff");
         addFloatingText(state, fighter.x, fighter.y - 180, "EXPURGO ERROU!", "#94a3b8", 16);

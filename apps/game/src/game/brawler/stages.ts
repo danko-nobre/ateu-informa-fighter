@@ -63,7 +63,7 @@ export const BRAWLER_ENEMIES: Readonly<Record<OpponentId, BrawlerEnemyConfig>> =
   },
   brasao_armas: {
     id: "brasao_armas",
-    name: "BRASÃO DE ARMAS",
+    name: "BRASÃO DE LACRAS",
     hp: 96,
     speed: 148,
     damage: 12,

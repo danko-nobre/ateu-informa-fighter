@@ -11,14 +11,17 @@ import {
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode, type GalleryTab } from "../../app/store";
 import { ARCHETYPE_LABELS } from "../../game/frame-data";
-import { OPPONENTS, PLAYER_ROSTER } from "../../game/roster";
+import { getChapterForOpponent, OPPONENTS, PLAYER_ROSTER } from "../../game/roster";
 import type { SheetKey } from "../../game/types";
 import { optimizedSpriteUrl } from "../../platform/asset-url";
 import { getPortraitBgStyle, SPRITE_META } from "../../platform/assets";
+import { FIGHTER_DOSSIERS, getFighterDossier } from "../fighter-dossier-data";
 
 const GOLDEN_FROG_URL = optimizedSpriteUrl("/sprites/fx/golden_frog.png?v=2");
 import {
+  GALLERY_BRAWLER_STAGES,
   GALLERY_CHAT_GROUPS,
+  GALLERY_CHAT_NICKS,
   GALLERY_OPPONENT_QUOTES,
   GALLERY_PROPS_ART,
   GALLERY_STAGES_ART,
@@ -62,6 +65,7 @@ const VOICE_FILTERS: readonly { readonly id: VoiceCategory; readonly label: stri
   { id: "announcer", label: "Narrador" },
   { id: "opponents", label: "Oponentes" },
   { id: "chat", label: "Chat ao Vivo" },
+  { id: "brawler", label: "Briga de Rua" },
 ];
 
 const FIGHTER_MOTIONS: readonly MotionSpec[] = [
@@ -125,10 +129,11 @@ export function GalleryPanel(props: GalleryPanelProps) {
   const effectiveMode = () => getEffectiveInputMode(ui());
 
   const [voiceFilter, setVoiceFilter] = createSignal<VoiceCategory>("pedro");
-  const [chatGroupFilter, setChatGroupFilter] = createSignal<"allies" | "trolls" | "events">(
-    "allies",
-  );
+  const [chatGroupFilter, setChatGroupFilter] = createSignal<
+    "allies" | "trolls" | "events" | "nicks"
+  >("allies");
   const [quoteOppIdx, setQuoteOppIdx] = createSignal(0);
+  const [fighterInfoMode, setFighterInfoMode] = createSignal<"motions" | "about">("motions");
 
   const [selectedFighterId, setSelectedFighterId] = createSignal<SheetKey>("pedro");
   const [selectedMotionId, setSelectedMotionId] = createSignal<string>("combo_loop");
@@ -161,6 +166,7 @@ export function GalleryPanel(props: GalleryPanelProps) {
   const selectedFighter = createMemo(
     () => ALL_FIGHTER_ITEMS.find((f) => f.id === selectedFighterId()) ?? ALL_FIGHTER_ITEMS[0],
   );
+  const selectedFighterDossier = createMemo(() => getFighterDossier(selectedFighterId()));
 
   const selectedMotion = createMemo(
     () => FIGHTER_MOTIONS.find((m) => m.id === selectedMotionId()) ?? FIGHTER_MOTIONS[0],
@@ -294,9 +300,13 @@ export function GalleryPanel(props: GalleryPanelProps) {
                 <small class="font-mono text-slate-400 text-xs sm:text-sm">
                   {voiceFilter() === "opponents"
                     ? `${GALLERY_OPPONENT_QUOTES.length} oponentes`
-                    : voiceFilter() === "chat"
-                      ? `${activeChatGroup()?.lines.length ?? 0} mensagens`
-                      : `${filteredVoices().length} áudios • ${effectiveMode() === "mobile" ? "Toque" : "Clique"} para ouvir`}
+                    : voiceFilter() === "brawler"
+                      ? `${GALLERY_BRAWLER_STAGES.length} fases`
+                      : voiceFilter() === "chat"
+                        ? chatGroupFilter() === "nicks"
+                          ? `${GALLERY_CHAT_NICKS.allies.length + GALLERY_CHAT_NICKS.trolls.length} nicks`
+                          : `${activeChatGroup()?.lines.length ?? 0} mensagens`
+                        : `${filteredVoices().length} áudios • ${effectiveMode() === "mobile" ? "Toque" : "Clique"} para ouvir`}
                 </small>
               </div>
             </div>
@@ -329,60 +339,113 @@ export function GalleryPanel(props: GalleryPanelProps) {
                   </div>
 
                   <Show when={activeQuoteOpp()}>
-                    {(opp) => (
-                      <div class="sm:col-span-8 flex-1 min-h-0 subtle-scroll overflow-y-auto bg-[#090b10] border border-slate-700/80 p-3 space-y-3">
-                        <div class="flex items-center gap-2.5 border-b border-slate-800 pb-2">
-                          <span
-                            class="w-11 h-11 border-2 shrink-0"
-                            style={{
-                              ...getPortraitBgStyle(opp().id),
-                              "border-color": opp().color,
-                            }}
-                          />
-                          <div class="min-w-0">
-                            <div class="font-display text-base sm:text-lg font-black uppercase text-white truncate">
-                              {opp().name}
+                    {(opp) => {
+                      const dossier = () => FIGHTER_DOSSIERS[opp().id];
+                      const chapter = () => getChapterForOpponent(opp().id);
+                      return (
+                        <div class="sm:col-span-8 flex-1 min-h-0 subtle-scroll overflow-y-auto bg-[#090b10] border border-slate-700/80 p-3 space-y-3">
+                          <div class="flex items-center gap-2.5 border-b border-slate-800 pb-2">
+                            <span
+                              class="w-11 h-11 border-2 shrink-0"
+                              style={{
+                                ...getPortraitBgStyle(opp().id),
+                                "border-color": opp().color,
+                              }}
+                            />
+                            <div class="min-w-0 flex-1">
+                              <div class="font-display text-base sm:text-lg font-black uppercase text-white truncate">
+                                {opp().name}
+                              </div>
+                              <small class="block font-mono text-amber-300 truncate">
+                                CAP.{chapter().number} • {ARCHETYPE_LABELS[opp().archetype]} •{" "}
+                                {opp().hp} HP • {opp().handle}
+                              </small>
                             </div>
-                            <small class="block font-mono text-amber-300 truncate">
-                              {opp().handle} • Especial: {opp().specialName}
+                          </div>
+
+                          <div class="space-y-1.5">
+                            <small class="block font-display font-black uppercase tracking-wider text-amber-400">
+                              SOBRE O PERSONAGEM
                             </small>
+                            <div class="p-2.5 bg-[#0e1320] border border-slate-800 space-y-1">
+                              <div class="font-display text-xs sm:text-sm font-black uppercase text-amber-200">
+                                {dossier().tagline}
+                              </div>
+                              <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+                                {dossier().satire}
+                              </p>
+                            </div>
                           </div>
-                        </div>
 
-                        <div class="space-y-1">
-                          <small class="block font-display font-black uppercase tracking-wider text-amber-400">
-                            PROVOCAÇÕES (TAUNTS)
-                          </small>
-                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-                            <For each={opp().taunts}>
-                              {(line) => (
-                                <div class="p-2 bg-[#0e1320] border border-slate-800 text-xs sm:text-sm text-slate-200 italic">
-                                  &ldquo;{line}&rdquo;
-                                </div>
-                              )}
-                            </For>
+                          <div class="space-y-1.5">
+                            <small class="block font-display font-black uppercase tracking-wider text-cyan-300">
+                              GOLPES &amp; HABILIDADES
+                            </small>
+                            <div class="space-y-1">
+                              <Show when={dossier().passive}>
+                                {(passive) => (
+                                  <div class="p-2 bg-[#12101e] border border-purple-500/40 text-xs sm:text-sm">
+                                    <span class="font-display font-black uppercase text-purple-300">
+                                      PASSIVA • {passive().name}:{" "}
+                                    </span>
+                                    <span class="text-slate-200">{passive().desc}</span>
+                                  </div>
+                                )}
+                              </Show>
+                              <For each={dossier().specials}>
+                                {(move) => (
+                                  <div class="p-2 bg-[#0d111a] border border-slate-800 text-xs sm:text-sm">
+                                    <span class="font-display font-black uppercase text-amber-300">
+                                      {move.name}:{" "}
+                                    </span>
+                                    <span class="text-slate-200">{move.desc}</span>
+                                  </div>
+                                )}
+                              </For>
+                              <div class="p-2 bg-[#170d12] border border-red-800/60 text-xs sm:text-sm">
+                                <span class="font-display font-black uppercase text-red-400">
+                                  ULTIMATE • {dossier().ultimate.name}:{" "}
+                                </span>
+                                <span class="text-slate-200">{dossier().ultimate.desc}</span>
+                              </div>
+                            </div>
                           </div>
-                        </div>
 
-                        <div class="space-y-1.5">
-                          <small class="block font-display font-black uppercase tracking-wider text-red-400">
-                            VITÓRIA DE {opp().shortName}
-                          </small>
-                          <div class="p-2.5 bg-[#150d10] border border-red-900/50 text-xs sm:text-sm text-slate-200 italic">
-                            &ldquo;{opp().winQuote}&rdquo;
+                          <div class="space-y-1">
+                            <small class="block font-display font-black uppercase tracking-wider text-amber-400">
+                              PROVOCAÇÕES (TAUNTS)
+                            </small>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                              <For each={opp().taunts}>
+                                {(line) => (
+                                  <div class="p-2 bg-[#0e1320] border border-slate-800 text-xs sm:text-sm text-slate-200 italic">
+                                    &ldquo;{line}&rdquo;
+                                  </div>
+                                )}
+                              </For>
+                            </div>
                           </div>
-                        </div>
 
-                        <div class="space-y-1.5">
-                          <small class="block font-display font-black uppercase tracking-wider text-cyan-300">
-                            VITÓRIA DO PEDRO IVO
-                          </small>
-                          <div class="p-2.5 bg-[#0b131d] border border-cyan-900/50 text-xs sm:text-sm text-slate-200 italic">
-                            &ldquo;{opp().pedroWinQuote}&rdquo;
+                          <div class="space-y-1.5">
+                            <small class="block font-display font-black uppercase tracking-wider text-red-400">
+                              VITÓRIA DE {opp().shortName}
+                            </small>
+                            <div class="p-2.5 bg-[#150d10] border border-red-900/50 text-xs sm:text-sm text-slate-200 italic">
+                              &ldquo;{opp().winQuote}&rdquo;
+                            </div>
+                          </div>
+
+                          <div class="space-y-1.5">
+                            <small class="block font-display font-black uppercase tracking-wider text-cyan-300">
+                              VITÓRIA DO PEDRO IVO
+                            </small>
+                            <div class="p-2.5 bg-[#0b131d] border border-cyan-900/50 text-xs sm:text-sm text-slate-200 italic">
+                              &ldquo;{opp().pedroWinQuote}&rdquo;
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    )}
+                      );
+                    }}
                   </Show>
                 </div>
               </Match>
@@ -407,27 +470,130 @@ export function GalleryPanel(props: GalleryPanelProps) {
                         </button>
                       )}
                     </For>
+                    <button
+                      type="button"
+                      onClick={() => setChatGroupFilter("nicks")}
+                      class="px-2.5 py-1 border text-xs sm:text-sm font-display font-black uppercase tracking-wide cursor-pointer transition-colors"
+                      classList={{
+                        "bg-amber-400 text-black border-amber-200": chatGroupFilter() === "nicks",
+                        "bg-[#0d111a] text-slate-300 border-slate-700 hover:border-slate-500":
+                          chatGroupFilter() !== "nicks",
+                      }}
+                    >
+                      Nicks ({GALLERY_CHAT_NICKS.allies.length + GALLERY_CHAT_NICKS.trolls.length})
+                    </button>
                   </div>
 
-                  <Show when={activeChatGroup()}>
-                    {(grp) => (
-                      <div class="subtle-scroll flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pr-1 content-start">
-                        <For each={grp().lines}>
-                          {(line, idx) => (
-                            <div
-                              class="p-2 bg-[#090b10] border border-slate-800 border-l-2 text-xs sm:text-sm text-slate-200"
-                              style={{ "border-left-color": grp().accent }}
-                            >
-                              <small class="font-mono text-slate-500 mr-1.5">
-                                #{String(idx() + 1).padStart(2, "0")}
+                  <Show
+                    when={chatGroupFilter() !== "nicks"}
+                    fallback={
+                      <div class="subtle-scroll flex-1 overflow-y-auto space-y-3 pr-1">
+                        <div class="space-y-1.5">
+                          <small class="block font-display font-black uppercase tracking-wider text-emerald-400">
+                            NICKS ALIADOS ({GALLERY_CHAT_NICKS.allies.length})
+                          </small>
+                          <div class="flex flex-wrap gap-1.5">
+                            <For each={GALLERY_CHAT_NICKS.allies}>
+                              {(nick) => (
+                                <span
+                                  class="px-2 py-0.5 bg-[#0a1412] border border-emerald-700/60 font-mono text-xs"
+                                  style={{ color: nick.color }}
+                                >
+                                  {nick.name}
+                                </span>
+                              )}
+                            </For>
+                          </div>
+                        </div>
+                        <div class="space-y-1.5">
+                          <small class="block font-display font-black uppercase tracking-wider text-red-400">
+                            NICKS TROLLS ({GALLERY_CHAT_NICKS.trolls.length})
+                          </small>
+                          <div class="flex flex-wrap gap-1.5">
+                            <For each={GALLERY_CHAT_NICKS.trolls}>
+                              {(nick) => (
+                                <span
+                                  class="px-2 py-0.5 bg-[#160b0e] border border-red-800/60 font-mono text-xs"
+                                  style={{ color: nick.color }}
+                                >
+                                  {nick.name}
+                                </span>
+                              )}
+                            </For>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  >
+                    <Show when={activeChatGroup()}>
+                      {(grp) => (
+                        <div class="subtle-scroll flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pr-1 content-start">
+                          <For each={grp().lines}>
+                            {(line, idx) => (
+                              <div
+                                class="p-2 bg-[#090b10] border border-slate-800 border-l-2 text-xs sm:text-sm text-slate-200"
+                                style={{ "border-left-color": grp().accent }}
+                              >
+                                <small class="font-mono text-slate-500 mr-1.5">
+                                  #{String(idx() + 1).padStart(2, "0")}
+                                </small>
+                                <span>{line}</span>
+                              </div>
+                            )}
+                          </For>
+                        </div>
+                      )}
+                    </Show>
+                  </Show>
+                </div>
+              </Match>
+
+              <Match when={voiceFilter() === "brawler"}>
+                <div class="subtle-scroll flex-1 overflow-y-auto space-y-2.5 pr-1">
+                  <For each={GALLERY_BRAWLER_STAGES}>
+                    {(stage) => (
+                      <div class="p-3 bg-[#090b10] border border-slate-700/80 space-y-2">
+                        <div class="flex items-center justify-between gap-2 border-b border-slate-800 pb-1.5">
+                          <div class="font-display text-sm sm:text-base font-black uppercase text-amber-300">
+                            FASE {stage.index + 1} — {stage.name}
+                          </div>
+                          <Show when={stage.unlockLabel}>
+                            {(label) => (
+                              <small class="px-1.5 py-0.5 bg-cyan-500/15 border border-cyan-500/40 font-mono text-[11px] text-cyan-300 uppercase">
+                                DESBLOQUEIA: {label()}
                               </small>
-                              <span>{line}</span>
-                            </div>
-                          )}
-                        </For>
+                            )}
+                          </Show>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                          {stage.introText}
+                        </p>
+                        <div class="space-y-1">
+                          <For each={stage.preDialogue}>
+                            {(line) => (
+                              <div class="p-1.5 bg-[#0e1320] border-l-2 border-amber-400 text-xs sm:text-sm text-slate-200">
+                                <strong class="text-amber-300">{line.speaker}:</strong> &ldquo;
+                                {line.text}&rdquo;
+                              </div>
+                            )}
+                          </For>
+                        </div>
+                        <p class="text-xs sm:text-sm text-emerald-300/90 leading-relaxed">
+                          {stage.clearText}
+                        </p>
+                        <div class="space-y-1">
+                          <For each={stage.clearDialogue}>
+                            {(line) => (
+                              <div class="p-1.5 bg-[#0b1512] border-l-2 border-emerald-400 text-xs sm:text-sm text-slate-200">
+                                <strong class="text-emerald-300">{line.speaker}:</strong> &ldquo;
+                                {line.text}&rdquo;
+                              </div>
+                            )}
+                          </For>
+                        </div>
                       </div>
                     )}
-                  </Show>
+                  </For>
                 </div>
               </Match>
 
@@ -748,34 +914,97 @@ export function GalleryPanel(props: GalleryPanelProps) {
               </div>
 
               <div class="hidden sm:flex col-span-4 flex-col gap-1.5 min-h-0">
-                <small class="font-mono font-black uppercase tracking-wider text-slate-400 shrink-0">
-                  MOVIMENTOS EM LOOP
-                </small>
-                <div class="subtle-scroll flex-1 overflow-y-auto grid grid-cols-2 gap-1 pr-0.5 content-start">
-                  <For each={FIGHTER_MOTIONS}>
-                    {(motion) => {
-                      const active = () => !showFullSheet() && selectedMotionId() === motion.id;
-                      return (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setShowFullSheet(false);
-                            setSelectedMotionId(motion.id);
-                            setFrameStep(0);
-                          }}
-                          class="px-2 py-1.5 border text-left font-display text-sm font-black uppercase tracking-wide cursor-pointer transition-colors truncate"
-                          classList={{
-                            "bg-amber-400 text-black border-amber-200": active(),
-                            "bg-[#0c1019] text-slate-200 border-slate-700 hover:border-slate-500":
-                              !active(),
-                          }}
-                        >
-                          {motion.label}
-                        </button>
-                      );
-                    }}
-                  </For>
+                <div class="grid grid-cols-2 border border-slate-700/80 bg-[#0b0e16] shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setFighterInfoMode("motions")}
+                    class="arcade-tab py-1 text-xs"
+                    classList={{ "is-active": fighterInfoMode() === "motions" }}
+                  >
+                    MOVIMENTOS
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFighterInfoMode("about")}
+                    class="arcade-tab py-1 text-xs"
+                    classList={{ "is-active": fighterInfoMode() === "about" }}
+                  >
+                    SOBRE &amp; GOLPES
+                  </button>
                 </div>
+
+                <Show
+                  when={fighterInfoMode() === "motions"}
+                  fallback={
+                    <div class="subtle-scroll flex-1 overflow-y-auto bg-[#090b10] border border-slate-800 p-2 space-y-2 text-xs">
+                      <div>
+                        <div class="font-display font-black uppercase text-amber-300">
+                          {selectedFighterDossier().tagline}
+                        </div>
+                        <p class="text-slate-300 leading-snug mt-0.5">
+                          {selectedFighterDossier().satire}
+                        </p>
+                      </div>
+                      <Show when={selectedFighterDossier().passive}>
+                        {(passive) => (
+                          <div class="p-1.5 bg-[#12101e] border border-purple-500/40">
+                            <span class="font-display font-black uppercase text-purple-300">
+                              PASSIVA • {passive().name}:{" "}
+                            </span>
+                            <span class="text-slate-200">{passive().desc}</span>
+                          </div>
+                        )}
+                      </Show>
+                      <div class="space-y-1">
+                        <For each={selectedFighterDossier().specials}>
+                          {(move) => (
+                            <div class="p-1.5 bg-[#0d111a] border border-slate-800">
+                              <span class="font-display font-black uppercase text-amber-300">
+                                {move.name}:{" "}
+                              </span>
+                              <span class="text-slate-200">{move.desc}</span>
+                            </div>
+                          )}
+                        </For>
+                        <div class="p-1.5 bg-[#170d12] border border-red-800/60">
+                          <span class="font-display font-black uppercase text-red-400">
+                            ULT • {selectedFighterDossier().ultimate.name}:{" "}
+                          </span>
+                          <span class="text-slate-200">
+                            {selectedFighterDossier().ultimate.desc}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                >
+                  <div class="subtle-scroll flex-1 overflow-y-auto grid grid-cols-2 gap-1 pr-0.5 content-start">
+                    <For each={FIGHTER_MOTIONS}>
+                      {(motion) => {
+                        const active = () => !showFullSheet() && selectedMotionId() === motion.id;
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowFullSheet(false);
+                              setSelectedMotionId(motion.id);
+                              setFrameStep(0);
+                            }}
+                            class="px-2 py-1.5 border text-left font-display text-sm font-black uppercase tracking-wide cursor-pointer transition-colors truncate"
+                            classList={{
+                              "bg-amber-400 text-black border-amber-200": active(),
+                              "bg-[#0c1019] text-slate-200 border-slate-700 hover:border-slate-500":
+                                !active(),
+                            }}
+                          >
+                            {motion.label}
+                          </button>
+                        );
+                      }}
+                    </For>
+                  </div>
+                </Show>
+
                 <small class="italic text-slate-300 bg-[#090b10] border-l-2 border-amber-400 px-2 py-1 line-clamp-2 shrink-0">
                   &ldquo;{selectedFighter()?.quote}&rdquo;
                 </small>

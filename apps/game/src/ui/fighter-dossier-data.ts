@@ -1,4 +1,4 @@
-import type { OpponentId } from "../game/types";
+import type { FighterId, OpponentId, PlayerId } from "../game/types";
 
 interface DossierMove {
   readonly name: string;
@@ -11,6 +11,66 @@ interface FighterDossier {
   readonly passive?: DossierMove;
   readonly specials: readonly DossierMove[];
   readonly ultimate: DossierMove;
+}
+
+const PLAYER_DOSSIERS: Readonly<Record<PlayerId, FighterDossier>> = {
+  pedro: {
+    tagline: "O Host da Live das 3h • Ateu Informa",
+    satire:
+      "Historiador, professor e apresentador do Ateu Informa: desmonta charlatanismo olavista, webcomunismo de DCE e oportunismo eleitoral ao vivo na madrugada.",
+    specials: [
+      {
+        name: "Xingar / Refutação (L)",
+        desc: "Dispara orbe de refutação falada em linha reta para controlar espaço e encerrar combos.",
+      },
+      {
+        name: "Calma Aí, Moleque! — Parry (I)",
+        desc: "Postura defensiva de parry: absorve ataques inimigos na janela ativa e libera contra-ataque.",
+      },
+      {
+        name: "Refutação Antiaérea (↓+L)",
+        desc: "Disparo ascendente para cortar voadoras e punir quem tenta pular por cima das refutações.",
+      },
+    ],
+    ultimate: {
+      name: "Martelo do Ban!!",
+      desc: "Coringa ao vivo, invoca o Martelo do Ban e bane o adversário da live com impacto massivo.",
+    },
+  },
+  pedro_evil: {
+    tagline: "O Profeta da Clareza • Desbloqueável (Hardcore)",
+    satire:
+      "Versão lendária dourada acompanhada do Magnânimo Sapo Dourado: exige clareza absoluta, desmonta cinismo em dobro e carrega o temido Shun Goku Sapo.",
+    passive: {
+      name: "Magnânimo Sapo Dourado",
+      desc: "Acompanha Pedro Evil na arena e se transforma no golpe supremo com barra cheia.",
+    },
+    specials: [
+      {
+        name: "Clareza Dourada (L)",
+        desc: "Dispara rajada dourada de argumentos afiados com falas exclusivas da versão Evil.",
+      },
+      {
+        name: "Postura da Clareza — Parry (I)",
+        desc: "Parry dourado que pune qualquer tentativa de enrolação ou cinismo no neutro.",
+      },
+      {
+        name: "Corte da Clareza (↓+L)",
+        desc: "Antiaéreo dourado para barrar avanços aéreos.",
+      },
+    ],
+    ultimate: {
+      name: "Shun Goku Sapo!!",
+      desc: "Invoca o Magnânimo Sapo Dourado em sequência cinematográfica de clareza absoluta.",
+    },
+  },
+};
+
+export function getFighterDossier(id: FighterId): FighterDossier {
+  if (id === "pedro" || id === "pedro_evil") {
+    return PLAYER_DOSSIERS[id];
+  }
+  return FIGHTER_DOSSIERS[id];
 }
 
 export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {

@@ -1,18 +1,21 @@
+import { BRAWLER_STAGES } from "../game/brawler/stages";
 import { INTRO_SUBTITLES } from "../game/match";
 import {
   ALLY_CHAT_LINES,
+  ALLY_CHAT_NICKS,
   OPPONENTS,
   PEDRO_EVIL_RANTS,
   PEDRO_EVIL_TAUNTS,
   PEDRO_RANTS,
   TROLL_CHAT_LINES,
+  TROLL_CHAT_NICKS,
 } from "../game/roster";
 import type { StageId, VoiceId } from "../game/types";
 import { assetUrl, optimizedSpriteUrl } from "../platform/asset-url";
 import { STAGE_URLS } from "../platform/assets";
 import type { MusicTrack } from "../platform/audio/music";
 
-export type VoiceCategory = "pedro" | "pedro_evil" | "announcer" | "opponents" | "chat";
+export type VoiceCategory = "pedro" | "pedro_evil" | "announcer" | "opponents" | "chat" | "brawler";
 
 export interface GalleryChatGroup {
   readonly id: "allies" | "trolls" | "events";
@@ -53,6 +56,11 @@ export const GALLERY_CHAT_GROUPS: readonly GalleryChatGroup[] = [
 ];
 
 export const GALLERY_OPPONENT_QUOTES = OPPONENTS;
+export const GALLERY_BRAWLER_STAGES = BRAWLER_STAGES;
+export const GALLERY_CHAT_NICKS = {
+  allies: ALLY_CHAT_NICKS,
+  trolls: TROLL_CHAT_NICKS,
+} as const;
 
 export interface GalleryVoiceEntry {
   readonly id: VoiceId;

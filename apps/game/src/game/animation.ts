@@ -106,10 +106,12 @@ export function getFighterSpriteFrame(
     case "air_punch":
       return { sheet: "extra", index: 7, fallbackIndex: 5 };
     case "dash_forward":
+    case "roll":
       return { sheet: "extra", index: 8, fallbackIndex: 4 };
     case "dash_back":
       return { sheet: "extra", index: 9, fallbackIndex: 4 };
     case "grab_attempt":
+    case "clinch_hold":
       return { sheet: "extra", index: 10, fallbackIndex: 8 };
     case "grab_throw":
       return { sheet: "extra", index: 11, fallbackIndex: 11 };

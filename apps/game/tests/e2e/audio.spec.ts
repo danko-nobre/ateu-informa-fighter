@@ -171,6 +171,7 @@ test("Pedro's rant plays to the end during a fight", async ({ page }) => {
   await page.click("#menuPlayBtn");
   await page.click("#carouselDot_1");
   await page.click("#startQuickModeBtn");
+  await page.click("#fighterSelectAdvanceBtn");
   await page.click("#startQuickBtn");
   await expect
     .poll(() => page.evaluate(() => (window.__game?.state.roundFade ?? 99) <= 8), { timeout: 5000 })

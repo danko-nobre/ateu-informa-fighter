@@ -80,6 +80,7 @@ export type FighterStateName =
   | "crouch_block"
   | "dash_forward"
   | "dash_back"
+  | "roll"
   | "dash_punch"
   | "dash_kick"
   | "punch"
@@ -95,6 +96,7 @@ export type FighterStateName =
   | "jump_kick"
   | "grab_attempt"
   | "grab_throw"
+  | "clinch_hold"
   | "grabbed"
   | "counter_stance"
   | "counter_punish"
@@ -359,6 +361,12 @@ export interface Fighter {
   lastTapTick: number;
   prevLeft: boolean;
   prevRight: boolean;
+  prevUp: boolean;
+  airJumpsLeft: number;
+  throwKind: "forward" | "back" | "air" | "clinch";
+  groundBouncePending: boolean;
+  groundBounceUsed: boolean;
+  renderAngle: number;
   armorHits: number;
   armorFlash: number;
   exFlash: number;

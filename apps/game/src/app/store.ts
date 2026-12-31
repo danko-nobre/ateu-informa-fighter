@@ -23,6 +23,7 @@ type PauseScreen = "root" | "settings";
 export type SettingsTab = "sound" | "music" | "controls" | "other";
 export type GalleryTab = "voices" | "music" | "fighters" | "stages" | "props";
 export type ArcadePromptMode = "closed" | "choose" | "confirm_reset" | "pick_difficulty";
+export type FighterSelectStep = "p1" | "p2" | "options";
 
 export interface UiStoreState {
   phase: GamePhase;
@@ -38,6 +39,7 @@ export interface UiStoreState {
   activeGalleryVoice: VoiceId | null;
   arcadePromptMode: ArcadePromptMode;
   arcadePromptFocus: number;
+  fighterSelectStep: FighterSelectStep;
   pendingArcadeDifficulty: Difficulty;
   quickDifficulty: Difficulty;
   menuFocusIndex: number;
@@ -135,6 +137,7 @@ export function createUiStore(
     activeGalleryVoice: null,
     arcadePromptMode: "closed",
     arcadePromptFocus: 0,
+    fighterSelectStep: "p1",
     pendingArcadeDifficulty: initialArcade.difficulty,
     quickDifficulty: initialArcade.difficulty,
     menuFocusIndex: 0,
