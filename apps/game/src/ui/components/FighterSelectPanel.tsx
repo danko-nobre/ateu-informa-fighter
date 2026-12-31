@@ -12,7 +12,8 @@ import {
 } from "../../game/roster";
 import type { FighterId, TrainingDummyMode } from "../../game/types";
 import { getPortraitBgStyle, SPRITE_META } from "../../platform/assets";
-import { FIGHTER_DOSSIERS, getFighterDossier } from "../fighter-dossier-data";
+import { getFighterDossier } from "../fighter-dossier-data";
+import { FighterDossierTabs } from "./FighterDossierCard";
 
 export interface FighterSelectPanelProps {
   readonly controller: GameController;
@@ -58,7 +59,7 @@ export function FighterSelectPanel(props: FighterSelectPanelProps) {
   const selectedP2Profile = createMemo(() => getFighterProfile(selectedOpp().id));
   const selectedChapter = createMemo(() => getChapterForOpponent(selectedOpp().id));
   const p1Dossier = createMemo(() => getFighterDossier(selectedP1().id));
-  const p2Dossier = createMemo(() => FIGHTER_DOSSIERS[selectedOpp().id]);
+  const p2Dossier = createMemo(() => getFighterDossier(selectedOpp().id));
 
   const confirmKey = () => (effectiveMode() === "gamepad" ? "A" : "ENTER");
   const backKey = () => (effectiveMode() === "gamepad" ? "B" : "ESC");
@@ -179,7 +180,7 @@ export function FighterSelectPanel(props: FighterSelectPanelProps) {
       <div class="flex-1 min-h-0 flex flex-col sm:grid sm:grid-cols-12 gap-2 sm:gap-2.5 short-landscape:gap-1.5 overflow-hidden">
         <div
           onClick={() => setStep("p1")}
-          class="sm:col-span-3 flex-1 sm:flex-none flex flex-col justify-between border-2 bg-gradient-to-b from-cyan-950/55 via-[#090d16] to-[#080b12] p-2 short-landscape:p-1.5 min-h-0 cursor-pointer transition-colors"
+          class="sm:col-span-3 flex-1 sm:flex-none flex flex-col gap-1.5 border-2 bg-gradient-to-b from-cyan-950/55 via-[#090d16] to-[#080b12] p-2 short-landscape:p-1.5 min-h-0 cursor-pointer transition-colors overflow-hidden"
           classList={{
             "hidden sm:flex": mobileTab() !== "p1",
             "border-cyan-400 shadow-[0_0_20px_rgba(34,211,238,0.22)]": step() === "p1",
@@ -201,14 +202,14 @@ export function FighterSelectPanel(props: FighterSelectPanelProps) {
             </small>
           </div>
 
-          <div class="flex-1 min-h-0 flex items-center justify-center overflow-hidden my-1">
+          <div class="flex items-center justify-center overflow-hidden shrink-0">
             <div
-              class="w-32 h-32 sm:w-36 sm:h-36 short-landscape:w-24 short-landscape:h-24 shrink-0"
+              class="w-24 h-24 sm:w-28 sm:h-28 short-landscape:w-16 short-landscape:h-16 shrink-0"
               style={getIdleSpriteStyle(selectedP1().id)}
             />
           </div>
 
-          <div class="space-y-1 border-t border-cyan-500/30 pt-1.5 shrink-0">
+          <div class="space-y-0.5 border-t border-cyan-500/30 pt-1 shrink-0">
             <div class="font-display text-sm sm:text-base font-black uppercase text-cyan-300 truncate leading-tight">
               {selectedP1().shortName}
             </div>
@@ -216,19 +217,12 @@ export function FighterSelectPanel(props: FighterSelectPanelProps) {
               <span>{ARCHETYPE_LABELS[selectedP1().archetype]}</span>
               <span class="text-cyan-200 font-bold">{selectedP1().playableHp} HP</span>
             </div>
-            <small class="block text-[11px] text-slate-400 truncate">{p1Dossier().tagline}</small>
-            <div class="hidden sm:block short-landscape:hidden space-y-0.5 text-[11px] font-mono text-slate-300 pt-0.5">
-              <div class="truncate">
-                <span class="text-amber-300">L:</span> {selectedP1().specialName}
-              </div>
-              <div class="truncate">
-                <span class="text-cyan-300">I:</span> {selectedP1().uniqueName}
-              </div>
-              <div class="truncate">
-                <span class="text-red-400">ULT:</span> {selectedP1().ultimateName}
-              </div>
-            </div>
+            <small class="block text-[11px] text-amber-300/90 truncate">
+              {p1Dossier().tagline}
+            </small>
           </div>
+
+          <FighterDossierTabs fighterId={selectedP1().id} compact />
         </div>
 
         <div
@@ -345,7 +339,7 @@ export function FighterSelectPanel(props: FighterSelectPanelProps) {
 
         <div
           onClick={() => setStep("p2")}
-          class="sm:col-span-3 flex-1 sm:flex-none flex flex-col justify-between border-2 bg-gradient-to-b from-red-950/55 via-[#120a0d] to-[#080b12] p-2 short-landscape:p-1.5 min-h-0 cursor-pointer transition-colors"
+          class="sm:col-span-3 flex-1 sm:flex-none flex flex-col gap-1.5 border-2 bg-gradient-to-b from-red-950/55 via-[#120a0d] to-[#080b12] p-2 short-landscape:p-1.5 min-h-0 cursor-pointer transition-colors overflow-hidden"
           classList={{
             "hidden sm:flex": mobileTab() !== "p2",
             "border-red-500 shadow-[0_0_20px_rgba(239,68,68,0.24)]": step() === "p2",
@@ -368,14 +362,14 @@ export function FighterSelectPanel(props: FighterSelectPanelProps) {
             </span>
           </div>
 
-          <div class="flex-1 min-h-0 flex items-center justify-center overflow-hidden my-1">
+          <div class="flex items-center justify-center overflow-hidden shrink-0">
             <div
-              class="w-32 h-32 sm:w-36 sm:h-36 short-landscape:w-24 short-landscape:h-24 shrink-0 -scale-x-100"
+              class="w-24 h-24 sm:w-28 sm:h-28 short-landscape:w-16 short-landscape:h-16 shrink-0 -scale-x-100"
               style={getIdleSpriteStyle(selectedOpp().id)}
             />
           </div>
 
-          <div class="space-y-1 border-t border-red-500/30 pt-1.5 shrink-0">
+          <div class="space-y-0.5 border-t border-red-500/30 pt-1 shrink-0">
             <div class="font-display text-sm sm:text-base font-black uppercase text-red-300 truncate leading-tight">
               {selectedOpp().shortName}
             </div>
@@ -385,19 +379,12 @@ export function FighterSelectPanel(props: FighterSelectPanelProps) {
                 CAP.{selectedChapter().number} · {selectedOpp().hp} HP
               </span>
             </div>
-            <small class="block text-[11px] text-slate-400 truncate">{p2Dossier().tagline}</small>
-            <div class="hidden sm:block short-landscape:hidden space-y-0.5 text-[11px] font-mono text-slate-300 pt-0.5">
-              <div class="truncate">
-                <span class="text-amber-300">L:</span> {selectedP2Profile().specialName}
-              </div>
-              <div class="truncate">
-                <span class="text-cyan-300">I:</span> {selectedP2Profile().uniqueName}
-              </div>
-              <div class="truncate">
-                <span class="text-red-400">ULT:</span> {selectedP2Profile().ultimateName}
-              </div>
-            </div>
+            <small class="block text-[11px] text-amber-300/90 truncate">
+              {p2Dossier().tagline}
+            </small>
           </div>
+
+          <FighterDossierTabs fighterId={selectedOpp().id} compact />
         </div>
       </div>
 
