@@ -1159,10 +1159,52 @@ export function createGameController(): GameController {
     goMenu();
   }
 
+  const SELECT_VOICES: Readonly<Record<FighterId, readonly VoiceId[]>> = {
+    pedro: ["pedro_calma"],
+    pedro_evil: ["pedro_dourado_clareza"],
+    velho_fascista: ["select_velho_fascista"],
+    nando_duo: ["select_nando"],
+    brasao_armas: ["select_brasao"],
+    pavanaton: ["select_pavanaton"],
+    deputado_reels: ["select_dep_reels"],
+    tijolo: ["select_tijolo"],
+    chimarrao: ["select_chimarrao"],
+    f50: ["select_f50"],
+    krupskaia: ["select_krupskaia"],
+    stalin_kawaii: ["select_stalin_kawaii"],
+    capitao_burnout: ["select_cap_burnout"],
+    crepe: ["select_crepe"],
+    gaiofato: ["select_pikachu"],
+    pescador_mmt: ["select_pescador_mmt"],
+    grande_lider: [
+      "select_grande_lider",
+      "select_grande_lider_2",
+      "select_grande_lider_3",
+      "select_grande_lider_4",
+      "select_grande_lider_5",
+      "select_grande_lider_6",
+    ],
+    stalin_vargas: ["select_stalin_vargas", "select_stalin_vargas_2"],
+  };
+
+  function playFighterSelectVoice(fighterId: FighterId): void {
+    const pool = SELECT_VOICES[fighterId];
+    const voice = pickRandom(pool, rng);
+    if (voice) {
+      audio.playVoice(voice);
+    } else {
+      audio.playSfx("towerStep");
+    }
+  }
+
   function selectOpponent(index: number): void {
     const wrapped = ((index % OPPONENTS.length) + OPPONENTS.length) % OPPONENTS.length;
     state.selectedOppIndex = wrapped;
     uiStore.setUi("selectedOppIndex", wrapped);
+    const opp = OPPONENTS[wrapped];
+    if (opp) {
+      playFighterSelectVoice(opp.id);
+    }
   }
 
   function setDifficulty(difficulty: Difficulty): void {
@@ -1182,11 +1224,7 @@ export function createGameController(): GameController {
     brawler.playerId = playerId;
     brawler.player.id = playerId;
     applyArcadeSave({ ...arcadeSave, selectedPlayer: playerId });
-    if (playerId === "pedro_evil") {
-      audio.playVoice("pedro_dourado_clareza");
-    } else {
-      audio.playSfx("towerStep");
-    }
+    playFighterSelectVoice(playerId);
     return true;
   }
 
@@ -1203,11 +1241,7 @@ export function createGameController(): GameController {
       brawler.player.id = fighterId;
       applyArcadeSave({ ...arcadeSave, selectedPlayer: fighterId });
     }
-    if (fighterId === "pedro_evil") {
-      audio.playVoice("pedro_dourado_clareza");
-    } else {
-      audio.playSfx("towerStep");
-    }
+    playFighterSelectVoice(fighterId);
     return true;
   }
 
@@ -1216,11 +1250,7 @@ export function createGameController(): GameController {
     state.p1FighterId = playerId;
     uiStore.setUi("selectedPlayer", playerId);
     uiStore.setUi("selectedFighter", playerId);
-    if (playerId === "pedro_evil") {
-      audio.playVoice("pedro_dourado_clareza");
-    } else {
-      audio.playSfx("towerStep");
-    }
+    playFighterSelectVoice(playerId);
   }
 
   function setTrainingFighter(fighterId: FighterId): void {
@@ -1230,11 +1260,7 @@ export function createGameController(): GameController {
       state.playerId = fighterId;
       uiStore.setUi("selectedPlayer", fighterId);
     }
-    if (fighterId === "pedro_evil") {
-      audio.playVoice("pedro_dourado_clareza");
-    } else {
-      audio.playSfx("towerStep");
-    }
+    playFighterSelectVoice(fighterId);
   }
 
   function performGrabAction(): void {
