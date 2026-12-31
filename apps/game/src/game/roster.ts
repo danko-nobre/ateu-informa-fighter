@@ -116,13 +116,13 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     winQuote:
       "Review nota zero! Mais um produto reprovado! Super Teen, pode embalar que eu avisei que era de fibra de vidro!",
     pedroWinQuote:
-      "Dois olavistas no cavalinho tentando vender curso com um Mustang de fibra de vidro batido! Não é possível!",
+      "Dois olavistas no cavalinho tentando vender curso pra otário com um Mustang de fibra de vidro batido! Não é possível!",
   },
   {
     id: "brasao_armas",
-    name: "BRASÃO DE ARMAS",
+    name: "BRASÃO DE LACRAS",
     shortName: "BRASÃO",
-    handle: "@brasao_de_armas",
+    handle: "@brasao_de_lacras",
     stage: "olavismo",
     color: "#b91c1c",
     hp: 114,
@@ -216,11 +216,17 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     specialName: "CAÇA F-50!",
     specialType: "jet",
     projText: "O CAPITAL!",
-    taunts: ["BASED!", "MOGGADO!", "LULA NEOLIBERAL!", "NUNCA FEZ NADA!", "CHAMEI A CACATUA!"],
+    taunts: [
+      "BASED!",
+      "MOGGADO!",
+      "LULA NEOLIBERAL!",
+      "NUNCA FEZ NADA PELOS TRABALHADORES!",
+      "CHAMEI A CACATUA!",
+    ],
     winQuote:
       "Moggado! O governo Lula é neoliberal e nunca fez nada pelo povo brasileiro - agora segura a Cacatua vindo apaziguar depois que eu já te espanquei!",
     pedroWinQuote:
-      "Moleque de DCE que nunca leu Lênin, surfa no antipetismo e ainda chama a Cacatua pra fingir que é o adulto na sala!",
+      "Moleque de DCE que nunca leu Lênin, surfa no antipetismo e ainda chama a Cacatua pra fingir superioridade!",
   },
   {
     id: "chimarrao",
@@ -405,7 +411,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     winQuote:
       "Não existe esquerda sem ruptura! Já desembarquei do governo, gravei vídeo de 4 horas de purismo revolucionário e agora só sobrou eu, o Grande Líder e um microfone!",
     pedroWinQuote:
-      "O Pikachu do Grande Líder! Passa o dia atacando a esquerda institucional, repete piadinha de cabeleireiro contra a Erika Hilton, desembarca gritando 'errou o timing' e ainda mete 'foda-se quem saiu da fome'!",
+      "O Pikachu do Grande Líder! Passa o dia atacando a esquerda institucional, arrota caviar gritando que a Erika 'errou o timing' e ainda mete 'foda-se quem saiu da fome'!",
   },
   {
     id: "pescador_mmt",
@@ -433,7 +439,7 @@ export const OPPONENTS: readonly OpponentDefinition[] = [
     winQuote:
       "Espero que você amadureça politicamente. Não sou obrigado a escolher entre dois projetos neoliberais — vou gravar um vídeo passando pano pro Grande Líder e depois vou ali pescar!",
     pedroWinQuote:
-      "O 'melhor economista do YouTube' formado em história que largou tudo pelo carguinho: diz que entre Haddad e Tarcísio vai pescar e corre gravar vídeo na sequência passando pano pra cada atrocidade do Grande Líder!",
+      "O 'melhor economista do YouTube' formado em história que mama pelo carguinho: diz que entre Haddad e Tarcísio vai pescar e corre gravar vídeo na sequência passando pano pra cada atrocidade do Grande Líder!",
   },
   {
     id: "grande_lider",
@@ -661,7 +667,7 @@ export const PEDRO_EVIL_RANTS: readonly PedroRant[] = [
     orb: "VAI SE FUDER!!",
   },
   {
-    text: "POSSO ATÉ DAR UMA CHUPADINHA NA BOLA... QUE BOLINHA GOSTOSA!! TÁ TUDO CERTO!!",
+    text: "PODE ATÉ DAR UMA CHUPADINHA NA BOLA... QUE BOLINHA GOSTOSA!! TÁ TUDO CERTO!!",
     voice: "pedro_evil_bolinha",
     orb: "BOLINHA GOSTOSA!",
   },
@@ -918,7 +924,7 @@ const ULTIMATE_NAMES_BY_FIGHTER: Readonly<Record<FighterId, string>> = {
   stalin_kawaii: "RATIO + L!!",
   capitao_burnout: "W.O. REVERSO!!",
   crepe: "OUROBOROS MAMATÓRIO!!",
-  gaiofato: "VOLT TACKLE DO PURISMO!!",
+  gaiofato: "PURISMO BIVOLT!!",
   pescador_mmt: "MARÉ DA PESCARIA!!",
   grande_lider: "RACHAR TUDO!!",
   stalin_vargas: "A GRANDE CONCILIAÇÃO!!",

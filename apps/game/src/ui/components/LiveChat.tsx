@@ -15,7 +15,7 @@ export function LiveChat(props: LiveChatProps) {
 
   createEffect(() => {
     const count = ui().chatMessages.length;
-    if (count > 0 && listRef) {
+    if (count > 0 && listRef && listRef.offsetParent !== null) {
       listRef.scrollTop = listRef.scrollHeight;
     }
   });

@@ -1,5 +1,63 @@
 import { getSpriteCellSize, isImageReady, type RenderAssets } from "./assets-types";
 
+const MAX_TINT_CACHE = 64;
+const tintedVfxCache = new Map<string, HTMLCanvasElement>();
+
+function getOrBakeTintedVfx(
+  buffer: HTMLCanvasElement,
+  img: HTMLImageElement,
+  col: number,
+  row: number,
+  cols: number,
+  rows: number,
+  color: string,
+  addWhiteCore: boolean,
+): HTMLCanvasElement | null {
+  const key = `${img.src}|${col}|${row}|${cols}|${rows}|${color}|${addWhiteCore ? 1 : 0}`;
+  const cached = tintedVfxCache.get(key);
+  if (cached) return cached;
+
+  const bufW = buffer.width;
+  const bufH = buffer.height;
+  const out = buffer.ownerDocument.createElement("canvas");
+  out.width = bufW;
+  out.height = bufH;
+  const outCtx = out.getContext("2d");
+  const bufferCtx = buffer.getContext("2d");
+  if (!outCtx || !bufferCtx) return null;
+
+  const cell = getSpriteCellSize(img, cols, rows);
+  outCtx.imageSmoothingEnabled = true;
+  outCtx.drawImage(img, col * cell.w, row * cell.h, cell.w, cell.h, 0, 0, bufW, bufH);
+  outCtx.globalCompositeOperation = "source-atop";
+  outCtx.fillStyle = color;
+  outCtx.fillRect(0, 0, bufW, bufH);
+  outCtx.globalCompositeOperation = "source-over";
+
+  if (addWhiteCore) {
+    bufferCtx.globalCompositeOperation = "source-over";
+    bufferCtx.clearRect(0, 0, bufW, bufH);
+    bufferCtx.imageSmoothingEnabled = true;
+    bufferCtx.drawImage(img, col * cell.w, row * cell.h, cell.w, cell.h, 0, 0, bufW, bufH);
+    bufferCtx.globalCompositeOperation = "source-atop";
+    bufferCtx.fillStyle = "#ffffff";
+    bufferCtx.fillRect(0, 0, bufW, bufH);
+    bufferCtx.globalCompositeOperation = "source-over";
+    outCtx.globalCompositeOperation = "lighter";
+    outCtx.globalAlpha = 0.42;
+    outCtx.drawImage(buffer, 0, 0);
+    outCtx.globalAlpha = 1;
+    outCtx.globalCompositeOperation = "source-over";
+  }
+
+  if (tintedVfxCache.size >= MAX_TINT_CACHE) {
+    const oldest = tintedVfxCache.keys().next().value;
+    if (oldest !== undefined) tintedVfxCache.delete(oldest);
+  }
+  tintedVfxCache.set(key, out);
+  return out;
+}
+
 export function drawTintedVfxCell(
   ctx: CanvasRenderingContext2D,
   buffer: HTMLCanvasElement,
@@ -17,33 +75,11 @@ export function drawTintedVfxCell(
   addWhiteCore = true,
 ): boolean {
   if (!isImageReady(img)) return false;
-  const bufferCtx = buffer.getContext("2d");
-  if (!bufferCtx) return false;
-  const bufW = buffer.width;
-  const bufH = buffer.height;
-  const cell = getSpriteCellSize(img, cols, rows);
-  bufferCtx.globalCompositeOperation = "source-over";
-  bufferCtx.clearRect(0, 0, bufW, bufH);
-  bufferCtx.imageSmoothingEnabled = true;
-  bufferCtx.drawImage(img, col * cell.w, row * cell.h, cell.w, cell.h, 0, 0, bufW, bufH);
-  bufferCtx.globalCompositeOperation = "source-atop";
-  bufferCtx.fillStyle = color;
-  bufferCtx.fillRect(0, 0, bufW, bufH);
-  bufferCtx.globalCompositeOperation = "source-over";
-
+  const baked = getOrBakeTintedVfx(buffer, img, col, row, cols, rows, color, addWhiteCore);
+  if (!baked) return false;
   ctx.save();
-  ctx.imageSmoothingEnabled = true;
   ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-  ctx.drawImage(buffer, 0, 0, bufW, bufH, dx, dy, dw, dh);
-  if (addWhiteCore) {
-    bufferCtx.globalCompositeOperation = "source-atop";
-    bufferCtx.fillStyle = "#ffffff";
-    bufferCtx.fillRect(0, 0, bufW, bufH);
-    bufferCtx.globalCompositeOperation = "source-over";
-    ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = Math.max(0, Math.min(1, alpha * 0.42));
-    ctx.drawImage(buffer, 0, 0, bufW, bufH, dx, dy, dw, dh);
-  }
+  ctx.drawImage(baked, 0, 0, baked.width, baked.height, dx, dy, dw, dh);
   ctx.restore();
   return true;
 }

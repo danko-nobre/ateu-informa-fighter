@@ -40,6 +40,10 @@ export function canHitCancelInto(
 ): boolean {
   if (state.phase !== "fight" || state.superCutin !== null) return false;
 
+  if (fighter.state === "dash_forward" && (action === "punch" || action === "kick")) {
+    return true;
+  }
+
   if (
     action === "punch" &&
     !fighter.hasHit &&
@@ -129,6 +133,7 @@ export function triggerAction(
   if (action === "unique") fighter.recentUniqueTick = state.tick;
 
   const isGrabChord =
+    action === "grab" ||
     (action === "punch" && state.tick - fighter.recentKickTick <= CHORD_WINDOW_TICKS) ||
     (action === "kick" && state.tick - fighter.recentPunchTick <= CHORD_WINDOW_TICKS);
 
@@ -152,6 +157,8 @@ export function triggerAction(
     triggerGrabAction(state, fighter);
     return;
   }
+
+  if (action === "grab") return;
 
   const isExChord =
     (action === "special" && state.tick - fighter.recentUniqueTick <= CHORD_WINDOW_TICKS) ||

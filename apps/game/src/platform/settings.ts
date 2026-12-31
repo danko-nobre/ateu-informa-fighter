@@ -26,12 +26,12 @@ const LEGACY_MUSIC_KEY = "aif.music";
 export const DEFAULT_AUDIO_SETTINGS: AudioSettings = {
   masterVolume: 1,
   sfxVolume: 1,
-  announcerVolume: 1,
-  pedroVolume: 1,
+  announcerVolume: 0.8,
+  pedroVolume: 0.7,
   pedroEffects: false,
   enemiesVolume: 1,
   enemiesEffects: false,
-  musicVolume: 0.7,
+  musicVolume: 0.5,
 };
 
 function clampUnit(value: unknown, fallback: number): number {

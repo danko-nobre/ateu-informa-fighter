@@ -357,22 +357,40 @@ export function SettingsPanel(props: SettingsPanelProps) {
               </div>
             </div>
 
-            <div class="p-2.5 bg-[#090b10] border border-slate-700/70 space-y-2">
-              <div class="flex items-center gap-3 flex-wrap">
-                <small class="font-display font-extrabold uppercase tracking-wider text-amber-400 w-16">
-                  MOVER
+            <div class="p-2.5 bg-[#090b10] border border-slate-700/70 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1.5">
+                <small class="block font-display font-extrabold uppercase tracking-wider text-amber-400 border-b border-slate-800 pb-1">
+                  MOVIMENTAÇÃO
                 </small>
-                <For each={hints().move}>{(item) => <ControlHintPill item={item} compact />}</For>
+                <ul class="space-y-1">
+                  <For each={hints().move}>
+                    {(item) => (
+                      <li class="flex items-center justify-between gap-2 text-xs sm:text-sm py-0.5 border-b border-slate-800/50 last:border-b-0">
+                        <span class="text-slate-300 font-semibold">{item.label}</span>
+                        <ControlHintPill item={{ keys: item.keys, label: "" }} compact />
+                      </li>
+                    )}
+                  </For>
+                </ul>
               </div>
-              <div class="flex items-center gap-3 flex-wrap">
-                <small class="font-display font-extrabold uppercase tracking-wider text-amber-400 w-16">
-                  GOLPES
+              <div class="space-y-1.5">
+                <small class="block font-display font-extrabold uppercase tracking-wider text-amber-400 border-b border-slate-800 pb-1">
+                  GOLPES &amp; COMBOS
                 </small>
-                <For each={hints().actions}>
-                  {(item) => (
-                    <ControlHintPill item={item} highlight={Boolean(item.isSuper)} compact />
-                  )}
-                </For>
+                <ul class="space-y-1">
+                  <For each={hints().actions}>
+                    {(item) => (
+                      <li class="flex items-center justify-between gap-2 text-xs sm:text-sm py-0.5 border-b border-slate-800/50 last:border-b-0">
+                        <span class="text-slate-300 font-semibold">{item.label}</span>
+                        <ControlHintPill
+                          item={{ keys: item.keys, label: "" }}
+                          highlight={Boolean(item.isSuper)}
+                          compact
+                        />
+                      </li>
+                    )}
+                  </For>
+                </ul>
               </div>
             </div>
           </Match>

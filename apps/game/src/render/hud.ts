@@ -583,7 +583,7 @@ export function drawSpeechBubbles(
   assets: RenderAssets,
 ): void {
   const portraitSize = 56;
-  const baseY = ARENA_HEIGHT - portraitSize - 10;
+  const baseY = ARENA_HEIGHT - portraitSize - 32;
   const marginX = 12;
   const gap = 8;
 
@@ -697,23 +697,27 @@ export function drawSpeechBubbles(
     ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    traceSlantedRect(ctx, panelX, panelY, panelW, panelH, speaker.alignRight ? -7 : 7);
+    const skew = speaker.alignRight ? -7 : 7;
+    traceSlantedRect(ctx, panelX, panelY, panelW, panelH, skew);
     ctx.fillStyle = "rgba(9, 11, 16, 0.9)";
     ctx.fill();
     ctx.strokeStyle = speaker.accent;
     ctx.lineWidth = 2;
     ctx.stroke();
 
+    const midY = panelY + panelH / 2;
     ctx.fillStyle = speaker.accent;
     ctx.beginPath();
     if (speaker.alignRight) {
-      ctx.moveTo(panelX + panelW - 1, panelY + panelH / 2 - 6);
-      ctx.lineTo(panelX + panelW + 7, panelY + panelH / 2);
-      ctx.lineTo(panelX + panelW - 1, panelY + panelH / 2 + 6);
+      const rightEdgeX = panelX + panelW + skew * 0.5;
+      ctx.moveTo(rightEdgeX - 2, midY - 6);
+      ctx.lineTo(rightEdgeX + 8, midY);
+      ctx.lineTo(rightEdgeX - 2, midY + 6);
     } else {
-      ctx.moveTo(panelX + 1, panelY + panelH / 2 - 6);
-      ctx.lineTo(panelX - 7, panelY + panelH / 2);
-      ctx.lineTo(panelX + 1, panelY + panelH / 2 + 6);
+      const leftEdgeX = panelX + skew * 0.5;
+      ctx.moveTo(leftEdgeX + 2, midY - 6);
+      ctx.lineTo(leftEdgeX - 8, midY);
+      ctx.lineTo(leftEdgeX + 2, midY + 6);
     }
     ctx.closePath();
     ctx.fill();
@@ -1025,16 +1029,7 @@ export function drawRagingFrogOverlay(
   ctx.fillRect(0, ARENA_HEIGHT - 84, ARENA_WIDTH, 84);
   ctx.fillStyle = "#facc15";
   ctx.fillRect(0, ARENA_HEIGHT - 84, ARENA_WIDTH, 3);
-  drawHudText(
-    ctx,
-    "明晰 • SHUN GOKU SAPO!!",
-    ARENA_WIDTH / 2,
-    ARENA_HEIGHT - 54,
-    34,
-    "#facc15",
-    "center",
-    true,
-  );
+  drawHudText(ctx, "明晰", ARENA_WIDTH / 2, ARENA_HEIGHT - 54, 34, "#facc15", "center", true);
   drawHudText(
     ctx,
     "TEM QUE TER CLAREZA!!",

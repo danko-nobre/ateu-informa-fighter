@@ -54,6 +54,7 @@ export interface RenderAssets {
   readonly sprites: Record<SheetKey, HTMLImageElement>;
   ensureSprite(key: SheetKey): HTMLImageElement;
   ensureExtraSprite(key: SheetKey): HTMLImageElement | null;
+  preloadFightSprites(keys: readonly SheetKey[]): Promise<void>;
   loadAllSprites(): Promise<void>;
   readonly portraits: HTMLImageElement;
   readonly pedroPortrait: HTMLImageElement;

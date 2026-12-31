@@ -1,4 +1,4 @@
-import { ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
+import { APP_VERSION, ARENA_HEIGHT, ARENA_WIDTH } from "../game/constants";
 import type { SheetKey } from "../game/types";
 import {
   PORTRAIT_COLS,
@@ -223,11 +223,66 @@ const EXTRA_SPRITE_META: Partial<Record<SheetKey, SpriteMeta>> = {
 
 const ALL_SHEET_KEYS = Object.keys(SPRITE_META) as SheetKey[];
 const EXTRA_SHEET_KEYS = Object.keys(EXTRA_SPRITE_META) as SheetKey[];
+const ASSET_CACHE_PREFIX = "aif-assets-v";
+const ASSET_CACHE_NAME = `${ASSET_CACHE_PREFIX}${APP_VERSION}`;
+const cachedObjectUrls = new Map<string, string>();
+let assetCachePromise: Promise<Cache | null> | null = null;
+
+function openVersionedAssetCache(): Promise<Cache | null> {
+  if (typeof caches === "undefined") return Promise.resolve(null);
+  if (!assetCachePromise) {
+    assetCachePromise = (async () => {
+      try {
+        const names = await caches.keys();
+        await Promise.all(
+          names
+            .filter((name) => name.startsWith(ASSET_CACHE_PREFIX) && name !== ASSET_CACHE_NAME)
+            .map((name) => caches.delete(name)),
+        );
+        return await caches.open(ASSET_CACHE_NAME);
+      } catch {
+        return null;
+      }
+    })();
+  }
+  return assetCachePromise;
+}
+
+async function resolveCachedUrl(url: string): Promise<string> {
+  const existing = cachedObjectUrls.get(url);
+  if (existing) return existing;
+  const cache = await openVersionedAssetCache();
+  if (!cache) return url;
+  try {
+    let response = await cache.match(url);
+    if (!response) {
+      const fetched = await fetch(url, { cache: "force-cache" });
+      if (!fetched.ok) return url;
+      await cache.put(url, fetched.clone());
+      response = fetched;
+    }
+    const blob = await response.blob();
+    const objUrl = URL.createObjectURL(blob);
+    cachedObjectUrls.set(url, objUrl);
+    return objUrl;
+  } catch {
+    return url;
+  }
+}
+
+function assignCachedImageSrc(img: HTMLImageElement, url: string): void {
+  const existing = cachedObjectUrls.get(url);
+  if (existing) {
+    img.src = existing;
+    return;
+  }
+  img.src = url;
+}
 
 function loadImage(src: string): HTMLImageElement {
   const img = new Image();
   img.decoding = "async";
-  img.src = src;
+  assignCachedImageSrc(img, src);
   return img;
 }
 
@@ -238,12 +293,21 @@ function createEmptyImage(): HTMLImageElement {
 }
 
 function waitForImage(img: HTMLImageElement): Promise<void> {
-  if (img.complete) return Promise.resolve();
+  if (img.complete) {
+    return img.naturalWidth > 0 ? img.decode().catch(() => undefined) : Promise.resolve();
+  }
   return new Promise((resolve) => {
     const done = () => {
       img.removeEventListener("load", done);
       img.removeEventListener("error", done);
-      resolve();
+      if (img.naturalWidth > 0) {
+        img
+          .decode()
+          .catch(() => undefined)
+          .finally(resolve);
+      } else {
+        resolve();
+      }
     };
     img.addEventListener("load", done, { once: true });
     img.addEventListener("error", done, { once: true });
@@ -279,7 +343,7 @@ export function createAssetStore(): RenderAssets {
     const img = sprites[key];
     if (!requested.has(key)) {
       requested.add(key);
-      img.src = SPRITE_META[key].url;
+      assignCachedImageSrc(img, SPRITE_META[key].url);
     }
     return img;
   }
@@ -294,9 +358,19 @@ export function createAssetStore(): RenderAssets {
     }
     if (!requestedExtra.has(key)) {
       requestedExtra.add(key);
-      img.src = meta.url;
+      assignCachedImageSrc(img, meta.url);
     }
     return img;
+  }
+
+  function preloadFightSprites(keys: readonly SheetKey[]): Promise<void> {
+    const tasks: Promise<void>[] = [];
+    for (const key of keys) {
+      tasks.push(waitForImage(ensureSprite(key)));
+      const extra = ensureExtraSprite(key);
+      if (extra) tasks.push(waitForImage(extra));
+    }
+    return Promise.all(tasks).then(() => undefined);
   }
 
   function loadAllSprites(): Promise<void> {
@@ -310,6 +384,26 @@ export function createAssetStore(): RenderAssets {
 
   ensureSprite("pedro");
   ensureExtraSprite("pedro");
+
+  if (typeof window !== "undefined" && !navigator.webdriver) {
+    void openVersionedAssetCache();
+    window.setTimeout(() => {
+      const warmQueue = ALL_SHEET_KEYS.filter((k) => k !== "pedro");
+      const warmNext = async (): Promise<void> => {
+        const nextKey = warmQueue.shift();
+        if (!nextKey) return;
+        const baseUrl = SPRITE_META[nextKey].url;
+        const extraUrl = EXTRA_SPRITE_META[nextKey]?.url;
+        await resolveCachedUrl(baseUrl);
+        if (extraUrl) await resolveCachedUrl(extraUrl);
+        await preloadFightSprites([nextKey]);
+        window.setTimeout(() => {
+          void warmNext();
+        }, 120);
+      };
+      void warmNext();
+    }, 1800);
+  }
 
   const vfxTintBuffer = document.createElement("canvas");
   vfxTintBuffer.width = 256;
@@ -325,6 +419,7 @@ export function createAssetStore(): RenderAssets {
     sprites,
     ensureSprite,
     ensureExtraSprite,
+    preloadFightSprites,
     loadAllSprites,
     portraits: loadImage(PORTRAITS_URL),
     pedroPortrait: loadImage(PEDRO_PORTRAIT_URL),

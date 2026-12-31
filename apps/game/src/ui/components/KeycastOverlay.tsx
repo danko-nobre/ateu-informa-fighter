@@ -12,12 +12,12 @@ export function KeycastOverlay(props: KeycastOverlayProps) {
     <Show when={ui().keycastEnabled && ui().keycastChips.length > 0}>
       <div
         id="keycastOverlay"
-        class="pointer-events-none select-none absolute bottom-3 left-3 z-30 flex items-center gap-1.5 flex-wrap max-w-[70%]"
+        class="pointer-events-none select-none absolute bottom-1.5 left-1/2 -translate-x-1/2 z-30 flex items-center justify-center gap-1 flex-wrap max-w-[78%]"
       >
         <For each={ui().keycastChips}>
           {(chip) => (
             <span
-              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md font-mono text-base font-black border transition-transform"
+              class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-mono text-xs sm:text-sm font-black border transition-transform"
               classList={{
                 "keycap-accent scale-105": chip.held,
                 "keycap opacity-90": !chip.held,

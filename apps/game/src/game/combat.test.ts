@@ -467,7 +467,25 @@ describe("combat rules", () => {
       stepGame(state, NEUTRAL_INPUT, FIXED_RNG);
     }
     triggerAction(state, state.p1, "kick", holdRight, FIXED_RNG);
-    expect(state.p1.state).toBe("kick_3");
+    expect(state.p1.state).toBe("punch_3");
+
+    state.p1.state = "punch_2";
+    state.p1.hasHit = true;
+    state.p1.chainCount = 2;
+    triggerAction(state, state.p1, "punch", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p1.state).toBe("overhead");
+
+    state.p1.state = "dash_forward";
+    state.p1.y = GROUND_Y;
+    state.p1.vx = 10;
+    triggerAction(state, state.p1, "punch", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p1.state).toBe("dash_punch");
+
+    state.p1.state = "dash_forward";
+    state.p1.y = GROUND_Y;
+    state.p1.vx = 10;
+    triggerAction(state, state.p1, "kick", NEUTRAL_INPUT, FIXED_RNG);
+    expect(state.p1.state).toBe("dash_kick");
   });
 
   it("triggers forward and backward dash micro-hops for both player and enemies", () => {
@@ -998,6 +1016,10 @@ describe("combat rules", () => {
     const holdDown: DirectionalInput = { left: false, right: false, up: false, down: true };
 
     triggerAction(state, state.p1, "punch", holdRight, FIXED_RNG);
+    expect(state.p1.state).toBe("punch");
+
+    state.p1.state = "idle";
+    triggerAction(state, state.p1, "punch", holdLeft, FIXED_RNG);
     expect(state.p1.state).toBe("overhead");
 
     state.p1.state = "idle";

@@ -21,6 +21,7 @@ export interface AudioSystem {
 export function createAudioSystem(
   initialSettings: Readonly<AudioSettings>,
   onPersist: (settings: Readonly<AudioSettings>) => void,
+  onMusicStateChange?: () => void,
 ): AudioSystem {
   const settings: AudioSettings = { ...initialSettings };
 
@@ -37,6 +38,7 @@ export function createAudioSystem(
       settings.musicVolume = nextVolume;
       onPersist(settings);
     },
+    onMusicStateChange,
   );
 
   function updateSettings(patch: Partial<AudioSettings>): AudioSettings {

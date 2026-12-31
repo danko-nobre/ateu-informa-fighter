@@ -14,13 +14,13 @@ export interface ControlHintGroups {
 const KEYBOARD_CONTROLS: ControlHintGroups = {
   move: [
     { keys: ["WASD", "Setas"], label: "Mover" },
-    { keys: ["←←", "→→"], label: "Dash" },
+    { keys: ["←←", "→→"], label: "Dash (+J/K investida)" },
     { keys: ["Trás"], label: "Defender" },
     { keys: ["J+K"], label: "Agarrão" },
   ],
   actions: [
-    { keys: ["J"], label: "Soco (→J)" },
-    { keys: ["K"], label: "Chute (↓K)" },
+    { keys: ["J"], label: "Soco rápido (J·J·J cabeçada / ←J)" },
+    { keys: ["K"], label: "Chute longo (J·J·K gancho / ↓K)" },
     { keys: ["L"], label: "Especial (↓L)" },
     { keys: ["I"], label: "Único (U)" },
     { keys: ["O", "L+I"], label: "EX 50%" },
@@ -32,14 +32,14 @@ const KEYBOARD_CONTROLS: ControlHintGroups = {
 const GAMEPAD_CONTROLS: ControlHintGroups = {
   move: [
     { keys: ["D-Pad", "Stick"], label: "Mover" },
-    { keys: ["←←", "→→"], label: "Dash" },
+    { keys: ["←←", "→→"], label: "Dash (+X/B investida)" },
     { keys: ["A"], label: "Pular" },
-    { keys: ["X+B"], label: "Agarrão" },
+    { keys: ["B+Y"], label: "Agarrão" },
   ],
   actions: [
-    { keys: ["X"], label: "Soco" },
-    { keys: ["B"], label: "Chute" },
-    { keys: ["Y"], label: "Especial" },
+    { keys: ["X"], label: "Soco rápido (X·X·X cabeçada / ←X)" },
+    { keys: ["B"], label: "Chute longo (X·X·B gancho / ↓B)" },
+    { keys: ["Y"], label: "Especial (↓Y)" },
     { keys: ["L1"], label: "Único (U)" },
     { keys: ["R2"], label: "EX 50%" },
     { keys: ["R1"], label: "Ultimate", isSuper: true },

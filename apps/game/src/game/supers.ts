@@ -125,7 +125,7 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
         state,
         fighter,
         "SHUN GOKU SAPO!!",
-        "明晰 • AGARRÃO DO MAGNÂNIMO SAPO DOURADO!!",
+        "明晰 • MAGNÂNIMO SAPO DOURADO!!",
         "#facc15",
         { kind: "pedro_evil_raging_frog" },
       );
@@ -148,7 +148,7 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
       state,
       fighter,
       "MARTELO DO BAN!!",
-      "CALMA É O CARALHO!! MARTELADA + SELO BANIDO!!",
+      "CALMA É O CACETE SEU CÍNICO DO CARALHO!!",
       "#22d3ee",
       { kind: "pedro_ban" },
     );
@@ -280,7 +280,7 @@ export function triggerSuperAction(state: GameState, fighter: Fighter, rng: Rng)
       startHyperCutin(
         state,
         fighter,
-        "VOLT TACKLE DO PURISMO!!",
+        "PURISMO BIVOLT!!",
         "3 INVESTIDAS ELÉTRICAS EM ZIGUE-ZAGUE!!",
         "#eab308",
         { kind: "gaiofato_super" },
@@ -366,7 +366,7 @@ function dispatchSuperPayload(
 
   switch (payload.kind) {
     case "pedro_ban": {
-      addSpeech(state, fighter.side, "MARTELO DO BAN!! BANIDO DA LIVE!!", "#fff", "#dc2626", 110);
+      addSpeech(state, fighter.side, "BANIDO DA LIVE!!", "#fff", "#dc2626", 110);
       emitChat(state, '🔨 PEDRO ATIVOU: "MARTELO DO BAN!! CALMA É O CARALHO!!"', {
         name: "mod_do_canal",
         color: "#facc15",
@@ -413,14 +413,7 @@ function dispatchSuperPayload(
     }
 
     case "pedro_evil_raging_frog": {
-      addSpeech(
-        state,
-        fighter.side,
-        "SHUN GOKU SAPO!! COMO ISSO PODE SER RACIONAL?!",
-        "#111",
-        "#facc15",
-        130,
-      );
+      addSpeech(state, fighter.side, "COMO ISSO PODE SER RACIONAL?!", "#111", "#facc15", 130);
       startRagingFrog(state, fighter.side);
       return;
     }
@@ -910,14 +903,7 @@ function dispatchSuperPayload(
     }
 
     case "gaiofato_super": {
-      addSpeech(
-        state,
-        fighter.side,
-        "VOLT TACKLE DO PURISMO!! RUPTURA TOTAL!!",
-        "#111",
-        "#facc15",
-        125,
-      );
+      addSpeech(state, fighter.side, "PURISMO BIVOLT!! RUPTURA TOTAL!!", "#111", "#facc15", 125);
       emitSfx(state, "thunder");
       fighter.vx = fighter.facing * 15.2;
       fighter.invuln = Math.max(fighter.invuln, 26);

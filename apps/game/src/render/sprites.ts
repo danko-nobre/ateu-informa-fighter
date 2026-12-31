@@ -25,7 +25,13 @@ function getFighterVfxColor(fighter: Readonly<Fighter>): string {
 
 function getMeleeVfxRow(state: Fighter["state"]): number {
   if (state === "punch_3" || state === "special_down") return 3;
-  if (state === "kick" || state === "kick_2" || state === "kick_3" || state === "overhead") {
+  if (
+    state === "kick" ||
+    state === "kick_2" ||
+    state === "kick_3" ||
+    state === "dash_kick" ||
+    state === "overhead"
+  ) {
     return 1;
   }
   if (state === "crouch_kick") return 2;

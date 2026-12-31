@@ -96,7 +96,7 @@ export function BrawlerOverlay(props: BrawlerOverlayProps) {
         visible={isIntro()}
         playerKey={ui().selectedPlayer}
         backdropImageUrl={NILE_BACKDROP_URL}
-        badgeText="BRIGA DE RUA · VALE DO NILO"
+        badgeText="BRIGA DE RUA · EM DESENVOLVIMENTO"
         badgeColor="#ca8a04"
         progressText={`ZONA 0${stage().index + 1} DE 0${BRAWLER_STAGE_COUNT}`}
         title={stage().name.toUpperCase()}

@@ -97,5 +97,9 @@ describe("gamepad reader", () => {
     const punchRes = reader.poll(false);
     expect(punchRes.jumpHeld).toBe(false);
     expect(punchRes.fightAction).toBe("punch");
+
+    setNavigatorPads([mockPad({ index: 0, pressed: [1, 3] })]);
+    const grabRes = reader.poll(false);
+    expect(grabRes.fightAction).toBe("grab");
   });
 });

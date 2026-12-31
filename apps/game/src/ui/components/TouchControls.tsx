@@ -113,7 +113,7 @@ export function TouchControls(props: TouchControlsProps) {
           onPointerMove={onStickMove}
           onPointerUp={onStickEnd}
           onPointerCancel={onStickEnd}
-          class="touch-stick pointer-events-auto absolute bottom-[15%] left-3 sm:left-5 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white/15 border-2 border-white/40 backdrop-blur-[1px] flex items-center justify-center touch-none"
+          class="touch-stick pointer-events-auto absolute bottom-[15%] left-3 sm:left-5 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-slate-900/55 border-2 border-white/40 flex items-center justify-center touch-none"
         >
           <div class="absolute top-1.5 w-0 h-0 border-l-[4px] border-r-[4px] border-b-[6px] border-l-transparent border-r-transparent border-b-amber-300/70" />
           <div class="absolute bottom-1.5 w-0 h-0 border-l-[4px] border-r-[4px] border-t-[6px] border-l-transparent border-r-transparent border-t-amber-300/70" />
@@ -122,7 +122,7 @@ export function TouchControls(props: TouchControlsProps) {
           <div
             id="stickKnob"
             style={{ transform: `translate(${knobOffset().x}px, ${knobOffset().y}px)` }}
-            class="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-red-600/75 border-2 border-white/75 shadow-lg transition-transform duration-75"
+            class="w-9 h-9 sm:w-12 sm:h-12 rounded-full bg-red-600/75 border-2 border-white/75 shadow-lg"
           />
         </div>
 

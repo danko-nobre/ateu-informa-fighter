@@ -5,12 +5,14 @@ export type MeleeAttackState =
   | "punch"
   | "punch_2"
   | "punch_3"
+  | "dash_punch"
   | "overhead"
   | "crouch_punch"
   | "air_punch"
   | "kick"
   | "kick_2"
   | "kick_3"
+  | "dash_kick"
   | "crouch_kick"
   | "jump_kick"
   | "counter_punish"
@@ -101,18 +103,19 @@ export interface MeleeFrameSpec {
   readonly hardKnockdown?: boolean;
   readonly wallBounce?: boolean;
   readonly antiAirInvuln?: boolean;
+  readonly projectileArmor?: boolean;
   readonly vfxAnchorKey: Exclude<VfxAnchorKey, "special">;
 }
 
 export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
   punch: {
-    duration: 16,
+    duration: 14,
     activeStart: 3,
-    activeEnd: 10,
-    reach: 96,
+    activeEnd: 8,
+    reach: 88,
     verticalTolerance: 115,
-    damage: 6,
-    knockX: 4.5,
+    damage: 5,
+    knockX: 4.0,
     knockY: 0,
     isHeavy: false,
     isLow: false,
@@ -120,13 +123,13 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     vfxAnchorKey: "punch",
   },
   punch_2: {
-    duration: 19,
-    activeStart: 5,
-    activeEnd: 12,
-    reach: 106,
+    duration: 17,
+    activeStart: 4,
+    activeEnd: 10,
+    reach: 98,
     verticalTolerance: 115,
-    damage: 8,
-    knockX: 6.2,
+    damage: 7,
+    knockX: 5.6,
     knockY: 0,
     isHeavy: false,
     isLow: false,
@@ -148,6 +151,20 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     launches: true,
     vfxAnchorKey: "uppercut",
   },
+  dash_punch: {
+    duration: 26,
+    activeStart: 5,
+    activeEnd: 13,
+    reach: 126,
+    verticalTolerance: 115,
+    damage: 9,
+    knockX: 8.4,
+    knockY: -2.4,
+    isHeavy: true,
+    isLow: false,
+    isOverhead: false,
+    vfxAnchorKey: "punch",
+  },
   overhead: {
     duration: 26,
     activeStart: 10,
@@ -160,6 +177,7 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     isHeavy: true,
     isLow: false,
     isOverhead: true,
+    projectileArmor: true,
     vfxAnchorKey: "overhead",
   },
   crouch_punch: {
@@ -191,13 +209,13 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     vfxAnchorKey: "air_punch",
   },
   kick: {
-    duration: 22,
-    activeStart: 6,
-    activeEnd: 14,
-    reach: 116,
+    duration: 24,
+    activeStart: 7,
+    activeEnd: 15,
+    reach: 124,
     verticalTolerance: 115,
     damage: 10,
-    knockX: 8.0,
+    knockX: 8.2,
     knockY: -3.5,
     isHeavy: true,
     isLow: false,
@@ -205,12 +223,12 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     vfxAnchorKey: "kick",
   },
   kick_2: {
-    duration: 24,
-    activeStart: 6,
-    activeEnd: 15,
-    reach: 124,
+    duration: 26,
+    activeStart: 7,
+    activeEnd: 16,
+    reach: 132,
     verticalTolerance: 115,
-    damage: 10,
+    damage: 11,
     knockX: 11.2,
     knockY: -3.0,
     isHeavy: true,
@@ -219,10 +237,10 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     vfxAnchorKey: "kick",
   },
   kick_3: {
-    duration: 27,
-    activeStart: 7,
-    activeEnd: 16,
-    reach: 134,
+    duration: 29,
+    activeStart: 8,
+    activeEnd: 17,
+    reach: 142,
     verticalTolerance: 120,
     damage: 13,
     knockX: 13.0,
@@ -231,6 +249,21 @@ export const MELEE_FRAME_DATA: Record<MeleeAttackState, MeleeFrameSpec> = {
     isLow: false,
     isOverhead: false,
     wallBounce: true,
+    vfxAnchorKey: "kick",
+  },
+  dash_kick: {
+    duration: 34,
+    activeStart: 7,
+    activeEnd: 16,
+    reach: 156,
+    verticalTolerance: 120,
+    damage: 13,
+    knockX: 12.2,
+    knockY: -6.5,
+    isHeavy: true,
+    isLow: false,
+    isOverhead: false,
+    hardKnockdown: true,
     vfxAnchorKey: "kick",
   },
   crouch_kick: {
@@ -446,6 +479,7 @@ export function getFighterMeleeSpec(
     hardKnockdown: base.hardKnockdown,
     wallBounce: base.wallBounce,
     antiAirInvuln: base.antiAirInvuln,
+    projectileArmor: base.projectileArmor,
     vfxAnchorKey: isNandoOverhead ? "overhead" : isUniqueLow ? "crouch_kick" : base.vfxAnchorKey,
   };
 }

@@ -83,7 +83,7 @@ export function renderGame(
       drawGoldenFrogEntity(ctx, state.goldenFrog, state.tick, assets);
     }
     if (state.podiumRant) {
-      drawPodiumRantBack(ctx, state.podiumRant, state.tick, assets);
+      drawPodiumRantBack(ctx, state.podiumRant);
     }
     drawFighterSprite(ctx, state.p2, state.tick, assets);
     if (state.podiumRant) {

@@ -83,6 +83,7 @@ export function getFighterSpriteFrame(
     case "kick":
       return { sheet: "base", index: 9, fallbackIndex: 9 };
     case "punch_2":
+    case "dash_punch":
       return { sheet: "extra", index: 0, fallbackIndex: 8 };
     case "punch_3":
       return { sheet: "extra", index: 1, fallbackIndex: 8 };
@@ -94,6 +95,7 @@ export function getFighterSpriteFrame(
     case "overhead":
       return { sheet: "extra", index: 2, fallbackIndex: 8 };
     case "kick_2":
+    case "dash_kick":
       return { sheet: "extra", index: 3, fallbackIndex: 9 };
     case "kick_3":
       return { sheet: "extra", index: 4, fallbackIndex: 9 };

@@ -80,6 +80,8 @@ export type FighterStateName =
   | "crouch_block"
   | "dash_forward"
   | "dash_back"
+  | "dash_punch"
+  | "dash_kick"
   | "punch"
   | "punch_2"
   | "punch_3"
@@ -109,7 +111,15 @@ export type FighterStateName =
   | "ko"
   | "win";
 
-export type ActionType = "punch" | "kick" | "special" | "unique" | "ex" | "super" | "taunt";
+export type ActionType =
+  | "punch"
+  | "kick"
+  | "grab"
+  | "special"
+  | "unique"
+  | "ex"
+  | "super"
+  | "taunt";
 
 export type SpecialDirection = "neutral" | "forward" | "back" | "down" | "air";
 

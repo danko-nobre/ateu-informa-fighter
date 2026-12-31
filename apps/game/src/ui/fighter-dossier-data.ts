@@ -38,9 +38,9 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
     },
   },
   nando_duo: {
-    tagline: "Dupla do Cavalinho & Mustang Réplica",
+    tagline: "Dupla do Cavalinho & Réplica do Mustang",
     satire:
-      "Dois olavistas empilhados no cavalinho tentando vender curso de rock e review de guitarra de R$ 49,90 enquanto dirigem um Mustang de fibra de vidro batido.",
+      "Dois olavistas empilhados no cavalinho tentando vender curso de capitalismo 101 e fazendo review de guitarra de R$ 49,90 enquanto dirigem um Mustang de fibra de vidro batido.",
     specials: [
       {
         name: "Mustang da Shopee (S)",
@@ -113,7 +113,7 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
   brasao_armas: {
     tagline: "Revisionista de Elmo Templário",
     satire:
-      "Revisionismo histórico de YouTube vestido de cruzado medieval: diz que a ditadura não existiu, culpa africanos pela escravidão e usa 'fonte: confia no pai'.",
+      "Revisionismo histórico de YouTube vestido de cruzado medieval: diz que a ditadura não existiu, culpa africanos pela escravidão e usa a fonte: 'confia no pai'.",
     specials: [
       {
         name: "Fonte: Confia no Pai (S)",
@@ -317,14 +317,14 @@ export const FIGHTER_DOSSIERS: Readonly<Record<OpponentId, FighterDossier>> = {
       },
     ],
     ultimate: {
-      name: "Volt Tackle do Purismo",
+      name: "Purismo Bivolt",
       desc: "Investida elétrica seguida de 3 descargas telegrafadas alternando altura.",
     },
   },
   pescador_mmt: {
     tagline: "O Policial Bom da MMT • 'Melhor Economista do YouTube'",
     satire:
-      "Formado em história que largou tudo pelo carguinho: paga de adulto na sala, diz que entre Haddad e Tarcísio prefere ir pescar e corre gravar vídeo na sequência passando pano pra cada atrocidade do Grande Líder.",
+      "Formado em história que mama pelo carguinho: paga de adulto na sala, diz que entre Haddad e Tarcísio prefere ir pescar e corre gravar vídeo na sequência passando pano pra cada atrocidade do Grande Líder.",
     specials: [
       {
         name: "Anzol Fisgador (S)",

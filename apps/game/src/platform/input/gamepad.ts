@@ -208,6 +208,7 @@ export function createGamepadReader(): GamepadReader {
 
       const jumpHeld = isPressed(0);
       const jumpPressed = justPressed(0);
+      const grabPress = (justPressed(1) && isPressed(3)) || (justPressed(3) && isPressed(1));
       const punchPress = justPressed(2);
       const kickPress = justPressed(1);
       const specPress = justPressed(3);
@@ -219,6 +220,7 @@ export function createGamepadReader(): GamepadReader {
       let fightAction: ActionType | null = null;
       if (superPress) fightAction = "super";
       else if (exPress) fightAction = "ex";
+      else if (grabPress) fightAction = "grab";
       else if (uniquePress) fightAction = "unique";
       else if (specPress) fightAction = "special";
       else if (kickPress) fightAction = "kick";

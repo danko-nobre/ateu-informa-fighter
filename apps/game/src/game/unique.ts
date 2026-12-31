@@ -505,7 +505,7 @@ export function triggerUniqueAction(
       addSpeech(
         state,
         fighter.side,
-        "TAVA CONCILIANDO DEMAIS, BURNOUT!! SOBE MEU EGO!!",
+        "TAVA CONCILIANDO DEMAIS, BURNOUTINHO!! SOBE MEU EGO!!",
         "#111",
         "#facc15",
         95,

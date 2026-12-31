@@ -55,6 +55,7 @@ export interface UiStoreState {
   difficulty: Difficulty;
   stagePreference: StagePreference;
   muted: boolean;
+  musicUnlocked: boolean;
   audio: AudioSettings;
   controlPreference: ControlPreference;
   detectedInputMode: InputDeviceMode;
@@ -151,6 +152,7 @@ export function createUiStore(
     difficulty: initialArcade.difficulty,
     stagePreference: "auto",
     muted: false,
+    musicUnlocked: false,
     audio: { ...initialAudio },
     controlPreference: initialControlPreference,
     detectedInputMode: initialDetectedMode,

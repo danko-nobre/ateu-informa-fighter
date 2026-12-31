@@ -250,13 +250,19 @@ export function createGameController(): GameController {
     return uiStore.ui.arcadeHasSave && uiStore.ui.arcadeSavedOppIndex > 0;
   }
 
-  const audio = createAudioSystem(persisted.audio, () => {
-    savePersistedSettings({
-      audio: audio.getSettings(),
-      controlPreference: uiStore.ui.controlPreference,
-      keycastEnabled: uiStore.ui.keycastEnabled,
-    });
-  });
+  const audio = createAudioSystem(
+    persisted.audio,
+    () => {
+      savePersistedSettings({
+        audio: audio.getSettings(),
+        controlPreference: uiStore.ui.controlPreference,
+        keycastEnabled: uiStore.ui.keycastEnabled,
+      });
+    },
+    () => {
+      uiStore.setUi("musicUnlocked", audio.music.unlocked);
+    },
+  );
 
   const assets = createAssetStore();
   const gamepad = createGamepadReader();
@@ -1299,6 +1305,9 @@ export function createGameController(): GameController {
         });
       }
     }
+    if (opponent) {
+      void assets.preloadFightSprites([state.p1FighterId, opponent.id]);
+    }
     startMatch(state, mode, oppIdx);
     flushEvents();
   }
@@ -1334,6 +1343,7 @@ export function createGameController(): GameController {
 
   function toggleMusic(): void {
     audio.toggleMusic();
+    uiStore.setUi("musicUnlocked", audio.music.unlocked);
     uiStore.setUi("audio", audio.getSettings());
   }
 

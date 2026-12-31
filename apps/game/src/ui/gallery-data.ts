@@ -1,11 +1,58 @@
 import { INTRO_SUBTITLES } from "../game/match";
-import { PEDRO_EVIL_RANTS, PEDRO_EVIL_TAUNTS, PEDRO_RANTS } from "../game/roster";
+import {
+  ALLY_CHAT_LINES,
+  OPPONENTS,
+  PEDRO_EVIL_RANTS,
+  PEDRO_EVIL_TAUNTS,
+  PEDRO_RANTS,
+  TROLL_CHAT_LINES,
+} from "../game/roster";
 import type { StageId, VoiceId } from "../game/types";
 import { assetUrl, optimizedSpriteUrl } from "../platform/asset-url";
 import { STAGE_URLS } from "../platform/assets";
 import type { MusicTrack } from "../platform/audio/music";
 
-export type VoiceCategory = "pedro" | "pedro_evil" | "announcer";
+export type VoiceCategory = "pedro" | "pedro_evil" | "announcer" | "opponents" | "chat";
+
+export interface GalleryChatGroup {
+  readonly id: "allies" | "trolls" | "events";
+  readonly label: string;
+  readonly accent: string;
+  readonly lines: readonly string[];
+}
+
+export const GALLERY_CHAT_GROUPS: readonly GalleryChatGroup[] = [
+  {
+    id: "allies",
+    label: "Aliados",
+    accent: "#34d399",
+    lines: ALLY_CHAT_LINES,
+  },
+  {
+    id: "trolls",
+    label: "Trolls",
+    accent: "#f87171",
+    lines: TROLL_CHAT_LINES,
+  },
+  {
+    id: "events",
+    label: "Eventos da Live",
+    accent: "#facc15",
+    lines: [
+      "Live iniciada! Segure PRA TRÁS para defender, ABAIXE + J/K para golpe baixo/rasteira!",
+      '🔨 PEDRO ATIVOU: "MARTELO DO BAN!! CALMA É O CARALHO!!"',
+      "💥⚡ HYPER CLASH!! AS DUAS ULTIMATES SE ANULARAM NO AR!!",
+      "⚡💥 O GRANDE LÍDER RACHOU A TELA AO MEIO!!",
+      "🔥 REAGIU A TEMPO E ANULOU O RACHA DO PARTIDO!!",
+      "💪 O GRANDE LÍDER TIROU A CAMISA PRA CARREGAR A BARRA! INTERROMPA!",
+      "🔥 STALIN-VARGAS ESTÁ CARREGANDO FÚRIA NACIONAL-POPULAR! BATA NELE!",
+      "🔪⚡ PIKACHU CHAMOU MINI BURNOUT! BATA NELE PARA INTERROMPER!",
+      '"CALA A BOCA MOLEQUE" KKKKKKK O PEDRO CORINGOU',
+    ],
+  },
+];
+
+export const GALLERY_OPPONENT_QUOTES = OPPONENTS;
 
 export interface GalleryVoiceEntry {
   readonly id: VoiceId;

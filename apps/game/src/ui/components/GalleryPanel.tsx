@@ -18,6 +18,8 @@ import { getPortraitBgStyle, SPRITE_META } from "../../platform/assets";
 
 const GOLDEN_FROG_URL = optimizedSpriteUrl("/sprites/fx/golden_frog.png?v=2");
 import {
+  GALLERY_CHAT_GROUPS,
+  GALLERY_OPPONENT_QUOTES,
   GALLERY_PROPS_ART,
   GALLERY_STAGES_ART,
   GALLERY_TRACKS,
@@ -57,7 +59,9 @@ const GALLERY_TABS: readonly { readonly id: GalleryTab; readonly label: string }
 const VOICE_FILTERS: readonly { readonly id: VoiceCategory; readonly label: string }[] = [
   { id: "pedro", label: "Pedro Ivo" },
   { id: "pedro_evil", label: "Pedro Evil" },
-  { id: "announcer", label: "Narrador & Líder" },
+  { id: "announcer", label: "Narrador" },
+  { id: "opponents", label: "Oponentes" },
+  { id: "chat", label: "Chat ao Vivo" },
 ];
 
 const FIGHTER_MOTIONS: readonly MotionSpec[] = [
@@ -121,6 +125,10 @@ export function GalleryPanel(props: GalleryPanelProps) {
   const effectiveMode = () => getEffectiveInputMode(ui());
 
   const [voiceFilter, setVoiceFilter] = createSignal<VoiceCategory>("pedro");
+  const [chatGroupFilter, setChatGroupFilter] = createSignal<"allies" | "trolls" | "events">(
+    "allies",
+  );
+  const [quoteOppIdx, setQuoteOppIdx] = createSignal(0);
 
   const [selectedFighterId, setSelectedFighterId] = createSignal<SheetKey>("pedro");
   const [selectedMotionId, setSelectedMotionId] = createSignal<string>("combo_loop");
@@ -140,6 +148,12 @@ export function GalleryPanel(props: GalleryPanelProps) {
 
   const filteredVoices = createMemo(() =>
     GALLERY_VOICES.filter((v) => v.category === voiceFilter()),
+  );
+  const activeChatGroup = createMemo(
+    () => GALLERY_CHAT_GROUPS.find((g) => g.id === chatGroupFilter()) ?? GALLERY_CHAT_GROUPS[0],
+  );
+  const activeQuoteOpp = createMemo(
+    () => GALLERY_OPPONENT_QUOTES[quoteOppIdx()] ?? GALLERY_OPPONENT_QUOTES[0],
   );
 
   const evilLocked = () => !ui().evilPedroUnlocked;
@@ -278,15 +292,146 @@ export function GalleryPanel(props: GalleryPanelProps) {
                   </button>
                 </Show>
                 <small class="font-mono text-slate-400 text-xs sm:text-sm">
-                  {filteredVoices().length} áudios •{" "}
-                  {effectiveMode() === "mobile" ? "Toque" : "Clique"} para ouvir
+                  {voiceFilter() === "opponents"
+                    ? `${GALLERY_OPPONENT_QUOTES.length} oponentes`
+                    : voiceFilter() === "chat"
+                      ? `${activeChatGroup()?.lines.length ?? 0} mensagens`
+                      : `${filteredVoices().length} áudios • ${effectiveMode() === "mobile" ? "Toque" : "Clique"} para ouvir`}
                 </small>
               </div>
             </div>
 
-            <Show
-              when={!(voiceFilter() === "pedro_evil" && evilLocked())}
-              fallback={
+            <Switch>
+              <Match when={voiceFilter() === "opponents"}>
+                <div class="flex-1 min-h-0 flex flex-col sm:grid sm:grid-cols-12 gap-2 overflow-hidden">
+                  <div class="sm:col-span-4 subtle-scroll overflow-y-auto flex sm:flex-col gap-1 pr-0.5 shrink-0 max-h-24 sm:max-h-none">
+                    <For each={GALLERY_OPPONENT_QUOTES}>
+                      {(opp, idx) => (
+                        <button
+                          type="button"
+                          onClick={() => setQuoteOppIdx(idx())}
+                          class="arcade-row px-2 py-1.5 flex items-center gap-2 text-left cursor-pointer shrink-0"
+                          classList={{ "is-focused": quoteOppIdx() === idx() }}
+                        >
+                          <span
+                            class="w-7 h-7 border shrink-0"
+                            style={{
+                              ...getPortraitBgStyle(opp.id),
+                              "border-color": opp.color,
+                            }}
+                          />
+                          <span class="font-display text-xs sm:text-sm font-black uppercase text-slate-100 truncate">
+                            {opp.shortName}
+                          </span>
+                        </button>
+                      )}
+                    </For>
+                  </div>
+
+                  <Show when={activeQuoteOpp()}>
+                    {(opp) => (
+                      <div class="sm:col-span-8 flex-1 min-h-0 subtle-scroll overflow-y-auto bg-[#090b10] border border-slate-700/80 p-3 space-y-3">
+                        <div class="flex items-center gap-2.5 border-b border-slate-800 pb-2">
+                          <span
+                            class="w-11 h-11 border-2 shrink-0"
+                            style={{
+                              ...getPortraitBgStyle(opp().id),
+                              "border-color": opp().color,
+                            }}
+                          />
+                          <div class="min-w-0">
+                            <div class="font-display text-base sm:text-lg font-black uppercase text-white truncate">
+                              {opp().name}
+                            </div>
+                            <small class="block font-mono text-amber-300 truncate">
+                              {opp().handle} • Especial: {opp().specialName}
+                            </small>
+                          </div>
+                        </div>
+
+                        <div class="space-y-1">
+                          <small class="block font-display font-black uppercase tracking-wider text-amber-400">
+                            PROVOCAÇÕES (TAUNTS)
+                          </small>
+                          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            <For each={opp().taunts}>
+                              {(line) => (
+                                <div class="p-2 bg-[#0e1320] border border-slate-800 text-xs sm:text-sm text-slate-200 italic">
+                                  &ldquo;{line}&rdquo;
+                                </div>
+                              )}
+                            </For>
+                          </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                          <small class="block font-display font-black uppercase tracking-wider text-red-400">
+                            VITÓRIA DE {opp().shortName}
+                          </small>
+                          <div class="p-2.5 bg-[#150d10] border border-red-900/50 text-xs sm:text-sm text-slate-200 italic">
+                            &ldquo;{opp().winQuote}&rdquo;
+                          </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                          <small class="block font-display font-black uppercase tracking-wider text-cyan-300">
+                            VITÓRIA DO PEDRO IVO
+                          </small>
+                          <div class="p-2.5 bg-[#0b131d] border border-cyan-900/50 text-xs sm:text-sm text-slate-200 italic">
+                            &ldquo;{opp().pedroWinQuote}&rdquo;
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </Show>
+                </div>
+              </Match>
+
+              <Match when={voiceFilter() === "chat"}>
+                <div class="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+                  <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                    <For each={GALLERY_CHAT_GROUPS}>
+                      {(grp) => (
+                        <button
+                          type="button"
+                          onClick={() => setChatGroupFilter(grp.id)}
+                          class="px-2.5 py-1 border text-xs sm:text-sm font-display font-black uppercase tracking-wide cursor-pointer transition-colors"
+                          classList={{
+                            "bg-amber-400 text-black border-amber-200":
+                              chatGroupFilter() === grp.id,
+                            "bg-[#0d111a] text-slate-300 border-slate-700 hover:border-slate-500":
+                              chatGroupFilter() !== grp.id,
+                          }}
+                        >
+                          {grp.label} ({grp.lines.length})
+                        </button>
+                      )}
+                    </For>
+                  </div>
+
+                  <Show when={activeChatGroup()}>
+                    {(grp) => (
+                      <div class="subtle-scroll flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pr-1 content-start">
+                        <For each={grp().lines}>
+                          {(line, idx) => (
+                            <div
+                              class="p-2 bg-[#090b10] border border-slate-800 border-l-2 text-xs sm:text-sm text-slate-200"
+                              style={{ "border-left-color": grp().accent }}
+                            >
+                              <small class="font-mono text-slate-500 mr-1.5">
+                                #{String(idx() + 1).padStart(2, "0")}
+                              </small>
+                              <span>{line}</span>
+                            </div>
+                          )}
+                        </For>
+                      </div>
+                    )}
+                  </Show>
+                </div>
+              </Match>
+
+              <Match when={voiceFilter() === "pedro_evil" && evilLocked()}>
                 <div class="flex-1 flex flex-col items-center justify-center text-center p-4 bg-[#090b10] border border-amber-500/30 space-y-2">
                   <div class="text-2xl">🔒</div>
                   <div class="font-display text-lg font-black uppercase text-amber-300">
@@ -297,42 +442,44 @@ export function GalleryPanel(props: GalleryPanelProps) {
                     clipes de voz e artes exclusivas do Profeta da Clareza!
                   </p>
                 </div>
-              }
-            >
-              <div class="subtle-scroll flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pr-1">
-                <For each={filteredVoices()}>
-                  {(entry) => {
-                    const playing = () => ui().activeGalleryVoice === entry.id;
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => props.controller.previewVoice(entry.id)}
-                        class="arcade-row p-2.5 text-left flex items-start gap-2.5 cursor-pointer"
-                        classList={{ "is-focused": playing() }}
-                      >
-                        <span
-                          class="w-8 h-8 shrink-0 inline-flex items-center justify-center border text-base font-black"
-                          classList={{
-                            "bg-amber-400 text-black border-amber-200": playing(),
-                            "bg-[#121722] text-amber-300 border-slate-700": !playing(),
-                          }}
+              </Match>
+
+              <Match when={true}>
+                <div class="subtle-scroll flex-1 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-1.5 pr-1">
+                  <For each={filteredVoices()}>
+                    {(entry) => {
+                      const playing = () => ui().activeGalleryVoice === entry.id;
+                      return (
+                        <button
+                          type="button"
+                          onClick={() => props.controller.previewVoice(entry.id)}
+                          class="arcade-row p-2.5 text-left flex items-start gap-2.5 cursor-pointer"
+                          classList={{ "is-focused": playing() }}
                         >
-                          {playing() ? "🔊" : "▶"}
-                        </span>
-                        <div class="min-w-0 flex-1">
-                          <small class="block font-display font-black uppercase tracking-wider text-amber-300 truncate">
-                            {entry.label}
-                          </small>
-                          <div class="text-base text-slate-200 leading-snug line-clamp-2 mt-0.5">
-                            &ldquo;{entry.quote}&rdquo;
+                          <span
+                            class="w-8 h-8 shrink-0 inline-flex items-center justify-center border text-base font-black"
+                            classList={{
+                              "bg-amber-400 text-black border-amber-200": playing(),
+                              "bg-[#121722] text-amber-300 border-slate-700": !playing(),
+                            }}
+                          >
+                            {playing() ? "🔊" : "▶"}
+                          </span>
+                          <div class="min-w-0 flex-1">
+                            <small class="block font-display font-black uppercase tracking-wider text-amber-300 truncate">
+                              {entry.label}
+                            </small>
+                            <div class="text-base text-slate-200 leading-snug line-clamp-2 mt-0.5">
+                              &ldquo;{entry.quote}&rdquo;
+                            </div>
                           </div>
-                        </div>
-                      </button>
-                    );
-                  }}
-                </For>
-              </div>
-            </Show>
+                        </button>
+                      );
+                    }}
+                  </For>
+                </div>
+              </Match>
+            </Switch>
           </Match>
 
           <Match when={ui().galleryTab === "music"}>

@@ -1225,8 +1225,6 @@ export function drawScreenCrack(
 export function drawPodiumRantBack(
   ctx: CanvasRenderingContext2D,
   rant: Readonly<PodiumRantEntity>,
-  tick: number,
-  assets: RenderAssets,
 ): void {
   const fade = Math.min(1, rant.timer / 16, (rant.maxTimer - rant.timer + 1) / 10);
   ctx.save();
@@ -1238,24 +1236,9 @@ export function drawPodiumRantBack(
   const frameY = Math.max(76, rant.y - frameH + 14);
 
   ctx.fillStyle = "rgba(37, 99, 235, 0.14)";
-  ctx.strokeStyle = "rgba(244, 63, 94, 0.85)";
-  ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.roundRect(frameX, frameY, frameW, frameH, 16);
   ctx.fill();
-  ctx.stroke();
-
-  if (isImageReady(assets.deputadoReelsFx)) {
-    const halfW = assets.deputadoReelsFx.naturalWidth / 2;
-    const halfH = assets.deputadoReelsFx.naturalHeight / 2;
-    const ringX = rant.x - rant.facing * 68;
-    const pulse = 1 + Math.sin(tick * 0.25) * 0.04;
-    ctx.save();
-    ctx.translate(ringX, rant.y - 115);
-    ctx.scale(pulse, pulse);
-    ctx.drawImage(assets.deputadoReelsFx, halfW, halfH, halfW, halfH, -88, -110, 176, 220);
-    ctx.restore();
-  }
 
   ctx.restore();
 }
@@ -1278,6 +1261,14 @@ export function drawPodiumRantFront(
     ctx.scale(rant.facing, 1);
     ctx.drawImage(assets.deputadoReelsFx, 0, halfH, halfW, halfH, -78, -148, 156, 156);
     ctx.restore();
+
+    const ringX = rant.x + rant.facing * 78;
+    const pulse = 1 + Math.sin(tick * 0.25) * 0.04;
+    ctx.save();
+    ctx.translate(Math.round(ringX), Math.round(rant.y - 108));
+    ctx.scale(-rant.facing * pulse, pulse);
+    ctx.drawImage(assets.deputadoReelsFx, halfW, halfH, halfW, halfH, -78, -98, 156, 196);
+    ctx.restore();
   }
 
   const frameW = 216;
@@ -1298,32 +1289,13 @@ export function drawPodiumRantFront(
       frameW + 72,
       frameH + 24,
     );
+  } else {
+    ctx.strokeStyle = "rgba(244, 63, 94, 0.85)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(frameX, frameY, frameW, frameH, 16);
+    ctx.stroke();
   }
-
-  const blink = tick % 18 < 10;
-
-  ctx.fillStyle = "rgba(9, 11, 16, 0.85)";
-  ctx.beginPath();
-  ctx.roundRect(frameX + 10, frameY + 10, 108, 22, 6);
-  ctx.fill();
-  ctx.fillStyle = blink ? "#ef4444" : "#991b1b";
-  ctx.beginPath();
-  ctx.arc(frameX + 22, frameY + 21, 5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.font = "900 11px monospace";
-  ctx.fillStyle = "#ffffff";
-  ctx.textAlign = "left";
-  ctx.textBaseline = "middle";
-  ctx.fillText("REELS 9:16", frameX + 33, frameY + 21);
-
-  const views = (180 + Math.floor((rant.maxTimer - rant.timer) * 1.4)).toString();
-  ctx.fillStyle = "rgba(9, 11, 16, 0.85)";
-  ctx.beginPath();
-  ctx.roundRect(frameX + frameW - 76, frameY + 10, 66, 22, 6);
-  ctx.fill();
-  ctx.fillStyle = "#f43f5e";
-  ctx.textAlign = "right";
-  ctx.fillText(`${views}M ♥`, frameX + frameW - 16, frameY + 21);
 
   ctx.restore();
 }

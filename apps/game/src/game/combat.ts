@@ -231,6 +231,9 @@ export function triggerBasicAction(
     fighter.state === "crouch" || (fighter.isPlayer && input.down && fighter.y >= GROUND_Y);
   const airborne = fighter.y < GROUND_Y - 4;
   const steppingForward = isHoldingForward(fighter, input);
+  const holdingBack = isHoldingBack(fighter, input);
+  const dashingForward =
+    fighter.state === "dash_forward" || (fighter.dashTimer > 0 && fighter.vx * fighter.facing > 2);
   const sizeLungeMult =
     fighter.sizeClass === "small" ? 1.18 : fighter.sizeClass === "large" ? 0.78 : 1;
 
@@ -238,7 +241,13 @@ export function triggerBasicAction(
     let attackState: FighterStateName = "punch";
     let nextChain = 1;
 
-    if (airborne) {
+    if (dashingForward && fighter.y >= GROUND_Y - 22) {
+      fighter.y = GROUND_Y;
+      fighter.vy = 0;
+      fighter.dashTimer = 0;
+      attackState = "dash_punch";
+      nextChain = 1;
+    } else if (airborne) {
       attackState = "air_punch";
       nextChain = 1;
     } else if (fighter.hasHit && fighter.state === "punch" && fighter.chainCount < 3) {
@@ -249,7 +258,7 @@ export function triggerBasicAction(
       (fighter.state === "punch_2" || fighter.state === "kick_2") &&
       fighter.chainCount < 3
     ) {
-      attackState = "punch_3";
+      attackState = "overhead";
       nextChain = fighter.chainCount + 1;
     } else if (fighter.hasHit && fighter.state === "kick" && fighter.chainCount < 3) {
       attackState = "punch_2";
@@ -266,21 +275,23 @@ export function triggerBasicAction(
     } else if (crouched) {
       attackState = "crouch_punch";
       nextChain = 1;
-    } else if (steppingForward && !fighter.hasHit) {
+    } else if (holdingBack && !fighter.hasHit) {
       attackState = "overhead";
       nextChain = 1;
     }
 
     enterMeleeState(fighter, attackState, nextChain);
-    if (!airborne && (steppingForward || attackState === "punch_2" || attackState === "overhead")) {
-      const lunge = attackState === "overhead" ? 4.8 : attackState === "punch_2" ? 4.2 : 3.6;
+    if (attackState === "dash_punch") {
+      fighter.vx = fighter.facing * 9.6 * sizeLungeMult;
+      spawnAfterimage(state, fighter);
+      spawnParticles(state, rng, fighter.x - fighter.facing * 20, GROUND_Y - 4, "#facc15", 10, 4.5);
+    } else if (
+      !airborne &&
+      (steppingForward || attackState === "punch_2" || attackState === "overhead")
+    ) {
+      const lunge = attackState === "overhead" ? 4.8 : attackState === "punch_2" ? 4.2 : 3.2;
       fighter.vx = fighter.facing * lunge * sizeLungeMult;
       spawnParticles(state, rng, fighter.x - fighter.facing * 14, GROUND_Y - 4, "#cbd5e1", 5, 3);
-    }
-    if (attackState === "punch_3") {
-      fighter.vx = fighter.facing * 4.5 * sizeLungeMult;
-      fighter.vy = -6.2;
-      spawnAfterimage(state, fighter);
     }
     if (attackState === "overhead" && fighter.fighterId === "pescador_mmt") {
       addSpeech(state, fighter.side, "PEGOU UM PELEGÃO!!", "#e0f2fe", "#0369a1", 75);
@@ -293,14 +304,19 @@ export function triggerBasicAction(
     let attackState: FighterStateName = "kick";
     let nextChain = 1;
 
-    if (airborne) {
+    if (dashingForward && fighter.y >= GROUND_Y - 22) {
+      fighter.y = GROUND_Y;
+      fighter.vy = 0;
+      fighter.dashTimer = 0;
+      attackState = "dash_kick";
+      nextChain = 1;
+    } else if (airborne) {
       attackState = "jump_kick";
       nextChain = 1;
-    } else if (
-      fighter.hasHit &&
-      (fighter.state === "punch_2" || fighter.state === "kick_2") &&
-      fighter.chainCount < 3
-    ) {
+    } else if (fighter.hasHit && fighter.state === "punch_2" && fighter.chainCount < 3) {
+      attackState = "punch_3";
+      nextChain = fighter.chainCount + 1;
+    } else if (fighter.hasHit && fighter.state === "kick_2" && fighter.chainCount < 3) {
       attackState = "kick_3";
       nextChain = fighter.chainCount + 1;
     } else if (fighter.hasHit && fighter.state === "kick" && fighter.chainCount < 3) {
@@ -322,7 +338,13 @@ export function triggerBasicAction(
 
     enterMeleeState(fighter, attackState, nextChain);
 
-    if (attackState === "jump_kick") {
+    if (attackState === "dash_kick") {
+      fighter.vx = fighter.facing * 10.4 * sizeLungeMult;
+      spawnParticles(state, rng, fighter.x - fighter.facing * 20, GROUND_Y - 4, "#facc15", 12, 5);
+    } else if (attackState === "punch_3") {
+      fighter.vx = fighter.facing * 4.5 * sizeLungeMult;
+      fighter.vy = -6.2;
+    } else if (attackState === "jump_kick") {
       fighter.vx = fighter.facing * (fighter.sizeClass === "small" ? 7.2 : 6.2);
     } else if (attackState === "crouch_kick") {
       if (steppingForward || nextChain > 1) {
@@ -764,6 +786,24 @@ export function applyDamage(
     !fromSuper
   ) {
     triggerCounterResponse(state, defender, attacker, playerInput, rng, fromProjectile);
+    return;
+  }
+
+  if (
+    defenderMelee?.projectileArmor &&
+    fromProjectile &&
+    !fromSuper &&
+    !unblockable &&
+    defender.stateTimer <= defenderMelee.activeEnd &&
+    defender.hp > 1
+  ) {
+    defender.armorFlash = 10;
+    const reduced = Math.max(1, Math.round(dmg * 0.4));
+    defender.hp = Math.max(1, defender.hp - reduced);
+    state.hitstop = Math.max(state.hitstop, 3);
+    emitSfx(state, "block");
+    spawnParticles(state, rng, defender.x, defender.y - 104, "#facc15", 10, 5);
+    addFloatingText(state, defender.x, defender.y - 186, `ATRAVESSOU! -${reduced}`, "#facc15", 15);
     return;
   }
 

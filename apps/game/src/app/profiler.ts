@@ -94,7 +94,7 @@ function hasPerfQueryFlag(): boolean {
 export function createPerfProfiler(isMobileDefault: boolean): PerfProfiler {
   let enabledRaw = hasPerfQueryFlag();
   let dprModeRaw: DprCapMode = isMobileDefault ? "1x" : "auto";
-  let ambientFxRaw = true;
+  let ambientFxRaw = !isMobileDefault;
 
   const [enabled, setEnabledSignal] = createSignal(enabledRaw);
   const [dprMode, setDprModeSignal] = createSignal<DprCapMode>(dprModeRaw);

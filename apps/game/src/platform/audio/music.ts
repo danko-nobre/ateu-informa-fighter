@@ -46,6 +46,7 @@ const UNLOCK_EVENTS = ["pointerdown", "keydown", "touchstart"] as const;
 export interface MusicPlayer {
   readonly enabled: boolean;
   readonly playing: boolean;
+  readonly unlocked: boolean;
   readonly looping: boolean;
   readonly volume: number;
   setTrack(track: MusicTrack): void;
@@ -59,12 +60,13 @@ export function createMusicPlayer(
   getMasterVolume: () => number,
   initialVolume: number,
   onVolumeChange: (volume: number) => void,
+  onStateChange?: () => void,
 ): MusicPlayer {
   const el = typeof Audio !== "undefined" ? new Audio(MUSIC_TRACKS.classic) : null;
   let currentTrack: MusicTrack = "classic";
   let unlocked = false;
   let volume = Math.max(0, Math.min(1, initialVolume));
-  let lastNonZeroVolume = volume > 0 ? volume : 0.7;
+  let lastNonZeroVolume = volume > 0 ? volume : 0.5;
 
   if (el) {
     el.loop = true;
@@ -87,11 +89,14 @@ export function createMusicPlayer(
     el.volume = gain;
     if (shouldPlay()) {
       if (el.paused) {
-        el.play().catch(() => undefined);
+        el.play()
+          .then(() => onStateChange?.())
+          .catch(() => undefined);
       }
     } else if (!el.paused) {
       el.pause();
     }
+    onStateChange?.();
   }
 
   function unlock(): void {
@@ -129,6 +134,13 @@ export function createMusicPlayer(
     setTrack,
     setVolume,
     toggle() {
+      if (!unlocked) {
+        unlock();
+        if (volume <= 0) {
+          setVolume(lastNonZeroVolume);
+        }
+        return true;
+      }
       if (volume > 0) {
         setVolume(0);
         return false;
@@ -141,6 +153,9 @@ export function createMusicPlayer(
     },
     get volume() {
       return volume;
+    },
+    get unlocked() {
+      return unlocked;
     },
     get playing() {
       return Boolean(el && !el.paused);
