@@ -1250,15 +1250,19 @@ export function applyDamage(
     defender.state = crouched ? "crouch_block" : "block";
     defender.stateTimer = 0;
     defender.stateDur = BLOCK_STUN_TICKS;
+    if (!defender.isPlayer) {
+      defender.guardHoldTimer =
+        state.difficulty === "hard" ? 28 : state.difficulty === "normal" ? 20 : 10;
+    }
     if (!(
       state.gameMode === "arcade" &&
       !defender.isPlayer &&
       defender.fighterId === "capitao_burnout"
     )) {
-      defender.meter = Math.min(MAX_METER, defender.meter + 4);
+      defender.meter = Math.min(MAX_METER, defender.meter + 6);
     }
     if (!fromSuper) {
-      attacker.meter = Math.min(MAX_METER, attacker.meter + 2);
+      attacker.meter = Math.min(MAX_METER, attacker.meter + 3);
     }
     state.hitstop = Math.max(state.hitstop, BLOCK_HITSTOP_TICKS);
     emitSfx(state, "block");
@@ -1306,7 +1310,7 @@ export function applyDamage(
   const comboScale =
     attacker.comboCount <= 1
       ? attacker.comboProration
-      : Math.max(0.35, attacker.comboProration - (attacker.comboCount - 1) * 0.1);
+      : Math.max(0.3, attacker.comboProration - (attacker.comboCount - 1) * 0.14);
   const scaledDmg = Math.max(1, Math.round(dmg * comboScale));
 
   if (state.gameMode === "training") {
@@ -1357,14 +1361,14 @@ export function applyDamage(
   }
 
   if (!fromSuper) {
-    attacker.meter = Math.min(MAX_METER, attacker.meter + (isHeavy ? 9 : 6));
+    attacker.meter = Math.min(MAX_METER, attacker.meter + (isHeavy ? 12 : 8));
   }
   if (!(
     state.gameMode === "arcade" &&
     !defender.isPlayer &&
     defender.fighterId === "capitao_burnout"
   )) {
-    defender.meter = Math.min(MAX_METER, defender.meter + 6);
+    defender.meter = Math.min(MAX_METER, defender.meter + 8);
   }
   attacker.comboCount++;
   attacker.comboTimer = 76;

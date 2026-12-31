@@ -107,6 +107,7 @@ export function createFighter(
     recentUniqueTick: -20,
     pressureHits: 0,
     pressureTimer: 0,
+    guardHoldTimer: 0,
     grabTechTimer: 0,
     hardKnockdownPending: false,
     hookPullTargetX: null,

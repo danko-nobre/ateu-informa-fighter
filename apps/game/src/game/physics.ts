@@ -163,6 +163,7 @@ export function updateFighter(
   if (fighter.armorFlash > 0) fighter.armorFlash--;
   if (fighter.counterWindow > 0) fighter.counterWindow--;
   if (fighter.grabTechTimer > 0) fighter.grabTechTimer--;
+  if (fighter.guardHoldTimer > 0) fighter.guardHoldTimer--;
   if (fighter.pressureTimer > 0) {
     fighter.pressureTimer--;
     if (fighter.pressureTimer === 0) fighter.pressureHits = 0;

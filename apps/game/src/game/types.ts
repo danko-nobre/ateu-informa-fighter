@@ -405,6 +405,7 @@ export interface Fighter {
   recentUniqueTick: number;
   pressureHits: number;
   pressureTimer: number;
+  guardHoldTimer: number;
   grabTechTimer: number;
   hardKnockdownPending: boolean;
   hookPullTargetX: number | null;

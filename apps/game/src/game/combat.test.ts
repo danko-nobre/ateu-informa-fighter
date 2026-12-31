@@ -759,7 +759,7 @@ describe("combat rules", () => {
 
     applyDamage(state, state.p1, state.p2, 7, 5, 0, false, false, NEUTRAL_INPUT, FIXED_RNG);
     expect(state.p2.tauntMeterPending).toBe(0);
-    expect(state.p2.meter).toBe(6);
+    expect(state.p2.meter).toBe(8);
 
     const sv = createFightState(getOpponentIndexById("stalin_vargas"));
     sv.p1.x = 400;
@@ -1296,5 +1296,40 @@ describe("combat rules", () => {
     expect(burstState.p1.invuln).toBeGreaterThan(0);
     expect(burstState.p2.state).toBe("hurt");
     expect(burstState.floatingTexts.some((ft) => ft.text.includes("COMBO BREAKER"))).toBe(true);
+  });
+
+  it("holds AI blockstring guard after blocking hit 1 and whiff-punishes slow heavy recovery", () => {
+    const guardState = createFightState(0);
+    guardState.difficulty = "hard";
+    guardState.p1.x = 420;
+    guardState.p2.x = 520;
+    guardState.p2.state = "walk";
+    guardState.p2.vx = 1.2;
+    applyDamage(
+      guardState,
+      guardState.p1,
+      guardState.p2,
+      10,
+      4,
+      0,
+      false,
+      false,
+      NEUTRAL_INPUT,
+      FIXED_RNG,
+    );
+    expect(guardState.p2.state).toBe("block");
+    expect(guardState.p2.guardHoldTimer).toBeGreaterThanOrEqual(20);
+
+    const whiffState = createFightState(0);
+    whiffState.difficulty = "hard";
+    whiffState.p1.x = 420;
+    whiffState.p2.x = 560;
+    whiffState.p2.aiTimer = 20;
+    whiffState.p1.state = "kick_3";
+    whiffState.p1.stateTimer = 20;
+    whiffState.p1.stateDur = 37;
+    whiffState.p1.hasHit = false;
+    stepGame(whiffState, NEUTRAL_INPUT, () => 0.05);
+    expect(whiffState.p2.state).not.toBe("idle");
   });
 });

@@ -1,5 +1,5 @@
 import { canHitCancelInto, triggerAction } from "./actions";
-import { canAct, canAirThrow, triggerGrabAction } from "./combat";
+import { canAct, canAirThrow, executeGrabTech, triggerGrabAction } from "./combat";
 import {
   AI_JUMP_VELOCITY,
   ARENA_MARGIN_X,
@@ -10,12 +10,21 @@ import {
   STAGE_WIDTH,
 } from "./constants";
 import { emitSfx } from "./events";
-import { SIZE_CLASS_SPECS } from "./frame-data";
-import { canDoubleJump, startDash } from "./physics";
+import { getFighterMeleeSpec, SIZE_CLASS_SPECS } from "./frame-data";
+import { canDoubleJump, canRoll, startDash } from "./physics";
 import { getFighterProfile } from "./roster";
 import { countActiveSpecialProjectiles } from "./specials";
 import { spawnParticles } from "./state";
-import type { DirectionalInput, Fighter, FighterArchetype, GameState, Rng } from "./types";
+import type {
+  DirectionalInput,
+  Fighter,
+  FighterArchetype,
+  FighterId,
+  GameState,
+  Rng,
+} from "./types";
+
+const PARRY_FIGHTERS: ReadonlySet<FighterId> = new Set(["brasao_armas", "crepe", "deputado_reels"]);
 
 interface ArchetypeProfile {
   readonly preferredMin: number;
@@ -268,11 +277,22 @@ export function updateAI(
 
   if (
     !isArcadeBurnoutFrouxo &&
+    ai.state === "grabbed" &&
+    ai.grabTechTimer === 6 &&
+    state.difficulty !== "easy" &&
+    rng() < (state.difficulty === "hard" ? 0.34 : 0.14)
+  ) {
+    executeGrabTech(state, ai, target as Fighter, rng);
+    return;
+  }
+
+  if (
+    !isArcadeBurnoutFrouxo &&
     (ai.state === "hurt" || ai.state === "juggle") &&
     ai.meter >= EX_METER_COST &&
     target.comboCount >= 2 &&
     state.difficulty !== "easy" &&
-    rng() < (state.difficulty === "hard" ? 0.14 : 0.05)
+    rng() < (state.difficulty === "hard" ? 0.2 : 0.08)
   ) {
     triggerAction(state, ai, "ex", playerInput, rng);
     ai.aiTimer = 20;
@@ -297,23 +317,32 @@ export function updateAI(
 
   if (!canAct(state, ai)) return;
 
+  const pressureThreshold = state.difficulty === "hard" ? 2 : 3;
   if (
     !isArcadeBurnoutFrouxo &&
-    ai.pressureHits >= 3 &&
-    dist < 165 &&
-    ai.y >= GROUND_Y &&
-    ai.uniqueCooldown <= 0 &&
-    (ai.sizeClass === "large" || ai.archetype === "grappler" || ai.archetype === "bait_punish")
+    ai.pressureHits >= pressureThreshold &&
+    dist < 170 &&
+    ai.y >= GROUND_Y
   ) {
-    const reversalChance = 0.32 * reactRate;
-    if (rng() < reversalChance) {
+    const isHeavyOrBait =
+      ai.sizeClass === "large" || ai.archetype === "grappler" || ai.archetype === "bait_punish";
+    const escapeChance = (isHeavyOrBait ? 0.42 : nearCorner ? 0.36 : 0.22) * reactRate;
+    if (rng() < escapeChance) {
       ai.pressureHits = 0;
-      if (ai.meter >= EX_METER_COST && state.difficulty === "hard" && rng() < 0.4) {
+      if (nearCorner && canRoll(ai.fighterId) && ai.dashCooldown <= 0) {
+        dashAi(state, ai, dir, rng, 34);
+      } else if (ai.meter >= EX_METER_COST && state.difficulty === "hard" && rng() < 0.45) {
         triggerAction(state, ai, "ex", playerInput, rng);
-      } else {
+      } else if (ai.uniqueCooldown <= 0 && (isHeavyOrBait || PARRY_FIGHTERS.has(ai.fighterId))) {
         triggerAction(state, ai, "unique", playerInput, rng);
+      } else if (nearCorner && rng() < 0.58) {
+        jumpAi(state, ai, dir * fighterProfile.speed * 1.25, rng);
+      } else if (!nearCorner && ai.dashCooldown <= 0) {
+        dashAi(state, ai, -dir, rng, 34);
+      } else {
+        triggerAction(state, ai, "punch", playerInput, rng);
       }
-      ai.aiTimer = 26;
+      ai.aiTimer = 18;
       return;
     }
   }
@@ -408,8 +437,71 @@ export function updateAI(
     const approaching = (ai.x - pr.x) * pr.vx > 0 || Math.abs(pr.vx) < 0.5;
     if (!approaching) return false;
     const currDist = Math.abs(pr.x - ai.x);
-    return currDist <= 215 && currDist >= 32;
+    return currDist <= 240 && currDist >= 24;
   });
+
+  const targetMelee = getFighterMeleeSpec(target, target.state);
+  const targetInRecovery =
+    (targetMelee !== null &&
+      targetMelee.isHeavy &&
+      target.stateTimer > targetMelee.activeEnd &&
+      target.stateDur - target.stateTimer >= 6) ||
+    (target.state === "grab_attempt" && !target.hasHit && target.stateTimer >= 9) ||
+    ((target.state === "special" || target.state === "taunt") && target.stateTimer >= 8);
+
+  if (ai.guardHoldTimer > 0 && ai.y >= GROUND_Y && ai.dashTimer <= 0) {
+    if (targetInRecovery && dist < 168 && !approachingProj) {
+      ai.guardHoldTimer = 0;
+      ai.vx = dir * fighterProfile.speed * 0.85;
+      if (ai.uniqueCooldown <= 0 && rng() < 0.38) {
+        triggerAction(state, ai, "unique", playerInput, rng);
+      } else {
+        triggerAction(state, ai, dist < 115 ? "punch" : "kick", playerInput, rng);
+      }
+      ai.aiTimer = 14;
+      return;
+    }
+
+    const targetStillPressuring =
+      approachingProj !== undefined ||
+      (dist < 175 &&
+        (targetMelee !== null || target.state === "super" || target.state === "special"));
+
+    if (targetStillPressuring) {
+      const slowIncomingHeavy =
+        targetMelee !== null &&
+        targetMelee.isHeavy &&
+        target.stateTimer < targetMelee.activeStart &&
+        PARRY_FIGHTERS.has(ai.fighterId) &&
+        ai.uniqueCooldown <= 0 &&
+        dist < 150;
+      if (slowIncomingHeavy && rng() < (state.difficulty === "hard" ? 0.52 : 0.25)) {
+        ai.guardHoldTimer = 0;
+        triggerAction(state, ai, "unique", playerInput, rng);
+        ai.aiTimer = 16;
+        return;
+      }
+
+      const mustStand =
+        target.state === "overhead" ||
+        target.state === "jump_kick" ||
+        target.state === "air_punch" ||
+        Boolean(approachingProj?.isSuper);
+      const mustCrouch =
+        target.state === "crouch_kick" ||
+        target.state === "crouch_punch" ||
+        approachingProj?.kind === "fake_mustang";
+      if (mustCrouch && !mustStand) {
+        ai.state = "crouch";
+        ai.vx = 0;
+      } else {
+        ai.state = "walk";
+        ai.vx = -dir * 0.75;
+      }
+      ai.aiTimer = Math.max(ai.aiTimer, 6);
+      return;
+    }
+  }
 
   if (approachingProj && ai.y >= GROUND_Y && ai.dashTimer <= 0) {
     if (isAlreadyGuarding) {
@@ -422,18 +514,25 @@ export function updateAI(
 
     const currDist = Math.abs(approachingProj.x - ai.x);
     const prevDist = Math.abs(approachingProj.x - approachingProj.vx - (ai.x - ai.vx));
-    const crossedOuter = currDist <= 195 && prevDist > 195;
-    const crossedInner = currDist <= 135 && prevDist > 135;
-    if (crossedOuter || crossedInner || ai.aiTimer <= 0) {
-      const blockChance = Math.min(0.95, (0.56 + profile.guardBias * 0.42) * reactRate);
+    const crossedOuter = currDist <= 220 && prevDist > 220;
+    const crossedInner = currDist <= 145 && prevDist > 145;
+    if (crossedOuter || crossedInner || approachingProj.isSuper || ai.aiTimer <= 0) {
+      const superBonus = approachingProj.isSuper ? 0.22 : 0;
+      const blockChance = Math.min(
+        0.97,
+        (0.62 + profile.guardBias * 0.38 + superBonus) * reactRate,
+      );
       if (rng() < blockChance) {
         const canJumpSafely = currDist >= 158 && !approachingProj.isSuper;
         const jumpChance =
-          ai.sizeClass === "large" ? 0.16 : profile.jumpInBias >= 0.25 ? 0.42 : 0.28;
+          ai.sizeClass === "large" ? 0.14 : profile.jumpInBias >= 0.25 ? 0.38 : 0.24;
         if (canJumpSafely && rng() < jumpChance) {
           const jumpDir = profile.retreatBias > 0.35 && !nearCorner ? -dir : dir;
           jumpAi(state, ai, jumpDir * fighterProfile.speed * 1.08, rng);
-        } else if (approachingProj.kind === "fake_mustang" || rng() < 0.32) {
+        } else if (
+          approachingProj.kind === "fake_mustang" ||
+          (!approachingProj.isSuper && rng() < 0.3)
+        ) {
           ai.state = "crouch";
           ai.vx = 0;
         } else {
@@ -446,6 +545,47 @@ export function updateAI(
     }
   }
 
+  const targetWhiffing =
+    targetInRecovery && !target.hasHit && dist >= 85 && dist < 245 && ai.y >= GROUND_Y;
+  if (targetWhiffing && rng() < Math.min(0.92, (profile.whiffPunishBias + 0.24) * reactRate)) {
+    if (dist < 155) {
+      ai.vx = dir * fighterProfile.speed;
+      triggerAction(state, ai, dist < 110 ? "punch" : "kick", playerInput, rng);
+    } else if (ai.uniqueCooldown <= 0 && rng() < 0.5) {
+      triggerAction(state, ai, "unique", playerInput, rng);
+    } else if (ai.dashCooldown <= 0) {
+      dashAi(state, ai, dir, rng, 28);
+    } else if (canCastSpecial(state, ai)) {
+      triggerAction(state, ai, "special", playerInput, rng);
+    } else {
+      ai.state = "walk";
+      ai.vx = dir * fighterProfile.speed * 1.12;
+    }
+    ai.aiTimer = 12;
+    return;
+  }
+
+  const cameoActiveOnTarget =
+    state.difficulty === "hard" && state.telegraphs.length > 0 && ai.y >= GROUND_Y && dist < 320;
+  if (cameoActiveOnTarget && ai.aiTimer <= 4) {
+    if (dist < 125) {
+      if (rng() < 0.55) {
+        ai.state = "crouch";
+        ai.vx = 0;
+        triggerAction(state, ai, "kick", playerInput, rng);
+      } else {
+        triggerGrabAction(state, ai);
+      }
+      ai.aiTimer = 16;
+      return;
+    }
+    if (ai.dashCooldown <= 0 && rng() < 0.65) {
+      dashAi(state, ai, dir, rng, 28);
+      ai.aiTimer = 12;
+      return;
+    }
+  }
+
   ai.aiTimer--;
   if (ai.aiTimer > 0) {
     if (ai.state === "walk" && ai.dashTimer <= 0) {
@@ -455,25 +595,42 @@ export function updateAI(
   }
 
   const targetAttackingClose =
-    dist < 155 &&
+    dist < 160 &&
     (target.state === "punch" ||
+      target.state === "punch_2" ||
       target.state === "crouch_punch" ||
       target.state === "kick" ||
+      target.state === "kick_2" ||
+      target.state === "overhead" ||
       target.state === "crouch_kick" ||
       target.state === "jump_kick");
 
-  if (targetAttackingClose && ai.y >= GROUND_Y && rng() < profile.guardBias * reactRate) {
-    if (target.state === "jump_kick") {
+  if (
+    targetAttackingClose &&
+    ai.y >= GROUND_Y &&
+    rng() < Math.min(0.92, (profile.guardBias + 0.16) * reactRate)
+  ) {
+    if (
+      (target.state === "overhead" || target.state === "kick_2") &&
+      PARRY_FIGHTERS.has(ai.fighterId) &&
+      ai.uniqueCooldown <= 0 &&
+      rng() < 0.45 * reactRate
+    ) {
+      triggerAction(state, ai, "unique", playerInput, rng);
+      ai.aiTimer = 16;
+      return;
+    }
+    if (target.state === "jump_kick" || target.state === "overhead") {
       ai.state = "walk";
       ai.vx = -dir * fighterProfile.speed * 0.4;
     } else if (target.state === "crouch_kick" || target.state === "crouch_punch") {
       ai.state = "crouch";
       ai.vx = 0;
     } else {
-      ai.state = rng() < 0.5 ? "crouch" : "walk";
+      ai.state = rng() < 0.45 ? "crouch" : "walk";
       ai.vx = ai.state === "walk" ? -dir * fighterProfile.speed * 0.45 : 0;
     }
-    ai.aiTimer = 13;
+    ai.aiTimer = 12;
     return;
   }
 
@@ -491,33 +648,6 @@ export function updateAI(
       triggerAction(state, ai, "kick", playerInput, rng);
     }
     ai.aiTimer = 16;
-    return;
-  }
-
-  const targetWhiffing =
-    dist >= 115 &&
-    dist < 225 &&
-    (target.state === "kick" ||
-      target.state === "crouch_kick" ||
-      target.state === "special" ||
-      target.state === "taunt") &&
-    target.stateTimer >= 8;
-
-  if (targetWhiffing && ai.y >= GROUND_Y && rng() < profile.whiffPunishBias * reactRate) {
-    if (dist < 150) {
-      ai.vx = dir * fighterProfile.speed;
-      triggerAction(state, ai, "kick", playerInput, rng);
-    } else if (ai.uniqueCooldown <= 0 && rng() < 0.45) {
-      triggerAction(state, ai, "unique", playerInput, rng);
-    } else if (ai.dashCooldown <= 0 && profile.dashBias >= 0.2) {
-      dashAi(state, ai, dir, rng);
-    } else if (canCastSpecial(state, ai)) {
-      triggerAction(state, ai, "special", playerInput, rng);
-    } else {
-      ai.state = "walk";
-      ai.vx = dir * fighterProfile.speed * 1.1;
-    }
-    ai.aiTimer = 14;
     return;
   }
 

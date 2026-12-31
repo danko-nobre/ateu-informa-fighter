@@ -8,8 +8,8 @@
 - **Dash, Pulo Duplo e Rolamento Evasivo:** dois toques rápidos para frente ou para trás (`←←` / `→→`) executam micro-pulo com afterimages (compartilhado entre P1 e CPU via `startDash` em `physics.ts`, com invulnerabilidade inicial no backdash). `Stalin_Kawaii`, `Caça F-50` e `Pikachu do Grande Líder` possuem **Pulo Duplo** (`airJumpsLeft`); `Krupskaia`, `Crepe` e `Capitão Burnout` executam **Rolamento Evasivo** (`roll`, rotação 360° com invulnerabilidade inicial atravessando o rival) no dash para frente.
 - **Animação procedural de impacto:** golpes pesados aplicam leve antecipação no startup, aterrissagem aplica squash & stretch de 6 ticks (`landingSquash`) e golpes EX exibem aura dourada (`exFlash`).
 - **Screen shake isolado da UI:** tremidas de impacto e Ultimate afetam apenas cenário, lutadores e efeitos da arena; HUD, textos flutuantes, balões de fala, cut-in de Ultimate, QTE e anunciador ficam sempre estáveis.
-- Multiplicador de HP dos oponentes por dificuldade: Fácil `0.85×`, Normal `1.0×`, Hardcore `1.18×`.
-- Taxa de reação da IA por dificuldade: Fácil `0.45×`, Normal `0.78×`, Hardcore `1.15×`.
+- Multiplicador de HP dos oponentes por dificuldade: Fácil `0.85×`, Normal `1.0×`, Hardcore `1.32×`.
+- Taxa de reação da IA por dificuldade: Fácil `0.45×`, Normal `0.78×`, Hardcore `1.15×`. A IA mantém guarda contínua (`guardHoldTimer`) durante blockstrings e Ultimates multi-hit, pune whiffs de golpes pesados/recovery longo mesmo fora do `aiTimer`, tenta parry em golpes lentos (personagens com parry), escapa de pressão no canto (roll, EX reversal, pulo ou grab tech) e sincroniza pressão baixa/agarrão com as facas do Grande Líder no Hardcore.
 
 ## Portes (`sizeClass`) e Arquétipos Satíricos
 
@@ -42,7 +42,7 @@ Todos os **18 lutadores** compartilham a mesma estrutura de comandos (`apps/game
 - **Rota de cancelamento, Reverse Beat, Proration e Ground Bounce:**
   - Fluxo de cancelamento em hit: `Normal → Target → Ação Única (U) → Especial (S/↓S) → EX (50%) → Ultimate (100%)`.
   - **Reverse Beat limitado:** permite cancelar `K → P` na defesa uma vez por sequência (`usedReverseBeat`) para criar pressão segura sem loop infinito.
-  - **Proration por starter e Counter-Hit:** iniciar combo com golpe leve (`P`, `↓P`, agarrão) aplica proration inicial de `80%`; iniciar com golpe médio/pesado/especial/único mantém `100%`; acertar durante o startup de um ataque inimigo dispara **COUNTER HIT!!** (`110%` de proration + `+4` ticks de hitstop). Cada hit seguinte reduz `10%` até o piso de `35%`.
+  - **Proration por starter e Counter-Hit:** iniciar combo com golpe leve (`P`, `↓P`, agarrão) aplica proration inicial de `80%`; iniciar com golpe médio/pesado/especial/único mantém `100%`; acertar durante o startup de um ataque inimigo dispara **COUNTER HIT!!** (`110%` de proration + `+4` ticks de hitstop). Cada hit seguinte reduz `14%` até o piso de `30%`.
   - **Juggle, Ground Bounce e Wakeup:** lançadores (`punch_3`, `special_down`, boia-armadilha, detonações de fumaça/mate, Clinch `K`) colocam o alvo em `juggle` (máximo `3` hits no ar com gravidade crescente). Golpes com `groundBounce` (Air Throw e Clinch `L`) quicam o alvo uma vez no chão (`GROUND BOUNCE!!`) reabrindo combo antes do `wakeup` com `12` ticks de invulnerabilidade.
 
 ## Defesa (Hold-Back-to-Block), Parry Ativo, Super Armor e Clash
@@ -57,7 +57,7 @@ Todos os **18 lutadores** compartilham a mesma estrutura de comandos (`apps/game
 
 ## Economia de Barra, Hyper Clash e Telegraphs
 
-- **Economia de barra (`MAX_METER = 100`):** hit leve `+6`, hit pesado `+9`, hit sofrido `+6`, defesa `+4`/`+2`. **Golpes de Ultimate dão `0` de barra ao atacante.** A barra de P1 no HUD marca a divisão de `50%` indicando `EX` disponível.
+- **Economia de barra (`MAX_METER = 100`):** hit leve `+8`, hit pesado `+12`, hit sofrido `+8`, defesa `+6`/`+3`. **Golpes de Ultimate dão `0` de barra ao atacante.** A barra de P1 no HUD marca a divisão de `50%` indicando `EX` disponível.
 - **Taunt interrompível:** toda carga de barra/fúria via provocação (`Pedro +15`, `Grande Líder +28`, `Stalin-Vargas +24 + Fúria 4s`, demais `+14`) exibe barra de carregamento sobre a cabeça e só é entregue ao terminar a animação; bater durante a pose cancela o ganho (`TAUNT INTERROMPIDO!`).
 - **Super Freeze e Hyper Clash:** ativar Ultimate trava a arena durante o cut-in (`58` ticks) e concede `18` ticks de invulnerabilidade. Se o oponente com barra cheia apertar Ultimate durante o cut-in do rival, dispara **HYPER CLASH!!**: cancela a Ultimate com explosão simétrica, devolve `50%` de barra para ambos e retorna ao neutro.
 - **Especiais anti-spam:** especiais de CPU têm `8` ticks de startup interrompível (`COUNTER!!`), cooldown de `135` ticks (leves) ou `185` ticks (pesados), e limite estrito de `MAX_ACTIVE_SPECIAL_PROJECTILES = 2` por lado.

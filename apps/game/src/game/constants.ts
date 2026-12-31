@@ -1,6 +1,6 @@
 import type { Difficulty } from "./types";
 
-export const APP_VERSION = "0.52.1";
+export const APP_VERSION = "0.53.0";
 
 export const ARENA_WIDTH = 960;
 export const STAGE_WIDTH = 1260;
@@ -56,7 +56,7 @@ export const QTE_INVERTED_TICKS = 240;
 export const DIFFICULTY_HP_MULT: Record<Difficulty, number> = {
   easy: 0.85,
   normal: 1.0,
-  hard: 1.18,
+  hard: 1.32,
 };
 
 export const DIFFICULTY_REACT_RATE: Record<Difficulty, number> = {
