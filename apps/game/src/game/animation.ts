@@ -15,6 +15,7 @@ const V4_EXTRA_SHEETS: ReadonlySet<SheetKey> = new Set([
   "tijolo",
   "chimarrao",
   "krupskaia",
+  "stalin_kawaii",
   "capitao_burnout",
   "crepe",
   "pescador_mmt",

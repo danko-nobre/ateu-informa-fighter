@@ -1,5 +1,5 @@
 import { canHitCancelInto, triggerAction } from "./actions";
-import { canAct, triggerGrabAction } from "./combat";
+import { canAct, canAirThrow, triggerGrabAction } from "./combat";
 import {
   AI_JUMP_VELOCITY,
   ARENA_MARGIN_X,
@@ -11,7 +11,7 @@ import {
 } from "./constants";
 import { emitSfx } from "./events";
 import { SIZE_CLASS_SPECS } from "./frame-data";
-import { startDash } from "./physics";
+import { canDoubleJump, startDash } from "./physics";
 import { getFighterProfile } from "./roster";
 import { countActiveSpecialProjectiles } from "./specials";
 import { spawnParticles } from "./state";
@@ -230,6 +230,7 @@ function jumpAi(state: GameState, ai: Fighter, vx: number, rng: Rng): void {
   ai.vy = AI_JUMP_VELOCITY * jumpMult;
   ai.vx = vx;
   ai.state = "jump";
+  ai.airJumpsLeft = canDoubleJump(ai.fighterId) ? 1 : 0;
   emitSfx(state, "jump");
   spawnParticles(state, rng, ai.x, GROUND_Y, "#d6d3d1", 6, 2.8);
 }
@@ -264,6 +265,19 @@ export function updateAI(
   const dist = Math.abs(target.x - ai.x);
   const dir = target.x > ai.x ? 1 : -1;
   const nearCorner = ai.x < ARENA_MARGIN_X + 75 || ai.x > STAGE_WIDTH - ARENA_MARGIN_X - 75;
+
+  if (
+    !isArcadeBurnoutFrouxo &&
+    (ai.state === "hurt" || ai.state === "juggle") &&
+    ai.meter >= EX_METER_COST &&
+    target.comboCount >= 2 &&
+    state.difficulty !== "easy" &&
+    rng() < (state.difficulty === "hard" ? 0.14 : 0.05)
+  ) {
+    triggerAction(state, ai, "ex", playerInput, rng);
+    ai.aiTimer = 20;
+    return;
+  }
 
   if (
     !canAct(state, ai) &&
@@ -355,14 +369,36 @@ export function updateAI(
     return;
   }
 
-  if (ai.y < GROUND_Y - 22 && dist < 135 && ai.state === "jump" && rng() < 0.38) {
-    if (ai.fighterId === "stalin_kawaii" && ai.uniqueCooldown <= 0 && rng() < 0.45) {
-      triggerAction(state, ai, "unique", playerInput, rng);
-    } else {
-      triggerAction(state, ai, rng() < 0.5 ? "punch" : "kick", playerInput, rng);
+  if (ai.y < GROUND_Y - 22 && ai.state === "jump") {
+    if (
+      target.y < GROUND_Y - 18 &&
+      dist < 110 &&
+      Math.abs(target.y - ai.y) < 88 &&
+      canAirThrow(ai.fighterId) &&
+      rng() < 0.34 * reactRate
+    ) {
+      triggerGrabAction(state, ai);
+      ai.aiTimer = 16;
+      return;
     }
-    ai.aiTimer = 14;
-    return;
+    if (ai.airJumpsLeft > 0 && ai.vy > 1 && canDoubleJump(ai.fighterId) && rng() < 0.16) {
+      ai.airJumpsLeft--;
+      ai.vy = AI_JUMP_VELOCITY * SIZE_CLASS_SPECS[ai.sizeClass].jumpMult * 0.88;
+      ai.vx = dir * fighterProfile.speed * 1.15;
+      emitSfx(state, "jump");
+      spawnParticles(state, rng, ai.x, ai.y - 10, "#38bdf8", 8, 4.2);
+      ai.aiTimer = 12;
+      return;
+    }
+    if (dist < 135 && rng() < 0.38) {
+      if (ai.fighterId === "stalin_kawaii" && ai.uniqueCooldown <= 0 && rng() < 0.45) {
+        triggerAction(state, ai, "unique", playerInput, rng);
+      } else {
+        triggerAction(state, ai, rng() < 0.5 ? "punch" : "kick", playerInput, rng);
+      }
+      ai.aiTimer = 14;
+      return;
+    }
   }
 
   const isAlreadyGuarding =

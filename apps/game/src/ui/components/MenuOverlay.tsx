@@ -1,4 +1,4 @@
-import { For, Match, Show, Switch } from "solid-js";
+import { createSignal, For, Match, Show, Switch } from "solid-js";
 import type { GameController } from "../../app/controller";
 import { getEffectiveInputMode } from "../../app/store";
 import { APP_VERSION, DIFFICULTY_OPTIONS } from "../../game/constants";
@@ -47,7 +47,19 @@ export function MenuOverlay(props: MenuOverlayProps) {
         ? "IA relaxada • Sem interferências extras"
         : "Experiência padrão • Dificuldade travada durante a campanha";
 
+  const [slideDir, setSlideDir] = createSignal<-1 | 1>(1);
+
+  function selectCarouselIndex(target: number): void {
+    const active = ((ui().menuFocusIndex % 4) + 4) % 4;
+    let diff = target - active;
+    if (diff > 2) diff -= 4;
+    if (diff < -2) diff += 4;
+    if (diff !== 0) setSlideDir(diff > 0 ? 1 : -1);
+    props.controller.setMenuFocusIndex(((target % 4) + 4) % 4);
+  }
+
   function stepCarousel(delta: -1 | 1): void {
+    setSlideDir(delta);
     const next = (ui().menuFocusIndex + delta + 4) % 4;
     props.controller.setMenuFocusIndex(next);
   }
@@ -138,17 +150,30 @@ export function MenuOverlay(props: MenuOverlayProps) {
       },
     ] as const;
 
-  const carouselSlots = () => {
-    const cards = modeCards();
-    const active = ((ui().menuFocusIndex % 4) + 4) % 4;
-    const prev = (active + 3) % 4;
-    const next = (active + 1) % 4;
-    return [
-      { role: "prev" as const, card: cards[prev] ?? cards[0] },
-      { role: "active" as const, card: cards[active] ?? cards[0] },
-      { role: "next" as const, card: cards[next] ?? cards[0] },
-    ];
-  };
+  const activeCarouselIndex = () => ((ui().menuFocusIndex % 4) + 4) % 4;
+
+  function getCarouselOffset(cardIndex: number): number {
+    let offset = cardIndex - activeCarouselIndex();
+    if (offset > 2) offset -= 4;
+    if (offset < -2) offset += 4;
+    if (offset === 2 || offset === -2) return slideDir() > 0 ? -2 : 2;
+    return offset;
+  }
+
+  function getCarouselCardStyle(cardIndex: number): Record<string, string> {
+    const offset = getCarouselOffset(cardIndex);
+    const shiftPct = offset * 102;
+    const scale = offset === 0 ? 1 : Math.abs(offset) === 1 ? 0.86 : 0.72;
+    const opacity = offset === 0 ? "1" : Math.abs(offset) === 1 ? "0.45" : "0";
+    return {
+      transform: `translate3d(calc(-50% + ${shiftPct}%), -50%, 0) scale(${scale})`,
+      opacity,
+      "z-index": offset === 0 ? "20" : Math.abs(offset) === 1 ? "10" : "0",
+      "pointer-events": Math.abs(offset) > 1 ? "none" : "auto",
+      transition:
+        "transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease, border-color 220ms ease, box-shadow 260ms ease",
+    };
+  }
 
   return (
     <div
@@ -298,133 +323,142 @@ export function MenuOverlay(props: MenuOverlayProps) {
                   ‹
                 </button>
 
-                <div id="modeCarouselViewport" class="relative flex-1 min-w-0 overflow-hidden py-2">
-                  <div class="flex items-stretch justify-center gap-3 sm:gap-5 w-full">
-                    <For each={carouselSlots()}>
-                      {(slot) => {
-                        const isActive = () => slot.role === "active";
-                        const card = () => slot.card;
-                        return (
-                          <div
-                            data-carousel-role={slot.role}
-                            onClick={() => {
-                              if (isActive()) {
-                                card().onLaunch();
-                              } else {
-                                props.controller.setMenuFocusIndex(card().index);
-                              }
-                            }}
-                            class="mode-carousel-card shrink-0 border-2 bg-[#0b0f18] flex flex-col justify-between p-3.5 sm:p-5 short-landscape:p-2.5 min-h-[244px] sm:min-h-[300px] short-landscape:min-h-[188px] w-[240px] sm:w-[400px] lg:w-[440px] short-landscape:w-[360px] cursor-pointer"
-                            classList={{
-                              "is-active z-20 border-amber-400 shadow-[0_0_28px_rgba(250,204,21,0.28)] opacity-100 scale-100":
-                                isActive(),
-                              "z-10 border-slate-700/80 opacity-45 hover:opacity-75 scale-[0.90]":
-                                !isActive(),
-                            }}
-                          >
-                            <Show
-                              when={!card().bgGrid}
-                              fallback={
-                                <div
-                                  class="mode-card-bg absolute inset-0 opacity-35 pointer-events-none"
-                                  style={{
-                                    "background-color": "#e2e8f0",
-                                    "background-image":
-                                      "linear-gradient(to right, rgba(15,23,42,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.18) 1px, transparent 1px)",
-                                    "background-size": "24px 24px",
-                                  }}
-                                />
-                              }
-                            >
+                <div
+                  id="modeCarouselViewport"
+                  class="relative flex-1 min-w-0 overflow-hidden h-[268px] sm:h-[332px] short-landscape:h-[208px]"
+                >
+                  <For each={modeCards()}>
+                    {(card) => {
+                      const offset = () => getCarouselOffset(card.index);
+                      const isActive = () => offset() === 0;
+                      const role = () =>
+                        offset() === 0
+                          ? "active"
+                          : offset() === -1
+                            ? "prev"
+                            : offset() === 1
+                              ? "next"
+                              : "hidden";
+                      return (
+                        <div
+                          data-carousel-role={role()}
+                          style={getCarouselCardStyle(card.index)}
+                          onClick={() => {
+                            if (isActive()) {
+                              card.onLaunch();
+                            } else {
+                              selectCarouselIndex(card.index);
+                            }
+                          }}
+                          class="mode-carousel-card absolute top-1/2 left-1/2 shrink-0 border-2 bg-[#0b0f18] flex flex-col justify-between p-3.5 sm:p-5 short-landscape:p-2.5 min-h-[244px] sm:min-h-[300px] short-landscape:min-h-[188px] w-[240px] sm:w-[400px] lg:w-[440px] short-landscape:w-[360px] cursor-pointer will-change-transform"
+                          classList={{
+                            "is-active border-amber-400 shadow-[0_0_28px_rgba(250,204,21,0.28)]":
+                              isActive(),
+                            "border-slate-700/80 hover:border-slate-500": !isActive(),
+                          }}
+                        >
+                          <Show
+                            when={!card.bgGrid}
+                            fallback={
                               <div
-                                class="mode-card-bg absolute inset-0 bg-cover bg-center opacity-55 pointer-events-none"
-                                style={{ "background-image": `url('${card().bgUrl ?? ""}')` }}
+                                class="mode-card-bg absolute inset-0 opacity-35 pointer-events-none"
+                                style={{
+                                  "background-color": "#e2e8f0",
+                                  "background-image":
+                                    "linear-gradient(to right, rgba(15,23,42,0.18) 1px, transparent 1px), linear-gradient(to bottom, rgba(15,23,42,0.18) 1px, transparent 1px)",
+                                  "background-size": "24px 24px",
+                                }}
                               />
-                            </Show>
-
+                            }
+                          >
                             <div
-                              class="absolute inset-0 pointer-events-none"
-                              style={{
-                                background:
-                                  "linear-gradient(180deg, rgba(9,11,16,0.3) 0%, rgba(9,11,16,0.72) 52%, rgba(9,11,16,0.97) 100%)",
-                              }}
+                              class="mode-card-bg absolute inset-0 bg-cover bg-center opacity-55 pointer-events-none"
+                              style={{ "background-image": `url('${card.bgUrl ?? ""}')` }}
                             />
+                          </Show>
 
-                            <div class="relative z-10 flex items-center justify-between gap-1.5 flex-wrap">
+                          <div
+                            class="absolute inset-0 pointer-events-none"
+                            style={{
+                              background:
+                                "linear-gradient(180deg, rgba(9,11,16,0.3) 0%, rgba(9,11,16,0.72) 52%, rgba(9,11,16,0.97) 100%)",
+                            }}
+                          />
+
+                          <div class="relative z-10 flex items-center justify-between gap-1.5 flex-wrap">
+                            <small
+                              class={`px-2 py-0.5 font-display font-black uppercase tracking-wider leading-none text-xs sm:text-sm short-landscape:text-[11px] ${card.badgeClass}`}
+                            >
+                              {card.badge}
+                            </small>
+                            <Show when={card.extraBadge}>
                               <small
-                                class={`px-2 py-0.5 font-display font-black uppercase tracking-wider leading-none text-xs sm:text-sm short-landscape:text-[11px] ${card().badgeClass}`}
+                                class={`px-2 py-0.5 font-mono font-black uppercase leading-none text-xs short-landscape:text-[11px] ${card.extraBadgeClass}`}
                               >
-                                {card().badge}
+                                {card.extraBadge}
                               </small>
-                              <Show when={card().extraBadge}>
-                                <small
-                                  class={`px-2 py-0.5 font-mono font-black uppercase leading-none text-xs short-landscape:text-[11px] ${card().extraBadgeClass}`}
-                                >
-                                  {card().extraBadge}
+                            </Show>
+                          </div>
+
+                          <div class="relative z-10 flex items-center justify-center gap-3 sm:gap-4 my-2 short-landscape:my-1">
+                            <div
+                              class="w-12 h-12 sm:w-16 sm:h-16 short-landscape:w-11 short-landscape:h-11 border-2 border-cyan-400 shadow-lg"
+                              style={getPortraitBgStyle(ui().selectedPlayer)}
+                            />
+                            <span class="font-display text-lg sm:text-2xl short-landscape:text-base font-black italic text-amber-400">
+                              VS
+                            </span>
+                            <div
+                              class={`w-12 h-12 sm:w-16 sm:h-16 short-landscape:w-11 short-landscape:h-11 border-2 shadow-lg ${card.rivalBorder}`}
+                              style={getPortraitBgStyle(card.rivalId)}
+                            />
+                          </div>
+
+                          <div class="relative z-10 space-y-2 short-landscape:space-y-1">
+                            <div>
+                              <h3 class="font-display text-lg sm:text-2xl short-landscape:text-base font-black italic uppercase tracking-wide text-white leading-tight">
+                                {card.title}
+                              </h3>
+                              <small class="block short-landscape:hidden text-slate-300 leading-snug mt-0.5 text-xs sm:text-sm">
+                                {card.desc}
+                              </small>
+                            </div>
+                            <button
+                              id={isActive() ? card.btnId : undefined}
+                              type="button"
+                              tabIndex={isActive() ? 0 : -1}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (isActive()) {
+                                  card.onLaunch();
+                                } else {
+                                  selectCarouselIndex(card.index);
+                                }
+                              }}
+                              class="arcade-btn-frame w-full py-2 short-landscape:py-1 px-3 text-sm sm:text-base short-landscape:text-xs justify-between"
+                              classList={{ "is-focused": isActive() }}
+                            >
+                              <span class="truncate">
+                                {isActive() ? "▶ " : ""}
+                                {card.cta}
+                              </span>
+                              <Show
+                                when={
+                                  effectiveMode() !== "mobile" &&
+                                  !ui().isShortViewport &&
+                                  isActive()
+                                }
+                              >
+                                <small class="px-1.5 bg-black/30 border border-black/40 font-mono leading-tight">
+                                  {confirmKey()}
                                 </small>
                               </Show>
-                            </div>
-
-                            <div class="relative z-10 flex items-center justify-center gap-3 sm:gap-4 my-2 short-landscape:my-1">
-                              <div
-                                class="w-12 h-12 sm:w-16 sm:h-16 short-landscape:w-11 short-landscape:h-11 border-2 border-cyan-400 shadow-lg"
-                                style={getPortraitBgStyle(ui().selectedPlayer)}
-                              />
-                              <span class="font-display text-lg sm:text-2xl short-landscape:text-base font-black italic text-amber-400">
-                                VS
-                              </span>
-                              <div
-                                class={`w-12 h-12 sm:w-16 sm:h-16 short-landscape:w-11 short-landscape:h-11 border-2 shadow-lg ${card().rivalBorder}`}
-                                style={getPortraitBgStyle(card().rivalId)}
-                              />
-                            </div>
-
-                            <div class="relative z-10 space-y-2 short-landscape:space-y-1">
-                              <div>
-                                <h3 class="font-display text-lg sm:text-2xl short-landscape:text-base font-black italic uppercase tracking-wide text-white leading-tight">
-                                  {card().title}
-                                </h3>
-                                <small class="block short-landscape:hidden text-slate-300 leading-snug mt-0.5 text-xs sm:text-sm">
-                                  {card().desc}
-                                </small>
-                              </div>
-                              <button
-                                id={isActive() ? card().btnId : undefined}
-                                type="button"
-                                tabIndex={isActive() ? 0 : -1}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  if (isActive()) {
-                                    card().onLaunch();
-                                  } else {
-                                    props.controller.setMenuFocusIndex(card().index);
-                                  }
-                                }}
-                                class="arcade-btn-frame w-full py-2 short-landscape:py-1 px-3 text-sm sm:text-base short-landscape:text-xs justify-between"
-                                classList={{ "is-focused": isActive() }}
-                              >
-                                <span class="truncate">
-                                  {isActive() ? "▶ " : ""}
-                                  {card().cta}
-                                </span>
-                                <Show
-                                  when={
-                                    effectiveMode() !== "mobile" &&
-                                    !ui().isShortViewport &&
-                                    isActive()
-                                  }
-                                >
-                                  <small class="px-1.5 bg-black/30 border border-black/40 font-mono leading-tight">
-                                    {confirmKey()}
-                                  </small>
-                                </Show>
-                              </button>
-                            </div>
+                            </button>
                           </div>
-                        );
-                      }}
-                    </For>
-                  </div>
+                        </div>
+                      );
+                    }}
+                  </For>
 
                   <div
                     class="pointer-events-none absolute inset-y-0 left-0 w-10 sm:w-16 z-20"
@@ -458,7 +492,7 @@ export function MenuOverlay(props: MenuOverlayProps) {
                       id={`carouselDot_${idx}`}
                       type="button"
                       aria-label={`Modo ${idx + 1}`}
-                      onClick={() => props.controller.setMenuFocusIndex(idx)}
+                      onClick={() => selectCarouselIndex(idx)}
                       class="h-2 transition-all cursor-pointer"
                       classList={{
                         "w-8 bg-amber-400": ui().menuFocusIndex === idx,

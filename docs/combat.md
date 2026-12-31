@@ -5,7 +5,7 @@
 - Janela lógica visível (`ARENA_WIDTH × ARENA_HEIGHT`): `960×540`; palco físico (`STAGE_WIDTH`): `1260px` com chão em `GROUND_Y = 480` e paredes físicas em `[58, 1202]`.
 - **Câmera de mundo real (padrão SF/KOF):** `state.cameraX` (`0..300`, centro inicial `150`) acompanha o ponto médio dos dois lutadores e aplica a mesma translação `-renderCamX` a cenário, lutadores, projéteis e efeitos. A separação horizontal entre lutadores é limitada a `MAX_FIGHTER_SEPARATION = 844px` (`constrainFighterSeparation` em `physics.ts`), travando a câmera nos extremos da tela sem arrastar o lutador parado nem fazer os pés deslizarem no chão.
 - Gravidade base de `0.84` por tick (com gravidade progressiva de `+15%` por hit adicional durante `juggle` para impedir infinites); distância mínima de separação entre lutadores de `62px` quando a diferença vertical é menor que `92px`.
-- **Dash / avanço rápido:** dois toques rápidos para frente ou para trás (`←←` / `→→`) executam o mesmo micro-pulo com afterimages (compartilhado entre P1 e CPU via `startDash` em `physics.ts`, com invulnerabilidade inicial no backdash).
+- **Dash, Pulo Duplo e Rolamento Evasivo:** dois toques rápidos para frente ou para trás (`←←` / `→→`) executam micro-pulo com afterimages (compartilhado entre P1 e CPU via `startDash` em `physics.ts`, com invulnerabilidade inicial no backdash). `Stalin_Kawaii`, `Caça F-50` e `Pikachu do Grande Líder` possuem **Pulo Duplo** (`airJumpsLeft`); `Krupskaia`, `Crepe` e `Capitão Burnout` executam **Rolamento Evasivo** (`roll`, rotação 360° com invulnerabilidade inicial atravessando o rival) no dash para frente.
 - **Animação procedural de impacto:** golpes pesados aplicam leve antecipação no startup, aterrissagem aplica squash & stretch de 6 ticks (`landingSquash`) e golpes EX exibem aura dourada (`exFlash`).
 - **Screen shake isolado da UI:** tremidas de impacto e Ultimate afetam apenas cenário, lutadores e efeitos da arena; HUD, textos flutuantes, balões de fala, cut-in de Ultimate, QTE e anunciador ficam sempre estáveis.
 - Multiplicador de HP dos oponentes por dificuldade: Fácil `0.85×`, Normal `1.0×`, Hardcore `1.18×`.
@@ -27,18 +27,23 @@ Os arquétipos definem o perfil da IA e são exibidos ao jogador com nomes satí
 
 Todos os **18 lutadores** compartilham a mesma estrutura de comandos (`apps/game/src/game/actions.ts`, `unique.ts`, `specials.ts`, `supers.ts`):
 
-- **Soco (`P` — `J`/`Z` | Gamepad `X`):** `J→J→J`, `→+J` overhead, `↓+J` baixo, `J` no ar.
-- **Chute (`K` — `K`/`X` | Gamepad `B`):** `K→K→K`, `→+K` empurrão, `↓+K` rasteira, `K` no ar.
+- **Soco (`P` — `J`/`Z` | Gamepad `X`):** golpe rápido e curto; `J→J→J` (`Soco → Soco → Cabeçada/Overhead`), `←+J` overhead com `projectileArmor`, `↓+J` baixo, `J` no ar e `Dash+J` (`dash_punch`).
+- **Chute (`K` — `K`/`X` | Gamepad `B`):** golpe mais longo e lento que o soco; `K→K→K` (com wall bounce no final), `J→J→K` gancho lançador (`punch_3`), `→+K` empurrão, `↓+K` rasteira, `K` no ar e `Dash+K` (`dash_kick`).
 - **Especial (`S` — `L`/`C` | Gamepad `Y`):** no chão sempre executa o especial característico do lutador mesmo andando; `↓+S` executa antiaéreo (invulnerável a ataques aéreos) ou golpe de recuo/utilidade específico do lutador.
 - **Ação Única (`U` — `I`/`V` | Gamepad `L1` | Touch botão ciano):** habilidade assinatura (Drive) exclusiva de cada um dos 18 lutadores (parry ativo, detonação de armadilha, comando do Sapo Dourado, agarrão de comando, investida com armadura, divekick/dash, boia-armadilha ou carga do Mini Burnout).
-- **EX (`O` ou `L+I` | Gamepad `R2` | Touch botão vermelho vira dourado entre 50% e 99%):** consome `50%` de barra (`EX_METER_COST = 50`) para executar a versão amplificada da Ação Única com mais dano, alcance, invulnerabilidade/armadura e flash dourado.
-- **Agarrão universal (`J+K` ou botão `AGR` no touch) e Grab Tech:** em pé de perto executa `grab_attempt` / `grab_throw` quebrando guarda; apertar `J+K` nos `9` primeiros ticks de `grabbed` dispara `GRAB TECH!!`, anulando o dano e afastando ambos.
+- **EX (`O` ou `L+I` | Gamepad `R2` | Touch botão vermelho vira dourado entre 50% e 99%) e Combo Breaker (Burst):** consome `50%` de barra (`EX_METER_COST = 50`) para executar a versão amplificada da Ação Única; pressionado enquanto apanha (`hurt` ou `juggle`), dispara **COMBO BREAKER!!**, gastando `50%` de barra para repelir o atacante e resetar o neutro.
+- **Throws 2.0 (`J+K` | Gamepad `B+Y` | botão `AGR` no touch), Clinch e Grab Tech:**
+  - **Forward Throw (`J+K`):** puxa o rival colado, ergue com arco físico e arremessa em hard knockdown.
+  - **Back Throw (`←+J+K`):** gira o rival 180° por cima da cabeça trocando de lado (útil para sair do canto).
+  - **Air Throw (`J+K` no ar):** disponível para `Pedro Ivo`, `Pedro Evil`, `Caça F-50`, `Tijolo` e `Nando & Teen`; crava o alvo no chão com **Ground Bounce**.
+  - **Clinch com Follow-up (`Stalin-Vargas`, `Grande Líder` e `Pavanaton`):** prende o alvo por `36` ticks (`clinch_hold`) aceitando `J` (**Clinch Porradão** com Wall Bounce), `K` (**Clinch Launcher** para juggle), `L` (**Clinch Slam** com Ground Bounce) ou arremesso padrão ao expirar. O Expurgo de perto (`U`) do Stalin-Vargas entra em `clinch_hold` não-techável.
+  - **Grab Tech:** apertar `J+K` / `B+Y` nos `9` primeiros ticks de `grabbed` (quando techável) dispara `GRAB TECH!!`, anulando o dano e afastando ambos.
 - **Provocar (`T` | Gamepad `L2`)** e **Ultimate (`Espaço`/`U` | Gamepad `R1` com barra em `100%`)**.
-- **Rota de cancelamento, Reverse Beat e Proration:**
+- **Rota de cancelamento, Reverse Beat, Proration e Ground Bounce:**
   - Fluxo de cancelamento em hit: `Normal → Target → Ação Única (U) → Especial (S/↓S) → EX (50%) → Ultimate (100%)`.
   - **Reverse Beat limitado:** permite cancelar `K → P` na defesa uma vez por sequência (`usedReverseBeat`) para criar pressão segura sem loop infinito.
   - **Proration por starter e Counter-Hit:** iniciar combo com golpe leve (`P`, `↓P`, agarrão) aplica proration inicial de `80%`; iniciar com golpe médio/pesado/especial/único mantém `100%`; acertar durante o startup de um ataque inimigo dispara **COUNTER HIT!!** (`110%` de proration + `+4` ticks de hitstop). Cada hit seguinte reduz `10%` até o piso de `35%`.
-  - **Juggle e Wakeup:** lançadores (`punch_3`, `special_down`, boia-armadilha, detonações de fumaça/mate) colocam o alvo em `juggle` (máximo `3` hits no ar com gravidade crescente), seguido de `wakeup` com `12` ticks de invulnerabilidade.
+  - **Juggle, Ground Bounce e Wakeup:** lançadores (`punch_3`, `special_down`, boia-armadilha, detonações de fumaça/mate, Clinch `K`) colocam o alvo em `juggle` (máximo `3` hits no ar com gravidade crescente). Golpes com `groundBounce` (Air Throw e Clinch `L`) quicam o alvo uma vez no chão (`GROUND BOUNCE!!`) reabrindo combo antes do `wakeup` com `12` ticks de invulnerabilidade.
 
 ## Defesa (Hold-Back-to-Block), Parry Ativo, Super Armor e Clash
 
@@ -78,6 +83,6 @@ Todos os **18 lutadores** compartilham a mesma estrutura de comandos (`apps/game
 
 ## Modo Testes (Sala Branca)
 
-- **Acesso e seleção:** acessível como 4º modo na tela `JOGAR`, com painel próprio (`TrainingPanel`) permitindo selecionar **qualquer um dos 18 lutadores** como P1 (incluindo `Pedro Evil Dourado` livre na sala de testes), qualquer um dos 16 oponentes como espantalho e a postura inicial (`Parado`, `Defesa`, `Abaixado` ou `Pulando`).
+- **Acesso e seleção:** acessível como 4º modo no carrossel de `JOGAR`, compartilhando o seletor unificado estilo SF6 (`FighterSelectPanel`) com o `X1 Franco` (grade central única com cursores `1P` azul e `2P` vermelho, fichas laterais frente a frente e modal de configuração de dificuldade/espantalho após confirmar os lutadores). Na Sala de Testes todos os 18 lutadores (incluindo `Pedro Evil Dourado`) ficam livres.
 - **Regras da sala:** fixa o cenário `training` (Sala Branca), inicia direto em `fight` sem introdução, mantém relógio infinito (`∞` no HUD), desativa K.O., W.O. do Capitão Burnout e interferências do Grande Líder, e regenera automaticamente HP e barra de Ultimate (`MAX_METER`) após `75` ticks de pausa entre combos.
 - **Pausa de treino:** o menu de pausa inclui atalhos para alternar a postura do espantalho, reiniciar posições (`resetTrainingPositions`) e trocar personagem sem voltar ao menu principal.

@@ -64,7 +64,7 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
   f50: { url: optimizedSpriteUrl("/sprites/fighters/f50.png?v=13"), cols: 4, rows: 4 },
   krupskaia: { url: optimizedSpriteUrl("/sprites/fighters/krupskaia.png?v=25"), cols: 4, rows: 4 },
   stalin_kawaii: {
-    url: optimizedSpriteUrl("/sprites/fighters/stalin_kawaii.png?v=13"),
+    url: optimizedSpriteUrl("/sprites/fighters/stalin_kawaii.png?v=14"),
     cols: 4,
     rows: 4,
   },
@@ -184,6 +184,11 @@ const EXTRA_SPRITE_META: Partial<Record<SheetKey, SpriteMeta>> = {
     cols: 4,
     rows: 4,
     offsetY: 2,
+  },
+  stalin_kawaii: {
+    url: optimizedSpriteUrl("/sprites/fighters/stalin_kawaii_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
   },
   capitao_burnout: {
     url: optimizedSpriteUrl("/sprites/fighters/capitao_burnout_extra.png?v=1"),
