@@ -282,12 +282,18 @@ export function drawProjectiles(
     } else if (pr.kind === "mate_splash") {
       const pulse = 1 + Math.sin(tick * 0.45) * 0.08;
       ctx.save();
-      ctx.scale(dir * pulse, pulse);
-      if (!drawPowerCell(ctx, assets, 3, 1, 90)) {
-        ctx.fillStyle = "#22c55e";
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 24, 15, 0, 0, Math.PI * 2);
-        ctx.fill();
+      if (pr.trapArmed && isImageReady(assets.fxUniques)) {
+        const cell = getSpriteCellSize(assets.fxUniques, 2, 2);
+        ctx.scale(pulse, 0.46);
+        ctx.drawImage(assets.fxUniques, 0, 0, cell.w, cell.h, -62, -74, 124, 124);
+      } else {
+        ctx.scale(dir * pulse, pulse);
+        if (!drawPowerCell(ctx, assets, 3, 1, 90)) {
+          ctx.fillStyle = "#22c55e";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 24, 15, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.restore();
       drawProjectileLabel(ctx, pr.text, -42, "#86efac", 11);
@@ -721,6 +727,26 @@ export function drawShockwaves(
 
     ctx.save();
     ctx.translate(Math.round(sw.x), Math.round(sw.y - 6));
+
+    if (sw.color === "#22c55e" && isImageReady(assets.fxUniques)) {
+      const cell = getSpriteCellSize(assets.fxUniques, 2, 2);
+      const geyserH = 190 + blastProgress * 70;
+      const geyserW = 196;
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, alpha * 1.15);
+      ctx.drawImage(
+        assets.fxUniques,
+        0,
+        0,
+        cell.w,
+        cell.h,
+        -geyserW / 2,
+        -geyserH + 14,
+        geyserW,
+        geyserH,
+      );
+      ctx.restore();
+    }
 
     drawTintedVfxCell(
       ctx,
@@ -1258,6 +1284,22 @@ export function drawPodiumRantFront(
   const frameH = 340;
   const frameX = Math.max(18, Math.min(STAGE_WIDTH - frameW - 18, rant.x - frameW / 2));
   const frameY = Math.max(76, rant.y - frameH + 14);
+
+  if (isImageReady(assets.fxUniques)) {
+    const cell = getSpriteCellSize(assets.fxUniques, 2, 2);
+    ctx.drawImage(
+      assets.fxUniques,
+      cell.w,
+      cell.h,
+      cell.w,
+      cell.h,
+      frameX - 36,
+      frameY - 12,
+      frameW + 72,
+      frameH + 24,
+    );
+  }
+
   const blink = tick % 18 < 10;
 
   ctx.fillStyle = "rgba(9, 11, 16, 0.85)";

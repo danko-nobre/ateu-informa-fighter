@@ -519,7 +519,7 @@ function triggerCounterResponse(
     addSpeech(state, defender.side, "NÃO EXISTIU!! FONTE: CONFIA!!", "#fef9c3", "#991b1b", 90);
     addFloatingText(state, defender.x, defender.y - 186, "PARRY TEMPLÁRIO!! +15%", "#facc15", 19);
     if (!fromProjectile && dist < 195) {
-      defender.state = "punch_3";
+      defender.state = "counter_punish";
       defender.stateTimer = 0;
       defender.stateDur = 20;
       defender.hasHit = true;
@@ -560,7 +560,7 @@ function triggerCounterResponse(
       19,
     );
     if (!fromProjectile && dist < 195) {
-      defender.state = "punch_3";
+      defender.state = "counter_punish";
       defender.stateTimer = 0;
       defender.stateDur = 20;
       defender.hasHit = true;
@@ -629,7 +629,7 @@ function triggerCounterResponse(
     addSpeech(state, defender.side, "TREINO E TEORIA!! FALTA SUPINO!!", "#fef08a", "#991b1b", 90);
     addFloatingText(state, defender.x, defender.y - 186, "COUNTER DO LÍDER!!", "#facc15", 19);
     if (!fromProjectile && dist < 185) {
-      defender.state = "punch_3";
+      defender.state = "counter_punish";
       defender.stateTimer = 0;
       defender.stateDur = 22;
       defender.hasHit = true;

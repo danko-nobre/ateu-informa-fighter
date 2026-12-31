@@ -11,6 +11,7 @@ import {
   MAX_METER,
   STEP_MS,
 } from "@ateu-informa-fighter/game/game/constants";
+import { getMeleeFrameSpec } from "@ateu-informa-fighter/game/game/frame-data";
 import { createFighter } from "@ateu-informa-fighter/game/game/state";
 import type {
   Afterimage,
@@ -81,17 +82,8 @@ export function App() {
 
   const activeAnchorKey = createMemo<VfxAnchorKey | null>(() => {
     const st = activeState();
-    if (
-      st === "punch" ||
-      st === "crouch_punch" ||
-      st === "kick" ||
-      st === "crouch_kick" ||
-      st === "jump_kick" ||
-      st === "special"
-    ) {
-      return st;
-    }
-    return null;
+    if (st === "special") return "special";
+    return getMeleeFrameSpec(st)?.vfxAnchorKey ?? null;
   });
 
   const activeAnchor = createMemo<VfxAnchor | null>(() => {
@@ -124,7 +116,10 @@ export function App() {
     const sheet = selectedChar();
     const keys: readonly VfxAnchorKey[] = [
       "punch",
+      "uppercut",
+      "overhead",
       "crouch_punch",
+      "air_punch",
       "kick",
       "crouch_kick",
       "jump_kick",
@@ -155,7 +150,8 @@ export function App() {
   function syncFighter(stateOverride?: FighterStateName): Fighter {
     const fighter = baseFighter();
     const st = stateOverride ?? activeState();
-    fighter.y = st === "jump" || st === "jump_kick" ? GROUND_Y - 76 : GROUND_Y;
+    fighter.y =
+      st === "jump" || st === "jump_kick" || st === "air_punch" ? GROUND_Y - 76 : GROUND_Y;
     fighter.facing = facing();
     fighter.state = st;
     fighter.meter = auraOn() ? MAX_METER : 0;

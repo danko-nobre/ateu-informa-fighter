@@ -43,7 +43,10 @@ export const LAB_CHARACTERS: readonly LabCharacterEntry[] = [
 
 export const STATE_GROUPS: readonly StateGroup[] = [
   { title: "Base & Dash", states: ["idle", "walk", "jump", "crouch", "dash_forward", "dash_back"] },
-  { title: "Defesa & Counter", states: ["block", "crouch_block", "counter_stance"] },
+  {
+    title: "Defesa & Counter",
+    states: ["block", "crouch_block", "counter_stance", "counter_punish"],
+  },
   {
     title: "Combos & Normais",
     states: [
@@ -66,6 +69,7 @@ export const STATE_GROUPS: readonly StateGroup[] = [
       "grab_attempt",
       "grab_throw",
       "unique",
+      "unique_alt",
       "special",
       "special_forward",
       "special_down",

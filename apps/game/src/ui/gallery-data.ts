@@ -454,6 +454,13 @@ export const GALLERY_PROPS_ART: readonly GalleryArtEntry[] = [
     imageUrl: optimizedSpriteUrl("/sprites/fx/fx_props.png?v=1"),
   },
   {
+    id: "art_fx_uniques",
+    kind: "props",
+    title: "Atlas de Especiais Únicos",
+    subtitle: "Gêiser de Chimarrão, Pirâmide Dourada, Carimbo Projeto Nacional e Moldura Reels",
+    imageUrl: optimizedSpriteUrl("/sprites/fx/fx_uniques.png?v=1"),
+  },
+  {
     id: "art_vfx_melee",
     kind: "props",
     title: "VFX de Golpes Comuns (Slashes)",

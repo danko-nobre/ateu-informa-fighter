@@ -54,12 +54,19 @@ export function canHitCancelInto(
     (fighter.state === "special" ||
       fighter.state === "special_forward" ||
       fighter.state === "special_down" ||
-      fighter.state === "unique") &&
+      fighter.state === "unique" ||
+      fighter.state === "unique_alt") &&
     fighter.stateTimer >= 9
   ) {
     if (action === "super" && fighter.meter >= MAX_METER) return true;
     if (action === "ex" && fighter.meter >= EX_METER_COST) return true;
-    if (fighter.state === "unique" && fighter.hasHit && action === "special") return true;
+    if (
+      (fighter.state === "unique" || fighter.state === "unique_alt") &&
+      fighter.hasHit &&
+      action === "special"
+    ) {
+      return true;
+    }
   }
 
   if (!fighter.hasHit) return false;

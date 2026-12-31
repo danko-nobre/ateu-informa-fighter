@@ -24,9 +24,11 @@ function getFighterVfxColor(fighter: Readonly<Fighter>): string {
 }
 
 function getMeleeVfxRow(state: Fighter["state"]): number {
-  if (state === "kick" || state === "kick_2" || state === "kick_3") return 1;
+  if (state === "punch_3" || state === "special_down") return 3;
+  if (state === "kick" || state === "kick_2" || state === "kick_3" || state === "overhead") {
+    return 1;
+  }
   if (state === "crouch_kick") return 2;
-  if (state === "jump_kick" || state === "air_punch") return 3;
   return 0;
 }
 
@@ -105,6 +107,23 @@ export function drawFighterSprite(
   const auraColor = fighter.exFlash > 0 ? "#fde047" : getFighterVfxColor(fighter);
   const auraFrame = Math.floor(tick / 5) % 4;
 
+  if (
+    fighter.fighterId === "stalin_vargas" &&
+    (fighter.state === "unique_alt" ||
+      fighter.state === "grab_throw" ||
+      fighter.state === "special_down") &&
+    fighter.stateTimer >= 4 &&
+    isImageReady(assets.fxUniques)
+  ) {
+    const cell = getSpriteCellSize(assets.fxUniques, 2, 2);
+    const stampAlpha = Math.max(0.2, 1 - fighter.stateTimer / Math.max(1, fighter.stateDur));
+    ctx.save();
+    ctx.scale(fighter.facing, 1);
+    ctx.globalAlpha = stampAlpha * 0.92;
+    ctx.drawImage(assets.fxUniques, 0, cell.h, cell.w, cell.h, -56, -242, 168, 168);
+    ctx.restore();
+  }
+
   if (hasAura) {
     if (
       !drawTintedVfxCell(
@@ -166,16 +185,36 @@ export function drawFighterSprite(
     ctx.restore();
   }
 
-  if (fighter.state === "counter_stance" && fighter.counterWindow > 0) {
+  if (
+    fighter.fighterId === "pavanaton" &&
+    (fighter.state === "special_forward" || fighter.state === "unique") &&
+    isImageReady(assets.fxUniques)
+  ) {
+    const cell = getSpriteCellSize(assets.fxUniques, 2, 2);
     ctx.save();
-    ctx.strokeStyle = "rgba(56, 189, 248, 0.9)";
-    ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.ellipse(fighter.facing * 26, -104, 24, 62, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    ctx.globalAlpha = 0.56;
+    ctx.drawImage(assets.fxUniques, cell.w, 0, cell.w, cell.h, -118, -228, 236, 236);
     ctx.restore();
+  }
+
+  if (fighter.state === "counter_stance" && fighter.counterWindow > 0) {
+    if (fighter.fighterId === "deputado_reels" && isImageReady(assets.fxUniques)) {
+      const cell = getSpriteCellSize(assets.fxUniques, 2, 2);
+      ctx.save();
+      ctx.globalAlpha = 0.92;
+      ctx.drawImage(assets.fxUniques, cell.w, cell.h, cell.w, cell.h, -108, -278, 216, 296);
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.9)";
+      ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(fighter.facing * 26, -104, 24, 62, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
   }
 
   if (fighter.invuln > 0 && tick % 4 < 2) {
@@ -347,6 +386,23 @@ export function drawFighterSprite(
       ctx.arc(-slashW * 0.15, 0, slashW * 0.55, -0.9, 0.85);
       ctx.stroke();
     }
+    ctx.restore();
+  }
+
+  if (
+    fighter.fighterId === "stalin_vargas" &&
+    (fighter.state === "unique_alt" ||
+      fighter.state === "grab_throw" ||
+      fighter.state === "special_down") &&
+    fighter.stateTimer >= 4 &&
+    isImageReady(assets.fxUniques)
+  ) {
+    const cell = getSpriteCellSize(assets.fxUniques, 2, 2);
+    const stampAlpha = Math.max(0.2, 1 - fighter.stateTimer / Math.max(1, fighter.stateDur));
+    ctx.save();
+    ctx.scale(fighter.facing, 1);
+    ctx.globalAlpha = stampAlpha * 0.92;
+    ctx.drawImage(assets.fxUniques, 0, cell.h, cell.w, cell.h, -56, -242, 168, 168);
     ctx.restore();
   }
 

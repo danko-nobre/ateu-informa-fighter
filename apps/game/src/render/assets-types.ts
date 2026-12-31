@@ -75,6 +75,7 @@ export interface RenderAssets {
   readonly pescadorMmtFx: HTMLImageElement;
   readonly fxPowers: HTMLImageElement;
   readonly fxProps: HTMLImageElement;
+  readonly fxUniques: HTMLImageElement;
   readonly vfxMelee: HTMLImageElement;
   readonly vfxImpacts: HTMLImageElement;
   readonly vfxAoe: HTMLImageElement;

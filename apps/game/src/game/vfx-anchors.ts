@@ -3,7 +3,10 @@ import type { Fighter, SheetKey } from "./types";
 
 export type VfxAnchorKey =
   | "punch"
+  | "uppercut"
+  | "overhead"
   | "crouch_punch"
+  | "air_punch"
   | "kick"
   | "crouch_kick"
   | "jump_kick"
@@ -29,6 +32,20 @@ function makeAnchors(
 ): FighterVfxAnchorMap {
   return {
     punch: { offsetX: 0, offsetY: punchY, angleDeg: 0, scaleX: 1, scaleY: 1 },
+    uppercut: {
+      offsetX: 6,
+      offsetY: punchY - 26,
+      angleDeg: -10,
+      scaleX: 0.95,
+      scaleY: 1.25,
+    },
+    overhead: {
+      offsetX: 4,
+      offsetY: punchY + 26,
+      angleDeg: 28,
+      scaleX: 1,
+      scaleY: 1.1,
+    },
     crouch_punch: {
       offsetX: 0,
       offsetY: Math.min(-64, Math.round(punchY * 0.78)),
@@ -36,9 +53,16 @@ function makeAnchors(
       scaleX: 1,
       scaleY: 1,
     },
+    air_punch: {
+      offsetX: 6,
+      offsetY: jumpKickY + 22,
+      angleDeg: 32,
+      scaleX: 0.95,
+      scaleY: 0.9,
+    },
     kick: { offsetX: 0, offsetY: kickY, angleDeg: -8, scaleX: 1, scaleY: 1 },
     crouch_kick: { offsetX: 0, offsetY: Math.min(-24, lowY), angleDeg: 0, scaleX: 1, scaleY: 1 },
-    jump_kick: { offsetX: 0, offsetY: jumpKickY, angleDeg: 14, scaleX: 1, scaleY: 1 },
+    jump_kick: { offsetX: 0, offsetY: jumpKickY, angleDeg: 10, scaleX: 1, scaleY: 1 },
     special: { offsetX: specialX, offsetY: specialY, angleDeg: 0, scaleX: 1, scaleY: 1 },
   };
 }

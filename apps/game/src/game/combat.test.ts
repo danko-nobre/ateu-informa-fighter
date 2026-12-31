@@ -249,7 +249,8 @@ describe("combat rules", () => {
     state.p2.state = "idle";
     state.p2.uniqueCooldown = 0;
     triggerAction(state, state.p2, "unique", NEUTRAL_INPUT, FIXED_RNG);
-    expect(state.p2.state).toBe("overhead");
+    expect(state.p2.state).toBe("unique");
+    expect(getFighterMeleeSpec(state.p2, "unique")?.isOverhead).toBe(true);
     expect(state.p2.vy).toBeLessThan(0);
 
     state.projectiles.length = 0;

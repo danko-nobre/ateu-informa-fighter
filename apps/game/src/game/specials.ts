@@ -145,7 +145,7 @@ function executeDownSpecial(state: GameState, fighter: Fighter, rng: Rng): void 
   }
 
   if (id === "capitao_burnout") {
-    fighter.state = "crouch_block";
+    fighter.state = "special_down";
     fighter.stateTimer = 0;
     fighter.stateDur = 34;
     fighter.vx = 0;

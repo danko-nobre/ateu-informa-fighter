@@ -53,38 +53,38 @@ export function getPortraitBgStyle(key: SheetKey): Record<string, string> {
 }
 
 export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
-  pedro: { url: optimizedSpriteUrl("/sprites/fighters/pedro.png?v=14"), cols: 4, rows: 4 },
+  pedro: { url: optimizedSpriteUrl("/sprites/fighters/pedro.png?v=15"), cols: 4, rows: 4 },
   pedro_evil: {
-    url: optimizedSpriteUrl("/sprites/fighters/pedro_evil.png?v=4"),
+    url: optimizedSpriteUrl("/sprites/fighters/pedro_evil.png?v=5"),
     cols: 4,
     rows: 4,
   },
-  tijolo: { url: optimizedSpriteUrl("/sprites/fighters/tijolo.png?v=12"), cols: 4, rows: 4 },
-  chimarrao: { url: optimizedSpriteUrl("/sprites/fighters/chimarrao.png?v=2"), cols: 4, rows: 4 },
+  tijolo: { url: optimizedSpriteUrl("/sprites/fighters/tijolo.png?v=13"), cols: 4, rows: 4 },
+  chimarrao: { url: optimizedSpriteUrl("/sprites/fighters/chimarrao.png?v=3"), cols: 4, rows: 4 },
   f50: { url: optimizedSpriteUrl("/sprites/fighters/f50.png?v=13"), cols: 4, rows: 4 },
-  krupskaia: { url: optimizedSpriteUrl("/sprites/fighters/krupskaia.png?v=24"), cols: 4, rows: 4 },
+  krupskaia: { url: optimizedSpriteUrl("/sprites/fighters/krupskaia.png?v=25"), cols: 4, rows: 4 },
   stalin_kawaii: {
-    url: optimizedSpriteUrl("/sprites/fighters/stalin_kawaii.png?v=12"),
+    url: optimizedSpriteUrl("/sprites/fighters/stalin_kawaii.png?v=13"),
     cols: 4,
     rows: 4,
   },
   capitao_burnout: {
-    url: optimizedSpriteUrl("/sprites/fighters/capitao_burnout.png?v=12"),
+    url: optimizedSpriteUrl("/sprites/fighters/capitao_burnout.png?v=13"),
     cols: 4,
     rows: 4,
   },
   velho_fascista: {
-    url: optimizedSpriteUrl("/sprites/fighters/velho_fascista.png?v=7"),
+    url: optimizedSpriteUrl("/sprites/fighters/velho_fascista.png?v=8"),
     cols: 4,
     rows: 4,
   },
   nando_duo: {
-    url: optimizedSpriteUrl("/sprites/fighters/nando_duo.png?v=9"),
+    url: optimizedSpriteUrl("/sprites/fighters/nando_duo.png?v=10"),
     cols: 4,
     rows: 4,
   },
   pavanaton: {
-    url: optimizedSpriteUrl("/sprites/fighters/pavanaton.png?v=5"),
+    url: optimizedSpriteUrl("/sprites/fighters/pavanaton.png?v=6"),
     cols: 4,
     rows: 4,
   },
@@ -99,7 +99,7 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     rows: 4,
   },
   crepe: {
-    url: optimizedSpriteUrl("/sprites/fighters/crepe.png?v=4"),
+    url: optimizedSpriteUrl("/sprites/fighters/crepe.png?v=5"),
     cols: 4,
     rows: 4,
   },
@@ -109,12 +109,12 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
     rows: 4,
   },
   pescador_mmt: {
-    url: optimizedSpriteUrl("/sprites/fighters/pescador_mmt.png?v=4"),
+    url: optimizedSpriteUrl("/sprites/fighters/pescador_mmt.png?v=5"),
     cols: 4,
     rows: 4,
   },
   grande_lider: {
-    url: optimizedSpriteUrl("/sprites/fighters/grande_lider.png?v=17"),
+    url: optimizedSpriteUrl("/sprites/fighters/grande_lider.png?v=18"),
     cols: 4,
     rows: 4,
   },
@@ -126,21 +126,52 @@ export const SPRITE_META: Record<SheetKey, SpriteMeta> = {
 };
 
 const EXTRA_SPRITE_META: Partial<Record<SheetKey, SpriteMeta>> = {
-  pedro: { url: optimizedSpriteUrl("/sprites/fighters/pedro_extra.png?v=1"), cols: 4, rows: 4 },
+  pedro: { url: optimizedSpriteUrl("/sprites/fighters/pedro_extra.png?v=2"), cols: 4, rows: 4 },
   pedro_evil: {
-    url: optimizedSpriteUrl("/sprites/fighters/pedro_evil_extra.png?v=1"),
+    url: optimizedSpriteUrl("/sprites/fighters/pedro_evil_extra.png?v=2"),
     cols: 4,
     rows: 4,
+  },
+  velho_fascista: {
+    url: optimizedSpriteUrl("/sprites/fighters/velho_fascista_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+    offsetY: 6,
+  },
+  nando_duo: {
+    url: optimizedSpriteUrl("/sprites/fighters/nando_duo_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+    offsetY: 4,
+  },
+  brasao_armas: {
+    url: optimizedSpriteUrl("/sprites/fighters/brasao_armas_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+    offsetY: 2,
+  },
+  pavanaton: {
+    url: optimizedSpriteUrl("/sprites/fighters/pavanaton_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+    offsetY: 4,
   },
   deputado_reels: {
-    url: optimizedSpriteUrl("/sprites/fighters/deputado_reels_extra.png?v=1"),
+    url: optimizedSpriteUrl("/sprites/fighters/deputado_reels_extra.png?v=2"),
     cols: 4,
     rows: 4,
   },
-  gaiofato: {
-    url: optimizedSpriteUrl("/sprites/fighters/pikachu_extra.png?v=1"),
+  tijolo: {
+    url: optimizedSpriteUrl("/sprites/fighters/tijolo_extra.png?v=1"),
     cols: 4,
     rows: 4,
+    offsetY: 7,
+  },
+  chimarrao: {
+    url: optimizedSpriteUrl("/sprites/fighters/chimarrao_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+    offsetY: 3,
   },
   f50: {
     url: optimizedSpriteUrl("/sprites/fighters/f50_extra.png?v=1"),
@@ -148,24 +179,43 @@ const EXTRA_SPRITE_META: Partial<Record<SheetKey, SpriteMeta>> = {
     rows: 4,
     offsetY: 8,
   },
-  pavanaton: {
-    url: optimizedSpriteUrl("/sprites/fighters/pavanaton_extra.png?v=1"),
+  krupskaia: {
+    url: optimizedSpriteUrl("/sprites/fighters/krupskaia_extra.png?v=1"),
     cols: 4,
     rows: 4,
-    offsetY: 3,
+    offsetY: 2,
+  },
+  capitao_burnout: {
+    url: optimizedSpriteUrl("/sprites/fighters/capitao_burnout_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+    offsetY: 6,
+  },
+  crepe: {
+    url: optimizedSpriteUrl("/sprites/fighters/crepe_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
+    offsetY: 2,
+  },
+  gaiofato: {
+    url: optimizedSpriteUrl("/sprites/fighters/pikachu_extra.png?v=1"),
+    cols: 4,
+    rows: 4,
   },
   pescador_mmt: {
-    url: optimizedSpriteUrl("/sprites/fighters/pescador_mmt_extra.png?v=1"),
+    url: optimizedSpriteUrl("/sprites/fighters/pescador_mmt_extra.png?v=2"),
     cols: 4,
     rows: 4,
+    offsetY: 7,
   },
   grande_lider: {
-    url: optimizedSpriteUrl("/sprites/fighters/grande_lider_extra.png?v=1"),
+    url: optimizedSpriteUrl("/sprites/fighters/grande_lider_extra.png?v=2"),
     cols: 4,
     rows: 4,
+    offsetY: 4,
   },
   stalin_vargas: {
-    url: optimizedSpriteUrl("/sprites/fighters/stalin_vargas_extra.png?v=1"),
+    url: optimizedSpriteUrl("/sprites/fighters/stalin_vargas_extra.png?v=2"),
     cols: 4,
     rows: 4,
   },
@@ -296,6 +346,7 @@ export function createAssetStore(): RenderAssets {
     pescadorMmtFx: loadImage(optimizedSpriteUrl("/sprites/fx/pescador_mmt_fx.png?v=1")),
     fxPowers: loadImage(optimizedSpriteUrl("/sprites/fx/fx_powers.png?v=1")),
     fxProps: loadImage(optimizedSpriteUrl("/sprites/fx/fx_props.png?v=1")),
+    fxUniques: loadImage(optimizedSpriteUrl("/sprites/fx/fx_uniques.png?v=1")),
     vfxMelee: loadImage(optimizedSpriteUrl("/sprites/fx/vfx_melee.png?v=1")),
     vfxImpacts: loadImage(optimizedSpriteUrl("/sprites/fx/vfx_impacts.png?v=1")),
     vfxAoe: loadImage(optimizedSpriteUrl("/sprites/fx/vfx_aoe.png?v=1")),

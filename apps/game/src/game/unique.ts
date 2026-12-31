@@ -20,7 +20,7 @@ function enterUniqueMelee(
   fighter: Fighter,
   rng: Rng,
   opts: {
-    readonly stateName?: "unique" | "special_forward" | "overhead" | "crouch_kick";
+    readonly stateName?: "unique" | "unique_alt" | "special_forward" | "overhead" | "crouch_kick";
     readonly vx: number;
     readonly vy?: number;
     readonly armor?: number;
@@ -155,6 +155,10 @@ export function triggerUniqueAction(
           return true;
         }
       }
+      fighter.state = "unique_alt";
+      fighter.stateTimer = 0;
+      fighter.stateDur = 20;
+      fighter.hasHit = true;
       emitSfx(state, "special");
       addSpeech(state, fighter.side, "FIO VERMELHO!!", "#fef2f2", "#78716c", 75);
       state.projectiles.push({
@@ -181,7 +185,7 @@ export function triggerUniqueAction(
     case "nando_duo": {
       if (downHeld && !isEx) {
         enterUniqueMelee(state, fighter, rng, {
-          stateName: "crouch_kick",
+          stateName: "unique_alt",
           vx: 10.2,
           cooldown: 56,
           color: "#f59e0b",
@@ -191,7 +195,7 @@ export function triggerUniqueAction(
         });
         return true;
       }
-      fighter.state = "overhead";
+      fighter.state = "unique";
       fighter.stateTimer = 0;
       fighter.stateDur = 24;
       fighter.hasHit = false;
@@ -273,12 +277,13 @@ export function triggerUniqueAction(
 
     case "tijolo": {
       enterUniqueMelee(state, fighter, rng, {
+        stateName: isEx ? "unique_alt" : "unique",
         vx: isEx ? 14.0 : 11.8,
         vy: -3.2,
         armor: 1,
         cooldown: 56,
         color: "#ef4444",
-        speech: isEx ? "MURO DE TIJOLO EX!!" : "MODO MURO!! MOGGADO!!",
+        speech: isEx ? "TIJOLO TORPEDO EX!!" : "MODO MURO!! MOGGADO!!",
         bg: "#b91c1c",
         textColor: "#fff",
         isEx,
@@ -302,6 +307,18 @@ export function triggerUniqueAction(
         if (puddle) {
           emitSfx(state, "thunder");
           state.shake = 12;
+          state.shockwaves.push({
+            owner: fighter.side,
+            x: puddle.x,
+            y: GROUND_Y,
+            r: 22,
+            maxR: isEx ? 175 : 135,
+            hasHit: true,
+            telegraph: 0,
+            maxTelegraph: 1,
+            color: "#22c55e",
+            dmg: 0,
+          });
           spawnHitBurst(state, puddle.x, GROUND_Y - 40, "heavy", fighter.facing, fighter.side);
           spawnParticles(state, rng, puddle.x, GROUND_Y - 24, "#22c55e", 24, 8);
           addFloatingText(state, puddle.x, GROUND_Y - 120, "GÊISER DE MATE 80°C!!", "#4ade80", 18);
@@ -324,6 +341,7 @@ export function triggerUniqueAction(
           return true;
         }
       }
+      fighter.state = "unique_alt";
       fighter.vx = -fighter.facing * 8.6;
       fighter.vy = -4.2;
       emitSfx(state, "whiff");
@@ -365,17 +383,24 @@ export function triggerUniqueAction(
     }
 
     case "krupskaia": {
-      fighter.state = "unique";
+      fighter.state = downHeld ? "unique_alt" : "unique";
       fighter.stateTimer = 0;
       fighter.stateDur = 22;
       fighter.hasHit = false;
-      fighter.vx = fighter.facing * (isEx ? 12.2 : 9.4);
+      fighter.vx = fighter.facing * (downHeld ? -8.4 : isEx ? 12.2 : 9.4);
       fighter.invuln = Math.max(fighter.invuln, isEx ? 12 : 7);
       fighter.uniqueCooldown = 54;
       if (isEx) fighter.exFlash = 18;
       spawnAfterimage(state, fighter);
       emitSfx(state, "special");
-      addSpeech(state, fighter.side, "EXPOSED NO FIO!!", "#fdf2f8", "#be185d", 75);
+      addSpeech(
+        state,
+        fighter.side,
+        downHeld ? "RECUO DO FIO!!" : "EXPOSED NO FIO!!",
+        "#fdf2f8",
+        "#be185d",
+        75,
+      );
       return true;
     }
 
@@ -413,11 +438,11 @@ export function triggerUniqueAction(
 
     case "capitao_burnout": {
       enterUniqueMelee(state, fighter, rng, {
-        stateName: "crouch_kick",
+        stateName: isEx ? "unique_alt" : "unique",
         vx: isEx ? 13.2 : 10.6,
         cooldown: 56,
         color: "#f59e0b",
-        speech: "AI MEU DEUS TROPECEI!! SEM BATER!!",
+        speech: isEx ? "PÂNICO DE LIVE!! SEM BATERIA!!" : "AI MEU DEUS TROPECEI!! SEM BATER!!",
         bg: "#475569",
         textColor: "#f8fafc",
         isEx,
@@ -500,7 +525,7 @@ export function triggerUniqueAction(
         addFloatingText(state, fighter.x, fighter.y - 166, "BOIA JÁ ARMADA!", "#38bdf8", 14);
         return false;
       }
-      fighter.state = "special";
+      fighter.state = "unique";
       fighter.stateTimer = 0;
       fighter.stateDur = 24;
       fighter.hasHit = false;
@@ -561,7 +586,7 @@ export function triggerUniqueAction(
         });
         return true;
       }
-      fighter.state = "grab_throw";
+      fighter.state = "unique_alt";
       fighter.stateTimer = 0;
       fighter.stateDur = 26;
       fighter.hasHit = true;
